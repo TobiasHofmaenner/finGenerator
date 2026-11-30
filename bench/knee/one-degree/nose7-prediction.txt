@@ -1342,3 +1342,28 @@ Caveats: the measured figure is the wing's MAXIMUM, the count is the first strip
 limit, compared as ratios to one wing; the reference ran at 609 000, the short wings at
 860 000; the round tips' outer part is not the Clark Y; the Clark Y is not a generator
 section.
+
+--- item 64, forecast (2026-11-30T09:30Z): the same wing at half the span (aspect ratio 3) on the recipe ---
+Why: item 61 left the recipe holding a strip lift of 1.22 on the wing's root and 1.37 on
+the gen-3 side's most loaded strip, nearly one section. Item 63 says the measured wings
+give no ground for a strip to hold more at aspect ratio 3 than at 6 (square tips: wing
+maximum 0.966 of the long wing's, the count 0.960). Does the RECIPE hold more on the short
+wing? One change from item 61: semi-span 120 mm instead of 240 (chord 80 mm, NACA 4409,
+8.48 m/s, level 6, square tip; surface naca4409-c80-s120.stl, md5 6ab2209b...; sizing
+outline 8591.0 mm2, rows x 0.8949 for the blade's 9600 mm2). Laptop, 12 processes.
+There is no measured NACA 4409 wing of aspect ratio 3: this is the recipe against itself,
+read beside the measured Clark Y ratio.
+Arithmetic before the run: lattice slope 0.745 of the long wing's, root strip over wing
+1.236 against 1.187. If the root lets go at the same strip lift (1.22) the wing holds
+about 1.07 and falls near 16.5 deg; if it holds what the fin's strip does (1.37), about
+1.20 and near 19 deg.
+Forecast:
+  - highest held root-strip lift 1.19-1.26, as on the long wing (1 in 2);
+    above 1.26 (9 in 20); below 1.19 (1 in 20);
+  - the fall between 16 and 17.5 deg if the first, at 18 deg or later if the second;
+  - whichever it is, the rows to 12.4 deg within 3 % of 0.745 x the long wing's slope
+    through its own zero-lift angle (4 in 5).
+If the short wing's root holds more than 1.26, the recipe has an aspect-ratio effect the
+measured series does not show, and the fins' break angles from it (aspect ratio 3 to 4.9)
+lean late relative to the long wing's; if it holds 1.22 again, the fin's 1.37 is taper,
+sweep, or where the strip sits.
