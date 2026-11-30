@@ -51,7 +51,9 @@ load, and one simulation of a flexed shape below the knee.
 `scripts/flex_load_check.py`: the coupled point's strip lift and section moment put on a
 CalculiX model of the blade (isotropic, the card's modulus, root plane clamped, the last
 2.5 % of the depth cut off for the mesher), and on the beam, one way. Elements of 1.8 mm,
-second order; a finer mesh is running.
+second order. On elements of 1.2 mm (255 000 against 135 000) the gen-3 side's
+deflection moves by 0.6 % and its incidence change by 3 % (−1.11° against −1.15°): the
+finite-element numbers are settled to that.
 
 | at 0.94 of the depth | deflection, FEM | beam | incidence change, FEM | beam |
 |---|---|---|---|---|
