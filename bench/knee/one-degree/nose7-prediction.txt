@@ -1278,3 +1278,19 @@ All three at the iteration cap and swinging (range in the last window 6-9 % of t
 so they are rows past level 5's break and bound it only: level 5 holds 10.4 deg (1.011)
 and has fallen by 10.9 deg. Nothing in the item's reading changes. The 11.4 deg row's wall
 time (137 547 s) is the laptop asleep from 11-28 18:42Z to 11-30 08:07Z, not the solver.
+
+--- item 62, the level-7 control: forecast (2026-11-30T09:21Z) ---
+Written with two of level 6's rows at 329 000 already seen (4.2 deg 0.7133, 0.1 deg 0.3544 on
+the outline's area: 1.4 % and 2.1 % under the 646 000 rows, so my "within 1.5 %" is already
+out at 0.1 deg; scored with the rest when the rows are in).
+Why a control: whatever item 62 says about the Reynolds number rests on one mesh, and at
+4.32 m/s the first cell sits near y+ 17 on level 6 and near 14 on level 7 (scaled from 31
+and 26 at 8.48 m/s), close to where the wall function changes branch (11.5). At 646 000 the
+two levels agreed; that is not known here. Same eight angles on level 7's mesh, queued on
+the EPYC behind level 6 (level 7's rows peaked at 8.6 GiB there; cap 24 GB, no swap).
+Forecast:
+  - rows from 4.2 deg to the last held one within 1 % of level 6's at 329 000 (4 in 5);
+  - the 0.1 deg row 1-2.5 % under level 6's, as at 646 000 (2 in 3);
+  - the fall in the same half-degree bracket as level 6's at 329 000 (3 in 4).
+If the levels part by more than that here, the Reynolds reading of item 62 is the mesh's,
+not the recipe's, and is filed as such.
