@@ -31,6 +31,59 @@ At 8.48 m/s the chord Reynolds number is 646 000 (ν 1.05·10⁻⁶). Levels 5, 
 
 Plans `plan-L5.json`, `plan-L6.json`, `plan-L7.json`; strips by `wing_strips.py`. Forecast written before any row: `../knee/one-degree/nose7-prediction.txt`, item 61.
 
-## Rows
+## Rows (2026-11-28 and 2026-11-30)
 
-(running)
+Run on the EPYC: eight rows a level on 2026-11-27/28, then 10.9°, 11.4° and 11.9° on the same meshes, because the first pass left the recipe's break in a gap of two degrees. Level 5's three rows between are the laptop's, on a mesh of the same cell count whose five common rows agree with the EPYC's within 0.0005 (10.9° is in; 11.4° and 11.9° running). `results-L5.json`, `results-L6.json`, `results-L7.json`.
+
+| level | cells | faces on the nose radius | snap residual | mean y⁺ | flagged faces |
+|---|---|---|---|---|---|
+| 5 | 1 710 269 | 2.9 | 0.44 µm | 57 | 0 |
+| 6 | 3 973 966 | 5.7 | 0.18 µm | 31 | 0 |
+| 7 | 4 648 069 | 11.4 | 0.16 µm | 26 | 0 |
+
+Lift on the blade's own area, beside the measured wing at 646 000. Between the test angles the measured column is a range: the straight line between the two test points, and a deficit growing as the square of the angle fitted through them.
+
+| free-air angle | measured | level 5 | level 6 | level 7 | level 7 against its own line |
+|---|---|---|---|---|---|
+| 0.1° | 0.299 | 0.324 | 0.313 | 0.307 | |
+| 4.2° | 0.605 | 0.613 | 0.624 | 0.619 | |
+| 8.3° | 0.894 | 0.897 | 0.930 | 0.925 | −0.5 % |
+| 10.4° | 1.015–1.023 | 1.011 | 1.054 | 1.050 | −3.7 % |
+| 10.9° | 1.044–1.052 | *0.908, swinging* | 1.076 | 1.072 | −5.0 % |
+| 11.4° | 1.074–1.080 | | 1.095 | 1.092 | −6.3 % |
+| 11.9° | 1.103–1.107 | | 1.114 | 1.110 | −7.8 % |
+| 12.4° | 1.134 | *0.862* | *0.912* | *0.928* | *all three swinging, 25–28 % below* |
+| 14.4° | | *0.835* | *0.849* | *0.835* | |
+| 16.5° | 1.210 | *0.826* | *0.892* | *0.847* | |
+| 18.4° | 1.170 | *0.837* | *0.835* | *0.830* | |
+
+Rows in italics are past the recipe's break: at the iteration cap, the lift swinging in the last window (at 12.4° by 6 %, 17 % and 17 % of its mean on the three levels, at 16.5° on level 6 by a third), filed as the mean of their last fifth. They bound where the break is and say nothing else. Every row to 11.9° on levels 6 and 7 is settled; those at 4.2° and from 10.4° to 11.9° stopped on their residuals after 180–320 iterations (on level 6 the rows that fall, 12.4° and 14.4°, have done so by their 100th).
+
+Lines through each level's 0.1° and 4.2° rows: 0.0704, 0.0761 and 0.0760 per degree against the measured 0.0743; zero lift at −4.5°, −4.0°, −3.9° against the measured −4.0°.
+
+- **To 11.9° the recipe is the measured wing within 4 %.** Levels 6 and 7 are 2–4 % above it from 4.2° to 10.4° (0.008–0.014 in lift at 0.1°) and within 1 % at 11.9°: the recipe's lift bends from 8° as the wing's does, a little more (7.8 % below its line at 11.9°, where the wing is about 5.8 % below its own).
+- **The 5 % point agrees with the tunnel as far as the tunnel has one.** Recipe: 10.9° on levels 6 and 7. Measured: between 8.3° and 12.4°, 11.3° on the fitted curve.
+- **Then the recipe falls and the wing does not.** Between 11.9° and 12.4° levels 6 and 7 drop to a swinging 0.91–0.93. The measured wing carries 1.134 at 12.4°, rounds over 1.21 at 16.5° and still has 1.04 at 24°. The highest lift the recipe holds, 1.11, is 2 % under the wing's 12.4° point and 8 % under its maximum.
+- **Levels 6 and 7 agree to 0.4 % in every settled row and fall in the same half degree.** Level 5 holds 10.4° and has fallen by 10.9°, a degree to a degree and a half earlier, with a slope 7 % lower. On this wing 5.7 faces on the nose radius are enough; 2.9 are not.
+
+### By strips
+
+`wing_strips.py`, twelve strips, lift from the surface pressure alone. The most loaded strip is the root's.
+
+| level 7 | 4.2° | 8.3° | 10.4° | 10.9° | 11.4° | 11.9° |
+|---|---|---|---|---|---|---|
+| root strip (z/semi-span 0.04) | 0.705 | 1.045 | 1.165 | 1.181 | 1.198 | 1.216 |
+| over the wing's lift | 1.146 | 1.135 | 1.115 | 1.107 | 1.102 | 1.098 |
+| lowest pressure coefficient on it | −0.95 | −2.36 | −3.34 | −3.57 | −3.81 | −4.06 |
+
+Level 6 is within 0.005 of these.
+
+- **The recipe's most loaded strip holds 1.22 and is gone half a degree on**, where its trend has 1.23. The section's measured maximum is 1.29 by the report's count (the wing's 1.21 × 1.07): the recipe lets go at 0.94–0.95 of it. The measured wing's own root strip, by the recipe's loading, holds 1.245 at 12.4°.
+- **The section table has this section's limit at 1.61** (`sections.polar`, table v1, Reynolds number 646 000): 25 % above the measured maximum. The recipe's strip lets go at 0.76 of the table's limit, the measured wing reaches its maximum at 0.80 of it.
+- **The knee criterion's mark falls on the measured onset.** `bladehydro.knee` puts the knee where the most loaded strip reaches 0.606 of the table's limit: a strip lift of 0.98, which this wing's root reaches at a wing lift of 0.86, near 7.8°. The measured wing is on its line at 4.2° and 1.8 % below it at 8.3°. (The strip's share of the wing's lift is the recipe's, at rows where it is attached.)
+
+### What this says, and does not, about the gen-3 side
+
+- **On the one measured cambered wing the recipe is not late anywhere.** Its 5 % point is the tunnel's; its fall is a thing the wing does not have. With the two symmetric blades (`../zarruk/knee/`, `../smith2021/knee/`), the recipe lets go at or before the tunnel on every measured round-nosed blade of the record.
+- **It does not give the gen-3 side's fins a measured limit.** At the gen-3 side's most loaded strip (z/depth 0.65) the section is this wing's but for half a percent of camber (t/c 0.092, camber 4.5 %; chord 47 mm, Reynolds number 380 000). On level 8, with the same faces on its nose as this wing has on level 7, that strip holds a strip lift of 1.37 and is short by 1.40 (`../knee/one-degree/`, item 57); this wing's root holds 1.22. So the same recipe lets nearly the same section go at strip lifts 12 % apart on two planforms, and at different pressures at the nose (lowest pressure coefficient on the most loaded strips at the last row held, a single face's value that moves with the mesh: −4.1 on the wing, −5.8 to −7.1 on the three wide-tipped gen-3 planforms, −3.6 to −3.9 on the narrow-tipped one). The fin's rows also stay on their line to the row before they fall, where this wing's bend from 8°. A strip's lift alone does not say where this recipe lets it go.
+- **Not run:** the wing at the second Reynolds number (329 000, where the measured wing loses 5 % at 12.4°), the NACA 4409 on the gen-3 planform, the gen-3 section on this wing, and any mesh with wall layers.

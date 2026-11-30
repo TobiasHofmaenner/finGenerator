@@ -316,11 +316,17 @@ crediting leading-edge vortex lift on unswept planforms; low Re-sensitivity.
 *NACA Report 460.* [NTRS 19930091108](https://ntrs.nasa.gov/citations/19930091108)
 The original NACA 4-digit definition: thickness polynomial and two-parabola camber line.
 **Cited for:** the exact section equations implemented in `foil.py`.
+(2026-11-27: read for its Fig. 38, the NACA 4409 wing of aspect ratio 6 at a test Reynolds number of
+3.17·10⁶.)
 
 ### [JS37] Jacobs & Sherman (1937) — Airfoil Section Characteristics as Affected by Variations of the Reynolds Number
 *NACA Report 586.* [NTRS PDF](https://ntrs.nasa.gov/api/citations/19930091662/downloads/19930091662.pdf)
 (added 2026-11-25; text, Table I and Figs. 9, 28, 32–36 read; the drag figures and the appendix on
 the tunnel's calibration skimmed)
+(2026-11-27: Fig. 9, the NACA 4409 wing, read point by point at test Reynolds numbers 646 000 and
+329 000 into `bench/js37-wing/js37-4409-wing.csv`; the figure's angle is the test angle less 3.18
+times the lift, the lift is the wing's own. That wing is on the knee record's simulation recipe in
+`bench/js37-wing/`.)
 Sections of the NACA families, among them the 0009, 0012, 0015, 0018, 2412, 4409, 4412, 4415 and 6412, in
 the variable-density tunnel at tank pressures from a quarter to 20 atmospheres: test Reynolds numbers
 4×10⁴ to 3.1×10⁶ on polished 5 × 30 in rectangular wings. The tunnel's stream is turbulent; the

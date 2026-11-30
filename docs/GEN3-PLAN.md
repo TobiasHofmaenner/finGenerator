@@ -1016,6 +1016,21 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   nearest measurement to the gen-3 side's section, on levels 5 to 7 of the
   recipe (`bench/js37-wing/`). It is to say which way the recipe errs on
   that kind of section, which the record could not.
+  *In (2026-11-30):* to 11.9° the recipe is the measured wing within 4 %,
+  bend included, and its 5 % point (10.9° on levels 6 and 7) lies in the
+  tunnel's bracket (8.3–12.4°). Then the recipe falls, between 11.9° and
+  12.4°, and the wing does not: it carries 1.134 at 12.4° and 1.21 at
+  16.5°. The recipe's highest held lift is 8 % under the wing's maximum,
+  its most loaded strip (1.22) 5 % under the measured section maximum
+  (1.29); the table's limit for the section (1.61) is 25 % over it. Levels
+  6 and 7 agree within 0.4 %; level 5 falls 1–2° earlier. So the recipe is
+  late on no measured round-nosed blade. The criterion's mark (0.606 of
+  the table's limit) falls near 7.8° on this wing, where the measured
+  lift begins to leave its line. Beside the fins: the gen-3 side's most
+  loaded strip, nearly this section, holds a strip lift of 1.37 in the
+  same recipe, the wing's root 1.22, so "one strip lift" (item 60) does
+  not carry from a fin to a wing either. Nothing in `bladehydro.knee`
+  changes with this.
   *Running or queued (2026-11-24, 14:45Z):* the tunnel fin at 14°, 15° and
   18° with the volume refined, then the gen-2 side and the gen-3 side with
   the same refinement; level 7 again, with the threshold fixed, on the

@@ -1205,3 +1205,50 @@ Added 2026-11-28 17:44Z. Item 61, second pass: rows at 10.9, 11.4, 11.9 deg on t
       The three levels in one half-degree bracket (2 in 3); if they differ, the finer the later.
       The recipe's highest steady lift on levels 6 and 7: 1.06-1.12, that is 7-12 % under the measured 1.21
         and at or under the measured 1.134 at 12.4 deg. (3 in 4)
+
+Added 2026-11-30 08:18Z. Item 61, second pass as found (EPYC: level 6 rows 11-28 17:45Z-18:54Z, level 7 18:54Z-20:11Z by the
+    memory log, peaks 8.3 and 8.6 GiB, no meshing; read on 11-30, the laptop slept from 11-28 18:42Z to 11-30
+    08:07Z). Level 5 is the laptop's: 10.9 deg in, 11.4 and 11.9 deg running when this was written.
+    Rows, on the blade's area (x 0.8629), level 6 / level 7:
+      10.9 deg  1.0755 / 1.0719   5.1 / 5.0 % below the level's own line   stopped on residuals (262 / 259 its)
+      11.4      1.0952 / 1.0919   6.5 / 6.3 %                              (310 / 260)
+      11.9      1.1136 / 1.1100   8.0 / 7.8 %                              (320 / 316)
+      12.4      0.912  / 0.928    swinging, 27 / 25 % below (first pass)
+    Level 5, 10.9 deg: at the cap, swinging about 0.908 (windows 1.0561 / 1.0537 / 1.0524 on the outline's
+    area, range in the last 1.022-1.082): fallen. Its 10.4 deg row is steady to four digits (1.011).
+    On level 6 the rows that fall (12.4, 14.4 deg) have fallen by iteration 100, so a row that meets its
+    residuals at 260-320 iterations has not been stopped ahead of a fall.
+    Forecast against this:
+      "10.9 deg steady and attached on all three levels, 4.5-6 % below, 1.07-1.10 on levels 6 and 7,
+        1.02-1.06 on level 5" (3 in 4): right on levels 6 and 7 (5.0-5.1 %, 1.072-1.076), WRONG on level 5,
+        which has fallen there.
+      "5 % point on level 6 between 10.4 and 11.4 deg" (4 in 5): yes, 10.9 deg (level 7 the same).
+      "Where the lift stops rising: 10.9-11.4 deg 7 in 20, 11.4-11.9 deg 8 in 20, 11.9-12.4 deg 5 in 20":
+        the last, on levels 6 and 7. I had the recipe falling earlier than it does.
+      "The three levels in one half-degree bracket" (2 in 3): no. Levels 6 and 7 fall between 11.9 and
+        12.4 deg, level 5 between 10.4 and 10.9 deg. "If they differ, the finer the later": yes.
+      "Highest steady lift on levels 6 and 7 1.06-1.12, 7-12 % under the measured 1.21 and at or under the
+        measured 1.134" (3 in 4): yes, 1.114 and 1.110, 8 % under the maximum, 2 % under the 12.4 deg point.
+      Forecast 61's "each level later by 0.3-1 deg" (4 in 5): level 5 to 6 by 1 to 2 deg (brackets), level 6
+        to 7 by less than half a degree. Not as forecast at either step.
+    Against the measured wing. Between its test angles the wing's lift is 1.015-1.023 / 1.044-1.052 /
+    1.074-1.080 / 1.103-1.107 at 10.4 / 10.9 / 11.4 / 11.9 deg (straight between the two test points, and a
+    deficit growing as the square of the angle fitted through them). Level 7 is 2.6-3.4 % above it at 10.4 deg
+    and 0.3-0.6 % at 11.9 deg. The recipe's 5 % point, 10.9 deg, lies in the wing's bracket (8.3-12.4 deg; 11.3 deg
+    on the fitted curve). The fall between 11.9 and 12.4 deg has nothing beside it in the tunnel: the wing
+    carries 1.134 at 12.4 deg and 1.21 at 16.5 deg.
+    Strips (wing_strips.py, surface pressure): the root strip holds 1.216 at 11.9 deg on level 7 (1.220 on
+    level 6), 1.098 times the wing's lift there (1.146 at 4.2 deg); lowest pressure coefficient on it -4.06.
+    Section maximum measured 1.29 (the wing's 1.21 x 1.07): the recipe lets go at 0.94-0.95 of it. The table's
+    limit for the NACA 4409 at 646 000 is 1.613, 25 % above the measured; 0.606 of it is a strip lift of 0.98,
+    which the root reaches at a wing lift of 0.86, near 7.8 deg on the measured curve, where the wing is on its
+    line at 4.2 deg and 1.8 % under it at 8.3 deg.
+    Beside the gen-3 side (not forecast, read afterwards). Its most loaded strip (z/depth 0.65: chord 46.9 mm,
+    t/c 0.092, camber 4.5 %, Reynolds number 380 000, table limit 1.576) holds a strip lift of 1.37 on level 8
+    and is short by 1.40; this wing's root (t/c 0.09, camber 4 %, 646 000, limit 1.613) holds 1.22. Nearly one
+    section, one recipe, the same faces on the nose radius, 12 % apart in the strip lift held. The lowest
+    pressure coefficient on the most loaded strips at the last row held (one face's value; scratch script, not
+    in the record): wing -4.1; gen-3 side -5.8 to -6.1 at 13.5 deg; 5 deg sweep -6.5 to -6.8 at 13 deg; 40 deg
+    sweep -6.6 to -7.1 at 15 deg; narrow tip -3.6 to -3.9 at 9 deg. Neither one strip lift nor one lowest
+    pressure. The fins' rows stay on their line to the row before the fall (gen-3 side 1.6 % under at 13.5 deg);
+    the wing's leave it from 8 deg as the measured wing's do.
