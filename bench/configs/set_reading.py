@@ -53,6 +53,7 @@ def reading(sp: FinSetParams, speed: float, weight_kg: float, lean_deg: float) -
     k = sethydro.knee(sp, speed)
     f_turn, f_work = sizing.turn_force_n(weight_kg, lean_deg), work_force_n(weight_kg)
     work = sethydro.at_force(sp, speed, f_work, k.leeway_deg)
+    turn = sethydro.at_force(sp, speed, f_turn, k.leeway_deg)
     straight = sethydro.point(sp, speed, 0.0)
     return {
         "config": sp.config.value, "weight_kg": weight_kg, "speed": speed, "lean_deg": lean_deg,
@@ -66,6 +67,10 @@ def reading(sp: FinSetParams, speed: float, weight_kg: float, lean_deg: float) -
         "leeway_work_deg": work.leeway_deg, "share_at_work": work.share(),
         "drag_work_n": work.total_drag_n, "drag_work_by_fin_n": work.drag_n,
         "drag_trim_n": sethydro.trim_drag_n(sp, speed),
+        "leeway_turn_deg": turn.leeway_deg,
+        "drag_turn_n": f_turn * turn.total_drag_n / turn.total_force_n,
+        "drag_turn_outside_share": sum(v for n, v in turn.drag_n.items() if n.endswith("left"))
+        / turn.total_drag_n,
         "drag_straight_by_fin_n": straight.drag_n, "force_straight_by_fin_n": straight.force_n,
         "area_mm2": {n: metrics(sethydro.fin_of(sp, n).outline).area for n in k.share},
     }
@@ -92,7 +97,9 @@ def show(name: str, r: dict) -> None:
               f"{r['drag_straight_by_fin_n'][n]:.1f} N drag")
     print(f"  drag: going straight {r['drag_trim_n']:.1f} N; at the working force "
           f"({r['work_force_n']:.0f} N, leeway {r['leeway_work_deg']:.1f} deg) "
-          f"{r['drag_work_n']:.1f} N")
+          f"{r['drag_work_n']:.1f} N; at the turn's force (leeway {r['leeway_turn_deg']:.1f} deg, "
+          f"or the knee) {r['drag_turn_n']:.1f} N, {r['drag_turn_outside_share']:.2f} of it "
+          "the outside fins'")
 
 
 def main() -> None:

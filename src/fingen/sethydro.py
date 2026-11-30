@@ -14,8 +14,8 @@ mirror):
                what each fin carries.
 
 What the set shows that one blade cannot. The shares are results, and they move with
-leeway (a thruster's loaded side fin: 0.57 of the set at a working force, 0.51 at the
-knee, with the gen-3 side fin of 7.5 m/s and 48 deg of lean; a twin's: 0.67). The fin
+leeway (a thruster's loaded side fin carries 0.43-0.55 of the set at a working force,
+against the 0.6 assumed; a twin's 0.66 against 0.75). The fin
 on the OUTSIDE of the turn sits at minus (leeway + toe): past the lower end of its
 section's attached range from a few degrees of leeway, it still pushes the right way
 (a fifth to a third of the set's force) and it drags two to three times what the loaded

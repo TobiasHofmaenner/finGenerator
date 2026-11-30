@@ -1,10 +1,10 @@
-# The other setups: what a whole set shows that one blade does not (2026-11-30)
+# The other setups, and scoring the set (2026-11-30)
 
 Question. Generation 3 designs one blade and holds it against an assumed share of the turn's force (`sizing.CONFIG_DOMINANT_SHARE`: 0.6 of the fins' force for a thruster's side fin, 0.75 for a twin's, 0.45 for a quad's front fin, 0.65 for the side fin of a 2 + 1, 1 for a single). The quiz offers all five setups. What does each lack before it can be offered, and is the one-blade reading the right base for them?
 
-What was done. A new module, `fingen.sethydro`, reads the placed set with the viscous lattice the way `fingen.bladehydro` reads one blade: every fin in the wash of the others, on section table v1 and the board's weakened mirror. It gives the set's knee (the first fin to reach the knee criterion's mark), the side force there, each fin's share, and the set's drag going straight and at a given side force. Nothing in the scoring uses it yet. No simulation was run for this; the check below is against a set simulation already on file.
+Answer in short. It is not. Read as mounted, a set's shares are not the assumed ones, the fin on the outside of the turn is most of the set's drag and is not in the one-blade score, and a centre fin reaches its mark before the side fins do. Decided the same day (Tobias, `docs/GEN3-PLAN.md` D14): the set is scored (`fingen.sethydro`, `RiderSpec.hydro_model = "lattice-set"`), every fin taken as in the water. It is opt-in; the one-blade models and everything shipped are unchanged. Four rounds of searches on the set followed, each of the first three exposing something the score did not ask; they are recorded below because the corrections are the content. What every gain of the set-scored fins rests on has not been simulated: one set simulation is running (`set-sim/`).
 
-Files: `set_reading.py` (one or more sets at one rider's turn; `set-reading.json`), the six set files `*.json`, `thruster_set_check.py` (the lattice set beside the stored thruster simulation), `symmetric_limit.py` (the knee criterion on the stored symmetric polars).
+Files: `set_reading.py` (sets at one rider's turn; `set-reading.json`), the six set files `*.json`, `thruster_set_check.py` and `set_check.py` (the lattice set beside a set simulation), `symmetric_limit.py`, `hold_anchor_set.py`, `winners.py` (the fins of `fins/` on the set measure), `draw.py` (`outlines.png`), `forecast.txt` (forecasts written before each round, and how they came out), `set-sim/plan.json`.
 
 ## The check: the lattice set beside the thruster simulation on file
 
@@ -17,44 +17,56 @@ The shipped gen-2 side fins with the ridden gen-1 centre at the default placemen
 | 0 | center | +0.0 / +4.4 | 3.1 / 4.2 |
 | 0 | **set** | +0.0 / +4.5 | 27.5 / 30.8; the outside fin's part 0.44 / 0.43 |
 | 5 | right | +116.0 / +110.0 | 9.0 / 9.7 |
-| 5 | left | +95.6 / +99.1 | 30.6 / 32.6 |
+| 5 | left | +95.3 / +99.1 | 30.5 / 32.6 |
 | 5 | center | +53.1 / +48.2 | 5.0 / 6.9 |
-| 5 | **set** | +264.7 / +257.3 | 44.6 / 49.1; the outside fin's part 0.69 / 0.66 |
+| 5 | **set** | +264.4 / +257.3 | 44.5 / 49.1; the outside fin's part 0.69 / 0.66 |
 | 10 | right | +234.9 / +214.3 | 18.0 / 19.1 |
-| 10 | left | +106.2 / +99.0 | 62.0 / 48.7 |
-| 10 | center | +116.5 / +105.4 | 11.2 / 19.5 |
-| 10 | **set** | +457.6 / +418.7 | 91.3 / 87.3; the outside fin's part 0.68 / 0.56 |
+| 10 | left | +106.1 / +99.0 | 62.0 / 48.7 |
+| 10 | center | +116.6 / +105.4 | 11.2 / 19.5 |
+| 10 | **set** | +457.5 / +418.7 | 91.2 / 87.3; the outside fin's part 0.68 / 0.56 |
 
 - At 5° of leeway the lattice has the set's side force within 3 % and its drag 9 % low; both side fins are within 7 % in force and drag, the centre 10 % high in force and 28 % low in drag.
-- At 10° the set's side force is 9 % high and its drag 5 % high, with the outside fin's drag 27 % high and the centre's 43 % low. The centre's thin sections are past their kink there.
+- At 10° the set's side force is 9 % high and its drag 4 % high, with the outside fin's drag 27 % high and the centre's 43 % low. The centre's thin sections are past their kink there.
 - **In the simulation itself the fin on the outside of the turn is two thirds of the set's drag at 5° (32.6 of 49.1 N) and more than half at 10°.** It sits at minus (leeway + toe), its flat face on the suction side, and from about 5.5° of leeway it is stalled on that face. It still pushes the way the turn needs: 99 N of the set's 257 N at 5°.
+
+## How the set is read
+
+- **Knee.** The first leeway at which a fin loaded on its working side has its most loaded strip at the knee criterion's mark (`bladehydro.KNEE_FRACTION` of its section's limit): the rule of the one-blade model, fin by fin, each in the others' wash.
+- **Hold.** The side force the set holds there over what the turn asks of the fins together (`sizing.turn_force_n`), every fin counted up to its own mark and no further. The outside fin is driven the other way round; its mark is the same share of what its section carries attached that way (`SectionPolar.cl_limit_lower`), read on the line it leaves going straight. A stalled outside fin's push (a quarter to a third of the set by the lattice and the simulation above) is force past a break and is left out, as every force past a break is.
+- **Drag.** The set's, with the outside fin's in full: going straight, at the working force (the scoring's working force of a side blade over the share it was calibrated at, the same for every setup), and at the turn's force, or at the knee where the set cannot make it, priced at the drag-to-force ratio it has there.
+- **Floor and aim for hold**, D11's anchor read on this measure (`hold_anchor_set.py`; riders by weight and level, level setting lean and speed):
+
+| set | side fin mm² | 60 kg pro | 65 kg intermediate | 65 kg pro | 75 kg intermediate | 75 kg pro | 80 kg intermediate | 80 kg pro | 90 kg pro | first fin |
+|---|---|---|---|---|---|---|---|---|---|---|
+| commercial medium thruster (tunnel fin [BW04], own symmetric centre) | 9566 | 0.90 | 0.77 | 0.84 | 0.67 | 0.73 | 0.63 | 0.68 | 0.61 | center (13.0°; side 15.5°); center (13.7°; side 15.9°) |
+| gen-2 sides as shipped, gen-1 centre | 9734 | 0.64 | 0.57 | 0.59 | 0.50 | 0.52 | 0.47 | 0.49 | 0.43 | center (9.8°; side 10.5°); center (9.8°; side 10.7°) |
+| gen-1 sides as ridden, gen-1 centre | 6611 | 0.51 | 0.45 | 0.47 | 0.40 | 0.41 | 0.37 | 0.39 | 0.35 | center (9.0°; side 10.5°); center (9.0°; side 10.6°) |
+
+  The gen-2 set that holds reads 0.64 for its rider, the gen-1 set that slid 0.51, a commercial medium set 0.63–0.84 over its size-chart band: the order and nearly the spacing of the one-blade measure (0.70, 0.57, 0.65–0.85). `HOLD_FLOOR_SET = 0.64`, `HOLD_ASPIRATION_SET = 0.74`; to be confirmed.
 
 ## Six sets at one turn
 
-60 kg, 7.5 m/s, 48° of lean: the turn asks 412 N of the fins together. The working force is `sizing`'s sustained load, 138 N for the set. Default placement for every set. The gen-3 side fin is the search's fin for this turn (`../design-points/fins/sliders-v7.5-lean48.json`, 8 700 mm², 5 % camber); the centre is the ridden gen-1 centre (t/c 0.046); the single is the stand-in 240 mm longboard fin. Hold here is the set's force at its knee over 412 N, which is not the one-blade hold of the scoring (a blade's force at its knee over its assumed share).
+60 kg, 7.5 m/s, 48° of lean: the turn asks 412 N of the fins together; the working force is 155 N for the set. Default placement. The gen-3 side fin is the one-blade search's fin for this turn (8 700 mm², 5 % camber); the centre is the ridden gen-1 centre (t/c 0.046); the single is the stand-in 240 mm longboard fin. `set-reading.json` has every number.
 
-| set | knee of the set: leeway °, first fin | each fin's own knee ° | force at the knee N | hold on the set | shares at the knee | shares at the working force | drag going straight N | drag at the working force N | of it the outside fins' |
+| set | knee: leeway °, first fin | held there N | hold | the solve there N | loaded fin's share at the working force | drag going straight N | at the working force N | at the turn's force N | of it the outside fins' |
 |---|---|---|---|---|---|---|---|---|---|
-| thruster, gen-3 sides, gen-1 centre | 9.9, centre | centre 9.9, loaded side 11.6 | 348 | 0.84 | side 0.51, outside side 0.25, centre 0.24 | 0.57, 0.22, 0.21 | 10.2 | 21.5 | 0.60 |
-| thruster, gen-2 sides, gen-1 centre | 9.8, centre | centre 9.8, loaded side 10.6 | 330 | 0.80 | 0.49, 0.25, 0.25 | 0.42, 0.37, 0.21 | 22.3 | 28.2 | 0.64 |
-| twin, two gen-3 sides | 11.7, loaded side | 11.7 | 300 | 0.73 | 0.67, 0.33 | 0.68, 0.32 | 7.7 | 23.4 | 0.73 |
-| quad, four gen-3 sides | 11.1, loaded front | front 11.1, rear 15.4 | 503 | 1.22 | front 0.41, rear 0.29, outside front 0.19, outside rear 0.12 | 0.54, 0.48, 0.12, −0.13 | 16.5 | 23.5 | 0.51 |
-| 2 + 1, longboard centre, gen-3 sides | 7.6, centre | centre 7.6, loaded side 11.4 | 494 | 1.20 | centre 0.56, side 0.29, outside side 0.15 | 0.55, 0.42, 0.03 | 16.7 | 20.0 | 0.29 |
-| single, longboard fin | 7.0 | 7.0 | 311 | 0.76 | 1 | 1 | 9.0 | 11.2 | none |
+| thruster, gen-3 sides, gen-1 centre | 9.9, centre | 257 | 0.62 | 347 | 0.55 | 10.2 | 23.8 | 66.8 | 0.59 |
+| thruster, gen-2 sides, gen-1 centre | 9.8, centre | 264 | 0.64 | 327 | 0.43 | 22.3 | 30.1 | 85.1 | 0.68 |
+| twin, two gen-3 sides | 11.7, loaded side | 198 | 0.48 | 297 | 0.66 | 7.7 | 25.6 | 75.2 | 0.68 |
+| quad, four gen-3 sides | 11.1, loaded front | 337 | 0.82 | 498 | 0.51 front, 0.44 rear | 16.5 | 26.2 | 73.6 | 0.61 |
+| 2 + 1, longboard centre, gen-3 sides | 7.6, centre | 419 | 1.02 | 496 | 0.55 centre | 16.7 | 21.5 | 49.1 | 0.47 |
+| single, longboard fin | 7.0 | 311 | 0.76 | 311 | 1 | 9.0 | 11.8 | 27.7 | none |
 
-Reading.
-
-- **The drag of a turn is mostly the outside fin's, and the scoring does not count it.** "Drag at the working force" in the score is the loaded blade's alone (5.5 N for the gen-3 side here). The set pays 21.5 N, 12.8 N of it on the outside side fin. On a twin it is 17.1 of 23.4 N. The outside fin of a cambered pair is past its section's lower end from 2° of leeway (toe 3.5° against a lower end near −5.5°), a flat-inside one from the start. The lattice's number for a stalled outside fin is the weak part of this reading (6 % low to 27 % high against the simulation above; `lattice.held_below` and the record of `../phase2b/outside-fin/`).
-- **The shares are results, not the assumed numbers, and they move with leeway.** A thruster's loaded side fin: 0.42–0.57 at the working force and 0.49–0.51 at the knee, against 0.6. A twin's: 0.67–0.68 against 0.75. A quad's front fin with the same blade behind it: 0.54 falling to 0.41, against 0.45. In a 2 + 1 the centre carries 0.55, where the library sizes the small side fin as the main one.
-- **In a set with a centre fin the centre reaches its mark first.** The thin ridden centre in the sides' wash gets there at 9.8–9.9° of leeway, the loaded side fin at 10.6° (gen 2) and 11.6° (gen 3). For a thin symmetric section the mark is the kink of its lift line (next section), behind which its lift goes on rising at a lower slope: a milder event than a side fin leaving its line. A thicker centre moves it later (`tests/test_sethydro.py`).
-- **A strongly cambered side fin is not trimmed by the default toe.** Going straight each gen-3 side fin pulls 26.5 N outward at 3.5° of toe (the gen-2 flat-inside fin: 0.3 N; the mount study's "toe = the foil's zero-lift angle"); the quad's rear pair at 2° of toe 40.6 N each. That is in the trim drag the search already pays; with the set scored, toe becomes something the search can set against the outside fin's drag in the turn.
-- A quad of four full-size fins and a 2 + 1 around a longboard fin hold far more than the turn asks (1.2): sets nobody would mount, read here only to show the split.
+- **The drag of a turn is mostly the outside fin's, and the one-blade score does not count it.** "Drag at the working force" there is the loaded blade's alone (about 6 N for the gen-3 side). The set pays 23.8 N, 14.6 N of it on the outside side fin; at the turn's force 67 N, three fifths of it outside. A single has no outside fin and costs less than half.
+- **The shares are results and move with leeway.** A thruster's loaded side fin carries 0.43–0.55 of the set at the working force against the assumed 0.6, a twin's 0.66 against 0.75; in a 2 + 1 the centre carries 0.55, where the library sizes the small side fin as the main one.
+- **In a set with a centre fin the centre reaches its mark first**: the thin ridden centre at 9.8–9.9° of leeway, the loaded side fin at 10.6° (gen 2) and 11.6° (gen 3).
+- **A strongly cambered side fin is not trimmed by the default toe.** Going straight each gen-3 side fin pulls 26.5 N outward at 3.5° of toe (the gen-2 flat-inside fin: 0.3 N); a quad's rear pair at 2° of toe 40.6 N each. Toe and cant belong to the board's boxes, so the search can only choose a camber that suits them.
 
 ## Thin symmetric sections: the criterion's mark is the kink
 
-The knee criterion takes 0.606 of the most lift a section carries attached. Table v1 ends the attached range of a thin symmetric section where a bubble opens at its nose (t/c 0.046–0.05: 4.6–5.3°, lift 0.47–0.55), and 0.606 of that put the knee of thin symmetric blades 3.5–5° before the 5 % point of their 3-D polars (`docs/GEN3-PLAN.md` 2b.1, open since 2026-11-22). The measurement ([MG51], NACA TN 2502, read in full for this): the 6 % NACA 64A006 leaves its line at 4.5–5° with a lift of 0.50 and goes on to a flat top of 0.83 at 9° (wall-corrected; the 4.2 % double wedge 0.81). So the table's kink is the measured one, and what was missing is that a thin section's top is not its kink. `sethydro.THIN_SECTION_LIMIT = 0.83` counts a section's limit as no less than that top; the mark on a thin symmetric section then is 0.606 × 0.83 = 0.50, the kink itself.
+The knee criterion takes 0.606 of the most lift a section carries attached. Table v1 ends the attached range of a thin symmetric section where a bubble opens at its nose (t/c 0.046–0.05: 4.6–5.3°, lift 0.47–0.55), and 0.606 of that put the knee of thin symmetric blades 3.5–5° before the 5 % point of their 3-D polars (`docs/GEN3-PLAN.md` 2b.1, open since 2026-11-22). The measurement ([MG51], NACA TN 2502, read in full for this): the 6 % NACA 64A006 leaves its line at 4.5–5° with a lift of 0.50 and goes on to a flat top of 0.83 at 9° (wall-corrected; the 4.2 % double wedge 0.81). The table's kink is the measured one; a thin section's top is not its kink. `bladehydro.THIN_SECTION_LIMIT = 0.83` counts a section's limit as no less than that top, so the mark on a thin symmetric section is 0.606 × 0.83 = 0.50, the kink itself.
 
-| blade | lowest section limit in the table | polar: 2 % below its line ° | 5 % below ° | criterion today ° | with the limit at 0.83 ° |
+| blade | lowest section limit in the table | polar: 2 % below its line ° | 5 % below ° | criterion on the table's own limits ° | with the limit at 0.83 ° |
 |---|---|---|---|---|---|
 | gen-1 centre as ridden, symmetric | 0.51 | 8–12 (≈ 9) | 8–12 (≈ 10) | 4.9 | 7.2 |
 | gen-1 centre as ridden, symmetric, mesh level 5, one-degree steps | 0.51 | 8–9 (≈ 8.2) | 9–10 (≈ 9.9) | 4.9 | 7.2 |
@@ -70,13 +82,61 @@ The knee criterion takes 0.606 of the most lift a section carries attached. Tabl
 | gen-2 side's planform, symmetric t/c 0.066, mesh level 5, at 5 m/s | 0.59 | 7–8 (≈ 7.2) | 8–9 (≈ 8.3) | 4.5 | 5.9 |
 
 - The three blades the limit moves (t/c 0.046, 0.050, 0.066) come to 2.0–2.7° before their 5 % points, from 3.5–5.0°. Side fins sit 1.0–2.6° before theirs on the same meshes.
-- The t/c 0.080 blade and the thick centre do not move (their most loaded strips are above 0.83).
 - The deep single raked 45° is still read 4.8° before its 5 % point: the low side, and a planform no check so far covers.
-- Flat-inside sections (limits from 0.99) and cambered ones from 3 % of camber (from 0.92) are above the limit, so no side fin searched or shipped moves.
-- What this rests on: one tunnel report at a Reynolds number of 5.8 million, fifteen to thirty times a fin's, and our own wall-function polars, where a thin nose on mesh levels 5 and 6 is a lower reading. `bladehydro.knee` does not have the limit yet.
+- Flat-inside sections (limits from 0.99) and cambered ones from 3 % of camber (from 0.92) are above the limit; a thin section with 1–2 % of camber (t/c under 0.065) is read like a symmetric one.
+- It rests on one tunnel report at a Reynolds number of 5.8 million, fifteen to thirty times a fin's, and on our own wall-function polars.
 
-## What this is not
+## What the searches make
 
-- Not a result on any set of gen-3 fins: no such set has been simulated. The one check is a gen-2 thruster on a coarse mesh.
-- Every fin is fully under water, as on the flat wall of the set simulations. Whether the outside fin of a hard, banked turn is, the model does not know. If it is not, its drag and its quarter to a third of the side force go with it.
-- The scoring is unchanged. Whether hold and drag are read on the set, and what the hold floor is on that measure, are open.
+Ten one-blade searches (five setups, two seeds, 6 000 evaluations, the test rider's gates: bending 1.5, washout 1.5 %, no tab gate) and four rounds of searches on the set for the thruster and the twin, all for 60 kg, 7.5 m/s, 48°. The better seed of each is in `fins/`; every one read on the final set measure (`winners.py`):
+
+| set | designed fin | hold | first to its mark, leeway ° | drag going straight N | at the working force N | at the turn's force N (leeway °) | of it the outside fins' | score |
+|---|---|---|---|---|---|---|---|---|
+| thruster, gen-2 sides as shipped, ridden centre | 9,734 mm², 140 deep, t/c 0.092 | 0.64 | center, 9.8 | 22.3 | 30.1 | 85.1 (9.8) | 0.68 | +6.73 |
+| thruster, one-blade side, ridden centre | 8,700 mm², 140 deep, 5.0 % camber, t/c 0.071 | 0.62 | center, 9.9 | 10.2 | 24.0 | 66.8 (9.9) | 0.59 | +5.58 (not feasible) |
+| thruster, searched on the set, ridden centre | 8,276 mm², 139 deep, 2.2 % camber, t/c 0.120 | 0.75 | center, 10.7 | 9.5 | 13.5 | 39.0 (10.7) | 0.46 | -0.39 |
+| thruster, searched on the set, its own centre | 8,276 mm², 139 deep, 2.2 % camber, t/c 0.120 | 0.76 | center, 10.7 | 9.4 | 13.2 | 37.7 (10.7) | 0.47 | -0.44 |
+| twin, one-blade | 10,957 mm², 150 deep, 4.0 % camber, t/c 0.076 | 0.66 | right, 12.5 | 8.6 | 16.4 | 84.7 (12.5) | 0.70 | +6.19 |
+| twin, searched on the set (sweep 17°) | 10,100 mm², 136 deep, 2.3 % camber, t/c 0.116 | 0.81 | right, 14.5 | 8.1 | 12.6 | 42.2 (13.0) | 0.58 | -0.63 |
+| twin, searched on the set (sweep 50°) | 9,754 mm², 132 deep, 2.5 % camber, t/c 0.128 | 0.81 | right, 17.8 | 7.7 | 12.6 | 43.7 (15.6) | 0.55 | -0.68 |
+| quad, one blade front and rear | 7,664 mm², 135 deep, 4.6 % camber, t/c 0.071 | 0.71 | front right, 10.5 | 13.9 | 23.7 | 75.8 (10.2) | 0.62 | +4.79 |
+| 2 + 1, one-blade sides, template centre | 9,263 mm², 140 deep, 4.8 % camber, t/c 0.070 | 0.68 | center, 10.5 | 10.7 | 23.8 | 68.8 (10.5) | 0.59 | +3.51 |
+| single, one-blade | 16,484 mm², 180 deep, t/c 0.104 | 0.75 | center, 11.0 | 5.9 | 11.0 | 35.4 (11.0) | 0.00 | -0.55 |
+
+![outlines of the one-blade and the set-scored fins](outlines.png)
+
+- **The one-blade fins are not feasible or far from the aims on the set**: the thruster's side holds 0.62 with the ridden centre (floor 0.64) and costs 67 N at the turn's force.
+- **The search on the set makes a different side fin: 2.2–2.7 % of camber on a section of t/c 0.11–0.12, upright (sweep 14–21°).** That camber roughly cancels the toe going straight, and the thicker section stays attached the other way round to about −10°, so the fin on the outside of the turn keeps working. The set's drag at the working force falls from 24 to 13 N and at the turn's force from 67 to 38 N, with hold 0.76 against 0.62. The trade sells foils of this kind as 70/30 and 80/20.
+- **The centre it searches for that set** is 6 300–7 300 mm² and 111–123 mm deep; its thickness is not determined (0.060 and 0.118 on two seeds at one hold). Side and centre reach their marks within a degree of each other.
+- **A twin comes out as two such fins of about 10 000 mm²**, 132–136 mm deep. Two seeds 0.05 apart in score have 17° and 50° of sweep: sweep is a flat direction, 50° is outside what the lattice and the criterion were checked on (5–40°), and the upright one is the one to quote.
+- **Seeds.** The thruster's two seeds are 0.04 apart, the twin's 0.05.
+- Quad, 2 + 1 and single have not been searched on the set (below).
+
+### The four rounds, and what each exposed
+
+`forecast.txt` has the forecasts written before each round and their scoring; the raw results of every round are kept on the laptop.
+
+1. **Hold followed the outside fin past its stall.** The first measure extended every fin's line to the loaded fin's mark. The search found the thick, lightly cambered section at once and was credited a hold of 0.95; in the model's own solves that set reaches 0.78, the outside fin stalls between 9° and 10° of leeway and the set's force drops. Fixed: a fin is credited only up to its own mark, on either side.
+2. **Nothing asked at what leeway, or at what drag, the held force comes.** Both twins ran to the shallowest fin allowed (95 mm): a keel that holds 0.84 by making the turn's force at 21–24° of leeway for 69–85 N. Fixed in part: the drag at the turn's force is a fourth good on the set (plan item 1.3). The leeway itself is still not asked about.
+3. **Sections outside the section table.** Two winners had t/c 0.18 and 0.22 where the table ends at 0.16 for cambered sections; past the edge thickness is free in the model. Gated under the set model. The one-blade searches had the same strays (a quad seed at t/c 0.22).
+4. Stable: the numbers above.
+
+Also found on the way: where the outside fin crosses the lower end of its section's range the section table has a step in lift and drag, and the lattice's strip iteration did not close there; the set's drag jittered by 5 % from one leeway to the next. `lattice.solve_viscous` now finishes such solves with Newton steps on the exact Jacobian (about 1.5 % left); a solve the iteration closed is untouched.
+
+## What this rests on, and what it is not
+
+- **Every gain of the set-scored fins comes from the outside fin staying attached.** That rests on the 2-D table's lower ends (the 2-D referee at negative incidence, fully turbulent) and on the lattice. No blade and no set has been simulated in that state. `set-sim/plan.json` puts the searched thruster and the one-blade one on one mesh at 4°, 8°, 0° and 11° of leeway; forecast in `forecast.txt`. Until it is in, the set-scored fins are a model's proposal.
+- The lattice's number for a stalled outside fin is its weak part (6 % low to 27 % high in drag against the one simulation on file).
+- Every fin is fully under water, as on the flat wall of the set simulations (decided: assumed so).
+- The gates are still the blade's own, against its assumed share (plan 3.4).
+- The slider ranges of the search exceed what was checked in two more places: sweep past 40° and aspect ratios near 1, where the knee criterion puts a keel's mark at 19–23° of own incidence.
+
+## Per setup: what is still missing
+
+| setup | on the set today | still missing |
+|---|---|---|
+| thruster | side and centre searched in turn; the centre scored by what it does for the set | the set simulation; side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
+| twin | one blade, fully described | the set simulation's verdict on the outside fin; an answer on leeway (round 2) |
+| quad | read as four of one blade | a second side blade in `FinSetParams` so the rear fin is searched; rear toe is the board's |
+| 2 + 1 | read with a template centre | the roles put right (the centre is the main fin); then as a thruster |
+| single | the set of one; the thin-section limit applies | its structural case in a US box (the one-blade winner stands 180 mm deep on a 105 mm base with a tab safety factor of 0.44, gate off) |

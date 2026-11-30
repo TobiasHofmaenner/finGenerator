@@ -26,7 +26,7 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 BLUE, ORANGE = "#257de0", "#f47230"       # categorical slots 1 and 2, validated as a pair
 PANELS = (("thruster, side fin", "oneblade-thruster", "set-thruster-side"),
           ("thruster, centre fin", "ridden-centre", "set-thruster-centre"),
-          ("twin", "oneblade-twin", "set-twin"),
+          ("twin", "oneblade-twin", "set-twin-upright"),
           ("quad, front and rear", "oneblade-quad", None),
           ("2 + 1, side fin", "oneblade-two_plus_one", None),
           ("single", "oneblade-single", None))
@@ -50,11 +50,11 @@ def outline(ax, fin, colour: str, dashed: bool) -> None:
 def describe(fin) -> str:
     o, f = fin.outline, fin.foil
     camber = f"camber {100 * f.camber_ratio:.1f} %, " if f.camber_ratio > 0 else ""
-    return f"{metrics(o).area:,.0f} mm², {o.depth:.0f} deep, {camber}t/c {f.thickness_ratio:.3f}"
+    return f"{metrics(o).area:,.0f} mm², {o.depth:.0f} deep\n{camber}t/c {f.thickness_ratio:.3f}"
 
 
 def main() -> None:
-    fig, axes = plt.subplots(1, len(PANELS), figsize=(3.6 * len(PANELS), 5.6), sharey=True)
+    fig, axes = plt.subplots(1, len(PANELS), figsize=(3.3 * len(PANELS), 5.9), sharey=True)
     for ax, (title, one, on_set) in zip(axes, PANELS, strict=True):
         a, b = load(one), load(on_set)
         lines = []
@@ -75,18 +75,21 @@ def main() -> None:
         for side in ("left", "bottom"):
             ax.spines[side].set_color(GRID)
         ax.tick_params(colors=INK2, labelsize=9)
-        ax.set_title(title, fontsize=12, color=INK, loc="left", pad=30)
-        for k, (who, text) in enumerate(lines):
-            ax.text(0.0, 1.085 - 0.05 * k, f"{who}: {text}", transform=ax.transAxes,
-                    fontsize=8.5, color=INK2, va="bottom")
+        ax.set_title(title, fontsize=12, color=INK, loc="left", pad=8)
+        for k, ((who, text), colour) in enumerate(zip(lines, (BLUE, ORANGE), strict=False)):
+            y = -0.20 - 0.17 * k
+            ax.plot([0.0, 0.09], [y + 0.045] * 2, color=colour, lw=2, transform=ax.transAxes,
+                    ls=(0, (5, 2)) if colour == ORANGE else "-", clip_on=False)
+            ax.text(0.12, y + 0.07, f"{who}: {text}", transform=ax.transAxes, fontsize=9,
+                    color=INK2, va="top", linespacing=1.3)
     handles = [plt.Line2D([], [], color=BLUE, lw=2,
                           label="searched as one blade against an assumed share"),
                plt.Line2D([], [], color=ORANGE, lw=2, ls=(0, (5, 2)), label="searched on the set")]
-    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=10,
-               labelcolor=INK)
-    fig.suptitle("What the search makes for each setup: 60 kg, 7.5 m/s, 48° of lean (model output, "
-                 "not simulated as sets). mm.", fontsize=12, color=INK, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.94))
+    fig.legend(handles=handles, loc="upper right", ncol=2, frameon=False, fontsize=10,
+               labelcolor=INK, bbox_to_anchor=(0.995, 0.995))
+    fig.suptitle("What the search makes for each setup: 60 kg, 7.5 m/s, 48° of lean. Model output; "
+                 "mm.", fontsize=12, color=INK, x=0.01, y=0.985, ha="left")
+    fig.tight_layout(rect=(0, 0.20, 1, 0.94))
     fig.savefig(sys.argv[1], dpi=110, facecolor="white")
     print("ok")
 

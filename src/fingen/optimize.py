@@ -669,7 +669,7 @@ HOLD_FLOOR_SET = 0.64
 HOLD_ASPIRATION_SET = 0.74
 # What a good set for the design turn reaches, for the whole SET and as a share
 # of board drag: the one-blade gen-3 side fin of 7.5 m/s and 48 deg with the
-# ridden centre reads 0.083 going straight and 0.199 at the working force
+# ridden centre reads 0.083 going straight and 0.19 at the working force
 # (bench/configs/). The drag of a turn is mostly the outside fin's, which the
 # one-blade aspirations (per blade, the loaded one) never saw.
 DEFAULT_ASPIRATIONS_SET = {

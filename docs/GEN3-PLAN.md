@@ -543,8 +543,14 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   plain fin with a narrow tip leaves its line 1.5° earlier (criterion: 1.8°),
   the first test of that lever. Still parked on bounds: depth (corridor),
   base (tabs), tip width (0.60).
-- `[ ]` **1.3 Turn-load drag.** Add drag at the peak force to the drive/speed
+- `[~]` **1.3 Turn-load drag.** Add drag at the peak force to the drive/speed
   reading (this is where fins differ 3×; trim differs 1.3×).
+  *In on the set, 2026-11-30:* the set's drag when it makes the turn's force
+  (or at its knee, priced at the ratio it has there) is a fourth good under
+  `hydro_model = "lattice-set"` (`DEFAULT_ASPIRATIONS_SET["turn_drag_frac"]`,
+  0.40 of board drag). For 60 kg, 7.5 m/s and 48° the sets on file read 35 N
+  (a single) to 85 N (the gen-2 thruster). One blade cannot be asked: its
+  drag near its own break is not in the lattice.
 - `[ ]` **1.4 Fold the peak-margin gate into one-sided forgiveness.** Floor by
   skill (pro 2°, intermediate 5°, cruiser 8°; to confirm), gate removed.
 - `[ ]` **1.5 Rider-facing lever descriptions.** For each surviving lever: what
@@ -1298,10 +1304,24 @@ the ends of a section's range or past the knee: it separates early
   the water in a very steep turn happens but is rare, and it depends on the
   board. Opt-in beside the one-blade model until a before/after is accepted.
   Carried over and still to be confirmed with it: the floor on hold on this
-  measure (D11's anchor read on the set: the gen-2 set reads 0.80 for its
-  rider, the gen-1 set that slid 0.59; `HOLD_FLOOR_SET = 0.80`,
-  `HOLD_ASPIRATION_SET = 0.90`), and that the set's knee is its FIRST fin's,
-  the centre's included.
+  measure (D11's anchor read on the set, every fin counted up to its own
+  mark: the gen-2 set reads 0.64 for its rider, the gen-1 set that slid
+  0.51, a commercial medium set 0.63–0.84 over its size-chart band;
+  `HOLD_FLOOR_SET = 0.64`, `HOLD_ASPIRATION_SET = 0.74`), and that the set's
+  knee is its FIRST fin's, the centre's included.
+  *Same day, four rounds of searches on the set* (`bench/configs/README.md`,
+  `forecast.txt`): the search makes a side fin of 2.2–2.7 % camber on a
+  section of t/c 0.11–0.12, whose twin on the outside of the turn stays
+  attached; the set's drag at the working force falls from 24 to 13 N and
+  at the turn's force from 67 to 38 N, hold 0.76 against 0.62. Three things
+  the score did not ask were found and put right on the way (an outside fin
+  credited past its stall; the drag at the turn's force, item 1.3; sections
+  outside the section table). **Not to be built on yet:** every gain rests
+  on the outside fin staying attached, which no simulation has shown; one
+  set simulation of the searched thruster beside the one-blade one is
+  running (`bench/configs/set-sim/`). Still open for Tobias: the score does
+  not ask how far the board must slip before the fins give their force (a
+  twin makes the turn's force at 13–16° of leeway, a thruster at 11°).
 
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured
