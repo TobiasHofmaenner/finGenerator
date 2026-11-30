@@ -113,3 +113,33 @@ Forecast, twin:
 What would change the plan: a twin at the depth bound a third time. Then the model has a keel pair
 ahead of an upright one on all four goods, and what is left is a thing the model does not score and
 Tobias has to weigh: how far the board has to slip before the fins give their force.
+
+-- as found (2026-11-30T16:43Z) --
+  T, seed 0: side 8 048 mm2, 140 deep, sweep 20, camber 3.0 %, t/c 0.178; centre 6 134 mm2, 109 deep,
+     t/c 0.073; the set -0.44: 9.3 N straight, 13.2 N working, 38.2 N at the turn's force (at its knee,
+     11.1 deg), hold 0.76.
+  T, seed 1: side 8 283 mm2, 140 deep, sweep 22, camber 2.4 %, t/c 0.111; centre 6 289 mm2, 122 deep,
+     t/c 0.109; the set -0.46: 9.3 / 13.0 / 37.3 N (10.6 deg), hold 0.76.
+  W, seed 0: 9 662 mm2, 150 deep, sweep 60, camber 2.6 %, t/c 0.220: -0.66: 8.3 / 12.3 / 37.8 N at
+     16.6 deg, hold 0.80, knee at 17.2 deg.
+  W, seed 1: 9 766 mm2, 130 deep, sweep 55, camber 2.4 %, t/c 0.125: -0.67: 7.8 / 12.8 / 44.6 N at
+     16.4 deg, hold 0.85, knee at 18.9 deg.
+Scored: 1 came (3.0 and 2.4 %; 0.178 and 0.111); 2 came (38.2 and 37.3 N; 0.76); 3 came (150 and
+130 mm); 4 came (9 662, 9 766 mm2); 5 wrong (37.8 and 44.6 N, under my 50-62).
+Two more things the winners rest on, found by reading them:
+  - t/c 0.178 and 0.220 are outside the section table, which ends at 0.16 for cambered sections: past
+    that edge thickness costs no drag in the model and is still read as keeping the outside fin
+    attached. Gated now under the set model (optimize.evaluate, "section_table"); the one-blade models
+    had the same strays (a quad seed at 0.22) and are not touched.
+  - both twins are swept 55-60 deg, the slider's end. The lattice and the knee criterion were checked
+    on blades swept 5 to 40 deg (item 57). Not gated: reported with any such fin.
+What every gain here comes from: the fin on the outside of the turn staying attached (drag at the
+working force 24 -> 13 N, at the turn's force 67 -> 38 N on the thruster). That rests on the 2-D
+table's lower ends and the lattice; no blade or set has been simulated in that state.
+
+== 2026-11-30T16:43Z  Fourth round, sections kept inside the table ==
+
+Forecast: thruster sides at 2.4-3.0 % camber with t/c 0.10-0.16 and a set within 0.05 of -0.46
+(3 in 4); twins swept 50 deg or more again (2 in 3), 130 mm deep or more (4 in 5), making the turn's
+force at 15 deg of leeway or more (2 in 3). Nothing further is to be changed in the score after this
+round whatever it gives: the next step is a set simulation of the thruster it makes.

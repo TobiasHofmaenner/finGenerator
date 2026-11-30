@@ -49,7 +49,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fingen import bladehydro, generation, sethydro, spider
+from fingen import bladehydro, generation, sections, sethydro, spider
 from fingen.flex import FlexReport, flex_report
 from fingen.hydro import (
     CAMBER_CREDIT_TC,
@@ -944,6 +944,24 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     if rider.tab_sf_min is not None and tab_sf < rider.tab_sf_min:
         penalties["tab_sf"] = (rider.tab_sf_min - tab_sf) / rider.tab_sf_min
 
+    # MODEL-VALIDITY gate of the set-level model: a blade thicker or thinner than
+    # the section table holds is read as the table's edge section, so past that
+    # edge thickness costs no drag and still looks as if it kept the outside fin
+    # attached. Two of the first four searches on the set ended there (t/c 0.18
+    # and 0.22 on a table that ends at 0.16 for cambered sections). Not a taste:
+    # the table can be extended, the model cannot be asked beyond it.
+    section_issue = None
+    if rider.hydro_model in spider.SET_MODELS:
+        tc_lo, tc_hi = sections.thickness_range(
+            fin.foil.family, spider.SECTION_TABLE[rider.hydro_model])
+        tcs = (fin.foil.thickness_ratio, fin.foil.thickness_ratio * fin.thickness_tip_factor)
+        beyond = max(max(tcs) - tc_hi, tc_lo - min(tcs), 0.0)
+        if beyond > 1e-9:
+            penalties["section_table"] = beyond / tc_hi
+            section_issue = (f"t/c {min(tcs):.3f}-{max(tcs):.3f} along the span is outside the "
+                             f"section table ({tc_lo:g}-{tc_hi:g} for this foil family): "
+                             "read as the table's edge section")
+
     penalty_sum = float(sum(penalties.values()))
     feasible = penalty_sum <= 1e-9
 
@@ -1110,6 +1128,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         "roll_set_damping_nm_s": roll_set.roll_damping_nm_s,
     }
     issues = check_anchor(fin, sheet, span_worst)   # SAME number as the soft gate
+    if section_issue is not None:
+        issues.append(section_issue)
     if margin_gate is not None and margin_peak < margin_gate:
         issues.append(f"peak-turn margin {margin_peak:.1f} deg < required "
                       f"{margin_gate:.1f} deg")

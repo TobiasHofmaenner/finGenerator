@@ -296,6 +296,15 @@ def polar(family: FoilFamily, thickness_ratio: float, reynolds: float,
                   round(camber * 1e4), table)
 
 
+def thickness_range(family: FoilFamily, table: str = "v0") -> tuple[float, float]:
+    """The thinnest and the thickest section of `family` the shipped `table` holds. A
+    section outside it is read as the table's edge section (`SectionPolar.clipped`): its
+    drag, its limits and the ends of its attached range stop moving with thickness."""
+    t = _table(table)
+    grid = t["tc_cambered"] if family is FoilFamily.CAMBERED and "tc_cambered" in t else t["tc"]
+    return float(grid[0]), float(grid[-1])
+
+
 def for_station(fin: FinParams, speed: float, chord_mm: float, z_frac: float,
                 table: str = "v0") -> SectionPolar:
     """The section a blade presents at span fraction `z_frac`, where its chord is

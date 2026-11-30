@@ -271,3 +271,22 @@ def test_the_drag_of_the_turn_is_a_good_on_the_set():
     # and a rider may say what they aim for
     easy = dataclasses.replace(rider, aspirations={"turn_drag_frac": 0.9})
     assert O.evaluate(_side(), easy).margins["shortfall_turn_drag"] < m["shortfall_turn_drag"]
+
+
+def test_a_section_outside_the_table_is_not_scored_as_if_it_were_inside():
+    from fingen import optimize as O
+    from fingen import sections
+    lo, hi = sections.thickness_range(FoilFamily.CAMBERED, "v1")
+    rider = _rider(FinConfig.TWIN)
+    inside = dataclasses.replace(_side(), foil=dataclasses.replace(_side().foil,
+                                                                   thickness_ratio=hi - 0.01),
+                                 thickness_tip_factor=1.0)
+    beyond = dataclasses.replace(inside, foil=dataclasses.replace(inside.foil,
+                                                                  thickness_ratio=hi + 0.04))
+    a, b = O.evaluate(inside, rider), O.evaluate(beyond, rider)
+    assert "section_table" not in a.penalties
+    assert b.penalties["section_table"] == pytest.approx(0.04 / hi, rel=1e-6)
+    assert not b.feasible and any("section table" in i for i in b.issues)
+    # the one-blade models keep their behaviour
+    one = O.evaluate(beyond, dataclasses.replace(rider, hydro_model="lattice-knee"))
+    assert "section_table" not in one.penalties
