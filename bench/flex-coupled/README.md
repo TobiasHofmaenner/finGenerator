@@ -45,3 +45,27 @@ load, and one simulation of a flexed shape below the knee.
   softer blade would make it a first-order matter.
 - The lift line's slope changes by 1 % or less: the washout from the rake and what is left
   of the nose-up torsion nearly cancel in the slope.
+
+## The beam against a finite-element model under the same load (2026-11-30)
+
+`scripts/flex_load_check.py`: the coupled point's strip lift and section moment put on a
+CalculiX model of the blade (isotropic, the card's modulus, root plane clamped, the last
+2.5 % of the depth cut off for the mesher), and on the beam, one way. Elements of 1.8 mm,
+second order; a finer mesh is running.
+
+| at 0.94 of the depth | deflection, FEM | beam | incidence change, FEM | beam |
+|---|---|---|---|---|
+| gen-2 side, 225 N, PPA-CF | 3.41 mm | 4.55 mm | −0.41° | −0.40° |
+| gen-3 side, 254 N, PPA-CF | 5.46 mm | 7.40 mm | −1.15° | −2.09° |
+
+- **The beam bends a third too much on both blades** (1.33 and 1.36 at the tip, 1.5-1.7
+  inboard). Its bending carries a root-compliance factor of 1.4-1.5 fitted on tip-load
+  cases; without it the beam would be within 5 % of these two. Under a load spread along
+  the span that factor is not wanted, or far smaller.
+- **The twist is right on the gen-2 side and 1.8 times too large on the gen-3 side.** The
+  rake's washout goes with the bending slope, so it inherits the bending's error; on the
+  gen-2 side that is offset, on the thin cambered gen-3 side it is not.
+- **So the table at the top overstates the gen-3 side's flex**: its tip turns by about 1.2°
+  at the knee, not 2.3°, and its knee moves by roughly half of what is printed there. The
+  numbers stay as computed until the beam is anchored again on loads of this kind; the
+  direction of every statement above stands, the sizes do not.
