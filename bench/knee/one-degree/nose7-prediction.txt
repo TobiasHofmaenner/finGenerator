@@ -1294,3 +1294,51 @@ Forecast:
   - the fall in the same half-degree bracket as level 6's at 329 000 (3 in 4).
 If the levels part by more than that here, the Reynolds reading of item 62 is the mesh's,
 not the recipe's, and is filed as such.
+
+--- item 63, forecast (2026-11-30T09:24Z): the strip count against a measured aspect-ratio series ---
+No simulation. [Zim33] (NACA TR 431) measured the maximum lift of rectangular Clark Y wings
+from aspect ratio 6 down to 0.5 in one tunnel (Table IX, read from the scan and checked
+against its CLmax/CDmin column): 1.240 at 6, 1.198 at 3, 1.156 at 2, 1.120 at 1.5,
+1.130 at 1.25, 1.320 at 1.0, 1.372 at 0.75. Relative to aspect ratio 6: 0.966, 0.932,
+0.903, 0.911, 1.065, 1.106. (The standard wing ran at 609 000, the short ones at 860 000.)
+The knee rule has no planform term of its own: one strip limit, and the lattice's load
+distribution decides which strip gets there first. On a rectangular wing of one section
+the wing lift at which the most loaded strip reaches ANY fixed strip lift is the limit
+divided by (peak strip lift / wing lift), so its trend with aspect ratio is the lattice's
+alone and can be read against the measured series, whatever the limit is.
+Forecast, from lifting-line numbers remembered and not looked up (root strip over wing
+about 1.16 at 6, toward 1.27 as the aspect ratio goes to zero):
+  - relative to aspect ratio 6 the count gives 0.96-0.98 at 3, 0.93-0.96 at 2,
+    0.91-0.95 at 1.5: within 3 % of the measured ratios down to 2 (3 in 4);
+  - it falls a little less than the measured series at 1.5 (2 in 3);
+  - it has none of the rise below 1.25 (9 in 10): no tip-vortex lift in the lattice.
+If the first holds, the planform trend the fins live in (their aspect ratios, with the
+image, are near 3) is in the count already, on a measured series, and what item 61 left
+open is narrower than "the planform does something neither count has".
+
+--- item 63, as found (2026-11-30T09:29Z) ---
+zim33_series.py, the rule's 12 x 3 lattice (40 x 6 gives the same to 0.001). Root strip over
+wing lift on the rectangle of aspect ratio 6: 1.187 (I had remembered 1.16).
+Relative to that wing, count / measured:
+  square tips      3: 0.960 / 0.966   2: 0.946 / 0.932   1.5: 0.940 / 0.903   1.25: 0.938 / 0.911
+                   1.0: 0.936 / 1.065   0.75: 0.934 / 1.106
+  rounded edge     3.15: 0.963 / 0.919   2.15: 0.948 / 0.869   1.65: 0.942 / 0.815   1.40: 0.939 / 0.794
+  round in plan    3.23: 1.029 / 0.988   2.24: 1.055 / 0.958   1.74: 1.095 / 0.948
+                   (count by the root strip; 1.51 and 1.27 are in the measured rise: 1.226, 1.492)
+Forecast scored: all three came. Within 0.6 % at 3 and 1.5 % at 2 (I gave 3 %); the count
+falls less than the series at 1.5 (4 %); none of the rise below 1.25.
+Not forecast, and the finding: on BOTH rounded tips the measured wings carry less than the
+count: 4-5 % at aspect ratio 3.2, 9-10 % at 2.2, 15-16 % at 1.7. Against the square tip
+of the same aspect ratio the rounded edge loses 5, 7, 11 % of maximum lift; the round
+planform gains 2-3 % where the count gives it 7, 11, 16 % (it removes lightly loaded area).
+The report has no rounded wing of aspect ratio 6, so how much of the 4-5 % at 3.2 is the
+tip and how much the aspect ratio it cannot say.
+Also seen: the lattice's LAST strip on a tip closing as a square root is not settled with
+the strip count (0.85 / 0.88 / 0.74 at 2.24, 1.41 / 0.88 / 1.45 on the disc, for 12 / 24 / 40
+strips). On the bench's fins the last three strips carry 0.4-1.06 against peaks of
+1.20-1.41 at 0.55-0.80 of the depth on all three lattices, so no knee in the record sits
+there. The bench's fins have aspect ratios (with the image) of 3.0 (tunnel fin) to 4.9.
+Caveats: the measured figure is the wing's MAXIMUM, the count is the first strip at a
+limit, compared as ratios to one wing; the reference ran at 609 000, the short wings at
+860 000; the round tips' outer part is not the Clark Y; the Clark Y is not a generator
+section.

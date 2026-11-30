@@ -419,6 +419,29 @@ The NACA 4409 wing of [JS37] (rectangular, aspect ratio 6, a turbulent tunnel, t
 - **The section table is on the other side of the tunnel.** Its limit for this section is 1.61, 25 % above the measured maximum; the recipe's strip lets go at 0.76 of it, the wing reaches its maximum at 0.80 of it.
 - **The criterion's mark is the measured onset.** The most loaded strip reaches 0.606 of the table's limit (a strip lift of 0.98) at a wing lift of 0.86, near 7.8°: the measured wing is on its line at 4.2° and 1.8 % below it at 8.3°. The mark was fitted on the tunnel fin, a flat-inside low-aspect blade; this is a cambered section on a long wing, with nothing fitted.
 
+#### A measured aspect-ratio series: the count's planform trend holds on square tips and over-rates rounded ones (2026-11-30)
+
+No simulation. [Zim33] measured the maximum lift of Clark Y wings from aspect ratio 6 down to 0.5 in one tunnel, with three tips: cut square, a rounded edge on the same rectangle, and round in plan (a half disc of the chord's diameter on each end). The knee rule has no planform term of its own: one strip limit, and the lattice's load distribution says which strip gets there first. On a wing of one section, the wing lift at which the most loaded strip reaches any fixed strip lift is that limit divided by (peak strip lift / wing lift). Its trend with the planform is therefore the lattice's alone, and can be read against the measured series whatever the limit is. `zim33_series.py`; forecast under item 63. Every figure is relative to the square-tipped wing of aspect ratio 6 (measured maximum 1.240; root strip over wing lift 1.187 in the lattice).
+
+| aspect ratio, both halves | 3 | 2 | 1.5 | 1.25 | 1.0 |
+|---|---|---|---|---|---|
+| square tips, measured | 0.966 | 0.932 | 0.903 | 0.911 | 1.065 |
+| the count on the rectangle | 0.960 | 0.946 | 0.940 | 0.938 | 0.936 |
+
+| rounded tips | edge 3.15 | edge 2.15 | edge 1.65 | plan 3.23 | plan 2.24 | plan 1.74 |
+|---|---|---|---|---|---|---|
+| measured | 0.919 | 0.869 | 0.815 | 0.988 | 0.958 | 0.948 |
+| the count (by the root strip) | 0.963 | 0.948 | 0.942 | 1.029 | 1.055 | 1.095 |
+| count over measured | +5 % | +9 % | +16 % | +4 % | +10 % | +16 % |
+
+- **On square tips the count falls with the aspect ratio as the measured wings do, from 6 down to 2:** within 0.6 % at 3 and 1.5 % at 2. At 1.5 the measured wing has lost 4 % more than the count. Below 1.25 the measured maximum rises (to 1.85 on the round planform) and the lattice has none of that. The bench's fins are at 3.0 (the tunnel fin) to 4.9 with their image.
+- **Rounded tips carry less than the count says, the same on both kinds, and more the shorter the wing:** 4–5 % at aspect ratio 3.2, 9–10 % at 2.2, 16 % at 1.7. Against the square tip of the same aspect ratio, the rounded edge loses 5 %, 7 % and 11 % of measured maximum lift. The round planform gains 2–3 % where the count gives it 7 %, 11 % and 16 % (it takes lightly loaded area off the ends, so the root strip carries less of the wing's lift).
+- **The report has no rounded wing of aspect ratio 6.** How much of the 4–5 % at 3.2 is the tip and how much the aspect ratio it cannot say; every fin has a rounded tip.
+- **It is the sign of the narrow-tip over-rating the meshes showed** (the criterion keeps 0.86 of the force on the tip-0.35 fin where the meshes keep 0.76–0.79). That rested on the simulation alone. Here a measured series says the same of a different change: a wing with less tip carries less than the count of its inboard strips says. The series has no taper, so it is not a test of that lever.
+- **For what item 61 left open** (the recipe holds a strip lift of 1.37 on the gen-3 side and 1.22 on the wing's root): the measured series gives no ground for a strip to hold more on a wing of aspect ratio 3 to 5 than on one of 6. If the recipe's difference is real it is the taper, the sweep or where the strip sits; otherwise it is the recipe's.
+- **What the comparison assumes.** The measured figure is the wing's maximum lift, the count is the first strip at a limit; they are compared as ratios to one wing, as if the gap between the two were the same along the series. The reference wing ran at 609 000 and the short ones at 860 000 (the report holds this does not affect its comparison). The round tips' outer part is not the Clark Y, and the Clark Y is not one of the generator's sections.
+- **The lattice's last strip on a tip that closes as a square root is not settled with the strip count** (0.85, 0.88, 0.74 of the wing's lift on 12, 24 and 40 strips at aspect ratio 2.24). On the bench's fins the last three strips carry 0.4–1.06 against peaks of 1.20–1.41 at 0.55–0.80 of the depth on all three lattices, so no knee in this record sits there.
+
 #### The thin symmetric blades on level 7: later by a degree, and a bend rather than a break (2026-11-26)
 
 EPYC, exact surface: `results-exact-L7y-sym-tc066.json` (1 306 247 cells, snap residual 0.74 µm, y⁺ 39) and `results-exact-L7y-sym-tc050.json` (1 367 727 cells, 0.78 µm), no flagged faces. Forecasts: items 27 and 28. Lift against each polar's line through the origin and its 4° row:

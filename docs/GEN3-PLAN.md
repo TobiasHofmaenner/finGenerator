@@ -1031,6 +1031,16 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   same recipe, the wing's root 1.22, so "one strip lift" (item 60) does
   not carry from a fin to a wing either. Nothing in `bladehydro.knee`
   changes with this.
+  *A measured planform series (2026-11-30, no simulation):* [Zim33]'s
+  Clark Y wings from aspect ratio 6 to 0.5 with three tips, against the
+  count's own planform trend (`bench/knee/one-degree/zim33_series.py`).
+  On square tips the count follows the measured maximum lift within 1.5 %
+  from 6 down to 2; the fins are at 3 to 4.9 with their image. On both
+  rounded tips the measured wings carry 4–5 % less than the count at
+  aspect ratio 3.2, 9–10 % at 2.2 and 16 % at 1.7: the sign of the
+  narrow-tip over-rating the meshes showed, now on a measured series. The
+  series gives no ground for a strip to hold more at a fin's aspect ratio
+  than on a wing of 6.
   *Running or queued (2026-11-24, 14:45Z):* the tunnel fin at 14°, 15° and
   18° with the volume refined, then the gen-2 side and the gen-3 side with
   the same refinement; level 7 again, with the threshold fixed, on the

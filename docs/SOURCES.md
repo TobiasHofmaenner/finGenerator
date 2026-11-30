@@ -345,6 +345,26 @@ turbulent stream at a fin's Reynolds numbers (`bench/section-gate/measured/READM
 `js37-clmax.csv`): 12–25 % high on the NACA 4409, 2–30 % on the 0009, within about 10 % at 12 %
 thickness; the measured maximum of a thin section does not grow with the Reynolds number there.
 
+### [Zim33] Zimmerman (1933) — Characteristics of Clark Y Airfoils of Small Aspect Ratios
+*NACA Report 431.* [NTRS PDF](https://ntrs.nasa.gov/api/citations/19930091504/downloads/19930091504.pdf)
+(added 2026-11-30; read in full; Table IX read from the scan and checked against its own
+CLmax/CDmin column; the lift curves of Figs. 2–4 not digitized, the scan is too coarse)
+Force tests of Clark Y wings of aspect ratio 0.5 to 3 in the NACA 7 by 10 ft tunnel at a Reynolds
+number of 860 000 (chord 14.14 in, 80 mph), beside a rectangular wing of aspect ratio 6 at 609 000.
+Three tips: cut square (aspect ratios 3, 2, 1.5, 1.25, 1, 0.75, 0.5), "faired" (a half-round edge on
+the same rectangle; 3.15 to 0.65) and "semicircular" (a half disc in plan, the profile kept down to
+a 5 in chord; 3.23 to 1.27, the last a circular planform), and two ellipses. Maximum lift falls
+from 1.240 at aspect ratio 6 to 1.120 at 1.5 on square tips, to 0.984 at 1.40 on faired tips and to
+1.176 at 1.74 on semicircular ones, then rises steeply below (1.85 at 45° on the circular planform):
+"a marked delay in the breakdown of the longitudinal flow". The author's conclusion 3: "the tip
+shape is of paramount importance among the factors affecting the force and moment characteristics
+within this range".
+**Cited for:** a measured aspect-ratio and tip series at a fin's Reynolds number, against the knee
+rule's planform trend (`bench/knee/one-degree/zim33_series.py` and the knee record's section on
+it): the count follows the square-tipped series within 1.5 % from aspect ratio 6 to 2 and is 4–16 %
+above both rounded-tip series. Maximum lift only: the report tabulates no angle at which a wing
+leaves its line.
+
 ### [AvD59] Abbott & von Doenhoff (1959) — Theory of Wing Sections
 *Dover, 704 pp.* [Google Books record](https://books.google.com/books/about/Theory_of_Wing_Sections.html?id=lWe8AQAAQBAJ)
 Complete NACA construction: thickness ⊥ camber line, r_LE = 1.1019 (t/c)²·c, plus tabulated
