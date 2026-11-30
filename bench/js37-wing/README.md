@@ -33,7 +33,7 @@ Plans `plan-L5.json`, `plan-L6.json`, `plan-L7.json`; strips by `wing_strips.py`
 
 ## Rows (2026-11-28 and 2026-11-30)
 
-Run on the EPYC: eight rows a level on 2026-11-27/28, then 10.9°, 11.4° and 11.9° on the same meshes, because the first pass left the recipe's break in a gap of two degrees. Level 5's three rows between are the laptop's, on a mesh of the same cell count whose five common rows agree with the EPYC's within 0.0005 (10.9° is in; 11.4° and 11.9° running). `results-L5.json`, `results-L6.json`, `results-L7.json`.
+Run on the EPYC: eight rows a level on 2026-11-27/28, then 10.9°, 11.4° and 11.9° on the same meshes, because the first pass left the recipe's break in a gap of two degrees. Level 5's three rows between are the laptop's, on a mesh of the same cell count whose five common rows agree with the EPYC's within 0.0005 (marked `"host": "laptop"` in the file; all three are past level 5's break). `results-L5.json`, `results-L6.json`, `results-L7.json`.
 
 | level | cells | faces on the nose radius | snap residual | mean y⁺ | flagged faces |
 |---|---|---|---|---|---|
@@ -50,8 +50,8 @@ Lift on the blade's own area, beside the measured wing at 646 000. Between the t
 | 8.3° | 0.894 | 0.897 | 0.930 | 0.925 | −0.5 % |
 | 10.4° | 1.015–1.023 | 1.011 | 1.054 | 1.050 | −3.7 % |
 | 10.9° | 1.044–1.052 | *0.908, swinging* | 1.076 | 1.072 | −5.0 % |
-| 11.4° | 1.074–1.080 | | 1.095 | 1.092 | −6.3 % |
-| 11.9° | 1.103–1.107 | | 1.114 | 1.110 | −7.8 % |
+| 11.4° | 1.074–1.080 | *0.889, swinging* | 1.095 | 1.092 | −6.3 % |
+| 11.9° | 1.103–1.107 | *0.869, swinging* | 1.114 | 1.110 | −7.8 % |
 | 12.4° | 1.134 | *0.862* | *0.912* | *0.928* | *all three swinging, 25–28 % below* |
 | 14.4° | | *0.835* | *0.849* | *0.835* | |
 | 16.5° | 1.210 | *0.826* | *0.892* | *0.847* | |

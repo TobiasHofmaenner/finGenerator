@@ -1269,3 +1269,12 @@ Added 2026-11-30 08:20Z. Item 62, forecast before any row: the wing at its secon
       So from 10.4 to 11.9 deg the recipe 4-7 % ABOVE the measured 329 000 wing (2 in 3), and its highest held
         lift (1.09-1.12) 4-7 % under that wing's maximum of 1.17. If so the recipe is not early at the fins'
         Reynolds number on this section, and may be half a degree late by the 5 % point.
+
+--- item 61, level 5's rows between, as found (2026-11-30T09:19Z) ---
+The laptop's three level-5 rows (same mesh: 1 710 269 cells, same snap residual; its five
+common rows within 0.0005 of the EPYC's) are in. On the blade's area:
+  10.9 deg 0.908   11.4 deg 0.889   11.9 deg 0.869   (12.4 deg, EPYC: 0.862)
+All three at the iteration cap and swinging (range in the last window 6-9 % of the mean),
+so they are rows past level 5's break and bound it only: level 5 holds 10.4 deg (1.011)
+and has fallen by 10.9 deg. Nothing in the item's reading changes. The 11.4 deg row's wall
+time (137 547 s) is the laptop asleep from 11-28 18:42Z to 11-30 08:07Z, not the solver.
