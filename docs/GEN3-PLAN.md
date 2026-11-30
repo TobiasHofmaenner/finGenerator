@@ -399,6 +399,15 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   Question: does the post-break lift gradient separate the three, and does it
   order them the way the riders did? Decides whether `release` can be a
   measured lever (post-break slope) or stays unoffered.
+  *Literature first (2026-11-30, `docs/POST-STALL.md`):* a survey of open
+  measurements past the stall, asked for by Tobias in place of more
+  simulation. After the break a fin of aspect ratio 2-4 carries a lift
+  coefficient of about 0.6 whatever its section, Reynolds number or finish
+  (0.8 for cambered wings of aspect ratio 6); what differs between fins is
+  how far above that level they were and how abruptly they fall, which no
+  source predicts for a swept fin. Steady polars at 20-35° from the
+  simulation would add nothing to that; the item waits for measured data on
+  a swept fin or for the water.
 - `[ ]` **0.2 Lever audit.** From 0.1 plus the perceptibility thresholds (§D2):
   keep / merge / drop for each of the seven axes, with the number that decided
   it. This is the gate for Phase 1. → decision **D1**.

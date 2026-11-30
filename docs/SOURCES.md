@@ -365,6 +365,46 @@ it): the count follows the square-tipped series within 1.5 % from aspect ratio 6
 above both rounded-tip series. Maximum lift only: the report tabulates no angle at which a wing
 leaves its line.
 
+### [Lew94] Lewandowski (1994) — Hydrodynamic Forces and Moments on Model Control Surfaces
+*Davidson Laboratory Report R-2598 / USCG CG-D-13-94.* [archive.org, DTIC AD-A282650](https://archive.org/details/DTIC_ADA282650)
+(added 2026-11-30 in the post-stall survey, `docs/POST-STALL.md`; tables read by a search, Table 7a
+checked against the scan; the text not yet read in full)
+Trapezoid fins (taper 0.454, square tips) under a ground board in a towing tank: geometric aspect
+ratio 1, 1.5 and 2, a NACA 0015 and a 5-7 % bevelled plate, with and without trips, Re 42 000 to
+150 000, 0-35°, lift and drag tabulated (Tables 2a-7b).
+**Cited for:** the lift a fin on a board keeps after its stall: 0.52-0.65 at 30-35° for all twelve
+configurations at Re 150 000, where their maximum lift spans 0.64-0.80
+(`bench/post-stall/separated_branch.py`).
+
+### [Jon52] Jones (1952) — An Investigation at Low Speed of the Effects of Reynolds Number on Rectangular Wings of Low Aspect Ratio
+*NACA RM L52G18.* [NTRS](https://ntrs.nasa.gov/citations/19930087204)
+(added 2026-11-30 in the post-stall survey; Fig. 2(c) read, the text by a search only)
+NACA 0012 rectangular wings of aspect ratio 1, 2 and 3 with square tips, Re 0.4 to 3.0·10⁶, to
+26°, smooth and with leading-edge roughness; lift and moment in figures.
+**Cited for:** at aspect ratio 3 the maximum lift rises from 0.82 to 1.25 with the Reynolds number
+while every smooth curve falls to 0.60-0.68 after its break; with roughness a flat top at 0.75-0.78
+and no fall.
+
+### [Lin03] Lindenburg (2003) — Investigation into Rotor Blade Aerodynamics
+*ECN-C--03-025.* [TNO repository](https://publications.tno.nl/publication/34628279/4XkI02/c03025.pdf)
+(added 2026-11-30 in the post-stall survey; p. 13-15 read, the rest by a search only)
+Deep-stall coefficients for rotor blades at standstill. Prints Hoerner's normal force of a plate
+with the rear-side pressure, Cn = Cd(90) sin α / (0.56 + 0.44 sin α), fits of the drag square to
+the stream against aspect ratio (1.17-1.2 up to aspect ratio 5, 2.0 for a long plate), and
+corrections for nose radius.
+**Cited for:** the closed form of the separated branch; against [Lew94]'s fins it gives drag within
+6 % at 30-35° and lift 1-26 % high.
+
+### [BS59] Breslin & Skalak (1959) — Exploratory Study of Ventilated Flows about Yawed Surface-Piercing Struts
+*NASA Memo 2-23-59W.* [NTRS](https://ntrs.nasa.gov/citations/19980228299)
+(added 2026-11-30 in the post-stall survey; the conclusions read, the body by a search only)
+Towing-tank tests of struts of 64-76 mm chord at up to 9 m/s, a fin's size and speed. Ventilation
+needs a separated flow that becomes connected to the atmosphere; above a critical side force a
+cavity, once made, is kept; the upper bound for its start is the stall; fully ventilated side-force
+rates are nearly the same for aspect ratios 0.5 to 2; a symmetric strut "should be as thin as
+possible" for force when ventilated; less loading at the surface postpones it.
+**Cited for:** ventilation as a second way for a fin to let go, and its hysteresis.
+
 ### [AvD59] Abbott & von Doenhoff (1959) — Theory of Wing Sections
 *Dover, 704 pp.* [Google Books record](https://books.google.com/books/about/Theory_of_Wing_Sections.html?id=lWe8AQAAQBAJ)
 Complete NACA construction: thickness ⊥ camber line, r_LE = 1.1019 (t/c)²·c, plus tabulated
