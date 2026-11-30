@@ -406,8 +406,9 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   (0.8 for cambered wings of aspect ratio 6); what differs between fins is
   how far above that level they were and how abruptly they fall, which no
   source predicts for a swept fin. Steady polars at 20-35° from the
-  simulation would add nothing to that; the item waits for measured data on
-  a swept fin or for the water.
+  simulation would add nothing to that. **Decided the same day:** stall
+  behaviour is left out of generation 3 altogether; much later, printed fins
+  in a tunnel. This item is closed without a run.
 - `[ ]` **0.2 Lever audit.** From 0.1 plus the perceptibility thresholds (§D2):
   keep / merge / drop for each of the seven axes, with the number that decided
   it. This is the gate for Phase 1. → decision **D1**.

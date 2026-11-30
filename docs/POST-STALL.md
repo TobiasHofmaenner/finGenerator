@@ -12,6 +12,10 @@ of Lewandowski (7a), Jones's Fig. 2(c), Breslin & Skalak's conclusions, Zimmerma
 Anything built on later gets its full reading and an entry in `SOURCES.md` first. "Reported"
 below means: read by a search, not checked again.
 
+**Decided (Tobias, 2026-11-30):** nothing here is acted on. Generation 3 ignores what a
+fin does after it starts to let go: no lever, no score, no reported quantity. The route to
+it, much later, is to put printed fins in a tunnel.
+
 ## The picture: two simple states and a switch that is not simple
 
 1. **Attached.** The line the lattice gives, to the onset.
