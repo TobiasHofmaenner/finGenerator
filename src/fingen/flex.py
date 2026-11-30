@@ -316,7 +316,8 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
                couple: Callable[[np.ndarray], np.ndarray] | None = None,
                load_abs: Callable[[np.ndarray], np.ndarray] | None = None,
                root_factor: float | None = None,
-               torsion_factor: float | None = None) -> FlexReport:
+               torsion_factor: float | None = None,
+               rake_factor: float = 1.0) -> FlexReport:
     """Core solve on station arrays (root at z_mm[0], free tip at z_mm[-1]).
 
     couple(z_mm) is a distributed pitching couple in N·m per metre of span,
@@ -328,8 +329,10 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     used as it is (a lattice's strip loads); `load` is then ignored and force_n,
     which may have either sign, is only the reference of lift_knockdown.
     root_factor and torsion_factor replace the two calibrated 3-D compliance
-    factors (1.0 = the raw beam); None keeps the calibrations. For anchoring
-    studies, not for the gates.
+    factors (1.0 = the raw beam); None keeps the calibrations. rake_factor
+    multiplies the rake term of the incidence change (the bending slope resolved
+    along the swept elastic axis). `fingen.aeroelastic` sets all three from its
+    own anchoring on loads spread along the span; the gates use the defaults.
 
     sections are (upper, lower) polygons per station in local mm (the
     section_points convention). load(z_mm) overrides the spanwise shape of
@@ -428,7 +431,7 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     if couple is not None:
         m_span = m_span + np.asarray(couple(z_mm), dtype=float)
     torque = float(np.trapezoid(m_span, z)) - _cumtrapz(m_span, z)
-    dalpha = -theta * np.sin(lambda_e) + _cumtrapz(torque / gj, z)
+    dalpha = -rake_factor * theta * np.sin(lambda_e) + _cumtrapz(torque / gj, z)
 
     # Washout-corrected lift knockdown: ΔCL = a·∫Δα·c dz / S against the
     # rigid CL = F/(qS) — both share qS, so the ratio is load-independent

@@ -150,7 +150,7 @@ def main() -> None:
     p, z_strip, w, m0 = strip_loads(fin, speed, alpha, material)
     beam = flex.flex_inputs(fin, material).solve(
         p.force_n, speed, load_abs=lambda z: np.interp(z, z_strip, w),
-        couple=lambda z: np.interp(z, z_strip, m0))
+        couple=lambda z: np.interp(z, z_strip, m0), **aeroelastic.BEAM)
 
     t0 = time.time()
     model = read_inp(mesh_blade(fin, workdir))

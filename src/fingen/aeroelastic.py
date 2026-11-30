@@ -10,10 +10,11 @@ lattice's strips, and the loads are read again.
 Static and attached only. While every strip is on its line the coupled system is linear
 in the incidence, so a flexed blade still has a lift line and the knee is read off two
 solves as for the rigid one (`knee`). Nothing here knows the blade's motion: no added
-mass, no damping, no oscillation. What the beam itself rests on is in `fingen.flex`:
-its bending and torsion carry factors fitted on a finite-element model, and its twist
-has been checked in sign only, so every number from this module is the beam's reading
-of the blade, not a measurement.
+mass, no damping, no oscillation. The beam is `fingen.flex`'s with its three 3-D factors
+set here (BEND_FACTOR, TORSION_FACTOR, RAKE_FACTOR), anchored on finite-element models
+under this kind of load. Those models are isotropic and clamped across the whole root; a
+print is neither isotropic nor held that way, and no printed blade has been measured, so
+every number from this module is a model's reading of the blade, not a measurement.
 """
 
 from __future__ import annotations
@@ -28,6 +29,19 @@ from fingen import bladehydro, flex, lattice
 from fingen.hydro import RHO_SEAWATER
 from fingen.lattice import Blade, ViscousLoads
 from fingen.params import FinParams
+
+# The beam's 3-D factors under loads spread along the span, as a fin carries them
+# (bench/flex-coupled/: thirteen blades, two finite-element cases each, read slab by slab
+# against the raw beam). `fingen.flex` has 1.2-1.7 on bending and 1.3-1.8 on torsion, from
+# a uniform-pressure demo read at the tip and from tip couples; under a spread load the
+# raw beam is nearly right. With these three the beam is within 16 % of the finite-element
+# deflection on every blade (mean -1 %) and within 0.25 deg of its tip twist on the
+# fin-shaped ones (root chord over depth 0.7-1.0); a blade twice as slender is off by more.
+BEND_FACTOR = 1.09      # bending compliance over the raw beam's
+TORSION_FACTOR = 1.03   # torsional compliance over the raw beam's
+RAKE_FACTOR = 0.87      # the rake term over (softened bending slope x sin of the axis sweep)
+BEAM = {"root_factor": BEND_FACTOR, "torsion_factor": TORSION_FACTOR,
+        "rake_factor": RAKE_FACTOR}
 
 RELAX = 0.7             # share of each new twist taken; 1.0 also converges on the shipped fins
 TOL_DEG = 0.002         # largest change of a strip's twist between two passes
@@ -87,7 +101,7 @@ def flexed_point(fin: FinParams, speed: float, alpha_deg: float, *,
         m0 = cm * q * blade.chord**2                               # N·m per metre, nose-up +
         force = loads.cl * q * area
         rep = inp.solve(force, speed, load_abs=lambda z, w=w: np.interp(z, z_strip, w),
-                        couple=lambda z, m0=m0: np.interp(z, z_strip, m0))
+                        couple=lambda z, m0=m0: np.interp(z, z_strip, m0), **BEAM)
         new = np.radians(np.interp(z_strip, rep.z_mm, rep.twist_deg))
         step = float(np.max(np.abs(new - twist)))
         twist = twist + relax * (new - twist)
