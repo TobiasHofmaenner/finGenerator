@@ -9,8 +9,9 @@ set.json: {"config": "thruster", "side": "<fin.json>", "center": "<fin.json>", "
 with a "fin" key or a bare fin dict).
 
 Printed per set: the side force the turn asks of the fins (`sizing.FIN_FORCE_SHARE` of rider
-and board at the lean angle), the set's knee and its force there (hold = that force over the
-turn's), each fin's own knee and its share at the set's knee and at the working force (the
+and board at the lean angle), the set's knee and the force it holds there, every fin counted
+up to its own mark (hold = that force over the turn's), each fin's own mark, what it is
+credited with, and its share at the set's knee and at the working force (the
 scoring's: a side blade's working force over the share it was calibrated at, the same
 number for every setup), and the drag going straight and at the working force, fin by fin.
 
@@ -58,6 +59,8 @@ def reading(sp: FinSetParams, speed: float, weight_kg: float, lean_deg: float) -
         "turn_force_n": f_turn, "knee_leeway_deg": k.leeway_deg, "first": k.first,
         "force_at_knee_n": k.force_n, "hold": k.force_n / f_turn,
         "knee_by_fin_deg": {n: (v if math.isfinite(v) else None) for n, v in k.by_fin_deg.items()},
+        "other_side_mark_deg": k.lower_by_fin_deg, "credited_n": k.credited_n,
+        "force_solved_at_knee_n": sethydro.point(sp, speed, k.leeway_deg).total_force_n,
         "share_at_knee": k.share,
         "work_force_n": f_work, "work_force_made_n": work.total_force_n,
         "leeway_work_deg": work.leeway_deg, "share_at_work": work.share(),
@@ -72,12 +75,17 @@ def show(name: str, r: dict) -> None:
     print(f"\n== {name}: {r['config']}, {r['weight_kg']:g} kg, {r['speed']:g} m/s, "
           f"lean {r['lean_deg']:g} deg")
     print(f"  the turn asks {r['turn_force_n']:.0f} N of the fins; the set's knee is at leeway "
-          f"{r['knee_leeway_deg']:.1f} deg ({r['first']} first) with {r['force_at_knee_n']:.0f} N: "
-          f"hold {r['hold']:.2f}")
+          f"{r['knee_leeway_deg']:.1f} deg ({r['first']} first), where it holds "
+          f"{r['force_at_knee_n']:.0f} N: hold {r['hold']:.2f} (the solve there has "
+          f"{r['force_solved_at_knee_n']:.0f} N, fins past their marks included)")
     for n in r["share_at_knee"]:
         own = r["knee_by_fin_deg"][n]
-        print(f"    {n:12s} {r['area_mm2'][n]:6.0f} mm2  own knee "
-              f"{'none' if own is None else format(own, '.1f'):>5s}  share at the knee "
+        if own is None and n in r["other_side_mark_deg"]:
+            own_txt = f"other side {r['other_side_mark_deg'][n]:.1f}"
+        else:
+            own_txt = "none" if own is None else format(own, ".1f")
+        print(f"    {n:12s} {r['area_mm2'][n]:6.0f} mm2  own mark {own_txt:>15s}  credited "
+              f"{r['credited_n'][n]:5.0f} N, share at the knee "
               f"{r['share_at_knee'][n]:+.2f}, at the working force {r['share_at_work'][n]:+.2f}"
               f"  drag there {r['drag_work_by_fin_n'][n]:5.1f} N  straight: "
               f"{r['force_straight_by_fin_n'][n]:+6.1f} N side, "

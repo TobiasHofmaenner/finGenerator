@@ -5,33 +5,42 @@
   "speed": 7.5,
   "lean_deg": 48.0,
   "turn_force_n": 411.83511152393174,
-  "knee_leeway_deg": 9.949213579629369,
+  "knee_leeway_deg": 9.949286588690999,
   "first": "center",
-  "force_at_knee_n": 347.99453749337084,
-  "hold": 0.8449851111666298,
+  "force_at_knee_n": 257.25994676523453,
+  "hold": 0.6246673476025008,
   "knee_by_fin_deg": {
-   "center": 9.949213579629369,
-   "right": 11.609212602798742,
+   "center": 9.949286588690999,
+   "right": 11.609422533701622,
    "left": null
   },
+  "other_side_mark_deg": {
+   "left": 1.5557402827084197
+  },
+  "credited_n": {
+   "center": 83.84244739640927,
+   "right": 176.73751847196695,
+   "left": -3.3200191031417
+  },
+  "force_solved_at_knee_n": 347.21189539439627,
   "share_at_knee": {
-   "center": 0.2409288395935287,
-   "right": 0.5078712800695601,
-   "left": 0.2511998803369112
+   "center": 0.3259055614783309,
+   "right": 0.6869997475092801,
+   "left": -0.012905308987610966
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 137.83912018932165,
-  "leeway_work_deg": 3.507,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 153.5614324579501,
+  "leeway_work_deg": 3.894,
   "share_at_work": {
-   "center": 0.20585605926253076,
-   "right": 0.5713008108757135,
-   "left": 0.22284312986175586
+   "center": 0.20460296960597438,
+   "right": 0.5505731674411631,
+   "left": 0.24482386295286246
   },
-  "drag_work_n": 21.497693204827016,
+  "drag_work_n": 23.7909801927597,
   "drag_work_by_fin_n": {
-   "center": 3.1877088229750496,
-   "right": 5.48583518409255,
-   "left": 12.824149197759418
+   "center": 3.3469402105971846,
+   "right": 5.833038413695886,
+   "left": 14.611001568466632
   },
   "drag_trim_n": 10.223161305153273,
   "drag_straight_by_fin_n": {
@@ -56,33 +65,42 @@
   "speed": 7.5,
   "lean_deg": 48.0,
   "turn_force_n": 411.83511152393174,
-  "knee_leeway_deg": 9.8407689721648,
+  "knee_leeway_deg": 9.825010901463743,
   "first": "center",
-  "force_at_knee_n": 330.3056633859337,
-  "hold": 0.8020337609478925,
+  "force_at_knee_n": 263.74712639290016,
+  "hold": 0.6404192333600333,
   "knee_by_fin_deg": {
-   "center": 9.8407689721648,
-   "right": 10.582366915493932,
+   "center": 9.825010901463743,
+   "right": 10.578998676897516,
    "left": null
   },
+  "other_side_mark_deg": {
+   "left": 1.0396460587164074
+  },
+  "credited_n": {
+   "center": 83.79156767570117,
+   "right": 162.3570663702729,
+   "left": 17.59849234692607
+  },
+  "force_solved_at_knee_n": 326.8339126037548,
   "share_at_knee": {
-   "center": 0.2538362175819723,
-   "right": 0.49220371480419195,
-   "left": 0.25396006761383566
+   "center": 0.3176966089514019,
+   "right": 0.6155785224685709,
+   "left": 0.06672486858002713
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 136.4809505089557,
-  "leeway_work_deg": 3.5100000000000002,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 154.79572934305673,
+  "leeway_work_deg": 4.005,
   "share_at_work": {
-   "center": 0.20666457282116446,
-   "right": 0.4241701782013866,
-   "left": 0.3691652489774489
+   "center": 0.2074911869404149,
+   "right": 0.4253066567726217,
+   "left": 0.36720215628696334
   },
-  "drag_work_n": 28.1969711775421,
+  "drag_work_n": 30.09178403586422,
   "drag_work_by_fin_n": {
-   "center": 3.184548526747545,
-   "right": 6.9744113070901905,
-   "left": 18.038011343704365
+   "center": 3.3905891453426373,
+   "right": 6.996346770563588,
+   "left": 19.704848119957994
   },
   "drag_trim_n": 22.313677812889154,
   "drag_straight_by_fin_n": {
@@ -107,29 +125,37 @@
   "speed": 7.5,
   "lean_deg": 48.0,
   "turn_force_n": 411.83511152393174,
-  "knee_leeway_deg": 11.677828503471606,
+  "knee_leeway_deg": 11.678035456967201,
   "first": "right",
-  "force_at_knee_n": 300.4964871541475,
-  "hold": 0.7296524233745078,
+  "force_at_knee_n": 198.2667046347707,
+  "hold": 0.48142253801798396,
   "knee_by_fin_deg": {
-   "right": 11.677828503471606,
+   "right": 11.678035456967201,
    "left": null
   },
+  "other_side_mark_deg": {
+   "left": 1.5654292824512903
+  },
+  "credited_n": {
+   "right": 201.58592087131143,
+   "left": -3.3192162365407505
+  },
+  "force_solved_at_knee_n": 296.7154960889427,
   "share_at_knee": {
-   "right": 0.6708326647466883,
-   "left": 0.3291673352533117
+   "right": 1.0167411681283305,
+   "left": -0.016741168128330552
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 138.33119982002205,
-  "leeway_work_deg": 4.5360000000000005,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 155.5143239056851,
+  "leeway_work_deg": 5.131,
   "share_at_work": {
-   "right": 0.6803020266612844,
-   "left": 0.3196979733387157
+   "right": 0.6605727463817281,
+   "left": 0.3394272536182718
   },
-  "drag_work_n": 23.368403997344984,
+  "drag_work_n": 25.645334316616555,
   "drag_work_by_fin_n": {
-   "right": 6.2377573768371395,
-   "left": 17.130646620507843
+   "right": 6.824849311649746,
+   "left": 18.82048500496681
   },
   "drag_trim_n": 7.661946906990492,
   "drag_straight_by_fin_n": {
@@ -153,35 +179,46 @@
   "turn_force_n": 411.83511152393174,
   "knee_leeway_deg": 11.069017003743149,
   "first": "front_right",
-  "force_at_knee_n": 503.2373180037146,
-  "hold": 1.2219388389240617,
+  "force_at_knee_n": 337.2886404790152,
+  "hold": 0.8189895204197891,
   "knee_by_fin_deg": {
    "front_right": 11.069017003743149,
    "front_left": null,
    "rear_right": 15.377450549980436,
    "rear_left": null
   },
+  "other_side_mark_deg": {
+   "front_left": 1.7227280642407303,
+   "rear_left": 3.767127687787542
+  },
+  "credited_n": {
+   "front_right": 204.17444699990102,
+   "front_left": -3.6016416850916926,
+   "rear_right": 145.5852810569485,
+   "rear_left": -8.869445892742604
+  },
+  "force_solved_at_knee_n": 497.55828659996854,
   "share_at_knee": {
-   "front_right": 0.4057219917827992,
-   "front_left": 0.189748353366981,
-   "rear_right": 0.28929746632159314,
-   "rear_left": 0.11523218852862657
+   "front_right": 0.6053404191434782,
+   "front_left": -0.01067821815753019,
+   "rear_right": 0.43163410677035907,
+   "rear_left": -0.026296307756307098
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 137.863686384531,
-  "leeway_work_deg": 2.859,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 155.28674187843316,
+  "leeway_work_deg": 3.212,
   "share_at_work": {
-   "front_right": 0.5371565244807762,
-   "front_left": 0.11963358387312845,
-   "rear_right": 0.47641611619872176,
-   "rear_left": -0.1332062245526265
+   "front_right": 0.512175697408084,
+   "front_left": 0.15083063969462718,
+   "rear_right": 0.4433653351748649,
+   "rear_left": -0.10637167227757613
   },
-  "drag_work_n": 23.516223049411764,
+  "drag_work_n": 26.198421868439503,
   "drag_work_by_fin_n": {
-   "front_right": 5.8889358382441905,
-   "front_left": 8.453438413727877,
-   "rear_right": 5.612832879240715,
-   "rear_left": 3.5610159181989802
+   "front_right": 6.267371620132099,
+   "front_left": 10.486993399887076,
+   "rear_right": 5.87116802803606,
+   "rear_left": 3.5728888203842692
   },
   "drag_trim_n": 16.473672093645625,
   "drag_straight_by_fin_n": {
@@ -209,33 +246,42 @@
   "speed": 7.5,
   "lean_deg": 48.0,
   "turn_force_n": 411.83511152393174,
-  "knee_leeway_deg": 7.56922934889489,
+  "knee_leeway_deg": 7.5692523034815995,
   "first": "center",
-  "force_at_knee_n": 494.062546292399,
-  "hold": 1.1996610596512702,
+  "force_at_knee_n": 418.68179912046605,
+  "hold": 1.0166248272790517,
   "knee_by_fin_deg": {
-   "center": 7.56922934889489,
-   "right": 11.415054750633097,
+   "center": 7.5692523034815995,
+   "right": 11.415277147181136,
    "left": null
   },
+  "other_side_mark_deg": {
+   "left": 1.529716817022338
+  },
+  "credited_n": {
+   "center": 278.9990537857819,
+   "right": 143.00164134617307,
+   "left": -3.318896011488924
+  },
+  "force_solved_at_knee_n": 496.11151120908875,
   "share_at_knee": {
-   "center": 0.5647021421316527,
-   "right": 0.28943963739746537,
-   "left": 0.14585822047088193
+   "center": 0.6663749281002452,
+   "right": 0.34155208477316124,
+   "left": -0.007927012873406488
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 139.09773459220335,
-  "leeway_work_deg": 2.081,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 154.76140138616756,
+  "leeway_work_deg": 2.308,
   "share_at_work": {
-   "center": 0.5482929504203771,
-   "right": 0.4172137839194928,
-   "left": 0.034493265660130126
+   "center": 0.545342453844682,
+   "right": 0.3973341611183232,
+   "left": 0.05732338503699476
   },
-  "drag_work_n": 20.0390047729866,
+  "drag_work_n": 21.521385568137877,
   "drag_work_by_fin_n": {
-   "center": 9.728763773321228,
-   "right": 4.594513239770537,
-   "left": 5.715727759894835
+   "center": 9.94168099538685,
+   "right": 4.7523359787773085,
+   "left": 6.827368593973718
   },
   "drag_trim_n": 16.712898164227646,
   "drag_straight_by_fin_n": {
@@ -267,18 +313,23 @@
   "knee_by_fin_deg": {
    "center": 6.9853386320786575
   },
+  "other_side_mark_deg": {},
+  "credited_n": {
+   "center": 311.44981971528006
+  },
+  "force_solved_at_knee_n": 311.1031290971784,
   "share_at_knee": {
    "center": 1.0
   },
-  "work_force_n": 137.923695,
-  "work_force_made_n": 138.1713522704389,
-  "leeway_work_deg": 3.079,
+  "work_force_n": 154.83870967741936,
+  "work_force_made_n": 155.1545388867635,
+  "leeway_work_deg": 3.46,
   "share_at_work": {
    "center": 1.0
   },
-  "drag_work_n": 11.180969138455202,
+  "drag_work_n": 11.79707622466878,
   "drag_work_by_fin_n": {
-   "center": 11.180969138455202
+   "center": 11.79707622466878
   },
   "drag_trim_n": 9.039826751428217,
   "drag_straight_by_fin_n": {

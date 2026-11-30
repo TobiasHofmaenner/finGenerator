@@ -644,7 +644,7 @@ DEFAULT_ASPIRATIONS = {
     "work_drag_frac": 0.05,       # drag at the working load, per blade, / board drag
     "hold": 1.15,                 # max side force / peak turn force
 }
-GOODS = tuple(DEFAULT_ASPIRATIONS)
+GOODS = (*DEFAULT_ASPIRATIONS, "turn_drag_frac")   # the last on the set only
 # Decision D11 (2026-11-20). Where the knee is read off the strips
 # (spider.STRIP_KNEE), hold is anchored on fins of known behaviour, not on 1.0:
 # on that measure the gen-2 side reads 0.704 for its 60 kg rider (it holds), the
@@ -675,8 +675,19 @@ HOLD_ASPIRATION_SET = 0.74
 DEFAULT_ASPIRATIONS_SET = {
     "trim_drag_frac": 0.08,       # the set's drag going straight / board drag
     "work_drag_frac": 0.18,       # the set's drag at the working force / board drag
+    "turn_drag_frac": 0.40,       # the set's drag at the turn's force / board drag
     "hold": HOLD_ASPIRATION_SET,  # the set's force at its knee / the turn's
 }
+# A fourth good, on the set only: the drag of the set when it makes the TURN's
+# force (plan item 1.3; "the one place the fins differ by felt amounts"). One
+# blade cannot be asked: its drag near its own break is not in the lattice. A
+# set can, because what differs there is induced drag and the fin on the
+# outside of the turn, both of which the lattice has. For the design turn of
+# 60 kg, 7.5 m/s and 48 deg the sets on file read 35 N (a single) to 85 N (the
+# gen-2 thruster, a one-blade twin), fourteen steps apart. Without it the first
+# twins searched on the set ran to the shallowest fin allowed, a keel that
+# makes the turn's force at 21-24 deg of leeway for 69-85 N: nothing in the
+# score asked at what leeway, or at what cost, the held force comes.
 # The working force of a blade (spider.work_force_n) is that of a thruster's
 # side fin; the set's is that over the share it was calibrated at, for every
 # setup: the turn asks the same of any set.
@@ -709,6 +720,8 @@ def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], ride
         "work_drag": (goods["work_drag_n"] - asp["work_drag_frac"] * d_board) / drag_step,
         "hold": (asp["hold"] - goods["hold"]) / HOLD_STEP,
     }
+    if "turn_drag_n" in goods and "turn_drag_frac" in asp:
+        d["turn_drag"] = (goods["turn_drag_n"] - asp["turn_drag_frac"] * d_board) / drag_step
     value = max(d.values()) + FRONTIER_RHO * sum(d.values())
     for name, band in (rider.taste_bands or {}).items():
         lo, hi = band
@@ -1028,9 +1041,13 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         # ratio it has just short of its knee, as a blade is
         s_work = sethydro.at_force(sp, speed, min(f_work_set, 0.95 * s_knee.force_n),
                                    s_knee.leeway_deg, table)
+        # the turn's force itself, or the set at its knee where it cannot make it,
+        # priced at the lift-to-drag ratio it has there
+        s_turn = sethydro.at_force(sp, speed, f_turn, s_knee.leeway_deg, table)
         goods = {
             "trim_drag_n": sethydro.trim_drag_n(sp, speed, table),
             "work_drag_n": f_work_set * s_work.total_drag_n / max(s_work.total_force_n, 1e-9),
+            "turn_drag_n": f_turn * s_turn.total_drag_n / max(s_turn.total_force_n, 1e-9),
             "hold": s_knee.force_n * washout / f_turn,
         }
         slot = designed_slot(rider.config, rear_member)
@@ -1042,6 +1059,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
             "set_share_at_knee": s_knee.share[slot],
             "set_share_at_work": s_work.share()[slot],
             "set_leeway_work_deg": s_work.leeway_deg,
+            "set_leeway_turn_deg": s_turn.leeway_deg,
+            "turn_drag_n": goods["turn_drag_n"],
             "set_drag_outside_n": outside,
             "set_turn_force_n": f_turn,
         }

@@ -1,0 +1,93 @@
+{
+ "config": "two_plus_one",
+ "speed": 7.5,
+ "lean": 48.0,
+ "seed": 1,
+ "budget": 6000,
+ "gates": "file",
+ "fin": {
+  "outline": {
+   "depth": 139.9999998702548,
+   "base": 104.00000024735101,
+   "sweep": 29.823864033497845,
+   "tip_width_ratio": 0.5811719195930442,
+   "le_fullness": 0.9401709304847136,
+   "te_shape": -0.551756773020653,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.06972703659048538,
+   "camber_ratio": 0.04844261320873383,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.1979840337580367,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": 0.03103890962624098,
+ "penalty": 0.0,
+ "feasible": true,
+ "margins": {
+  "trim_drag_n": 4.000456482575663,
+  "work_drag_n": 6.339050981642372,
+  "hold_ratio": 0.789859936561426,
+  "yaw_stiffness_nm_rad": 199.28133852659914,
+  "shortfall_trim_drag": -0.30541673298200334,
+  "shortfall_work_drag": 0.05137322836832206,
+  "shortfall_hold": 0.05070031719287049,
+  "stress_sf": 2.2129080845789626,
+  "stress_sf_roll": 1.788760684147831,
+  "tab_sf": 0.6574656511741147,
+  "f_wet_hz": 61.35041409174307,
+  "divergence_ms": 28.68442586762302,
+  "area_mm2": 9263.198628410844,
+  "area_min_mm2": 4784.344975609757,
+  "area_max_mm2": Infinity,
+  "capacity_n": 211.43983579033934,
+  "capacity_req_n": 89.65040175000003,
+  "base_max_mm": 123.5,
+  "alpha_work_deg": 0.8375381090456537,
+  "alpha_peak_deg": 12.049262410778528,
+  "margin_peak_deg": -3.608298148154198,
+  "washout_pct": 3.2233662378278707e-06,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 9.676571383035085,
+  "roll_damping_nm_s": 0.4300208887919095,
+  "roll_inertia_kgm2": 0.0017350422555570803,
+  "roll_tau_ms": 4.034785985470304,
+  "roll_agility": 2.325468427381229,
+  "roll_set_damping_nm_s": 1.4620994783293084
+ },
+ "issues": [
+  "camber beyond the validated range (zero-lift angle 0.7 deg past that of a flat inside face of t/c 0.10): break angle lowered 0.7 deg, so the extra camber earns no max lift or margin \u2014 section polars adjudicate"
+ ],
+ "knee_deg": 8.44096426262433,
+ "knee_cl": 0.7917889557483511,
+ "area_mm2": 9263.198628410844,
+ "center": null,
+ "seconds": 462.78260135650635
+}

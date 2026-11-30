@@ -109,7 +109,8 @@ def test_the_other_way_round_a_section_has_a_limit_too():
 
 
 def test_an_outside_fin_is_credited_up_to_its_own_mark():
-    thin, thick = _set(FinConfig.TWIN), dataclasses.replace(_set(FinConfig.TWIN), side=_thick_side())
+    thin = _set(FinConfig.TWIN)
+    thick = dataclasses.replace(thin, side=_thick_side())
     a, b = sethydro.knee(thin, SPEED), sethydro.knee(thick, SPEED)
     # the thick, less cambered fin works on the outside of the turn: a later mark there
     # and a real part of the held force
@@ -247,3 +248,26 @@ def test_the_set_context_goes_through_a_rider_file():
     assert again.set_context == rider.set_context
     with pytest.raises(ValueError):
         _rider(FinConfig.TWIN, set_context=_set(FinConfig.THRUSTER))
+
+
+def test_the_drag_of_the_turn_is_a_good_on_the_set():
+    from fingen import optimize as O
+    from fingen.sizing import turn_force_n
+    rider = _rider(FinConfig.TWIN)
+    e = O.evaluate(_side(), rider)
+    m = e.margins
+    # more force than the working one, so more drag, and at more leeway
+    assert m["turn_drag_n"] > m["work_drag_n"]
+    assert m["set_leeway_turn_deg"] >= m["set_leeway_work_deg"]
+    assert m["set_leeway_turn_deg"] <= m["set_knee_leeway_deg"] + 1e-3   # points are keyed in mdeg
+    assert "shortfall_turn_drag" in m
+    sp = O.set_with(_side(), rider)
+    p = sethydro.point(sp, SPEED, m["set_leeway_turn_deg"])
+    assert m["turn_drag_n"] == pytest.approx(
+        turn_force_n(60.0, 48.0) * p.total_drag_n / p.total_force_n, rel=1e-6)
+    # one blade is not asked
+    one = O.evaluate(_side(), dataclasses.replace(rider, hydro_model="lattice-knee"))
+    assert "turn_drag_n" not in one.margins and "shortfall_turn_drag" not in one.margins
+    # and a rider may say what they aim for
+    easy = dataclasses.replace(rider, aspirations={"turn_drag_frac": 0.9})
+    assert O.evaluate(_side(), easy).margins["shortfall_turn_drag"] < m["shortfall_turn_drag"]

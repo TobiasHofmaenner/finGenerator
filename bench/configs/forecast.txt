@@ -76,3 +76,40 @@ Forecast, twin:
 What would change the plan: a twin at the depth bound again. Then the keel's late mark is what the
 search is using, and the twin needs either a criterion a keel answers to or its depth corridor looked
 at with Tobias before any twin is quoted.
+
+-- as found (2026-11-30T16:31Z) --
+  T, seed 0: side 8 338 mm2, 140 deep, camber 3.0 %, t/c 0.106; with the gen-1 centre -0.25 (9.4 N,
+     13.2 N, hold 0.77, the centre first at 10.3 deg, the side at 10.6). Its centre: 6 142 mm2,
+     110 deep, t/c 0.085; the set -0.32: 9.1 N, 13.0 N, hold 0.77, side and centre at 11.2 and 11.3 deg.
+  T, seed 1: side 8 011 mm2, camber 3.0 %, t/c 0.187, sweep 8 deg; the set -0.26. A thick stray.
+  W, seed 0: 8 547 mm2, 95 deep, sweep 7 deg, camber 2.8 %, t/c 0.215: -0.68 (7.0 N, 15.6 N, hold 0.84,
+     knee at 22 deg of leeway).
+  W, seed 1: 8 833 mm2, 96 deep, base 109, sweep 60 deg, camber 2.5 %, t/c 0.098: -0.75 (6.6 N, 15.2 N,
+     hold 0.85, knee at 26 deg).
+Scored: 1 came (3.0 %; 0.106); 2 came (0.77); 3 came (13.0 N); 4 came (8 338 mm2); 5 came (95 and
+96 mm); 6 came (0.84, 0.85). The twin is at the depth bound again: the outcome named as the one that
+changes the plan.
+Looked at before any twin is quoted. Against an upright fin of the same section (the thruster's
+searched side used as a twin, 140 deep) the keel holds 0.84-0.85 where that fin holds 0.57, at about
+the same drag going straight and 4 N more at the working force. It gets there on leeway: its knee is at
+22-26 deg, it makes 18-19 N per degree against 29, and it makes the turn's force at 21-24 deg for
+69-85 N of drag where the upright pair costs 52 N at its knee. Nothing in the score asked at what
+leeway, or at what drag, the held force comes. The strip criterion at 19-23 deg of own incidence is
+also outside anything it was checked on (14 deg at most).
+Changed after it: the set's drag at the turn's force is a fourth good on the set (plan item 1.3;
+optimize.DEFAULT_ASPIRATIONS_SET "turn_drag_frac" 0.40 of board drag, where the searched thruster
+reads 0.37-0.42). The leeway itself is still not asked about.
+
+== 2026-11-30T16:31Z  The same four searches with the drag at the turn's force scored ==
+
+Forecast, thruster:
+  1. side fin camber 2.5-3.5 % and t/c 0.09 or more (4 in 5);
+  2. the final set's drag at the turn's force 52 N or less (2 in 3), hold 0.70 or more (3 in 4).
+Forecast, twin:
+  3. depth 130 mm or more (3 in 4): the keel's 69-85 N is three to six steps over what an upright
+     pair costs;
+  4. area 9 500 mm2 or more (2 in 3): the thruster's side used as a twin holds only 0.57;
+  5. drag at the turn's force between 50 and 62 N (1 in 2).
+What would change the plan: a twin at the depth bound a third time. Then the model has a keel pair
+ahead of an upright one on all four goods, and what is left is a thing the model does not score and
+Tobias has to weigh: how far the board has to slip before the fins give their force.

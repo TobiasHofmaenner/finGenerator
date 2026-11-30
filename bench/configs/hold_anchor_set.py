@@ -46,8 +46,10 @@ def main() -> None:
         medium, foil=dataclasses.replace(medium.foil, family=FoilFamily.SYMMETRIC))
     sets = {"commercial medium thruster (tunnel fin [BW04], own symmetric centre)":
             (medium, medium_centre),
-            "gen-2 sides as shipped, gen-1 centre": (_fin("mount/fins/side-shipped-gen2.json"), centre),
-            "gen-1 sides as ridden, gen-1 centre": (_fin("mount/fins/side-asridden-gen1.json"), centre)}
+            "gen-2 sides as shipped, gen-1 centre":
+            (_fin("mount/fins/side-shipped-gen2.json"), centre),
+            "gen-1 sides as ridden, gen-1 centre":
+            (_fin("mount/fins/side-asridden-gen1.json"), centre)}
     print("| set | side fin mm² | "
           + " | ".join(f"{w} kg {s.name.lower()}" for w, s in RIDERS) + " | first fin |")
     print("|---|---|" + "---|" * (len(RIDERS) + 1))

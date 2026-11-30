@@ -1,0 +1,91 @@
+{
+ "config": "single",
+ "speed": 7.5,
+ "lean": 48.0,
+ "seed": 0,
+ "budget": 6000,
+ "gates": "file",
+ "fin": {
+  "outline": {
+   "depth": 180.32623849622553,
+   "base": 105.21989796234185,
+   "sweep": 18.423619584515237,
+   "tip_width_ratio": 0.5999523611010792,
+   "le_fullness": 0.982409814747287,
+   "te_shape": 0.999999396939381,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.10433696125081154,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.197747240272236,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": 0.2946403171603028,
+ "penalty": 0.0,
+ "feasible": true,
+ "margins": {
+  "trim_drag_n": 5.937945078426125,
+  "work_drag_n": 7.615280417087749,
+  "hold_ratio": 0.7536862011531201,
+  "yaw_stiffness_nm_rad": 363.33428103593576,
+  "shortfall_trim_drag": 0.16078589687007497,
+  "shortfall_work_drag": 0.23218620731805034,
+  "shortfall_hold": 0.23156899423439958,
+  "stress_sf": 2.031132165863413,
+  "stress_sf_roll": 1.5022888180575473,
+  "tab_sf": 0.43532222185714137,
+  "f_wet_hz": 55.49168315617396,
+  "divergence_ms": 42.20205659636098,
+  "area_mm2": 16483.55622803384,
+  "area_min_mm2": 7360.5307317073175,
+  "area_max_mm2": Infinity,
+  "capacity_n": 310.3944407059437,
+  "capacity_req_n": 137.923695,
+  "base_max_mm": 170.0,
+  "alpha_work_deg": 3.2675003654672525,
+  "alpha_peak_deg": 14.556477552171962,
+  "margin_peak_deg": -3.5906143911954604,
+  "washout_pct": 1.4999664481416386,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 5.752030567947224,
+  "roll_damping_nm_s": 1.364073787855933,
+  "roll_inertia_kgm2": 0.008519848953513352,
+  "roll_tau_ms": 6.245885691348815,
+  "roll_agility": 0.7330981717431955,
+  "roll_set_damping_nm_s": 1.364073787855933
+ },
+ "issues": [],
+ "knee_deg": 10.965863160976502,
+ "knee_cl": 0.6532006735049289,
+ "area_mm2": 16483.55622803384,
+ "center": null,
+ "seconds": 410.2337603569031
+}
