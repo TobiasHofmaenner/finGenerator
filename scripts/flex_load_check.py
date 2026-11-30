@@ -72,35 +72,11 @@ Mesh.SecondOrderLinear = 1;
     return inp
 
 
-def main() -> None:
-    fin_path, speed, alpha, material, root = sys.argv[1:6]
-    speed, alpha = float(speed), float(alpha)
-    raw = json.loads(Path(fin_path).read_text())
-    fin = dataclasses.replace(fin_from_dict(raw.get("fin", raw)),
-                              tabs=TabParams(system=TabSystem.NONE))
-    ta.CL_MAX = float(os.environ.get("FLEX_CL", "2.4"))
-    ta.E_MPA = get_card(material).e_mpa
-    workdir = Path(root)
-    workdir.mkdir(parents=True, exist_ok=True)
-
-    # the load: the coupled point's strip lift and section moment
-    p = aeroelastic.flexed_point(fin, speed, alpha, material=material)
-    blade, polars = bladehydro._context(fin, round(speed * 1e3), "v1")
-    q = 0.5 * RHO_SEAWATER * speed**2
-    z_strip = blade.z_mid * 1e3
-    w = p.loads.cl_local * q * blade.chord                              # N/m
-    cm = np.array([pp.cm_at(a) for pp, a in
-                   zip(polars["blade"], p.loads.alpha_eff_deg, strict=True)])
-    m0 = cm * q * blade.chord**2                                        # N·m/m, nose-up +
-    inp = flex.flex_inputs(fin, material)
-    beam = inp.solve(p.force_n, speed, load_abs=lambda z: np.interp(z, z_strip, w),
-                     couple=lambda z: np.interp(z, z_strip, m0))
-
-    t0 = time.time()
-    model = read_inp(mesh_blade(fin, workdir))
-    ids = np.array(sorted(model.nodes))
-    xyz = np.array([model.nodes[n] for n in ids])
-    base_ids = sorted(int(n) for n, c in zip(ids, xyz, strict=True) if c[2] < ta.BASE_Z_MM)
+def slab_loads(ids: np.ndarray, xyz: np.ndarray, z_strip: np.ndarray, w: np.ndarray,
+               m0: np.ndarray) -> tuple[dict[int, float], float]:
+    """Nodal y-forces statically equivalent, slab by slab, to a strip lift `w` (N per metre
+    of span, at the quarter chord) and a couple `m0` (N·m per metre, nose-up positive),
+    both given at `z_strip` (mm). Returns ({node: Fy}, total lift applied)."""
     z_tip = float(xyz[:, 2].max())
     edges = np.linspace(ta.BASE_Z_MM, z_tip + 1e-6, N_LOAD_SLABS + 1)
     loads: dict[int, float] = {}
@@ -121,17 +97,14 @@ def main() -> None:
         for n, f in zip(ids[m], lift / m.sum() + k * dx, strict=True):
             loads[int(n)] = loads.get(int(n), 0.0) + float(f)
         total += lift
-    job = ta.write_deck(workdir, model, base_ids, sorted(loads.items()))
-    ta._run([ta.CCX, "-i", job.stem], workdir, "ccx")
-    frd = parse_frd(workdir / "job.frd")
-    coords, disp = frd.coords, frd.displacement
-    print(f"{Path(fin_path).stem}, {material} (E {ta.E_MPA:.0f} MPa), {speed} m/s at "
-          f"{alpha:.2f} deg: {p.force_n:.1f} N from the lattice, {total:.1f} N on "
-          f"{len(loads)} nodes; {len(model.elements):,} elements of {ta.CL_MAX} mm, "
-          f"{time.time() - t0:.0f} s")
-    print("   z/depth   deflection mm: FEM  beam     incidence change deg: FEM   beam")
-    rows = []
+    return loads, total
+
+
+def read_slabs(coords: np.ndarray, disp: np.ndarray) -> np.ndarray:
+    """Rows (z mm, mean lateral deflection mm, incidence change deg) per read slab."""
+    z_tip = float(coords[:, 2].max())
     edges = np.linspace(0.04 * z_tip, 0.97 * z_tip, N_READ + 1)
+    rows = []
     for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         m = (coords[:, 2] >= lo) & (coords[:, 2] < hi)
         if m.sum() < 12:
@@ -140,10 +113,62 @@ def main() -> None:
         xt, yt = x - x.mean(), y - y.mean()
         uxt, uyt = disp[m, 0] - disp[m, 0].mean(), disp[m, 1] - disp[m, 1].mean()
         phi = float(np.sum(xt * uyt - yt * uxt) / np.sum(xt**2 + yt**2))
-        zc = 0.5 * (lo + hi)
-        row = (zc / z_tip, float(disp[m, 1].mean()),
-               float(np.interp(zc, beam.z_mm, beam.deflection_mm)),
-               -float(np.degrees(phi)), float(np.interp(zc, beam.z_mm, beam.twist_deg)))
+        rows.append((0.5 * (lo + hi), float(disp[m, 1].mean()), -float(np.degrees(phi))))
+    return np.array(rows)
+
+
+def strip_loads(fin, speed: float, alpha: float, material: str):
+    """(coupled point, strip stations mm, lift N/m, section couple N·m/m) of a blade."""
+    p = aeroelastic.flexed_point(fin, speed, alpha, material=material)
+    blade, polars = bladehydro._context(fin, round(speed * 1e3), "v1")
+    q = 0.5 * RHO_SEAWATER * speed**2
+    w = p.loads.cl_local * q * blade.chord
+    cm = np.array([pp.cm_at(a) for pp, a in
+                   zip(polars["blade"], p.loads.alpha_eff_deg, strict=True)])
+    return p, blade.z_mid * 1e3, w, cm * q * blade.chord**2
+
+
+def solve_fem(workdir: Path, model, base_ids: list[int], loads: dict[int, float]):
+    """One CalculiX run in `workdir` (mesh already read as `model`); the .frd parsed."""
+    workdir.mkdir(parents=True, exist_ok=True)
+    job = ta.write_deck(workdir, model, base_ids, sorted(loads.items()))
+    ta._run([ta.CCX, "-i", job.stem], workdir, "ccx")
+    return parse_frd(workdir / "job.frd")
+
+
+def main() -> None:
+    fin_path, speed, alpha, material, root = sys.argv[1:6]
+    speed, alpha = float(speed), float(alpha)
+    raw = json.loads(Path(fin_path).read_text())
+    fin = dataclasses.replace(fin_from_dict(raw.get("fin", raw)),
+                              tabs=TabParams(system=TabSystem.NONE))
+    ta.CL_MAX = float(os.environ.get("FLEX_CL", "2.4"))
+    ta.E_MPA = get_card(material).e_mpa
+    workdir = Path(root)
+    workdir.mkdir(parents=True, exist_ok=True)
+
+    p, z_strip, w, m0 = strip_loads(fin, speed, alpha, material)
+    beam = flex.flex_inputs(fin, material).solve(
+        p.force_n, speed, load_abs=lambda z: np.interp(z, z_strip, w),
+        couple=lambda z: np.interp(z, z_strip, m0))
+
+    t0 = time.time()
+    model = read_inp(mesh_blade(fin, workdir))
+    ids = np.array(sorted(model.nodes))
+    xyz = np.array([model.nodes[n] for n in ids])
+    base_ids = sorted(int(n) for n, c in zip(ids, xyz, strict=True) if c[2] < ta.BASE_Z_MM)
+    loads, total = slab_loads(ids, xyz, z_strip, w, m0)
+    frd = solve_fem(workdir, model, base_ids, loads)
+    z_tip = float(frd.coords[:, 2].max())
+    print(f"{Path(fin_path).stem}, {material} (E {ta.E_MPA:.0f} MPa), {speed} m/s at "
+          f"{alpha:.2f} deg: {p.force_n:.1f} N from the lattice, {total:.1f} N on "
+          f"{len(loads)} nodes; {len(model.elements):,} elements of {ta.CL_MAX} mm, "
+          f"{time.time() - t0:.0f} s")
+    print("   z/depth   deflection mm: FEM  beam     incidence change deg: FEM   beam")
+    rows = []
+    for zc, defl, dalpha in read_slabs(frd.coords, frd.displacement):
+        row = (zc / z_tip, defl, float(np.interp(zc, beam.z_mm, beam.deflection_mm)),
+               dalpha, float(np.interp(zc, beam.z_mm, beam.twist_deg)))
         rows.append(row)
         print(f"    {row[0]:.2f}            {row[1]:7.3f} {row[2]:7.3f}"
               f"                         {row[3]:+7.3f} {row[4]:+7.3f}")

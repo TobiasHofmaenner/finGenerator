@@ -314,7 +314,9 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
                plain_sections: Sequence[tuple[np.ndarray, np.ndarray]] | None = None,
                groove_notch_factor: float = 1.0,
                couple: Callable[[np.ndarray], np.ndarray] | None = None,
-               load_abs: Callable[[np.ndarray], np.ndarray] | None = None) -> FlexReport:
+               load_abs: Callable[[np.ndarray], np.ndarray] | None = None,
+               root_factor: float | None = None,
+               torsion_factor: float | None = None) -> FlexReport:
     """Core solve on station arrays (root at z_mm[0], free tip at z_mm[-1]).
 
     couple(z_mm) is a distributed pitching couple in N·m per metre of span,
@@ -325,6 +327,9 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     load_abs(z_mm) is the lateral load itself in N per metre of span, signed and
     used as it is (a lattice's strip loads); `load` is then ignored and force_n,
     which may have either sign, is only the reference of lift_knockdown.
+    root_factor and torsion_factor replace the two calibrated 3-D compliance
+    factors (1.0 = the raw beam); None keeps the calibrations. For anchoring
+    studies, not for the gates.
 
     sections are (upper, lower) polygons per station in local mm (the
     section_points convention). load(z_mm) overrides the spanwise shape of
@@ -372,7 +377,8 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     e_pa = e_mpa * 1e6
     # Effective bending stiffness: the 3D root-compliance knockdown (module
     # header) softens the beam; internal actions M, V stay equilibrium-exact.
-    root_factor = 1.0 + ROOT_COMPLIANCE_SLOPE * float(chord[0] / span)
+    if root_factor is None:
+        root_factor = 1.0 + ROOT_COMPLIANCE_SLOPE * float(chord[0] / span)
     ei = e_pa * i_m4 / root_factor
     thinned = np.zeros(len(z_mm), dtype=bool)
     if plain_sections is not None:
@@ -389,7 +395,8 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     # different calibrations of different physics — bending's grows with c/s,
     # torsion's SHRINKS with it (see torsion_compliance_factor). Sharing the
     # bending slope would be right at c/s ≈ 0.9 and wrong at both ends.
-    torsion_factor = torsion_compliance_factor(float(chord[0]), float(span))
+    if torsion_factor is None:
+        torsion_factor = torsion_compliance_factor(float(chord[0]), float(span))
     gj = e_pa / (2.0 * (1.0 + nu)) * j_m4 / torsion_factor
 
     # Distributed lateral load, scaled so the resultant equals force_n.
