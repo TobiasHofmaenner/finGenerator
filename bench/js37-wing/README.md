@@ -94,6 +94,22 @@ earlier at 329 000 than at 646 000. Level 6's mesh at 4.32 m/s (`plan-L6-329k.js
   shown at 329 000.
 - One mesh. The level-7 control (`plan-L7-329k.json`) is running.
 
+### The same wing at half the span, aspect ratio 3 (item 64, 2026-11-30)
+
+Question: does the recipe let a strip hold more on a short wing than on the long one? Item 61 left it holding a strip lift of 1.22 at this wing's root and 1.37 on the gen-3 side's most loaded strip, nearly the same section. No measured NACA 4409 wing of this aspect ratio exists: this is the recipe against itself. One change from item 61: semi-span 120 mm (`plan-ar3-L6.json`, surface `naca4409-c80-s120.stl`, sizing outline 8 591 mm², rows × 0.8949 for the blade's 9 600 mm²). Level 6, 2 036 626 cells, no flagged faces, snap residual 0.20 µm; laptop, peak memory 5.2 GiB. `results-ar3-L6.json`.
+
+| angle ° | 0.1 | 4.2 | 8.3 | 12.4 | 14.4 | 15.4 | 16.4 | 17.4 | 18.4 | 19.4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lift on the blade's area | 0.251 | 0.497 | 0.751 | 0.978 | 0.887 | 0.922 | 0.779 | 0.799 | 0.772 | 0.785 |
+| row | settled | settled | flat at the cap | settled | cap, swinging 0.74–0.98 | cap, swinging 0.79–1.06 | cap | cap | cap | cap |
+| root strip, pressure only | 0.292 | 0.575 | 0.857 | 1.090 | | | | | | |
+| root strip over the wing | 1.17 | 1.16 | 1.15 | 1.12 | | | | | | |
+
+- **The wing is on its line to 12.4° and has broken by 14.4°.** Line through 0.1° and 4.2°: 0.0600 per degree from −4.08°; 1.0 % above it at 8.3°, 1.2 % below at 12.4°. The next row is two degrees on and already swinging 10–25 % below the line, so the break is a bracket, 12.4° to 14.4°, and no row is added to narrow it.
+- **The root strip does not hold more than on the long wing.** It carries 1.09 at 12.4°, the last row before the break; its trend would reach 1.20 at 14.4°, where the wing has let go. So its highest held lift lies between 1.09 and 1.20, against 1.22 on the long wing. The 1.37 of the gen-3 side's strip is therefore not something the recipe gives a short wing: it belongs to that fin's taper, sweep, or where the strip sits.
+- **The short wing has more slope and a flatter loading than the lattice gives it.** Slope 0.790 of the long wing's, where the lattice has 0.745; root strip over wing 1.12–1.17, where the lattice has 1.24. The outermost strip carries more than its neighbour from 8.3° (0.568 against 0.563, then 0.824 against 0.766): lift from the square tip's edge, which a lattice has none of. It is why the break came two to four degrees before my arithmetic, which used the lattice's numbers.
+- Forecast (`../knee/one-degree/nose7-prediction.txt`): the root's held lift not above 1.26 came; both fall angles I gave (16–17.5°, or 18° and later) were wrong; the rows are 5–8 % above the slope I gave, outside its 3 %.
+
 ### By strips
 
 `wing_strips.py`, twelve strips, lift from the surface pressure alone. The most loaded strip is the root's.
@@ -114,4 +130,4 @@ Level 6 is within 0.005 of these.
 
 - **On the one measured cambered wing the recipe is not late anywhere.** Its 5 % point is the tunnel's; its fall is a thing the wing does not have. With the two symmetric blades (`../zarruk/knee/`, `../smith2021/knee/`), the recipe lets go at or before the tunnel on every measured round-nosed blade of the record.
 - **It does not give the gen-3 side's fins a measured limit.** At the gen-3 side's most loaded strip (z/depth 0.65) the section is this wing's but for half a percent of camber (t/c 0.092, camber 4.5 %; chord 47 mm, Reynolds number 380 000). On level 8, with the same faces on its nose as this wing has on level 7, that strip holds a strip lift of 1.37 and is short by 1.40 (`../knee/one-degree/`, item 57); this wing's root holds 1.22. So the same recipe lets nearly the same section go at strip lifts 12 % apart on two planforms, and at different pressures at the nose (lowest pressure coefficient on the most loaded strips at the last row held, a single face's value that moves with the mesh: −4.1 on the wing, −5.8 to −7.1 on the three wide-tipped gen-3 planforms, −3.6 to −3.9 on the narrow-tipped one). The fin's rows also stay on their line to the row before they fall, where this wing's bend from 8°. A strip's lift alone does not say where this recipe lets it go.
-- **Not run:** the wing at the second Reynolds number (329 000, where the measured wing loses 5 % at 12.4°), the NACA 4409 on the gen-3 planform, the gen-3 section on this wing, and any mesh with wall layers.
+- **Not run:** the NACA 4409 on the gen-3 planform, the gen-3 section on this wing, and any mesh with wall layers.

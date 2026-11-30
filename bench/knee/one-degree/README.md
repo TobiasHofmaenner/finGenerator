@@ -442,6 +442,8 @@ No simulation. [Zim33] measured the maximum lift of Clark Y wings from aspect ra
 - **What the comparison assumes.** The measured figure is the wing's maximum lift, the count is the first strip at a limit; they are compared as ratios to one wing, as if the gap between the two were the same along the series. The reference wing ran at 609 000 and the short ones at 860 000 (the report holds this does not affect its comparison). The round tips' outer part is not the Clark Y, and the Clark Y is not one of the generator's sections.
 - **The lattice's last strip on a tip that closes as a square root is not settled with the strip count** (0.85, 0.88, 0.74 of the wing's lift on 12, 24 and 40 strips at aspect ratio 2.24). On the bench's fins the last three strips carry 0.4–1.06 against peaks of 1.20–1.41 at 0.55–0.80 of the depth on all three lattices, so no knee in this record sits there.
 
+*The recipe on the NACA 4409 wing at aspect ratio 3 (item 64, 2026-11-30, `../../js37-wing/`):* the short wing's root strip holds between 1.09 and 1.20 before the wing breaks (between 12.4° and 14.4°; a bracket), against 1.22 on the long wing. So the recipe, like the measured series, gives a strip no more at a fin's aspect ratio than on a wing of 6. One same-level pair, the recipe against itself.
+
 #### The thin symmetric blades on level 7: later by a degree, and a bend rather than a break (2026-11-26)
 
 EPYC, exact surface: `results-exact-L7y-sym-tc066.json` (1 306 247 cells, snap residual 0.74 µm, y⁺ 39) and `results-exact-L7y-sym-tc050.json` (1 367 727 cells, 0.78 µm), no flagged faces. Forecasts: items 27 and 28. Lift against each polar's line through the origin and its 4° row:

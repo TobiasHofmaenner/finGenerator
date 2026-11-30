@@ -1057,6 +1057,13 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   narrow-tip over-rating the meshes showed, now on a measured series. The
   series gives no ground for a strip to hold more at a fin's aspect ratio
   than on a wing of 6.
+  *The recipe on the same wing at aspect ratio 3 (item 64, 2026-11-30,
+  `bench/js37-wing/`):* on its line to 12.4° and broken by 14.4°, the root
+  strip's highest held lift between 1.09 and 1.20 against 1.22 on the long
+  wing. The recipe does not give a short wing more per strip either, so the
+  1.37 of the gen-3 side's strip is that fin's taper, sweep or strip
+  position. Two of my three forecasts were wrong (the fall angle and the
+  slope: the square tip's edge lift, which the lattice has none of).
   *Running or queued (2026-11-24, 14:45Z):* the tunnel fin at 14°, 15° and
   18° with the volume refined, then the gen-2 side and the gen-3 side with
   the same refinement; level 7 again, with the threshold fixed, on the
