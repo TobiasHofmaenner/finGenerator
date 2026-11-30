@@ -658,14 +658,15 @@ GOODS = tuple(DEFAULT_ASPIRATIONS)
 HOLD_FLOOR_KNEE = 0.70            # the gen-2 side's level: nothing goes below it
 HOLD_ASPIRATION_KNEE = 0.80       # what a search aims for when nothing is said
 # The same anchor read on the placed SET (spider.SET_MODELS; sethydro): the
-# set's side force at its knee over what the turn asks of the fins together.
-# The shipped gen-2 sides with the centre their rider has read 0.80 for him
-# there, the gen-1 set that slid 0.59, a commercial medium thruster set
-# 0.74-0.98 over its size-chart band (bench/configs/hold_anchor_set.py). Floor
-# and aspiration keep their places: the gen-2 set's level, and half a step
-# above it. D11 carried over to this measure, to be confirmed with it.
-HOLD_FLOOR_SET = 0.80
-HOLD_ASPIRATION_SET = 0.90
+# side force the set holds at its knee, every fin counted up to its own mark,
+# over what the turn asks of the fins together. The shipped gen-2 sides with
+# the centre their rider has read 0.64 for him there, the gen-1 set that slid
+# 0.51, a commercial medium thruster set 0.63-0.84 over its size-chart band
+# (bench/configs/hold_anchor_set.py). Floor and aspiration keep their places:
+# the gen-2 set's level, and half a step above it. D11 carried over to this
+# measure, to be confirmed with it.
+HOLD_FLOOR_SET = 0.64
+HOLD_ASPIRATION_SET = 0.74
 # What a good set for the design turn reaches, for the whole SET and as a share
 # of board drag: the one-blade gen-3 side fin of 7.5 m/s and 48 deg with the
 # ridden centre reads 0.083 going straight and 0.199 at the working force

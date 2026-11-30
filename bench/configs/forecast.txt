@@ -33,3 +33,46 @@ Forecast, twin:
 What would change the plan: a winner that parks the outside fin just short of its lower end at the
 working leeway (the section table has a step in lift and drag there), or one whose score rests on a
 solve the strip iteration did not close. Either is to be looked at before any number is quoted.
+
+-- as found (2026-11-30T16:12Z): the first two of the four runs; the other two stopped --
+  T, seed 0: side fin 7 705 mm2, 137 mm deep, tip 0.50, camber 2.9 %, t/c 0.110. Scored -0.35 with the
+     gen-1 centre: 8.9 N going straight, 13.0 N at the working force (outside fin 5.2 N), hold 0.945.
+     Its centre: 6 366 mm2, t/c 0.079; the set -0.40, hold 0.94.
+  W, seed 0: 8 170 mm2, 95 mm deep (the depth bound), camber 3.0 %, t/c 0.087. Scored -0.87: 6.0 N,
+     14.9 N, hold 1.03 at a "knee" of 22 deg of leeway.
+The outcome named above as the one that changes the plan, in a form I had not named. The search found
+a section whose lower end is far (2.9 % camber on 11 %: attached to -9.5 deg with a lift of -0.67),
+so the fin on the outside of the turn stays attached and carries as much as the loaded one. That is
+what the drag gain is, and it stands as the model's reading. The hold was not: sethydro.knee followed
+every fin along the line of two solves to the loaded fin's mark and never asked when the outside fin
+lets go the other way round. In the model's own solves the thruster's force rises to 320 N at 9 deg
+(0.78 of the turn), the outside fin stalls between 9 and 10 deg and the set drops to 298 N; the claimed
+389 N at 10.6 deg is 311 N there. The twin's claimed 423 N at 22 deg is 327 N, its outside fin letting
+go from about 11 deg.
+Scored against the forecast, for what the rows are worth on a measure that was wrong: 1 wrong (the
+score moved by 0.69, not under 0.15); 2 wrong (camber 2.9 %, not 4.5 % or more: I had the lower end's
+dependence on camber backwards in its consequence, a section that tolerates the other side beats one
+that postpones it); 3 came (10.6 deg, the side fin now first); 4 wrong (7 705 mm2); 5 came (0.079);
+6 and 7 came on the wrong measure; 8 wrong (3.0 %); 9 came (8 170 mm2).
+Changed after it: a fin is credited only up to its own mark on whichever side it is loaded
+(sethydro.knee, SectionPolar.cl_limit_lower); floor and aim re-read on that measure (0.64 / 0.74, the
+gen-2 set at 0.642).
+
+== 2026-11-30T16:12Z  The same four searches on the corrected measure ==
+
+Reference on it: the one-blade thruster side with the gen-1 centre holds 0.62 (under the floor), 10.2 N
+going straight, about 24 N at the working force. The first run's side fin reads 0.69 there.
+Forecast, thruster:
+  1. camber between 2.5 and 3.5 % (3 in 4) and t/c at the base 0.09 or more (3 in 4): the drag gain did
+     not depend on the flaw, and the outside fin still earns credit up to its mark;
+  2. the set's hold between 0.70 and 0.78 with the searched centre (2 in 3);
+  3. drag at the working force 16 N or less (2 in 3);
+  4. side fin area 8 000 mm2 or more (2 in 3): hold is now the worst-served good.
+Forecast, twin:
+  5. depth 100 mm or less again (2 in 3): the loaded fin of a low keel reaches its mark late by the
+     strip criterion, and that criterion has no check on a keel (bench/phase2b/twin-keel: neither rule
+     describes it; what ends a keel's range there is a step in drag at 16 to 18 deg);
+  6. hold 0.74 or more (1 in 2).
+What would change the plan: a twin at the depth bound again. Then the keel's late mark is what the
+search is using, and the twin needs either a criterion a keel answers to or its depth corridor looked
+at with Tobias before any twin is quoted.

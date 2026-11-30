@@ -74,15 +74,56 @@ def test_a_twin_knee_is_the_loaded_fin_s():
     # leeway less toe, within the cant's cosine and what the other fin's wash adds
     own, _ = bladehydro.knee(sp.side, SPEED, "v1")
     assert k.leeway_deg - sp.toe == pytest.approx(own, abs=0.6)
-    assert 0.5 < k.share["right"] < 0.85
+    # the outside fin of this section (4 % camber, t/c 0.08) is past its own mark on the
+    # flat side within three degrees: nearly all the held force is the loaded fin's
+    assert 0.0 <= k.lower_by_fin_deg["left"] < 3.0
+    assert 0.85 < k.share["right"] < 1.1
 
 
 def test_a_thruster_share_is_a_result():
     k = sethydro.knee(_set(FinConfig.THRUSTER), SPEED)
     assert set(k.share) == {"center", "right", "left"}
     assert sum(k.share.values()) == pytest.approx(1.0)
-    assert k.share["right"] > k.share["left"] > 0.0
-    assert 0.1 < k.share["center"] < 0.4
+    assert k.share["right"] > k.share["center"] > k.share["left"]
+    assert 0.15 < k.share["center"] < 0.45
+    assert k.force_n == pytest.approx(sum(k.credited_n.values()))
+
+
+def _thick_side() -> FinParams:
+    # 3 % of camber on an 11 % section: attached the other way round to about -9 deg
+    return dataclasses.replace(_side(camber=0.03), foil=dataclasses.replace(
+        _side(camber=0.03).foil, thickness_ratio=0.11))
+
+
+def test_the_other_way_round_a_section_has_a_limit_too():
+    from fingen import sections
+    re = 4e5
+    sym = sections.polar(FoilFamily.SYMMETRIC, 0.10, re, table="v1")
+    assert sym.cl_limit_lower == pytest.approx(-sym.cl_limit, rel=0.02)
+    flat = sections.polar(FoilFamily.FLAT_INSIDE, 0.09, re, table="v1")
+    thin = sections.polar(FoilFamily.CAMBERED, 0.07, re, camber_ratio=0.05, table="v1")
+    thick = sections.polar(FoilFamily.CAMBERED, 0.11, re, camber_ratio=0.03, table="v1")
+    assert -0.25 < flat.cl_limit_lower <= 0.0
+    assert -0.1 < thin.cl_limit_lower <= 0.0
+    assert thick.cl_limit_lower < -0.5
+
+
+def test_an_outside_fin_is_credited_up_to_its_own_mark():
+    thin, thick = _set(FinConfig.TWIN), dataclasses.replace(_set(FinConfig.TWIN), side=_thick_side())
+    a, b = sethydro.knee(thin, SPEED), sethydro.knee(thick, SPEED)
+    # the thick, less cambered fin works on the outside of the turn: a later mark there
+    # and a real part of the held force
+    assert b.lower_by_fin_deg["left"] > a.lower_by_fin_deg["left"] + 1.5
+    assert b.share["left"] > 0.15 > abs(a.share["left"])
+    # and never more than it carries at its mark: the solve there has it at least that loaded
+    at = min(b.lower_by_fin_deg["left"], b.leeway_deg)
+    assert b.credited_n["left"] == pytest.approx(
+        sethydro.point(thick, SPEED, at).force_n["left"], rel=0.05)
+    # the line it is credited on is not followed past the mark
+    f0 = sethydro.point(thick, SPEED, 0.0).force_n["left"]
+    f1 = sethydro.point(thick, SPEED, bladehydro.TRIM_LEEWAY_DEG).force_n["left"]
+    on_its_line_at_the_knee = f0 + (f1 - f0) * b.leeway_deg / bladehydro.TRIM_LEEWAY_DEG
+    assert b.credited_n["left"] < 0.7 * on_its_line_at_the_knee
 
 
 def test_a_thin_centre_gives_before_a_thick_one():

@@ -26,8 +26,18 @@ both side fins within 7 % in lift and drag there, the outside fin's drag 27 % hi
 
 The knee is the strip criterion of `bladehydro.knee`, fin by fin: a fin's most loaded
 strip at KNEE_FRACTION of its section's limit, each strip followed along its own line
-between two solves. Strips at falling lift are left out: they are the outside fin's,
-and what it does past its lower end is `lattice.held_below`'s to say.
+between two solves. The set's knee is the first such mark among the fins the turn loads
+on their working side. The force the set HOLDS there counts every fin up to its own
+mark and no further, on whichever side it is loaded: the fin on the outside of the turn
+is driven the other way round, and its mark is the same share of what its section
+carries attached that way (`SectionPolar.cl_limit_lower`). Past that mark it is credited
+with what it carried at it. For a flat inside face or 5 % of camber that is next to
+nothing; a thicker section of 3 % camber keeps it working, and the first searches on the
+set went straight for such a fin, with a hold number that followed the outside fin's line
+five degrees past the leeway at which the same model has it stalled (bench/configs).
+What a stalled outside fin still pushes (a quarter to a third of the set, by the lattice
+and the set simulation alike) is force past a break, and is left out of hold as every
+force past a break is; its drag is counted in full.
 
 Every fin is taken as fully under water, as on the flat wall of the set simulations.
 Whether the outside fin of a hard, banked turn is, the model does not know.
@@ -44,7 +54,7 @@ import numpy as np
 from fingen import bladehydro, lattice
 from fingen.hydro import RHO_SEAWATER
 from fingen.lattice import ViscousLoads
-from fingen.params import FinParams, FinSetParams
+from fingen.params import FinParams, FinSetParams, FoilFamily
 
 THIN_SECTION_LIMIT = bladehydro.THIN_SECTION_LIMIT   # see there
 
@@ -76,13 +86,17 @@ class SetPoint:
 
 @dataclass(frozen=True)
 class SetKnee:
-    """Where the set leaves its lift line: the first fin to reach the criterion's mark."""
+    """Where the set leaves its lift line: the first fin to reach the criterion's mark on
+    its working side, and the force the set holds there."""
 
     leeway_deg: float
-    force_n: float                    # the set's side force there, on its line
+    force_n: float                    # the side force the set holds there (see `credited_n`)
     first: str                        # the fin whose strip reaches the mark first
     by_fin_deg: dict[str, float]      # each fin's own knee in leeway (inf: never on this side)
-    share: dict[str, float]           # each fin's part of the set's force at the knee
+    share: dict[str, float]           # each fin's part of the held force
+    credited_n: dict[str, float]      # per fin: its force on its line at the knee, or at its
+    #                                   own mark on the other side where that came first
+    lower_by_fin_deg: dict[str, float]  # leeway of that mark, for fins driven the other way round
 
 
 def fin_of(sp: FinSetParams, name: str) -> FinParams:
@@ -105,12 +119,16 @@ def _context(sp: FinSetParams, speed_key: int, table: str):
         lattice.strip_sections(fin_of(sp, b.name), b, speed, table)) for b in blades}
     limit = {b.name: np.maximum([p.cl_limit for p in polars[b.name]], THIN_SECTION_LIMIT)
              for b in blades}
-    return blades, polars, limit
+    # the other way round: a symmetric section has the same limit, thin ones included
+    lower = {b.name: np.array([-max(p.cl_limit, THIN_SECTION_LIMIT)
+                               if p.family is FoilFamily.SYMMETRIC else p.cl_limit_lower
+                               for p in polars[b.name]]) for b in blades}
+    return blades, polars, limit, lower
 
 
 @functools.lru_cache(maxsize=2048)
 def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str) -> SetPoint:
-    blades, polars, _ = _context(sp, speed_key, table)
+    blades, polars, _, _ = _context(sp, speed_key, table)
     speed, leeway = speed_key * 1e-3, leeway_key * 1e-3
     sol = lattice.solve_viscous(blades, polars, speed, leeway,
                                 mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH)
@@ -134,9 +152,14 @@ def _line_points(sp: FinSetParams) -> tuple[float, float]:
 
 
 def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
-    """The set's knee: the first leeway at which a strip of any fin reaches KNEE_FRACTION
-    of its section's limit, each strip followed along its own line through two solves."""
-    _, _, limit = _context(sp, round(speed * 1e3), table)
+    """The set's knee and the force it holds there.
+
+    The knee: the first leeway at which a strip of a fin loaded on its working side
+    reaches KNEE_FRACTION of its section's limit, each strip followed along its own line
+    through two solves. The held force: every such fin on its line at that leeway, and
+    every fin driven the other way round (the outside of the turn) on ITS line, from the
+    set going straight, up to its own mark on that side or the knee, whichever is first."""
+    _, _, limit, lower = _context(sp, round(speed * 1e3), table)
     a, b = _line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}
@@ -152,10 +175,26 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     if not math.isfinite(leeway):
         raise ValueError("no fin of the set reaches the knee criterion on this side")
     t = (leeway - a) / (b - a)
-    force = {n: lo.force_n[n] + t * (hi.force_n[n] - lo.force_n[n]) for n in lo.force_n}
-    total = sum(force.values())
+    credited = {n: lo.force_n[n] + t * (hi.force_n[n] - lo.force_n[n]) for n in lo.force_n}
+    # fins driven the other way round: their attached line is the one they leave going
+    # straight, read between no leeway and the trim leeway
+    d1 = bladehydro.TRIM_LEEWAY_DEG
+    s0, s1 = point(sp, speed, 0.0, table), point(sp, speed, d1, table)
+    lower_by_fin: dict[str, float] = {}
+    for name in lo.loads:
+        c0 = s0.loads[name].cl_local
+        rate = (s1.loads[name].cl_local - c0) / d1
+        if not (rate < -1e-6).all():
+            continue                      # loaded on its working side, or not at all
+        mark = bladehydro.KNEE_FRACTION * lower[name]
+        own = float(np.clip((mark - c0) / rate, 0.0, None).min())
+        lower_by_fin[name] = own
+        at = min(own, leeway)
+        credited[name] = s0.force_n[name] + at / d1 * (s1.force_n[name] - s0.force_n[name])
+    total = sum(credited.values())
     return SetKnee(leeway_deg=leeway, force_n=total, first=first, by_fin_deg=by_fin,
-                   share={n: f / total for n, f in force.items()})
+                   share={n: f / total for n, f in credited.items()}, credited_n=credited,
+                   lower_by_fin_deg=lower_by_fin)
 
 
 def trim_drag_n(sp: FinSetParams, speed: float, table: str = "v1") -> float:

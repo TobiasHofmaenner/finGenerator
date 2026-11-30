@@ -202,6 +202,21 @@ class SectionPolar:
         return float(max(self.cl[inside].max(initial=-np.inf), float(self.cl_at(hi))))
 
     @functools.cached_property
+    def cl_limit_lower(self) -> float:
+        """The most lift the section carries attached the OTHER way round, as a number at
+        or below zero: its lowest lift between the lower end of the attached range and the
+        zero-lift angle. What the fin on the outside of a turn has to work with: about zero
+        for a flat inside face or a thin section of 5 % camber (the flow lets go on the flat
+        side as soon as the lift changes sign), -0.5 to -0.7 for 3 % of camber on a section
+        of 9 to 11 % thickness, minus `cl_limit` for a symmetric one. Zero where the table
+        reports no range. These ends are the 2-D referee's; no blade has been run there."""
+        if self.attached_deg is None:
+            return 0.0
+        lo = self.attached_deg[0]
+        inside = (self.alpha_deg <= self.alpha0_deg) & (self.alpha_deg >= lo)
+        return float(min(self.cl[inside].min(initial=np.inf), float(self.cl_at(lo)), 0.0))
+
+    @functools.cached_property
     def alpha_cd_min_deg(self) -> float:
         """Centre of the low-drag range."""
         return float(self.alpha_deg[int(np.argmin(self.cd))])
