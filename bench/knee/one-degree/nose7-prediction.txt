@@ -1252,3 +1252,20 @@ Added 2026-11-30 08:18Z. Item 61, second pass as found (EPYC: level 6 rows 11-28
     sweep -6.6 to -7.1 at 15 deg; narrow tip -3.6 to -3.9 at 9 deg. Neither one strip lift nor one lowest
     pressure. The fins' rows stay on their line to the row before the fall (gen-3 side 1.6 % under at 13.5 deg);
     the wing's leave it from 8 deg as the measured wing's do.
+
+Added 2026-11-30 08:20Z. Item 62, forecast before any row: the wing at its second test Reynolds number, 329 000 (4.32 m/s), on
+    level 6's mesh (copied; EPYC, 8 CPUs, cap 24 GB with no swap; level 6's rows peaked at 8.3 GiB there).
+    Rows 0.1, 4.2, 8.3, 10.4, 10.9, 11.4, 11.9, 12.4 deg.
+    Why: the fins' most loaded strips sit near 380 000, and "the recipe is late on no measured round-nosed
+    blade" has only the 646 000 wing behind it for the cambered kind. The measured wing bends earlier at
+    329 000: the same lift to 8.3 deg, then 1.076 at 12.4 deg (11.3 % under the line, against 6.6 %) and a
+    maximum of 1.17. A deficit growing as the square of the angle through its two points reaches 5 % at
+    10.2 deg (11.3 deg at 646 000). Between the test angles the 329 000 wing has 0.986-1.004 / 1.009-1.026 /
+    1.031-1.045 / 1.053-1.062 at 10.4 / 10.9 / 11.4 / 11.9 deg. Item 58 found no Reynolds trend in the
+    recipe's break on a fin (0.64 and 1.57 times the speed on one mesh).
+      Rows at 0.1, 4.2, 8.3 deg within 1.5 % of the 646 000 rows in coefficient. (9 in 10)
+      The fall in the same bracket, between 11.9 and 12.4 deg (2 in 3); if it moves, earlier.
+      The 5 % point within 0.3 deg of 10.9 deg (2 in 3).
+      So from 10.4 to 11.9 deg the recipe 4-7 % ABOVE the measured 329 000 wing (2 in 3), and its highest held
+        lift (1.09-1.12) 4-7 % under that wing's maximum of 1.17. If so the recipe is not early at the fins'
+        Reynolds number on this section, and may be half a degree late by the 5 % point.
