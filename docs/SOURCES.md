@@ -454,6 +454,36 @@ Gault's ordinate"): the NACA 0009 of [Zar14] (1.42 %, Re 0.6×10⁶) and the NAC
 (1.89 %, Re 0.4–1.2×10⁶) both sit where a laminar bubble sets the stall; the flat-inside fins (2.8–2.9 %
 on the curved side) sit with the trailing-edge stalls, the cambered gen-3 section (1.77 %) on the border.
 
+### [MG51] McCullough & Gault (1951) — Examples of Three Representative Types of Airfoil-Section Stall at Low Speed
+*NACA TN 2502.* [NTRS PDF](https://ntrs.nasa.gov/api/citations/19930083422/downloads/19930083422.pdf)
+(added 2026-11-30; text read in full, Figures 1, 3 and 4 read; the pressure tables and the
+boundary-layer figures not used)
+Five symmetric sections of 5 ft chord in the Ames 7- by 10-foot tunnels at Re 5.8×10⁶ and Mach
+0.17: NACA 63₃-018, 63₁-012, 63-009, 64A006 and a double wedge of 4.23 % thickness. Lift, pressure
+drag and moment from integrated pressures, profile drag from wake surveys; plotted without the
+tunnel-wall correction, which Appendix A gives per section (lift × 0.916 to 0.941).
+Three kinds of stall. From the trailing edge (the 18 % section: rounded top, 1.43 at 14°). From the
+leading edge (12 % and 9 %: a short bubble behind the nose from about 4°, then an abrupt loss, 1.44 at
+12.8° and 1.09 at 8.9°). Thin-airfoil stall (the double wedge, and the 64A006 above 4.5–5°): the flow
+separates at the nose and reattaches at a point that moves aft with angle; maximum lift comes when
+that point reaches the trailing edge.
+The 6 % section, read off Fig. 3(a) and Fig. 4: on its line to 4.5–5° (lift 0.53 as plotted), where
+the short bubble gives way to the long one and the profile drag steps from 0.006 to 0.024 within
+half a degree; the lift then goes on at a lower slope to 0.89 at 9° (0.83 with the wall correction)
+and falls gently to 0.8 at 11°. The double wedge is linear almost to its top, 0.86 at 9° (0.81
+corrected), with "little loss of lift after the stall" and a second rise from 14°. Raising the
+Reynolds number to 8.1×10⁶ moved the 6 % section's change of flow from 4.5–5° to 5–5.5°.
+Limits the authors state: one Reynolds number, symmetric sections, and "every airfoil section cannot
+be classified uniquely": Reynolds number, turbulence and roughness can move a section from one kind
+to another.
+**Cited for:** what a thin symmetric section carries behind the end of its attached range. Table v1
+ends its thin symmetric sections at the same kink (t/c 0.046–0.05: 4.6–5.3°, lift 0.47–0.55, at Re
+2–4×10⁵), and the knee criterion's share of that kink read thin centre fins and singles 3.5–5° before
+their 3-D polars. With a section's limit counted as no less than the measured top of 0.83
+(`sethydro.THIN_SECTION_LIMIT`), the criterion's mark on such a section is the kink itself
+(`bench/configs/`). Not shown by this report: the same top at a fin's Reynolds number, fifteen to
+thirty times lower.
+
 ### [McC87] McCroskey (1987) — A Critical Assessment of Wind Tunnel Results for the NACA 0012 Airfoil
 *NASA TM 100019 / USAAVSCOM TR 87-A-5.* [NTRS 19880002254](https://ntrs.nasa.gov/citations/19880002254)
 (added 2026-11-21)

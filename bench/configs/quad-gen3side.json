@@ -1,0 +1,3 @@
+{"config": "quad", "center": null,
+ "side": "../design-points/fins/sliders-v7.5-lean48.json",
+ "note": "four of the thruster's gen-3 side fin (the library has one blade for front and rear), default placement"}

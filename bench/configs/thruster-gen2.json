@@ -1,0 +1,4 @@
+{"config": "thruster",
+ "side": "../foil-family/fins/side-shipped-gen2.json",
+ "center": "../phase2b/centre-thick/fins/centre-ridden-gen1.json",
+ "note": "the shipped gen-2 side fin with the ridden gen-1 centre, default placement"}

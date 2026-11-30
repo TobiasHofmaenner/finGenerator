@@ -1,0 +1,4 @@
+{"config": "thruster",
+ "side": "../design-points/fins/sliders-v7.5-lean48.json",
+ "center": "../phase2b/centre-thick/fins/centre-ridden-gen1.json",
+ "note": "the gen-3 side fin of this design turn with the ridden gen-1 centre, at the library's default placement"}
