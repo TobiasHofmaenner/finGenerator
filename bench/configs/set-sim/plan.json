@@ -1,0 +1,16 @@
+{
+  "speed": 7.5,
+  "angles": [4, 8, 0, 11],
+  "mesh_level": 5,
+  "end_time": 1500,
+  "side": "../fins/set-thruster-side.json",
+  "center": "../fins/set-thruster-centre.json",
+  "toe": 3.5,
+  "cant": 8.0,
+  "side_x": -195.0,
+  "side_y": 118.0,
+  "cases": [
+    {"name": "searched-on-the-set"},
+    {"name": "one-blade", "side": "../fins/oneblade-thruster.json", "center": "../fins/ridden-centre.json"}
+  ]
+}

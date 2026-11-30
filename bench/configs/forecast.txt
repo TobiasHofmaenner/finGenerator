@@ -143,3 +143,48 @@ Forecast: thruster sides at 2.4-3.0 % camber with t/c 0.10-0.16 and a set within
 (3 in 4); twins swept 50 deg or more again (2 in 3), 130 mm deep or more (4 in 5), making the turn's
 force at 15 deg of leeway or more (2 in 3). Nothing further is to be changed in the score after this
 round whatever it gives: the next step is a set simulation of the thruster it makes.
+
+-- as found (2026-11-30T16:55Z), the fourth round --
+  T, seed 0: side 8 276 mm2, 139 deep, sweep 14, camber 2.2 %, t/c 0.120; centre 6 273 mm2, 123 deep,
+     t/c 0.118; the set -0.44: 9.4 N straight, 13.2 N working, 37.7 N at the turn's force, hold 0.757
+     (the centre first at 10.7 deg, the side fin at 11.7).
+  T, seed 1: side 8 472 mm2, 131 deep, camber 2.7 %, t/c 0.114; centre 7 275 mm2, 111 deep, t/c 0.060;
+     the set -0.40: 9.4 / 13.6 / 40.0 N, hold 0.757.
+  W, seed 0: 10 100 mm2, 136 deep, sweep 17, camber 2.3 %, t/c 0.116: -0.63: 8.1 / 12.6 / 42.2 N at
+     13.0 deg, hold 0.81.
+  W, seed 1: 9 754 mm2, 132 deep, sweep 50, camber 2.5 %, t/c 0.128: -0.68: 7.7 / 12.6 / 43.7 N at
+     15.6 deg, hold 0.81.
+Scored: thruster, the better seed is within 0.05 of -0.46 with t/c 0.120 but at 2.2 % camber, 0.2
+under my range; twins: the better one swept 50 deg, both 130 mm deep or more, the better one making
+the turn's force at 15.6 deg. The two twins are 0.05 apart with 17 and 50 deg of sweep: sweep is a
+flat direction, and the upright one is the one to quote.
+
+== 2026-11-30T16:55Z  A set simulation of the searched thruster beside the one-blade one ==
+
+Why: every gain the set-scored search claims comes from one thing, the fin on the outside of the turn
+staying attached. That rests on the 2-D table's lower ends and the lattice. No blade or set has been
+simulated in that state.
+Run: finGenerator-cfd scripts/mount_sensitivity.py, bench/configs/set-sim/plan.json. Two thruster
+sets on one recipe at 7.5 m/s, mesh level 5, default placement, leeway 4, 8, 0, 11 deg: the searched
+set (side 2.2 % camber t/c 0.120, its own centre) and the one-blade side (5.0 % camber, t/c 0.071)
+with the ridden centre. Steady, wall functions, no board: good for the split between fins below a
+knee, not for where a fin lets go. Laptop, 12 processes.
+What the lattice has on the simulation's wall (bench/configs/set_check.py; N per set, side force and
+drag): searched 158 / 12.9 at 4 deg, 312 / 24.1 at 8 deg, 429 / 43.4 at 11 deg, 9.1 N going straight;
+one-blade 170 / 25.2, 309 / 45.9, 402 / 65.0, 9.9 N. The searched set's outside fin carries more than
+its loaded fin (81 against 43 N at 4 deg, 139 against 106 N at 8 deg) and drags 5.8 and 11.3 N; the
+one-blade set's outside fin carries 43 and 79 N and drags 15.9 and 28.4 N.
+Forecast (differences between the two sets on the same mesh are what is read):
+  1. the searched set's drag over the one-blade set's at 4 and at 8 deg: between 0.45 and 0.70 at both
+     (2 in 3; the lattice has 0.51 and 0.53); under 0.85 at both (9 in 10);
+  2. the searched set's outside fin attached at 4 and 8 deg, its side force within 20 % of 81 and
+     139 N (2 in 3). The way this fails: that fin lets go the other way round well before its 2-D
+     end, as a loaded fin does (at 0.6 to 0.9 of its limit), and at 8 deg carries about half of 139 N
+     for twice the drag;
+  3. at 11 deg the lattice still has it attached on this wall; in the simulation it has let go
+     (1 in 2);
+  4. each set's side force within 10 % of the lattice at 4 and 8 deg (3 in 4; the gen-2 set on file
+     was 3 and 9 % under the lattice at 5 and 10 deg);
+  5. the one-blade set's outside fin drags 2 to 3.5 times its loaded fin at 4 and 8 deg (4 in 5).
+If 1 fails by the searched set costing 0.85 or more of the other: the set-scored fins are not to be
+built on, and the outside fin needs its own onset rule before the set score is used for anything.
