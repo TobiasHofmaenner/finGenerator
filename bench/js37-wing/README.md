@@ -66,6 +66,34 @@ Lines through each level's 0.1° and 4.2° rows: 0.0704, 0.0761 and 0.0760 per d
 - **Then the recipe falls and the wing does not.** Between 11.9° and 12.4° levels 6 and 7 drop to a swinging 0.91–0.93. The measured wing carries 1.134 at 12.4°, rounds over 1.21 at 16.5° and still has 1.04 at 24°. The highest lift the recipe holds, 1.11, is 2 % under the wing's 12.4° point and 8 % under its maximum.
 - **Levels 6 and 7 agree to 0.4 % in every settled row and fall in the same half degree.** Level 5 holds 10.4° and has fallen by 10.9°, a degree to a degree and a half earlier, with a slope 7 % lower. On this wing 5.7 faces on the nose radius are enough; 2.9 are not.
 
+### The second test Reynolds number, 329 000 (item 62, 2026-11-30)
+
+The fins' most loaded strips work near 380 000, and the measured wing bends about a degree
+earlier at 329 000 than at 646 000. Level 6's mesh at 4.32 m/s (`plan-L6-329k.json`,
+`results-L6-329k.json`; mean y⁺ 15.8). On the blade's area:
+
+| free-air angle | measured at 329 000 | recipe at 329 000 | against its rows at 646 000 |
+|---|---|---|---|
+| 0.1° | 0.299 | 0.306 | −2.1 % |
+| 4.2° | 0.605 | 0.616 | −1.4 % |
+| 8.3° | 0.894 | 0.918 | −1.3 % |
+| 10.4° | 0.986–1.004 | 1.040 | −1.3 % |
+| 10.9° | 1.009–1.026 | 1.061 | −1.3 % |
+| 11.4° | 1.031–1.045 | 1.083 | −1.2 % |
+| 11.9° | 1.053–1.062 | 1.100 | −1.2 % |
+| 12.4° | 1.076 | *fallen (cap, swinging)* | |
+
+- **The recipe has no Reynolds trend on this wing:** its rows are 1.2–1.4 % lower, it falls
+  in the same half degree, and its 5 % point is 10.8° against 10.9°.
+- **The measured wing has one:** 1.076 against 1.134 at 12.4°, a fitted 5 % point of 10.2°
+  against 11.3° (both only bracketed by the test angles at 8.3° and 12.4°).
+- **So at a fin's Reynolds number the recipe is 3.5–5 % above the measured wing from 10.4°
+  to 11.9° and its 5 % point about half a degree later than the fitted one**, inside what
+  the tunnel's test angles allow. Its highest held lift, 1.10, is 6 % under the measured
+  maximum of 1.172. "Late on no measured round-nosed blade" holds at 646 000 and is not
+  shown at 329 000.
+- One mesh. The level-7 control (`plan-L7-329k.json`) is running.
+
 ### By strips
 
 `wing_strips.py`, twelve strips, lift from the surface pressure alone. The most loaded strip is the root's.

@@ -1367,3 +1367,36 @@ If the short wing's root holds more than 1.26, the recipe has an aspect-ratio ef
 measured series does not show, and the fins' break angles from it (aspect ratio 3 to 4.9)
 lean late relative to the long wing's; if it holds 1.22 again, the fin's 1.37 is taper,
 sweep, or where the strip sits.
+
+--- item 62, level 6 at 329 000, as found (2026-11-30T12:42Z) ---
+Finished on the EPYC at 12:40Z; peak memory 8.9 GiB (I had said 8.3). Mean y+ 15.8. The 8.3 deg
+row ran to the iteration cap and is flat in its last windows (1.0642 throughout); 12.4 deg is
+at the cap and swinging (0.961-1.071 on the outline's area), a row past the break.
+On the blade's area (x 0.8629), beside the 646 000 rows on the same mesh and the measured
+wing at 329 000 (ranges: between its test angles):
+   0.1 deg  0.306   (-2.1 % against 646 000)   measured 0.299
+   4.2      0.616   (-1.4 %)                    0.605
+   8.3      0.918   (-1.3 %)                    0.894
+  10.4      1.040   (-1.3 %)                    0.986-1.004
+  10.9      1.061   (-1.3 %)                    1.009-1.026
+  11.4      1.083   (-1.2 %)                    1.031-1.045
+  11.9      1.100   (-1.2 %)                    1.053-1.062
+  12.4      fallen                              1.076   (maximum 1.172 at 16.5 deg)
+Own line through 0.1 and 4.2 deg: 0.0755 per degree, zero lift at -3.95 deg; below it by
+0.7, 4.1, 5.4, 6.6, 8.1 % at 8.3 to 11.9 deg: the 5 % point at 10.8 deg (10.9 at 646 000).
+Forecast scored:
+  - rows to 8.3 deg within 1.5 % of the 646 000 rows (9 in 10): OUT at 0.1 deg (-2.1 %),
+    in at 4.2 and 8.3 deg. Wrong as written.
+  - the fall in the same bracket, 11.9-12.4 deg (2 in 3): came.
+  - the 5 % point within 0.3 deg of 10.9 (2 in 3): came (10.8).
+  - the recipe 4-7 % above the measured 329 000 wing from 10.4 to 11.9 deg, highest held
+    lift 1.09-1.12 and 4-7 % under 1.17 (2 in 3): 3.5-5.4 % above over the measured
+    ranges, 1.10 held, 6.1 % under. Came, at the low edge.
+So the recipe has no Reynolds trend on this wing (rows 1.2-1.4 % lower, the break in the
+same half degree, the 5 % point a tenth of a degree earlier), where the measured wing bends
+about a degree earlier at 329 000 (fitted 5 % point 10.2 against 11.3 deg; both only
+bracketed by 8.3 and 12.4 deg). At the fins' Reynolds number the recipe is therefore not
+early on this section and about half a degree late on the fitted curve, inside what the
+tunnel's test angles allow. "Late on no measured round-nosed blade" holds at 646 000 and
+is not shown at 329 000. One mesh; the level-7 control is running (first row, 4.2 deg:
+0.7082 on the outline's area, 0.7 % under level 6's).

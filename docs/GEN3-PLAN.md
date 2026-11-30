@@ -1041,6 +1041,12 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   same recipe, the wing's root 1.22, so "one strip lift" (item 60) does
   not carry from a fin to a wing either. Nothing in `bladehydro.knee`
   changes with this.
+  *The wing at 329 000 (item 62, 2026-11-30):* on level 6's mesh the
+  recipe does not move with the Reynolds number (rows 1.2–1.4 % lower, the
+  same break, 5 % point 10.8°); the measured wing bends about a degree
+  earlier. At a fin's Reynolds number the recipe is thus 3.5–5 % above the
+  wing before its break and about half a degree late on the fitted 5 %
+  point, inside the tunnel's bracket. Level-7 control running.
   *A measured planform series (2026-11-30, no simulation):* [Zim33]'s
   Clark Y wings from aspect ratio 6 to 0.5 with three tips, against the
   count's own planform trend (`bench/knee/one-degree/zim33_series.py`).
