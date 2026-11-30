@@ -23,12 +23,19 @@ load, and one simulation of a flexed shape below the knee.
 
 - **The knee's force hardly moves (1-3 %); its angle does** on the gen-3 side, by 0.8° in
   PPA-CF and 1.1° in PET-CF: the blade has to be turned further for the same force.
-- **Twice the twist the one-way estimate gave** (`../knee/one-degree/flex_knee_whatif.py`:
-  +0.2° on the gen-2 side, −1.1° on the gen-3 side), and the gen-2 side's sign is the other
-  way. The difference is the centre of pressure. A cambered or flat-inside section carries
-  its lift near 0.35-0.40 of the chord at these loads, not at the quarter chord, which is
-  about where the elastic axis lies; the nose-up torsion the one-way model had from lift at
-  the quarter chord is mostly not there, and the rake's washout is left alone.
+- **Twice the twist the one-way estimate gave**, and on the gen-2 side the other sign
+  (tip at the knee's force, PPA-CF):
+
+  | | one-way, load ∝ chord at the quarter chord | lattice loads, no section moment | coupled, with the section moment |
+  |---|---|---|---|
+  | gen-2 side | +0.21° | +0.27° | −0.47° |
+  | gen-3 side | −1.09° | −0.99° | −2.32° |
+
+  The lattice's load shape changes little. The section moment does the rest: these sections
+  carry their lift at 0.32-0.43 of the chord at the knee (section moment −0.06 to −0.07 on
+  the flat-inside side, −0.11 on the cambered one), against an elastic axis at 0.43-0.46.
+  The nose-up torsion the one-way model takes from lift at the quarter chord is mostly not
+  there, and the rake's washout is left alone.
 - **A cambered blade twists where it carries no lift.** The section's moment does not go to
   zero with the lift. At the rigid blade's zero-lift angle and 8.5 m/s the gen-3 side's tip
   is turned by −1.2° in PPA-CF (−1.8° in PET-CF), which makes 13 N (18 N) of side force the
