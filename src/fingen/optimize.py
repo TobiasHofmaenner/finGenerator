@@ -49,7 +49,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fingen import bladehydro, generation, spider
+from fingen import bladehydro, generation, sethydro, spider
 from fingen.flex import FlexReport, flex_report
 from fingen.hydro import (
     CAMBER_CREDIT_TC,
@@ -82,6 +82,7 @@ from fingen.sizing import (
     peak_bending_stress_mpa,
     required_side_force_n,
     tab_neck_stress_mpa,
+    turn_force_n,
 )
 
 # --- objective tuning constants ---------------------------------------------
@@ -359,6 +360,13 @@ class RiderSpec:
     # the plain one and carries 12 % less side force there: the offsets had
     # moved the criterion, not the fin (bench/design-points).
     edge_offsets: bool | None = None
+    # The set the blade is designed INTO, for a set-level model (spider.SET_MODELS):
+    # its placement (toe, cant, stations: properties of the board's boxes, not of
+    # the fin) and the fins that are not being designed. The blade under design
+    # takes its own slot (`set_with`). None = the library's default placement
+    # with the template blades in the other slots. A dict (a rider file, a job)
+    # is read with `fin_set_from_dict`.
+    set_context: FinSetParams | None = None
 
     def __post_init__(self) -> None:
         if not 30.0 <= self.weight_kg <= 160.0:
@@ -382,6 +390,11 @@ class RiderSpec:
             unknown = set(self.spider_targets) - set(spider.AXES)
             if unknown:
                 raise ValueError(f"unknown spider target axes: {sorted(unknown)}")
+        if isinstance(self.set_context, dict):
+            self.set_context = fin_set_from_dict(self.set_context)
+        if self.set_context is not None and self.set_context.config is not self.config:
+            raise ValueError(f"set_context is a {self.set_context.config.value}, the rider "
+                             f"rides a {self.config.value}")
 
     @property
     def speed(self) -> float:
@@ -397,7 +410,9 @@ class RiderSpec:
         """DEFAULT_ASPIRATIONS with the rider's own merged over them. Where the
         knee is read off the strips, hold is on its own scale (D11)."""
         base = dict(DEFAULT_ASPIRATIONS)
-        if self.hydro_model in spider.STRIP_KNEE:
+        if self.hydro_model in spider.SET_MODELS:
+            base = dict(DEFAULT_ASPIRATIONS_SET)
+        elif self.hydro_model in spider.STRIP_KNEE:
             base["hold"] = HOLD_ASPIRATION_KNEE
         return {**base, **(self.aspirations or {})}
 
@@ -405,6 +420,8 @@ class RiderSpec:
         """The floor on hold this rider's fin must clear, or None."""
         if self.hold_min is not None:
             return self.hold_min
+        if self.hydro_model in spider.SET_MODELS:
+            return HOLD_FLOOR_SET
         return HOLD_FLOOR_KNEE if self.hydro_model in spider.STRIP_KNEE else None
 
     def resolved_edge_offsets(self) -> bool:
@@ -448,6 +465,25 @@ def _roll_context(fin: FinParams, config: FinConfig) -> FinSetParams:
     if config is FinConfig.SINGLE:
         return FinSetParams(config=config, center=fin)
     return FinSetParams(config=config, side=fin)
+
+
+def set_with(fin: FinParams, rider: RiderSpec, rear_member: bool = False) -> FinSetParams:
+    """The rider's set with `fin` in the slot it is designed for: the centre slot
+    for a single and for the centre of a set (`rear_member`), the side slot
+    otherwise (a quad's front and rear pairs are the one side blade). Placement
+    and the other fins are `rider.set_context`'s, or the library's defaults."""
+    base = rider.set_context or FinSetParams(config=rider.config)
+    if rider.config is FinConfig.SINGLE or rear_member:
+        return dataclasses.replace(base, center=fin)
+    return dataclasses.replace(base, side=fin)
+
+
+def designed_slot(config: FinConfig, rear_member: bool = False) -> str:
+    """The lattice's name for the loaded fin of the designed blade's slot at positive
+    leeway (`lattice.set_blades`)."""
+    if config is FinConfig.SINGLE or rear_member:
+        return "center"
+    return "front_right" if config is FinConfig.QUAD else "right"
 
 
 # --- multi-fin interference environment (bench/falk) -------------------------
@@ -621,6 +657,29 @@ GOODS = tuple(DEFAULT_ASPIRATIONS)
 # on the table of 2026-11-22.
 HOLD_FLOOR_KNEE = 0.70            # the gen-2 side's level: nothing goes below it
 HOLD_ASPIRATION_KNEE = 0.80       # what a search aims for when nothing is said
+# The same anchor read on the placed SET (spider.SET_MODELS; sethydro): the
+# set's side force at its knee over what the turn asks of the fins together.
+# The shipped gen-2 sides with the centre their rider has read 0.80 for him
+# there, the gen-1 set that slid 0.59, a commercial medium thruster set
+# 0.74-0.98 over its size-chart band (bench/configs/hold_anchor_set.py). Floor
+# and aspiration keep their places: the gen-2 set's level, and half a step
+# above it. D11 carried over to this measure, to be confirmed with it.
+HOLD_FLOOR_SET = 0.80
+HOLD_ASPIRATION_SET = 0.90
+# What a good set for the design turn reaches, for the whole SET and as a share
+# of board drag: the one-blade gen-3 side fin of 7.5 m/s and 48 deg with the
+# ridden centre reads 0.083 going straight and 0.199 at the working force
+# (bench/configs/). The drag of a turn is mostly the outside fin's, which the
+# one-blade aspirations (per blade, the loaded one) never saw.
+DEFAULT_ASPIRATIONS_SET = {
+    "trim_drag_frac": 0.08,       # the set's drag going straight / board drag
+    "work_drag_frac": 0.18,       # the set's drag at the working force / board drag
+    "hold": HOLD_ASPIRATION_SET,  # the set's force at its knee / the turn's
+}
+# The working force of a blade (spider.work_force_n) is that of a thruster's
+# side fin; the set's is that over the share it was calibrated at, for every
+# setup: the turn asks the same of any set.
+SET_WORK_SHARE = 0.6
 TASTES = ("yaw_stiffness_nm_rad", "roll_damping_nm_s")
 
 
@@ -639,8 +698,10 @@ def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], ride
     one noticeable step short of the aspiration, -1 one step past."""
     asp = rider.resolved_aspirations()
     d_board = board_drag_n(rider.weight_kg)
-    # the step is per SET; a side pair shares it, a centre or single carries it alone
-    paired = rider.config is not FinConfig.SINGLE and not rear_member
+    # the step is per SET; a side pair shares it, a centre or single carries it
+    # alone, and under a set-level model the goods are the set's already
+    paired = (rider.config is not FinConfig.SINGLE and not rear_member
+              and rider.hydro_model not in spider.SET_MODELS)
     drag_step = DRAG_STEP_SET_FRACTION * d_board / (2.0 if paired else 1.0)
     d = {
         "trim_drag": (goods["trim_drag_n"] - asp["trim_drag_frac"] * d_board) / drag_step,
@@ -949,6 +1010,40 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     }
     tastes = {"yaw_stiffness_nm_rad": 1.0 / raw["pivot"],
               "roll_damping_nm_s": raw["stability"]}
+    set_margins: dict[str, float] = {}
+    if rider.hydro_model in spider.SET_MODELS:
+        # The three goods read on the placed set, every fin in the others' wash
+        # (sethydro): the shares are results, the fin on the outside of the turn
+        # is counted, and a centre is scored by what it does for the set. The
+        # gates above stay the blade's own (its assumed share sizes the
+        # structure); the Falk derate of a rear member is not applied here, the
+        # lattice has the wash.
+        table = spider.SECTION_TABLE[rider.hydro_model]
+        sp = set_with(fin, rider, rear_member)
+        s_knee = sethydro.knee(sp, speed, table)
+        f_turn = turn_force_n(rider.weight_kg, rider.bank)
+        f_work_set = spider.work_force_n(rider.weight_kg) / SET_WORK_SHARE
+        # a set too small for the working force is priced at the lift-to-drag
+        # ratio it has just short of its knee, as a blade is
+        s_work = sethydro.at_force(sp, speed, min(f_work_set, 0.95 * s_knee.force_n),
+                                   s_knee.leeway_deg, table)
+        goods = {
+            "trim_drag_n": sethydro.trim_drag_n(sp, speed, table),
+            "work_drag_n": f_work_set * s_work.total_drag_n / max(s_work.total_force_n, 1e-9),
+            "hold": s_knee.force_n * washout / f_turn,
+        }
+        slot = designed_slot(rider.config, rear_member)
+        outside = sum(v for n, v in s_work.drag_n.items() if n.endswith("left"))
+        set_margins = {
+            "set_knee_leeway_deg": s_knee.leeway_deg,
+            "set_first_is_designed": float(s_knee.first == slot),
+            "set_own_knee_leeway_deg": s_knee.by_fin_deg[slot],
+            "set_share_at_knee": s_knee.share[slot],
+            "set_share_at_work": s_work.share()[slot],
+            "set_leeway_work_deg": s_work.leeway_deg,
+            "set_drag_outside_n": outside,
+            "set_turn_force_n": f_turn,
+        }
     shortfalls: dict[str, float] = {}
     if rider.scoring == "frontier":
         distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member)
@@ -966,6 +1061,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         "hold_ratio": goods["hold"],
         "yaw_stiffness_nm_rad": tastes["yaw_stiffness_nm_rad"],
         **{f"shortfall_{k}": v for k, v in shortfalls.items()},
+        **set_margins,
         "stress_sf": stress_sf,
         "stress_sf_roll": stress_sf_roll,
         "tab_sf": tab_sf,
@@ -1493,9 +1589,14 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     center_result: EvalResult | None = None
     fin_set: FinSetParams | None = None
     nc = 0
+    # Under a set-level model the centre is searched in the set the side fin just
+    # made, and scored by what it does for that set.
+    set_model = rider.hydro_model in spider.SET_MODELS
+    rider_c = (dataclasses.replace(rider, set_context=set_with(best_fin, rider))
+               if set_model else rider)
     if designs_center:
         xc, _fc, _hc, nc = _run_cma(
-            rider, _fin_to_sliders(best_fin), _SIGMA_A, use_offsets=False,
+            rider_c, _fin_to_sliders(best_fin), _SIGMA_A, use_offsets=False,
             use_grooves=False, budget=budget_c, seed=seed + 7,
             family=FoilFamily.SYMMETRIC, rear_member=True, workers=workers,
             progress=_stage_cb("center", na + nb, use_offsets=False,
@@ -1509,9 +1610,11 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
             center = _decode(xc, rider.config, use_offsets=False,
                              use_grooves=False, family=FoilFamily.SYMMETRIC,
                              tabs=rider.tabs)
-            center_result = evaluate(center, rider, rear_member=True)
-            fin_set = FinSetParams(config=rider.config, side=best_fin,
-                                   center=center)
+            center_result = evaluate(center, rider_c, rear_member=True)
+            fin_set = (set_with(center, rider_c, rear_member=True) if set_model else
+                       FinSetParams(config=rider.config, side=best_fin, center=center))
+            if set_model:      # the side fin's numbers in the set as it ends up
+                result = evaluate(best_fin, dataclasses.replace(rider, set_context=fin_set))
         except ValueError:
             center = center_result = fin_set = None
 
@@ -1778,7 +1881,8 @@ def _rider_to_dict(rider: RiderSpec) -> dict:
     special = {"skill": lambda v: v.name,
                "config": lambda v: v.value,
                "tabs": lambda v: v.value,
-               "spider_targets": lambda _v: rider.resolved_targets()}
+               "spider_targets": lambda _v: rider.resolved_targets(),
+               "set_context": lambda v: None if v is None else fin_set_to_dict(v)}
     out: dict = {}
     for f in _dc.fields(rider):
         v = getattr(rider, f.name)

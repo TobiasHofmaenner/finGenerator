@@ -75,13 +75,15 @@ def polar_knee(a: np.ndarray, cl: np.ndarray, drop: float = 0.05) -> tuple[str, 
 
 
 def strip_knee(fin: FinParams, speed: float, fraction: float, mirror: float,
-               table: str = "v1") -> tuple[float, float]:
-    """bladehydro.knee at any mirror strength and fraction (same two solves, same rule)."""
+               table: str = "v1", floor: float = bladehydro.THIN_SECTION_LIMIT,
+               ) -> tuple[float, float]:
+    """bladehydro.knee at any mirror strength and fraction (same two solves, same rule).
+    `floor`: the least a section's limit counts as; 0 reads the table's own limit."""
     blade = lattice.blade_from_fin("blade", fin, nz=bladehydro.NZ, nx=bladehydro.NX)
     pol = lattice.strip_sections(fin, blade, speed, table)
     lo, hi = (lattice.solve_viscous([blade], {"blade": pol}, speed, a,
                                     mirror_strength=mirror).loads["blade"] for a in (2.0, 6.0))
-    cl_limit = np.array([p.cl_limit for p in pol])
+    cl_limit = np.maximum([p.cl_limit for p in pol], floor)
     rate = (hi.cl_local - lo.cl_local) / 4.0
     reach = np.where(rate > 1e-6, 2.0 + (fraction * cl_limit - lo.cl_local) / np.maximum(rate, 1e-6),
                      np.inf)
@@ -219,7 +221,7 @@ def main() -> None:
         cl_rule = slope0 * math.radians(a_rule - hydro.zero_lift_alpha_deg(fin))
         a_full, cl_full = strip_knee(fin, speed, fraction, 1.0)
         a_board, _ = strip_knee(fin, speed, fraction, bladehydro.BOARD_MIRROR_STRENGTH)
-        a_one, _ = strip_knee(fin, speed, 1.0, 1.0)
+        a_one, _ = strip_knee(fin, speed, 1.0, 1.0, floor=0.0)
         bracket, cl_max = polar_knee(a, cl)
         cells = [name, f"{ar_eff / hydro.REFLECTION_FACTOR:.2f}", bracket, f"{a_rule:.1f}",
                  f"{a_full:.1f} / {a_board:.1f}", f"{cl_rule:.2f} / {cl_full:.2f}", f"{cl_max:.2f}",

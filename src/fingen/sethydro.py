@@ -26,8 +26,7 @@ both side fins within 7 % in lift and drag there, the outside fin's drag 27 % hi
 
 The knee is the strip criterion of `bladehydro.knee`, fin by fin: a fin's most loaded
 strip at KNEE_FRACTION of its section's limit, each strip followed along its own line
-between two solves. One addition, which only thin symmetric sections feel
-(THIN_SECTION_LIMIT). Strips at falling lift are left out: they are the outside fin's,
+between two solves. Strips at falling lift are left out: they are the outside fin's,
 and what it does past its lower end is `lattice.held_below`'s to say.
 
 Every fin is taken as fully under water, as on the flat wall of the set simulations.
@@ -47,24 +46,7 @@ from fingen.hydro import RHO_SEAWATER
 from fingen.lattice import ViscousLoads
 from fingen.params import FinParams, FinSetParams
 
-# The least a section's limit counts as, in the knee criterion. A thin symmetric section
-# leaves its lift line where a bubble opens at the nose, near 5 deg and a lift of 0.5, and
-# its lift goes on rising behind that to a flat top: measured on the 6 % NACA 64A006
-# (kink at 4.5-5 deg, highest lift 0.89 uncorrected at 9 deg, 0.83 with the report's wall
-# correction) and the 4.2 % double wedge (0.81) at a Reynolds number of 5.8 million [MG51].
-# Table v1 ends the attached range of its thin symmetric sections at that same kink
-# (t/c 0.046-0.066: 4.6-7 deg, lift 0.47-0.74), and the criterion's share of THAT put the
-# knee of thin symmetric blades 3-5 deg before their 3-D polars. With the limit no lower
-# than the measured top, the mark is 0.606 x 0.83 = 0.50, the kink itself, and the
-# criterion sits 2.0-2.7 deg before the 5 % point of the stored polars of the three blades
-# it moves (t/c 0.046, 0.050, 0.066; before: 3.5-5.0 deg), where side fins sit 1.0-2.6 deg
-# before theirs. The deep single raked 45 deg stays 4.8 deg before its (bench/configs/).
-# Flat-inside sections (limits from 0.99) and cambered ones from 3 % of camber (from 0.92)
-# are above it, so no side fin searched or shipped so far moves; a thin section with 1-2 %
-# of camber (t/c under 0.065) is a nearly symmetric one and is read the same way. The
-# measurement is at a Reynolds number fifteen to thirty times a fin's; the kink is set by
-# the nose, and the table has it at the same angle at 2e5 to 4e5.
-THIN_SECTION_LIMIT = 0.83
+THIN_SECTION_LIMIT = bladehydro.THIN_SECTION_LIMIT   # see there
 
 
 @dataclass(frozen=True)

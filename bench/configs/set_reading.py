@@ -11,8 +11,8 @@ with a "fin" key or a bare fin dict).
 Printed per set: the side force the turn asks of the fins (`sizing.FIN_FORCE_SHARE` of rider
 and board at the lean angle), the set's knee and its force there (hold = that force over the
 turn's), each fin's own knee and its share at the set's knee and at the working force (the
-sustained load of `sizing`, the same number for every setup), and the drag going straight
-and at the working force, fin by fin.
+scoring's: a side blade's working force over the share it was calibrated at, the same
+number for every setup), and the drag going straight and at the working force, fin by fin.
 
 A model's reading: no set of these fins at these placements has been simulated.
 """
@@ -24,8 +24,8 @@ import math
 import sys
 from pathlib import Path
 
-from fingen import sethydro, sizing
-from fingen.optimize import fin_from_dict
+from fingen import sethydro, sizing, spider
+from fingen.optimize import SET_WORK_SHARE, fin_from_dict
 from fingen.outline import metrics
 from fingen.params import FinConfig, FinSetParams
 
@@ -43,21 +43,14 @@ def load_set(path: Path) -> FinSetParams:
     return FinSetParams(config=FinConfig(d["config"]), **kw)
 
 
-def turn_force_n(weight_kg: float, lean_deg: float) -> float:
-    """The side force a turn at `lean_deg` asks of the fins together."""
-    m = weight_kg + sizing.BOARD_MASS_KG
-    return m * sizing.G * math.tan(math.radians(lean_deg)) * sizing.FIN_FORCE_SHARE
-
-
 def work_force_n(weight_kg: float) -> float:
-    """The sustained side force of the set (`sizing`'s working load of a blade, over its share)."""
-    m = weight_kg + sizing.BOARD_MASS_KG
-    return sizing.SUSTAINED_WEIGHT_FRACTION * m * sizing.G / 0.6 * sizing.FORCE_SF
+    """The set's working force as the scoring has it (`optimize.SET_WORK_SHARE`)."""
+    return spider.work_force_n(weight_kg) / SET_WORK_SHARE
 
 
 def reading(sp: FinSetParams, speed: float, weight_kg: float, lean_deg: float) -> dict:
     k = sethydro.knee(sp, speed)
-    f_turn, f_work = turn_force_n(weight_kg, lean_deg), work_force_n(weight_kg)
+    f_turn, f_work = sizing.turn_force_n(weight_kg, lean_deg), work_force_n(weight_kg)
     work = sethydro.at_force(sp, speed, f_work, k.leeway_deg)
     straight = sethydro.point(sp, speed, 0.0)
     return {

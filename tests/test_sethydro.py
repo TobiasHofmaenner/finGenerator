@@ -126,3 +126,83 @@ def test_a_quad_reads_four_fins():
     k = sethydro.knee(_set(FinConfig.QUAD), SPEED)
     assert set(k.share) == {"front_right", "front_left", "rear_right", "rear_left"}
     assert k.first in ("front_right", "rear_right")
+
+
+# --- the set-level model in the scoring (RiderSpec.hydro_model = "lattice-set") ---
+
+def _rider(config: FinConfig, **kw):
+    from fingen.optimize import RiderSpec
+    from fingen.params import TabSystem
+    return RiderSpec(weight_kg=60.0, config=config, material="ppa-cf", tabs=TabSystem.NONE,
+                     bank_deg=48.0, speed_ms=SPEED, scoring="frontier",
+                     hydro_model="lattice-set", side_foil="cambered", **kw)
+
+
+def test_the_set_model_scores_the_set():
+    from fingen import optimize as O
+    from fingen import spider
+    from fingen.sizing import turn_force_n
+    rider = _rider(FinConfig.TWIN)
+    fin = _side()
+    e = O.evaluate(fin, rider)
+    sp = O.set_with(fin, rider)
+    k = sethydro.knee(sp, SPEED)
+    assert e.margins["trim_drag_n"] == pytest.approx(sethydro.trim_drag_n(sp, SPEED))
+    assert e.margins["set_knee_leeway_deg"] == pytest.approx(k.leeway_deg)
+    # hold is the set's force at its knee over the turn's, less what flex takes
+    assert e.margins["hold_ratio"] == pytest.approx(
+        k.force_n / turn_force_n(60.0, 48.0), rel=0.03)
+    assert e.margins["hold_ratio"] <= k.force_n / turn_force_n(60.0, 48.0) + 1e-9
+    assert e.margins["set_share_at_knee"] == pytest.approx(k.share["right"])
+    # the outside fin's drag is in the working drag
+    f_work = spider.work_force_n(60.0) / O.SET_WORK_SHARE
+    assert 0.0 < e.margins["set_drag_outside_n"] < e.margins["work_drag_n"] * 1.05
+    assert e.margins["work_drag_n"] > 2.0 * O.evaluate(
+        fin, dataclasses.replace(rider, hydro_model="lattice-knee")).margins["work_drag_n"]
+    assert f_work > 0.0
+
+
+def test_the_one_blade_model_is_untouched():
+    from fingen import optimize as O
+    rider = dataclasses.replace(_rider(FinConfig.THRUSTER), hydro_model="lattice-knee")
+    e = O.evaluate(_side(), rider)
+    assert not any(k.startswith("set_") for k in e.margins)
+    assert rider.resolved_hold_min() == O.HOLD_FLOOR_KNEE
+    assert _rider(FinConfig.THRUSTER).resolved_hold_min() == O.HOLD_FLOOR_SET
+    assert _rider(FinConfig.THRUSTER).resolved_aspirations()["hold"] == O.HOLD_ASPIRATION_SET
+
+
+def test_set_with_puts_the_blade_in_its_slot():
+    from fingen import optimize as O
+    ctx = _set(FinConfig.THRUSTER, toe=2.5)
+    rider = _rider(FinConfig.THRUSTER, set_context=ctx)
+    side, centre = _side(camber=0.03), _centre(tc=0.07)
+    a = O.set_with(side, rider)
+    assert a.side == side and a.center == ctx.center and a.toe == 2.5
+    b = O.set_with(centre, rider, rear_member=True)
+    assert b.center == centre and b.side == ctx.side
+    single = O.set_with(centre, _rider(FinConfig.SINGLE))
+    assert single.center == centre
+    assert O.designed_slot(FinConfig.QUAD) == "front_right"
+    assert O.designed_slot(FinConfig.THRUSTER, rear_member=True) == "center"
+
+
+def test_a_centre_is_scored_by_what_it_does_for_the_set():
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER, set_context=_set(FinConfig.THRUSTER))
+    thick = O.evaluate(_centre(tc=0.10), rider, rear_member=True)
+    thin = O.evaluate(_centre(tc=0.05), rider, rear_member=True)
+    # the thin centre reaches its mark first and takes the set's hold down
+    assert thin.margins["hold_ratio"] < thick.margins["hold_ratio"]
+    assert thin.margins["set_first_is_designed"] == 1.0
+
+
+def test_the_set_context_goes_through_a_rider_file():
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER, set_context=_set(FinConfig.THRUSTER, toe=2.5))
+    d = O._rider_to_dict(rider)
+    assert d["set_context"]["toe"] == 2.5
+    again = dataclasses.replace(rider, set_context=d["set_context"])
+    assert again.set_context == rider.set_context
+    with pytest.raises(ValueError):
+        _rider(FinConfig.TWIN, set_context=_set(FinConfig.THRUSTER))

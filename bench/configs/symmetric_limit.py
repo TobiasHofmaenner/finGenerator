@@ -1,5 +1,6 @@
-"""The strip criterion on every stored polar of a symmetric blade, as `bladehydro.knee` reads
-it today and with a section's limit counted as no less than `sethydro.THIN_SECTION_LIMIT`.
+"""The strip criterion on every stored polar of a symmetric blade: on the table's own section
+limits (`bladehydro.knee` until 2026-11-30) and with a section's limit counted as no less
+than `bladehydro.THIN_SECTION_LIMIT` (since).
 
     uv run python bench/configs/symmetric_limit.py
 
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fingen import bladehydro, lattice, sethydro
+from fingen import bladehydro, lattice
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import knee_survey  # noqa: E402
@@ -36,8 +37,8 @@ def knee(fin, speed: float, floor: float) -> tuple[float, float]:
 
 def main() -> None:
     print("| blade | lowest section limit in the table | polar: 2 % below its line ° | "
-          "5 % below ° | criterion today ° | with the limit at "
-          f"{sethydro.THIN_SECTION_LIMIT:g} ° |")
+          "5 % below ° | criterion on the table's own limits ° | with the limit at "
+          f"{bladehydro.THIN_SECTION_LIMIT:g} ° |")
     print("|---|---|---|---|---|---|")
     for name, fin, speed, (a, cl) in knee_survey.cases():
         if fin.foil.family.value != "symmetric":
@@ -45,7 +46,7 @@ def main() -> None:
         b2, _ = knee_survey.polar_knee(a, cl, 0.02)
         b5, _ = knee_survey.polar_knee(a, cl, 0.05)
         k0, low = knee(fin, speed, 0.0)
-        k1, _ = knee(fin, speed, sethydro.THIN_SECTION_LIMIT)
+        k1, _ = knee(fin, speed, bladehydro.THIN_SECTION_LIMIT)
         print(f"| {name} | {low:.2f} | {b2} | {b5} | {k0:.1f} | {k1:.1f} |")
 
 

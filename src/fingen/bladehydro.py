@@ -73,6 +73,24 @@ TRIM_LEEWAY_DEG = 1.0
 # flat-inside sections ended 2–3 deg earlier and carried less lift): refit it
 # with scripts/knee_survey.py --fraction= when the table is rebuilt.
 KNEE_FRACTION = 0.606
+# The least a section's limit counts as, in the knee criterion. A thin symmetric section
+# leaves its lift line where a bubble opens at the nose, near 5 deg and a lift of 0.5, and
+# its lift goes on rising behind that to a flat top: measured on the 6 % NACA 64A006
+# (kink at 4.5-5 deg, highest lift 0.89 uncorrected at 9 deg, 0.83 with the report's wall
+# correction) and the 4.2 % double wedge (0.81) at a Reynolds number of 5.8 million [MG51].
+# Table v1 ends the attached range of its thin symmetric sections at that same kink
+# (t/c 0.046-0.066: 4.6-7 deg, lift 0.47-0.74), and the criterion's share of THAT put the
+# knee of thin symmetric blades 3.5-5 deg before their 3-D polars. With the limit no lower
+# than the measured top, the mark is 0.606 x 0.83 = 0.50, the kink itself, and the
+# criterion sits 2.0-2.7 deg before the 5 % point of the stored polars of the three blades
+# it moves (t/c 0.046, 0.050, 0.066), where side fins sit 1.0-2.6 deg before theirs. The
+# deep single raked 45 deg stays 4.8 deg before its (bench/configs/).
+# Flat-inside sections (limits from 0.99) and cambered ones from 3 % of camber (from 0.92)
+# are above it, so no side fin searched or shipped so far moves; a thin section with 1-2 %
+# of camber (t/c under 0.065) is a nearly symmetric one and is read the same way. The
+# measurement is at a Reynolds number fifteen to thirty times a fin's; the kink is set by
+# the nose, and the table has it at the same angle at 2e5 to 4e5.
+THIN_SECTION_LIMIT = 0.83
 
 
 @functools.lru_cache(maxsize=256)
@@ -120,7 +138,8 @@ def knee(fin: FinParams, speed: float, table: str = "v0") -> tuple[float, float]
     Every strip's lift is followed along its own line through the working
     range; the knee is the first angle at which one of them reaches
     KNEE_FRACTION of the most lift its section carries attached
-    (`SectionPolar.cl_limit`). A blade that loads its tip reaches that
+    (`SectionPolar.cl_limit`, and no less than THIN_SECTION_LIMIT). A blade that loads
+    its tip reaches that
     earlier than one that spreads its load, a high aspect ratio earlier than a
     low one (each degree of incidence loads its strips more), a section with
     more maximum lift later. What it stands for: on a real blade the line ends
@@ -129,7 +148,7 @@ def knee(fin: FinParams, speed: float, table: str = "v0") -> tuple[float, float]
     lo, _ = point(fin, speed, _LIN_LO_DEG, table)
     hi, _ = point(fin, speed, _LIN_HI_DEG, table)
     _, polars = _context(fin, round(speed * 1e3), table)
-    cl_limit = np.array([p.cl_limit for p in polars["blade"]])
+    cl_limit = np.maximum([p.cl_limit for p in polars["blade"]], THIN_SECTION_LIMIT)
     span = _LIN_HI_DEG - _LIN_LO_DEG
     rate = (hi.cl_local - lo.cl_local) / span
     reach = np.full(len(rate), np.inf)

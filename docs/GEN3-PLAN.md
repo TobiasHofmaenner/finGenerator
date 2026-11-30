@@ -1074,6 +1074,18 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   blades at 11–12°, where the shipped table is within 4 %. Those polars are
   on the faceted surface; the thin symmetric blades on the exact surface
   (queued, items 27 and 28) decide which table is right there.
+  *2026-11-30: the open decision on a thin section's limit is taken, on a
+  measurement.* [MG51] (NACA TN 2502, read in full): the 6 % NACA 64A006
+  leaves its line at 4.5-5° with a lift of 0.50 and goes on to a flat top of
+  0.83 at 9°. The table's kink is the measured one; a thin section's top is
+  not its kink. `bladehydro.THIN_SECTION_LIMIT = 0.83` counts a section's
+  limit as no less than that top, so the criterion's mark on a thin symmetric
+  section is the kink itself. The three thin symmetric blades with stored
+  polars come from 3.5-5.0° to 2.0-2.7° before their 5 % points (side fins:
+  1.0-2.6°); the deep raked single stays 4.8° before its; no side fin moves
+  (`bench/configs/symmetric_limit.py`). One tunnel report at fifteen to
+  thirty times a fin's Reynolds number, and our own polars: no simulation was
+  run for it.
 - `[ ]` **2b.2 Twin.** (a) Set CFD of a twin (two keel-type side fins at
   production toe and cant) over leeway at two speeds, per-fin forces: the load
   share, the toe at which the pair makes no net side force going straight,
@@ -1166,6 +1178,17 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   one rider of each setup before the quiz offers it: the trades, and the
   ranges of the two tastes, are not the thruster's.
 
+*2026-11-30: the common base for all five is the set reading (D14,
+`bench/configs/`, `fingen.sethydro`).* With hold and drag read on the placed
+set, the assumed shares of the table above go: a twin is fully described by
+one blade and its placement; a single is the set of one; a thruster's centre,
+a quad's rear fin and the main fin of a 2 + 1 become blades searched in the
+set the other fins make. What each still lacks under it: the quad needs a
+second side blade in `FinSetParams` (front and rear are one blade today); the
+2 + 1 needs its roles put right (2b.5 a); the single its structural case in a
+US box (2b.4 b); every setup one set simulation at its searched fins below the
+knee before it is offered, and its lever audit (2b.6).
+
 Order: twin (the side-fin path applies; it lacks only its set run and its
 anchor), quad (published per-fin data to validate against), single, 2 + 1.
 The 2-D sections are running on the converged recipe
@@ -1250,6 +1273,26 @@ the ends of a section's range or past the knee: it separates early
   The condition that goes with it: **before Calculate is switched on**
   (`TFINS_QUIZ_CALCULATE` in T-FINS-web), every setup the quiz offers must be
   one the optimizer can design, or be taken out of the quiz at that moment.
+
+- **D14** *(decided 2026-11-30)* The set is scored, not one blade against an
+  assumed share. Found while going through the other four setups
+  (`bench/configs/`): read as mounted, a set's shares are not the assumed
+  numbers and move with leeway; the fin on the outside of the turn is two
+  thirds of the set's drag in the one thruster set simulation on file, and the
+  one-blade score counts the loaded fin only; in a set with a centre fin the
+  centre reaches its mark first. **Decided (Tobias): go with the set**
+  (`fingen.sethydro`, `RiderSpec.hydro_model = "lattice-set"`): hold is the
+  set's side force when its first fin reaches the knee criterion's mark, over
+  what the turn asks of the fins together; the two drags are the set's; the
+  centre is scored by what it does for the set. **And: every fin is taken as
+  in the water.** His reading of a large number of photographs: a fin out of
+  the water in a very steep turn happens but is rare, and it depends on the
+  board. Opt-in beside the one-blade model until a before/after is accepted.
+  Carried over and still to be confirmed with it: the floor on hold on this
+  measure (D11's anchor read on the set: the gen-2 set reads 0.80 for its
+  rider, the gen-1 set that slid 0.59; `HOLD_FLOOR_SET = 0.80`,
+  `HOLD_ASPIRATION_SET = 0.90`), and that the set's knee is its FIRST fin's,
+  the centre's included.
 
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured

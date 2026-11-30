@@ -556,6 +556,50 @@ def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], sp
             omega *= 0.5
             if omega < 1e-3:
                 break
+    if best[0] >= tol:
+        # The fixed-point update above assumes a section slope near 2 pi. Where a section's
+        # lift steps (the lower end of a cambered section's attached range, where the flow
+        # lets go on the flat side and the table has three times that slope over half a
+        # degree; the fin on the outside of a turn sits there) it hunts and stops short.
+        # Strip lift is linear in the offsets, so the exact Jacobian of the residual is at
+        # hand: Newton steps with the sections' local slopes, each kept only if it lowers
+        # the largest residual. A solve the loop above already closed never gets here.
+        unit = np.zeros((len(strip), n_strip))
+        unit[np.arange(len(strip)), strip] = 1.0
+        dc = (unit.T * kj_n) @ aic_inv @ unit * (speed / (q * chord * dz))[:, None]
+        h = math.radians(0.05)
+        eye = np.eye(n_strip)
+        for _ in range(max_iter):
+            cl_m, cl_0, cl_p = (np.array([float(p.cl_at(math.degrees(x + d)))
+                                          for p, x in zip(pol, a_eff, strict=True)])
+                                for d in (-h, 0.0, h))
+            accepted = False
+            # a strip on a corner of its section's curve has two slopes: the mean first,
+            # then either side
+            for slope in ((cl_p - cl_m) / (2.0 * h), (cl_p - cl_0) / h, (cl_0 - cl_m) / h):
+                jac = slope[:, None] * (-dc / two_pi - eye) + dc
+                try:
+                    step = np.clip(np.linalg.solve(jac, -resid), -step_max, step_max)
+                except np.linalg.LinAlgError:
+                    continue
+                t = 1.0
+                while t > 0.01:
+                    trial = delta + t * step
+                    g2, c2, a2, r2 = state(trial)
+                    r_max = float(np.abs(r2).max())
+                    if r_max < best[0]:
+                        accepted = True
+                        break
+                    t *= 0.5
+                if accepted:
+                    break
+            if not accepted:
+                break
+            it += 1
+            delta, gamma, cl_k, a_eff, resid = trial, g2, c2, a2, r2
+            best = (r_max, trial.copy())
+            if r_max < tol:
+                break
     resid_max = best[0]
     converged = resid_max < tol
 

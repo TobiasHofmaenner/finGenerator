@@ -40,8 +40,10 @@ def _rider(**kw) -> RiderSpec:
 
 def test_tier0_stays_the_default_and_unknown_models_are_refused():
     assert _rider().hydro_model == "tier0"
-    assert spider.HYDRO_MODELS == ("tier0", "lattice", "lattice-v1", "lattice-knee")
-    assert spider.SECTION_TABLE == {"lattice": "v0", "lattice-v1": "v1", "lattice-knee": "v1"}
+    assert spider.HYDRO_MODELS == ("tier0", "lattice", "lattice-v1", "lattice-knee",
+                                   "lattice-set")
+    assert spider.SECTION_TABLE == {"lattice": "v0", "lattice-v1": "v1", "lattice-knee": "v1",
+                                    "lattice-set": "v1"}
     assert "lattice-knee" in spider.STRIP_KNEE and set(spider.SECTION_TABLE) >= spider.STRIP_KNEE
     with pytest.raises(ValueError):
         _rider(hydro_model="cfd")

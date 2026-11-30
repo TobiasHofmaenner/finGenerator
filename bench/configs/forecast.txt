@@ -1,0 +1,35 @@
+Forecasts written before the runs they are about. One entry per run, the outcome appended under it.
+
+== 2026-11-30T15:22Z  The first searches scored on the set (hydro_model "lattice-set") ==
+
+Runs. 60 kg, 7.5 m/s, 48 deg of lean, PPA-CF, click tab, cambered side foil, the test rider's gates
+(bending 1.5, washout 1.5 %, no tab gate), 6 000 evaluations, two seeds:
+  T  thruster: the side fin searched in the set with the ridden gen-1 centre, then a centre searched in
+     the set that side fin makes (the library's two stages);
+  W  twin.
+Reference: the one-blade winners of the same turn read on the same measure. The thruster's side
+(bench/design-points/fins/sliders-v7.5-lean48.json, 8 700 mm2, 5.0 % camber, own knee in the set at
+11.6 deg of leeway against the centre's 9.95) scores +0.33 with the gen-1 centre: 10.2 N going
+straight, 23.5 N at the working force, hold 0.845, shortfalls +0.05 / +0.20 / +0.28 steps.
+
+Forecast, thruster side with the gen-1 centre kept:
+  1. the score improves on +0.33 by less than 0.15 (2 in 3): the one-blade fin already sits on the depth,
+     base and tip-width bounds, and the centre fixes the leeway at which hold is read;
+  2. camber stays at 4.5 % or more (3 in 4): it lowers the drag going straight and puts the outside fin's
+     lower end later;
+  3. the side fin's own knee comes down to within 1 deg of the centre's, 10.95 deg of leeway or less
+     (2 in 3): nothing pays for holding past the fin that goes first;
+  4. area 9 000 mm2 or more (1 in 2): hold is the worst-served good and only more side force at the
+     centre's leeway raises it.
+Forecast, the centre searched after it:
+  5. its t/c is 0.06 or more, against the ridden centre's 0.046 (4 in 5);
+  6. the set's hold comes within 0.03 of the 0.90 aimed for (2 in 3);
+  7. the set's knee is then the side fin's, or the two are within half a degree (2 in 3).
+Forecast, twin:
+  8. camber at the 5 % bound, 4.9 % or more (3 in 4; the one-blade twin has 4.0 %): on a twin the
+     outside fin is three quarters of the drag at the working force;
+  9. area under the one-blade twin's 10 957 mm2 (2 in 3): on the set the loaded fin carries 0.67, not
+     the 0.75 it was sized for.
+What would change the plan: a winner that parks the outside fin just short of its lower end at the
+working leeway (the section table has a step in lift and drag there), or one whose score rests on a
+solve the strip iteration did not close. Either is to be looked at before any number is quoted.

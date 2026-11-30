@@ -366,6 +366,15 @@ def anchor(rider_mass_kg: float, skill: Skill = Skill.INTERMEDIATE,
     )
 
 
+def turn_force_n(rider_mass_kg: float, bank_deg: float) -> float:
+    """The side force the design turn asks of the fins TOGETHER: the lateral force
+    of rider and board at the lean angle, times the fins' part of it
+    (FIN_FORCE_SHARE). `anchor` gives one blade its assumed share of this
+    (`force_peak_n`); a set-level model holds the whole set against it."""
+    return ((rider_mass_kg + BOARD_MASS_KG) * G * math.tan(math.radians(bank_deg))
+            * FIN_FORCE_SHARE)
+
+
 def required_side_force_n(sheet: AnchorSheet) -> float:
     """F_req: the steady side force the fin must deliver — the sustained working
     load with the sizing safety factor. THE single definition of that threshold:

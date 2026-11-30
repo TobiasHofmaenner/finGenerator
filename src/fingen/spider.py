@@ -154,13 +154,19 @@ YAW_ARM_REF_MM = 250.0
 # (bladehydro.py), with tier-0's break angle; "lattice-v1" = the same lattice
 # reading section table v1 (v0 moved onto the resolved-wall RANS sections,
 # sections.TABLES); "lattice-knee" = lattice-v1 with the break angle read off
-# the strips as well (bladehydro.knee) instead of tier-0's aspect-ratio rule.
+# the strips as well (bladehydro.knee) instead of tier-0's aspect-ratio rule;
+# "lattice-set" = lattice-knee with the three goods read on the placed SET
+# (sethydro.py) instead of on one blade against an assumed share of the turn.
 # See RiderSpec.hydro_model.
-HYDRO_MODELS = ("tier0", "lattice", "lattice-v1", "lattice-knee")
+HYDRO_MODELS = ("tier0", "lattice", "lattice-v1", "lattice-knee", "lattice-set")
 # Section table each lattice model reads; a model not listed here is closed-form.
-SECTION_TABLE = {"lattice": "v0", "lattice-v1": "v1", "lattice-knee": "v1"}
+SECTION_TABLE = {"lattice": "v0", "lattice-v1": "v1", "lattice-knee": "v1",
+                 "lattice-set": "v1"}
 # Models whose break angle is the blade's own knee (bladehydro.knee).
-STRIP_KNEE = frozenset({"lattice-knee"})
+STRIP_KNEE = frozenset({"lattice-knee", "lattice-set"})
+# Models whose goods (drag going straight, drag at the working force, hold) are the
+# placed set's, every fin in the wash of the others (sethydro).
+SET_MODELS = frozenset({"lattice-set"})
 
 # Requirement-relative hold saturation constant. hold_score = 100·r/(r+r_ref)
 # with r = f_max/F_req. r_ref is calibrated ONCE for backward compatibility: at
