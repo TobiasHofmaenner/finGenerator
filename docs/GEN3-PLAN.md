@@ -1046,7 +1046,9 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   same break, 5 % point 10.8°); the measured wing bends about a degree
   earlier. At a fin's Reynolds number the recipe is thus 3.5–5 % above the
   wing before its break and about half a degree late on the fitted 5 %
-  point, inside the tunnel's bracket. Level-7 control running.
+  point, inside the tunnel's bracket. *Level-7 control, same day:* rows
+  0.2–0.7 % under level 6's from 4.2° to 11.9°, the fall in the same half
+  degree: the reading stands on two meshes.
   *A measured planform series (2026-11-30, no simulation):* [Zim33]'s
   Clark Y wings from aspect ratio 6 to 0.5 with three tips, against the
   count's own planform trend (`bench/knee/one-degree/zim33_series.py`).

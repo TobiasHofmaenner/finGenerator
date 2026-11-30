@@ -92,7 +92,7 @@ earlier at 329 000 than at 646 000. Level 6's mesh at 4.32 m/s (`plan-L6-329k.js
   the tunnel's test angles allow. Its highest held lift, 1.10, is 6 % under the measured
   maximum of 1.172. "Late on no measured round-nosed blade" holds at 646 000 and is not
   shown at 329 000.
-- One mesh. The level-7 control (`plan-L7-329k.json`) is running.
+- **The level-7 control agrees** (`plan-L7-329k.json`, `results-L7-329k.json`, 2026-11-30): its rows are 0.2–0.7 % under level 6's from 4.2° to 11.9° (1.5 % under at 0.1°), and it falls in the same half degree, between 11.9° and 12.4°. Mean y⁺ 13.7; peak memory 9.7 GiB on the EPYC.
 
 ### The same wing at half the span, aspect ratio 3 (item 64, 2026-11-30)
 
