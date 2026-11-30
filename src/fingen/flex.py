@@ -312,8 +312,19 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
                p_design_rad_s: float = 0.0,
                stall_alpha_rad: float = math.inf,
                plain_sections: Sequence[tuple[np.ndarray, np.ndarray]] | None = None,
-               groove_notch_factor: float = 1.0) -> FlexReport:
+               groove_notch_factor: float = 1.0,
+               couple: Callable[[np.ndarray], np.ndarray] | None = None,
+               load_abs: Callable[[np.ndarray], np.ndarray] | None = None) -> FlexReport:
     """Core solve on station arrays (root at z_mm[0], free tip at z_mm[-1]).
+
+    couple(z_mm) is a distributed pitching couple in N·m per metre of span,
+    nose-up positive (toward more incidence): a section's own moment about its
+    quarter chord, cm·q·c², which twists a cambered blade even where it carries
+    no lift. It is NOT normalized. None leaves the torque as the lift at the
+    quarter chord alone (the tier-0 assumption).
+    load_abs(z_mm) is the lateral load itself in N per metre of span, signed and
+    used as it is (a lattice's strip loads); `load` is then ignored and force_n,
+    which may have either sign, is only the reference of lift_knockdown.
 
     sections are (upper, lower) polygons per station in local mm (the
     section_points convention). load(z_mm) overrides the spanwise shape of
@@ -345,7 +356,7 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
         raise ValueError(f"need at least 5 stations, got {len(z_mm)}")
     if np.any(np.diff(z_mm) <= 0.0):
         raise ValueError("z stations must be strictly increasing (root to tip)")
-    if force_n <= 0.0 or speed <= 0.0:
+    if (force_n <= 0.0 and load_abs is None) or speed <= 0.0:
         raise ValueError(f"force_n {force_n} and speed {speed} must be positive")
 
     mech = [section_mech(u, lo) for u, lo in sections]
@@ -382,8 +393,11 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     gj = e_pa / (2.0 * (1.0 + nu)) * j_m4 / torsion_factor
 
     # Distributed lateral load, scaled so the resultant equals force_n.
-    shape = np.asarray(load(z_mm), dtype=float) if load is not None else chord
-    w = shape * (force_n / float(np.trapezoid(shape, z)))
+    if load_abs is not None:
+        w = np.asarray(load_abs(z_mm), dtype=float)
+    else:
+        shape = np.asarray(load(z_mm), dtype=float) if load is not None else chord
+        w = shape * (force_n / float(np.trapezoid(shape, z)))
 
     # Cantilever internal actions, integrated from the free tip (V, M, T all
     # vanish there by construction) [GT97].
@@ -403,7 +417,10 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     lambda_e = np.arctan(axis_fit.deriv()(z))
     # Direct torsion: sectional lift at c/4, reacted at the elastic axis;
     # m > 0 (axis aft of the load) is nose-up, i.e. +Δα [BAH96].
-    torque = float(np.trapezoid(w * (x_ea - x_cp), z)) - _cumtrapz(w * (x_ea - x_cp), z)
+    m_span = w * (x_ea - x_cp)
+    if couple is not None:
+        m_span = m_span + np.asarray(couple(z_mm), dtype=float)
+    torque = float(np.trapezoid(m_span, z)) - _cumtrapz(m_span, z)
     dalpha = -theta * np.sin(lambda_e) + _cumtrapz(torque / gj, z)
 
     # Washout-corrected lift knockdown: ΔCL = a·∫Δα·c dz / S against the
@@ -412,7 +429,8 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     s_ref = float(np.trapezoid(chord, z))
     q = 0.5 * rho_fluid * speed**2
     dcl = lift_slope * float(np.trapezoid(dalpha * chord, z)) / s_ref
-    knockdown = dcl / (force_n / (q * s_ref))
+    cl_ref = force_n / (q * s_ref)
+    knockdown = dcl / cl_ref if abs(cl_ref) > 1e-9 else 0.0
 
     # Rayleigh quotient on the static bending shape: 2U = ∫M²/EI dz,
     # 2T = ω²∫μδ² dz with μ = structural + flat-plate added mass πρ_w(c/2)²
@@ -489,19 +507,44 @@ def flex_solve(z_mm: np.ndarray, chord_mm: np.ndarray, x_le_mm: np.ndarray,
     )
 
 
-def flex_report(fin: FinParams, force_n: float, speed: float,
-                material: str = "pet-cf", e_mpa: float | None = None,
-                p_design_rad_s: float = 0.0) -> FlexReport:
-    """Tier-0 flex of a fingen blade under force_n at boat-speed `speed` [m/s].
+@dataclass(frozen=True)
+class FlexInputs:
+    """What `flex_solve` needs of one blade in one material, built once."""
+
+    z_mm: np.ndarray
+    chord_mm: np.ndarray
+    x_le_mm: np.ndarray
+    sections: list
+    e_mpa: float
+    lift_slope: float
+    allow_mpa: float
+    groove_band_mm: tuple[float, float] | None
+    stall_alpha_rad: float
+    plain_sections: list | None
+    groove_notch_factor: float
+
+    def solve(self, force_n: float, speed: float, **kw) -> FlexReport:
+        """`flex_solve` on these inputs; keyword arguments are passed through
+        (load, couple, p_design_rad_s)."""
+        return flex_solve(self.z_mm, self.chord_mm, self.x_le_mm, self.sections, self.e_mpa,
+                          force_n, speed, self.lift_slope, allow_mpa=self.allow_mpa,
+                          groove_band_mm=self.groove_band_mm,
+                          stall_alpha_rad=self.stall_alpha_rad,
+                          plain_sections=self.plain_sections,
+                          groove_notch_factor=self.groove_notch_factor, **kw)
+
+
+def flex_inputs(fin: FinParams, material: str = "pet-cf",
+                e_mpa: float | None = None) -> FlexInputs:
+    """Stations, sections and material of a fingen blade for `flex_solve`.
 
     Stations come from the outline's chord schedule with the groove stations
     injected (channel edges/centers), and each station's section reuses the
     loft's spanwise thickness schedule and groove thinning — a grooved fin
     automatically gets its softened band and its groove-band stress check.
-    e_mpa overrides the placeholder modulus (see the module CALIBRATION NOTE).
-    p_design_rad_s adds the roll-transient stress case (#23): the section stall
-    clip comes from the fin's own effective AR (hydro.stall_alpha_deg).
-    """
+    e_mpa overrides the material card's modulus (see the module CALIBRATION NOTE).
+    The section stall clip of the roll case comes from the fin's own effective
+    AR (hydro.stall_alpha_deg)."""
     if material not in _MATERIAL_ALLOW_MPA:
         raise ValueError(f"material {material!r} not in {sorted(_MATERIAL_ALLOW_MPA)}")
     # Default modulus from the datasheet card (in-plane flexural, fingen.materials);
@@ -530,10 +573,19 @@ def flex_report(fin: FinParams, force_n: float, speed: float,
         k_mid = int(np.argmin([abs(st.z - 0.5 * (band[0] + band[1])) for st in stations]))
         depth_mm = g.depth_ratio * float(np.max(plain[k_mid][0][:, 1]))
         notch = 1.0 + GROOVE_NOTCH_K * depth_mm / g.width
-    return flex_solve(np.array([st.z for st in stations]),
-                      np.array([st.chord for st in stations]),
-                      np.array([st.x_le for st in stations]),
-                      sections, e, force_n, speed, slope,
+    return FlexInputs(z_mm=np.array([st.z for st in stations]),
+                      chord_mm=np.array([st.chord for st in stations]),
+                      x_le_mm=np.array([st.x_le for st in stations]),
+                      sections=sections, e_mpa=e, lift_slope=slope,
                       allow_mpa=_MATERIAL_ALLOW_MPA[material], groove_band_mm=band,
-                      p_design_rad_s=p_design_rad_s, stall_alpha_rad=stall_rad,
-                      plain_sections=plain, groove_notch_factor=notch)
+                      stall_alpha_rad=stall_rad, plain_sections=plain,
+                      groove_notch_factor=notch)
+
+
+def flex_report(fin: FinParams, force_n: float, speed: float,
+                material: str = "pet-cf", e_mpa: float | None = None,
+                p_design_rad_s: float = 0.0) -> FlexReport:
+    """Tier-0 flex of a fingen blade under force_n at boat-speed `speed` [m/s]
+    (inputs: `flex_inputs`). p_design_rad_s adds the roll-transient stress case (#23)."""
+    return flex_inputs(fin, material, e_mpa).solve(force_n, speed,
+                                                   p_design_rad_s=p_design_rad_s)
