@@ -1,9 +1,11 @@
-"""The searched side fin alone, driven the other way round: the simulation beside the lattice
-on the section table as it is and with the outside-fin rule (`lattice.let_go_below`).
+"""A side fin alone, driven the other way round: the simulation beside the lattice on the
+section table as it is and with the outside-fin rule (`lattice.let_go_below`).
 
-    uv run python bench/configs/outside-fin/polar_check.py [results-L6.json ...]
+    uv run python bench/configs/outside-fin/polar_check.py [--plan plan.json] [results.json ...]
 
-Lift and drag on the fin's area; perfect mirror, the simulation's wall.
+The plan names the fin (default plan-L6.json, the first set-searched side fin). Without
+results it prints the lattice at the plan's angles: the forecast to write down before a
+run. Lift and drag on the fin's area; perfect mirror, the simulation's wall.
 """
 
 from __future__ import annotations
@@ -19,9 +21,16 @@ HERE = Path(__file__).parent
 
 
 def main() -> None:
-    files = [Path(a) for a in sys.argv[1:]] or [HERE / "results-L6.json"]
-    plan = json.loads((HERE / "plan-L6.json").read_text())
-    fin = fin_from_dict(json.loads((HERE / plan["fin"]).read_text())["fin"])
+    args = sys.argv[1:]
+    plan_path = HERE / "plan-L6.json"
+    if args[:1] == ["--plan"]:
+        plan_path, args = Path(args[1]), args[2:]
+    files = [Path(a) for a in args]
+    if not files and plan_path == HERE / "plan-L6.json":
+        files = [HERE / "results-L6.json"]
+    plan = json.loads(plan_path.read_text())
+    d = json.loads((plan_path.parent / plan["fin"]).read_text())
+    fin = fin_from_dict(d.get("fin", d))
     speed = float(plan["speed"])
     blade = lattice.blade_from_fin("blade", fin, nz=bladehydro.NZ, nx=bladehydro.NX)
     table = lattice.strip_sections(fin, blade, speed, "v1")
@@ -39,7 +48,8 @@ def main() -> None:
     for f in files:
         v = next(iter(json.loads(f.read_text())["variants"].values()))
         sims[f.stem] = {r["alpha"]: (r["cl"], r["cd"]) for r in v["rows"]}
-    angles = sorted({a for s in sims.values() for a in s}, reverse=True)
+    angles = sorted({a for s in sims.values() for a in s}
+                    or {a for v in plan["variants"] for a in v["angles"]}, reverse=True)
     print("| angle ° | " + " | ".join(f"{n}: lift, drag" for n in sims)
           + " | lattice on the table | lattice with the rule |")
     print("|---|" + "---|" * (len(sims) + 2))

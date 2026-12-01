@@ -1,0 +1,4 @@
+{"speed": 7.5, "mesh_level": 6, "end_time": 800, "exact_surface": true,
+ "fin": "../fins/set5-thruster-upright-side.json",
+ "variants": [{"name": "upright-side-L6x-negative",
+               "angles": [-7.5, -11.5, -9.5, -5.5, -3.5, -10.5, -8.5, -12.5, -6.5, -13.5, -14.5]}]}

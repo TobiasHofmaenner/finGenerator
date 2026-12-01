@@ -445,3 +445,26 @@ Scored: "-5.5 and -7.5 deg within 1.5 %" wrong (2.8 and 2.0 % lower on level 7);
 and -0.42 came.
 So the break and what follows it stand on two meshes: the blade lets go half a degree past the knee
 criterion's mark and holds its lift from there.
+
+-- forecast (2026-12-01T17:07Z): the upright side fin alone, driven the other way round --
+Why: the upright set's three rows are in (level 5, the low set still running) and its outside fin
+drags 10.7 / 26.1 / 34.0 N where the lattice has 9.2 / 13.5 / 16.3, holding 40 / 63 / 66 N where the
+lattice holds 48-49 N from before 4 deg. Two rows past a break in a set do not say whether that is
+the section or the set. The direct way is the one taken for the first searched side fin: the fin
+alone at the same eleven negative angles, level 6 on the exact surface, same image and driver
+(bench/configs/outside-fin/plan-upright-L6.json; fin set5-thruster-upright-side, 4.3 % camber,
+t/c 0.102). On the laptop, 8 processes as on the EPYC; that recipe peaked at 3.1 GiB there.
+The lattice with the rule: lets go at -7.28 deg, holds -0.186 from there, drag 0.037 at -7.5 deg
+rising to 0.049 at -11.5 and 0.059 at -14.5 deg.
+Forecast:
+  1. -3.5, -5.5 and -6.5 deg within 0.015 of the lattice's lift (4 in 5).
+  2. 5 % below the line through its -5.5 and -6.5 deg rows between -8.0 and -9.5 deg (2 in 3): later
+     than the lattice's mark, as the set rows suggest (the fin still near its line at -7.5 deg own
+     incidence); at or before -7.5 deg, where the lattice has it (1 in 4).
+  3. lift from -10.5 to -14.5 deg between -0.22 and -0.27 (2 in 3; the lattice holds -0.19).
+  4. drag at -11.5 deg between 0.085 and 0.115 and at -14.5 deg between 0.115 and 0.150 (2 in 3):
+     twice the rule's, as in the set.
+What it decides: if alone the fin is within 30 % of the rule's drag, the miss is the set's doing
+(a let-go fin in the others' wash) and the rule for one blade stands; if it is twice the rule's here
+too, a section that has let go carries a force along its chord that grows with its camber, the rule
+(resultant square to the chord) leaves it out, and the set score's taste for 4 % camber is this gap.
