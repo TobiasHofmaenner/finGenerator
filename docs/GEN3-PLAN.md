@@ -1322,9 +1322,25 @@ the ends of a section's range or past the knee: it separates early
   of the one-blade set's drag at 4° of leeway, 0.75 at 8° and 0.80 at 11°,
   because its outside fin lets go between 4° and 8°, before its section's
   2-D end. Hold was already read that way; the drag at the turn's force was
-  not, and is not usable for such a set until the lattice knows where that
-  fin lets go (`bench/configs/outside-fin/`, one single-fin run at negative
-  incidence, asked for by Tobias). Still open for Tobias: the score does
+  not. *The outside fin alone (same day, asked for by Tobias;
+  `bench/configs/outside-fin/`, mesh levels 6 and 7 agree):* it lets go half
+  a degree past the knee criterion's mark the other way round and then holds
+  its lift; its drag after that is a section's that has lost its nose
+  suction. In the lattice with no new fitted number (`lattice.hold_at_mark`,
+  `let_go_below`); sections of the bubble kind (flat inside, 5 % camber on a
+  thin section) keep the table. *Eight seeds on that model:* two kinds of
+  fin per setup (thruster: an upright side of 4.3 % camber or a low one of
+  1.2–2.1 %, both on t/c 0.10 and more; twin: large fins or upright ones of
+  5 % camber), half a step to two steps of turn drag apart, which the model
+  cannot tell. What all eight seeds agree on: a thicker section than the
+  one-blade fin's, worth about ten newtons at the working force. A set
+  simulation of both thruster kinds is running
+  (`bench/configs/set-sim/plan-round5.json`). Open for Tobias: the floor and aim
+  on this measure; whether the score pays for hold beyond its aim (the large
+  twin is paid for hold of 1.5); whether it should ask how far the board
+  slips before the fins give their force; and that the search goes to sweep
+  past 40° and to blades as deep as their base is long, where nothing has
+  been checked. Still open for Tobias: the score does
   not ask how far the board must slip before the fins give their force (a
   twin makes the turn's force at 13–16° of leeway, a thruster at 11°).
 
