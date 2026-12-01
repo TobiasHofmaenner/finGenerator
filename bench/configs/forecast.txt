@@ -468,3 +468,42 @@ What it decides: if alone the fin is within 30 % of the rule's drag, the miss is
 (a let-go fin in the others' wash) and the rule for one blade stands; if it is twice the rule's here
 too, a section that has let go carries a force along its chord that grows with its camber, the rule
 (resultant square to the chord) leaves it out, and the set score's taste for 4 % camber is this gap.
+
+-- as found (2026-12-01T18:19Z): the set simulation of both kinds of thruster side fin --
+EPYC, finished 18:17Z; bench/configs/set-sim/results-round5.json. Level 5 as the first set simulation
+(no wall layers, wall functions, mean y+ 53-65): upright 1 390 115 cells, low 1 268 603; peak memory
+2.9 GiB (I had said about 2.6). Histories (set-sim/hist_set.py, last three windows of 150): every
+row's windows agree within 1 % except the low set's outside fin at 8 deg, whose drag is still rising
+(0.0562, 0.0609, 0.0625; lift swinging 0.418-0.446), so that row's 15.8 N and the set's 30.2 N are
+readings on the way up. The low set's 4 deg row converged in 174 iterations.
+Side force / drag N, lattice on the simulation's wall beside the simulation:
+  upright   4 deg  168 / 18.1   158 / 20.1     outside fin 48 / 9.2    40 / 10.7
+            8      281 / 30.7   283 / 45.0                 49 / 13.5   63 / 26.1
+           11      365 / 43.1   337 / 68.0                 49 / 16.3   66 / 34.0
+  low       4      134 / 13.0   128 / 12.7                 69 / 6.0    62 / 5.6
+            8      266 / 24.2   257 / 30.2                116 / 11.6  112 / 15.8
+           11      347 / 53.1   313 / 55.5                130 / 33.1  106 / 29.8
+Scored:
+  1. upright outside fin's drag 1.3 to 2 times the lattice's at 8 and 11 deg: came at 8 deg (1.93),
+     just over at 11 (2.09). Loaded fin and centre within 8 % in force: at 4 deg yes (-1, -2 %), at
+     8 deg the loaded fin yes (-3 %) and the centre no (-9 %), at 11 deg neither (-14 % both; the set
+     model has this set's centre at its mark at 9.6 deg, so rows past a break).
+  2. upright set's drag 0.70 to 0.90 of the one-blade set's at 8 deg: wrong, 0.92 (45.0 against 49.0 N).
+  3. low outside fin within 15 % of the lattice's force at 4 deg: came (-10 %); within 20 % at 8 deg:
+     came (-4 %).
+  4. low set's drag at 8 deg between 24 and 32 N: came, 30.2 N (the lattice has 24.2; see the history).
+What I had not forecast: the outside fin of the upright set does not hold its lift from its mark. It
+carries less than the lattice at 4 deg and a third more at 8 and 11, at twice the drag. And the low
+set's outside fin, once it has let go (11 deg), holds 106 N where the lattice holds 130.
+Drag at equal side force, between the rows of each set (N; one-blade / round four / upright / low):
+  155 N   27.2 / 17.0 / 19.4 / 16.3      250 N   41.9 / 36.1 / 38.4 / 29.2
+  200 N   33.4 / 26.0 / 28.4 / 22.5      300 N   51.4 / 54.1 / 52.3 / 49.5
+at a leeway of 3.6 / 4.3 / 3.9 / 4.8 deg for 155 N and 6.6 / 7.9 / 6.9 / 7.8 deg for 250 N.
+What it decides: the low kind. It is the cheapest of the four sets at every force up to 250 N (0.60
+of the one-blade set's drag at the working force, 0.70 at 250 N) and the lattice reads it right where
+it is attached; the upright kind's place in five of eight seeds rests on its outside fin's drag being
+read at half. By 300 N the four sets are within 5 % of each other. The low kind's price is leeway: it
+gives the same force a degree further round than the upright and the one-blade set.
+And the rule: "held" or "table" is not fine enough. The upright section (4.3 % camber on t/c 0.10)
+neither holds its lift from its mark nor follows the table (which has its strips at 0.17-0.24 of
+drag there, twice the simulation's). Its own polar is running (forecast above).

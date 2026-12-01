@@ -173,6 +173,60 @@ Asked for by Tobias after the set simulation. `outside-fin/plan-L6.json`, `plan-
 - With the rule the lattice has the simulated set's outside fin at 92 and 93 N at 8° and 11° (simulation 83 and 86) for 21.2 and 26.4 N of drag (22.5 and 31.4), and the set at 273 and 353 N for 34.3 and 47.0 N (253 and 308, 36.7 and 57.1): still 7–18 % kind to a hard turn, where it had been 34–50 %.
 - Not covered by a simulation: a section between the two kinds, such as 4 % of camber on t/c 0.10. The rule gives it a small held lift and the suction-lost drag, half the drag the thin 5 % section's stalled branch costs.
 
+## The two kinds of thruster side fin, simulated as sets (2026-12-01)
+
+`set-sim/plan-round5.json`, `set-sim/results-round5.json`, histories with `set-sim/hist_set.py`. The same recipe as the first set simulation (level 5, no wall layers, 7.5 m/s, default placement): 1 390 115 cells for the upright set, 1 268 603 for the low one. Every row's last three windows agree within 1 % except the low set's outside fin at 8°, whose drag was still rising at the cap (15.8 N and the set's 30.2 N are readings on the way up). Forecast and scoring in `forecast.txt`.
+
+### upright (4.3 % camber, t/c 0.102, 9 235 mm², 140 mm deep; its centre)
+
+| leeway ° | fin | side force N: lattice / simulation | drag N: lattice / simulation |
+|---|---|---|---|
+| 4 | right | +87.1 / +86.6 | 5.9 / 5.7 |
+| 4 | left | +48.4 / +39.6 | 9.2 / 10.7 |
+| 4 | center | +32.6 / +32.0 | 3.1 / 3.7 |
+| 4 | **set** | +168.1 / +158.3 | 18.1 / 20.1; the outside fin's part 0.51 / 0.53 |
+| 8 | right | +159.0 / +153.8 | 11.4 / 11.0 |
+| 8 | left | +49.0 / +62.6 | 13.5 / 26.1 |
+| 8 | center | +72.9 / +66.5 | 5.8 / 7.8 |
+| 8 | **set** | +280.8 / +282.9 | 30.7 / 45.0; the outside fin's part 0.44 / 0.58 |
+| 11 | right | +212.6 / +182.3 | 17.6 / 18.5 |
+| 11 | left | +49.4 / +65.5 | 16.3 / 34.0 |
+| 11 | center | +103.1 / +88.8 | 9.2 / 15.5 |
+| 11 | **set** | +365.0 / +336.5 | 43.1 / 68.0; the outside fin's part 0.38 / 0.50 |
+
+### low (1.9 % camber, t/c 0.102, 8 884 mm², 104 mm deep, swept 35°; its centre)
+
+| leeway ° | fin | side force N: lattice / simulation | drag N: lattice / simulation |
+|---|---|---|---|
+| 4 | right | +30.5 / +31.4 | 3.8 / 3.4 |
+| 4 | left | +68.7 / +62.1 | 6.0 / 5.6 |
+| 4 | center | +34.9 / +34.7 | 3.2 / 3.7 |
+| 4 | **set** | +134.1 / +128.2 | 13.0 / 12.7; the outside fin's part 0.46 / 0.44 |
+| 8 | right | +81.4 / +79.5 | 7.0 / 6.8 |
+| 8 | left | +115.8 / +111.5 | 11.6 / 15.8 |
+| 8 | center | +69.0 / +66.0 | 5.7 / 7.6 |
+| 8 | **set** | +266.2 / +257.0 | 24.2 / 30.2; the outside fin's part 0.48 / 0.52 |
+| 11 | right | +120.5 / +118.8 | 11.3 / 11.6 |
+| 11 | left | +129.6 / +105.7 | 33.1 / 29.8 |
+| 11 | center | +96.6 / +88.8 | 8.7 / 14.1 |
+| 11 | **set** | +346.8 / +313.4 | 53.1 / 55.5; the outside fin's part 0.62 / 0.54 |
+
+**Drag at equal side force**, between the rows of each of the four simulated sets (N):
+
+| side force N | one-blade set | round four (2.2 % camber) | upright | low |
+|---|---|---|---|---|
+| 155 (the working force) | 27.2 at 3.6° | 17.0 at 4.3° | 19.4 at 3.9° | 16.3 at 4.8° |
+| 200 | 33.4 at 5.0° | 26.0 at 6.0° | 28.4 at 5.3° | 22.5 at 6.2° |
+| 250 | 41.9 at 6.6° | 36.1 at 7.9° | 38.4 at 6.9° | 29.2 at 7.8° |
+| 300 | 51.4 at 8.3° | 54.1 at 10.6° | 52.3 at 9.0° | 49.5 at 10.3° |
+
+- **The low kind is the one the simulation supports.** It is the cheapest of the four sets at every force up to 250 N: 0.60 of the one-blade set's drag at the working force, 0.70 at 250 N. By 300 N the four sets are within 5 % of each other (rows near and past a break for all of them).
+- **The lattice reads the low set right where its fins are attached:** every fin within 11 % in force through 8°, the set's drag within 3 % at 4° and 5 % at 11°, a fifth low at 8° on a row still moving.
+- **The lattice reads the upright set's drag a third low** (30.7 against 45.0 N at 8°, 43.1 against 68.0 N at 11°), nearly all of it on the outside fin: 13.5 and 16.3 N in the lattice, 26.1 and 34.0 N in the simulation. That fin does not hold its lift from its mark as the rule has it: it carries less than the lattice at 4° (40 against 48 N) and a third more at 8° and 11° (63 and 66 against 49 N). Five of eight seeds ended at this kind on that under-reading.
+- **The low kind's price is leeway.** It gives the same force about a degree further round than the upright and the one-blade set (4.8° against 3.6–3.9° at the working force). Nothing in the score asks about that yet.
+- **Once the low set's outside fin has let go (11°) it holds less than the lattice:** 106 N against 130 N, at 29.8 against 33.1 N of drag.
+- **The centre's drag is under-read at 8° and 11° in both sets** (7.6–7.8 against 5.7–5.8 N; 14.1–15.5 against 8.7–9.2 N). The set model has the centre as the first fin at its mark, at 9.6–10.1°; level 5 also over-reads a thin nose's drag. Not separated here.
+
 ## What the searches make
 
 Ten one-blade searches (five setups, two seeds, 6 000 evaluations, the test rider's gates: bending 1.5, washout 1.5 %, no tab gate) and five rounds of searches on the set for the thruster and the twin, all for 60 kg, 7.5 m/s, 48°; eight seeds in the last round. Representative fins are in `fins/`; every one read on the set measure as it is now (`winners.py`):
@@ -193,7 +247,7 @@ Ten one-blade searches (five setups, two seeds, 6 000 evaluations, the test ride
 
 ![outlines of the one-blade fins and the two kinds of fin the search on the set ends in](outlines.png)
 
-- **Thruster, eight seeds, two kinds of side fin.** Five end at an upright fin: 9 100–9 290 mm², 140 mm deep, 4.3–4.4 % camber, t/c 0.10–0.13 (scores −0.09 to −0.12). Three end at a low fin: 8 750–9 510 mm², 103–119 mm deep, 1.2–2.1 % camber, t/c 0.10–0.12 (−0.19 to −0.31), whose own mark is at 19–21° of leeway. They differ by half a step to two steps of drag at the turn's force and by nothing else that counts.
+- **Thruster, eight seeds, two kinds of side fin.** Five end at an upright fin: 9 100–9 290 mm², 140 mm deep, 4.3–4.4 % camber, t/c 0.10–0.13 (scores −0.09 to −0.12). Three end at a low fin: 8 750–9 510 mm², 103–119 mm deep, 1.2–2.1 % camber, t/c 0.10–0.12 (−0.19 to −0.31), whose own mark is at 19–21° of leeway. On the model they differ by half a step to two steps of drag at the turn's force. Simulated as sets (above), the low kind is the cheaper one at every force up to 250 N, and the upright kind's outside fin drags twice what the model has.
 - **Both beat the one-blade fin by the same means: a thicker section.** 13.8–15.6 N at the working force against 24.4 N, hold 0.73–0.76 against 0.62.
 - **The centre searched for either** is 6 240–7 480 mm² and 108–122 mm deep; its thickness is not determined (0.063 to 0.123 over the eight seeds).
 - **Twin, eight seeds, two kinds.** Four end at large fins of 14 900–15 750 mm² with hold 1.43–1.52 (three of them swept 60°, the slider's end; one at 9°, the one filed). Four end at upright fins of 5.0 % camber, 10 570–12 800 mm², hold 0.67–0.68. The large kind is ahead by 0.6 in score, most of it paid for hold beyond the aim (the frontier score pays for surplus, plan item 1.2).
@@ -214,8 +268,8 @@ Also found on the way: where the outside fin crosses the lower end of its sectio
 
 ## What this rests on, and what is open
 
-- The set-scored fins are a model's proposal. One of them has been simulated as a set; the two kinds of the last round have not (running).
-- The drag at the turn's force is the good the model reads worst: 7–18 % low on the one set it can be checked on, on rows near and past a break.
+- The set-scored fins are a model's proposal. Three have been simulated as sets: the fourth round's, and the two kinds of the last round. The low kind stands; the upright kind was preferred by five seeds on a drag the model reads at half.
+- The drag at the turn's force is the good the model reads worst, on rows near and past a break: 7–18 % low on the fourth round's set, 32–37 % low on the upright set, within 5 % to a fifth low on the low set. The gap is the outside fin once it has let go, and it grows with the section's camber: the rule (lift held from the mark, resultant square to the chord) fits the 2.2 % camber fin and not the 4.3 % one. That fin's own polar is running (`outside-fin/plan-upright-L6.json`).
 - Every fin is fully under water, as on the flat wall of the set simulations (decided: assumed so).
 - The gates are still the blade's own, against its assumed share (plan 3.4).
 - Outside what was checked, and the search goes there: sweep past 40° (three of four large twins at 60°), and blades as deep as their base is long (the low thruster side, own mark at 19–21° of leeway; the criterion has been checked to about 14°).
@@ -225,7 +279,7 @@ Also found on the way: where the outside fin crosses the lower end of its sectio
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | side and centre searched in turn; the centre scored by what it does for the set | which of the two kinds (set simulation running); side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
+| thruster | side and centre searched in turn; the centre scored by what it does for the set; of the two kinds the low one stands in simulation | the outside-fin rule for sections of 4 % camber and more, so the search stops ending at the upright kind; whether leeway is asked about (the low kind slips a degree more); side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
 | twin | one blade, fully described | the same choice between two kinds; a set simulation of the one chosen |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) | a search on the model as it is now (the one run scored off an unclosed solve); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |

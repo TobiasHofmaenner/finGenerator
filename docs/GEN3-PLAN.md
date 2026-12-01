@@ -1333,9 +1333,20 @@ the ends of a section's range or past the knee: it separates early
   1.2–2.1 %, both on t/c 0.10 and more; twin: large fins or upright ones of
   5 % camber), half a step to two steps of turn drag apart, which the model
   cannot tell. What all eight seeds agree on: a thicker section than the
-  one-blade fin's, worth about ten newtons at the working force. A set
-  simulation of both thruster kinds is running
-  (`bench/configs/set-sim/plan-round5.json`). Open for Tobias: the floor and aim
+  one-blade fin's, worth about ten newtons at the working force. *Both
+  thruster kinds simulated as sets (2026-12-01,
+  `bench/configs/set-sim/results-round5.json`):* the low kind stands. It is
+  the cheapest of the four simulated sets at every side force up to 250 N
+  (16 N at the working force against 27 N for the one-blade set, 29 against
+  42 N at 250 N; by 300 N all four are within 5 %), and the lattice has its
+  fins within 11 % in force through 8° of leeway. Its price is leeway: the
+  same force comes about a degree further round. The upright kind's set drag
+  is read a third low (31 against 45 N at 8°), nearly all of it its outside
+  fin, which neither holds its lift from its mark nor follows the section
+  table: the outside-fin rule fits a 2.2 % camber section and not a 4.3 %
+  one, and five of eight seeds ended there on that. That fin's own polar the
+  other way round is running (`bench/configs/outside-fin/plan-upright-L6.json`);
+  no further searches on the set until it is read. Open for Tobias: the floor and aim
   on this measure; whether the score pays for hold beyond its aim (the large
   twin is paid for hold of 1.5); whether it should ask how far the board
   slips before the fins give their force; and that the search goes to sweep
