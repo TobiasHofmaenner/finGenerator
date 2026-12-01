@@ -369,3 +369,22 @@ the one-blade set's 66.8, hold 0.73 against 0.62, 13.2 against 24.4 N at the wor
 Fifth round, same four searches. Forecast: thruster side fins of 1.5-2.5 % camber and t/c 0.12-0.16
 (2 in 3), the set scoring between 0 and +0.8 (2 in 3) with 48 N or more at the turn's force (3 in 4);
 twins with 60 N or more there and a score above +2 (2 in 3).
+
+-- as found (2026-12-01T13:35Z): the fifth round --
+  T, seed 0: side 8 884 mm2, 104 deep on a 105 base, sweep 35, camber 1.9 %, t/c 0.102; centre
+     6 320 mm2, 122 deep, t/c 0.123; the set -0.32: 9.4 N straight, 14.9 N working, 43.2 N at the turn's
+     force (at its knee, 10.1 deg: the centre's; the side fin's own mark is at 20 deg), hold 0.76.
+  T, seed 1: side 9 235 mm2, 140 deep, sweep 22, camber 4.3 %, t/c 0.102; centre 6 349 mm2, t/c 0.073;
+     the set -0.12: 10.0 / 13.8 / 49.0 N, hold 0.74.
+  W, seed 0: 15 748 mm2, 150 deep on a 117 base, sweep 60, camber 2.1 %, t/c 0.108: -0.32:
+     11.8 / 15.5 / 39.6 N at 11.7 deg, hold 1.52.
+  W, seed 1: 12 785 mm2, 150 deep, tip 0.19, camber 5.0 %, t/c 0.111: +0.29: 10.9 / 18.1 / 51.2 N,
+     hold 0.68.
+Scored: wrong nearly throughout. Camber 1.9 % with t/c 0.102, not 0.12-0.16, on one seed and 4.3 % on
+the other; scores of -0.32 and -0.12, not 0 to +0.8; 43 and 49 N at the turn's force; twins at 40 and
+51 N with scores of -0.32 and +0.29. The search found two other ways to the turn's force: a low side
+fin (as deep as its base is long) whose outside twin lets go late in leeway, and a twin of twice the
+area swept to the slider's end.
+The seeds no longer agree (0.2 and 0.6 apart): two basins each. Six more seeds of both are run before
+anything is read off this round. Outside what was checked, again: sweep of 60 deg, and a side fin
+whose own mark is at 20 deg of leeway.
