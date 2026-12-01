@@ -256,3 +256,36 @@ hold measure already stops crediting that fin at its mark (4.4 deg of leeway), a
 with it. The drag at the turn's force does not: the lattice keeps the fin attached there, so the 38 N
 of the searched thruster is too low (the simulation has 36.7 N already at 8 deg and 253 N; at that
 ratio the turn's 412 N cost about 60 N, against about 69 N for the one-blade set).
+
+-- as found (2026-12-01T11:00Z): the set simulation, the rows going straight and the one-blade set at 11 deg --
+  one-blade set, 0 deg: 15.8 N of drag (lattice 9.9), each side fin pulling 24 N outward (lattice 29);
+                11 deg: side force 369 N, drag 71.6 N (lattice 402 / 65.0).
+  searched set, 0 deg: 9.0 N of drag (lattice 9.1), each side fin pushing 19 N inward (lattice 20).
+  (searched set at 11 deg still running.)
+Going straight the searched set is on the lattice; the one-blade set costs 60 % more than the lattice
+has. Its side fins are thin (t/c 0.071) on a level-5 mesh, two cells on the nose radius: the reading
+the record already has as mesh-limited for thin noses (a thin candidate's drag fell with every level).
+Not to be read as the lattice being wrong on the 5 % camber fin going straight.
+
+== 2026-12-01T11:00Z  The searched side fin alone, driven the other way round (Tobias: "do it") ==
+
+Why: the set simulation has the searched thruster's outside fin attached at 4 deg of leeway and gone by
+8 deg, before its section's 2-D end. The lattice needs to know where such a fin lets go, as it knows
+for a flat inside face (lattice.held_below, fitted on the gen-2 side alone at -6 to -16 deg).
+Run: finGenerator-cfd scripts/polar_angles.py, bench/configs/outside-fin/plan-L6.json: the fin of
+fins/set-thruster-side.json (8 276 mm2, 2.2 % camber, t/c 0.120) alone at 7.5 m/s, mesh level 6 on the
+exact surface, own incidence -3.5 to -14.5 deg (the outside fin of a set at 3.5 deg of toe and 0 to
+11 deg of leeway), one-degree steps from -5.5. EPYC, 8 processes.
+What the lattice has for it on the simulation's wall: lift line 0.067 per degree from -2.32 deg; side
+force 19 / 51 / 83 / 114 / 144 N and drag 3.4 / 4.2 / 5.7 / 7.9 / 10.7 N at -3.5 / -5.5 / -7.5 / -9.5 /
+-11.5 deg; the most loaded strip at 0.606 of its section's limit the other way round at -8.1 deg and at
+that limit at -11.8 deg.
+Forecast:
+  1. on its line, lift within 3 % of the lattice's, at -5.5, -6.5 and -7.5 deg (4 in 5); drag at
+     -7.5 deg within 20 % of 5.7 N (2 in 3);
+  2. 5 % below its line (in size) between -9.0 and -10.5 deg, the strip at 0.69-0.84 of its limit, as
+     loaded fins let go on these meshes (1 in 2); before -9.0 deg (1 in 4); after -10.5 deg (1 in 4);
+  3. it does not hold to the section's 2-D end at -11.8 deg (9 in 10).
+What it is for: one number in the lattice, the share of its limit at which a strip driven the other way
+round lets go, and what it carries after. If the break falls in a gap wider than a degree it is stated
+as a bracket. A finer-mesh control of the rows around the break follows before the number is used.
