@@ -1340,9 +1340,7 @@ the ends of a section's range or past the knee: it separates early
   twin is paid for hold of 1.5); whether it should ask how far the board
   slips before the fins give their force; and that the search goes to sweep
   past 40° and to blades as deep as their base is long, where nothing has
-  been checked. Still open for Tobias: the score does
-  not ask how far the board must slip before the fins give their force (a
-  twin makes the turn's force at 13–16° of leeway, a thruster at 11°).
+  been checked.
 
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured
