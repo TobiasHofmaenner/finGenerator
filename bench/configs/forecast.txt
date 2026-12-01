@@ -289,3 +289,27 @@ Forecast:
 What it is for: one number in the lattice, the share of its limit at which a strip driven the other way
 round lets go, and what it carries after. If the break falls in a gap wider than a degree it is stated
 as a bracket. A finer-mesh control of the rows around the break follows before the number is used.
+
+-- as found (2026-12-01T12:25Z): the set simulation complete (bench/configs/set-sim/results.json) --
+N per set, lattice / simulation, side force and drag:
+  searched set    0 deg  0 / 0 and 9.1 / 9.0     4 deg  158 / 146 and 12.9 / 15.2
+                  8 deg  312 / 253 and 24.1 / 36.7     11 deg  429 / 308 and 43.4 / 57.1
+  one-blade set   0 deg  0 / 0 and 9.9 / 15.8    4 deg  170 / 170 and 25.2 / 28.3
+                  8 deg  309 / 292 and 45.9 / 49.0     11 deg  402 / 369 and 65.0 / 71.6
+The searched set's outside fin: 72 N at 4 deg (lattice 81), 83 N at 8 deg (139), 86 N at 11 deg (184),
+for 8.0, 22.5 and 31.4 N of drag (lattice 5.8, 11.3, 23.2).
+Scored, complete:
+  1. drag of the searched set over the one-blade set: 0.54 at 4 deg, 0.75 at 8 deg, 0.80 at 11 deg.
+     The 2-in-3 band (0.45-0.70 at 4 and 8 deg) came at 4 and not at 8 deg; "under 0.85 at both" came.
+     Per newton of side force: 0.63, 0.86, 0.96.
+  2. the outside fin within 20 % of the lattice: at 4 deg only. Failed as written down.
+  3. at 11 deg it has let go (1 in 2): came.
+  4. side force within 10 % of the lattice at 4 and 8 deg: the one-blade set yes; the searched set
+     -7 % and -19 %.
+  5. the one-blade set's outside fin at 2 to 3.5 times its loaded fin's drag: came (2.9, 2.45).
+The searched set also makes less side force at a given leeway from 8 deg on (253 against 292 N, 308
+against 369 N): with its outside fin gone it is the looser set. Neither makes the turn's 412 N by
+11 deg; at the ratio each has there the turn costs 76 and 80 N. So: half the drag at the working
+leeway, the same going straight (9.0 N; the one-blade set's 15.8 N there is a thin nose on two cells),
+about the same in a hard turn, and a looser set once the outside fin has let go.
+Memory: 3.6 GiB at most on the laptop (the container's own peak), 2.6 GiB on the EPYC.

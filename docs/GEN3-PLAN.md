@@ -1316,10 +1316,15 @@ the ends of a section's range or past the knee: it separates early
   at the turn's force from 67 to 38 N, hold 0.76 against 0.62. Three things
   the score did not ask were found and put right on the way (an outside fin
   credited past its stall; the drag at the turn's force, item 1.3; sections
-  outside the section table). **Not to be built on yet:** every gain rests
-  on the outside fin staying attached, which no simulation has shown; one
-  set simulation of the searched thruster beside the one-blade one is
-  running (`bench/configs/set-sim/`). Still open for Tobias: the score does
+  outside the section table). *The set simulation (2026-12-01,
+  `bench/configs/set-sim/`):* the lattice set is confirmed fin by fin where
+  fins are attached or stalled from the start; the searched set costs 0.54
+  of the one-blade set's drag at 4° of leeway, 0.75 at 8° and 0.80 at 11°,
+  because its outside fin lets go between 4° and 8°, before its section's
+  2-D end. Hold was already read that way; the drag at the turn's force was
+  not, and is not usable for such a set until the lattice knows where that
+  fin lets go (`bench/configs/outside-fin/`, one single-fin run at negative
+  incidence, asked for by Tobias). Still open for Tobias: the score does
   not ask how far the board must slip before the fins give their force (a
   twin makes the turn's force at 13–16° of leeway, a thruster at 11°).
 

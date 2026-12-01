@@ -2,7 +2,7 @@
 
 Question. Generation 3 designs one blade and holds it against an assumed share of the turn's force (`sizing.CONFIG_DOMINANT_SHARE`: 0.6 of the fins' force for a thruster's side fin, 0.75 for a twin's, 0.45 for a quad's front fin, 0.65 for the side fin of a 2 + 1, 1 for a single). The quiz offers all five setups. What does each lack before it can be offered, and is the one-blade reading the right base for them?
 
-Answer in short. It is not. Read as mounted, a set's shares are not the assumed ones, the fin on the outside of the turn is most of the set's drag and is not in the one-blade score, and a centre fin reaches its mark before the side fins do. Decided the same day (Tobias, `docs/GEN3-PLAN.md` D14): the set is scored (`fingen.sethydro`, `RiderSpec.hydro_model = "lattice-set"`), every fin taken as in the water. It is opt-in; the one-blade models and everything shipped are unchanged. Four rounds of searches on the set followed, each of the first three exposing something the score did not ask; they are recorded below because the corrections are the content. What every gain of the set-scored fins rests on has not been simulated: one set simulation is running (`set-sim/`).
+Answer in short. It is not. Read as mounted, a set's shares are not the assumed ones, the fin on the outside of the turn is most of the set's drag and is not in the one-blade score, and a centre fin reaches its mark before the side fins do. Decided the same day (Tobias, `docs/GEN3-PLAN.md` D14): the set is scored (`fingen.sethydro`, `RiderSpec.hydro_model = "lattice-set"`), every fin taken as in the water. It is opt-in; the one-blade models and everything shipped are unchanged. Four rounds of searches on the set followed, each of the first three exposing something the score did not ask; they are recorded below because the corrections are the content. A set simulation of the searched thruster beside the one-blade one (`set-sim/`, 2026-12-01) then confirmed the lattice set fin by fin and cut the search's main claim down: the gain holds at the working leeway and not in a hard turn, because the outside fin lets go earlier than the section table has it. A single-fin run to find where is under way (`outside-fin/`).
 
 Files: `set_reading.py` (sets at one rider's turn; `set-reading.json`), the six set files `*.json`, `thruster_set_check.py` and `set_check.py` (the lattice set beside a set simulation), `symmetric_limit.py`, `hold_anchor_set.py`, `winners.py` (the fins of `fins/` on the set measure), `draw.py` (`outlines.png`), `forecast.txt` (forecasts written before each round, and how they came out), `set-sim/plan.json`.
 
@@ -123,9 +123,64 @@ Ten one-blade searches (five setups, two seeds, 6 000 evaluations, the test ride
 
 Also found on the way: where the outside fin crosses the lower end of its section's range the section table has a step in lift and drag, and the lattice's strip iteration did not close there; the set's drag jittered by 5 % from one leeway to the next. `lattice.solve_viscous` now finishes such solves with Newton steps on the exact Jacobian (about 1.5 % left); a solve the iteration closed is untouched.
 
+## The set simulation: the searched thruster beside the one-blade one (2026-12-01)
+
+`set-sim/plan.json`, `set-sim/results.json`; finGenerator-cfd `scripts/mount_sensitivity.py`. Two thruster sets on one recipe: the set searched on the set (side 8 276 mm², 2.2 % camber, t/c 0.120, its own centre) and the one-blade side (8 700 mm², 5.0 % camber, t/c 0.071) with the ridden centre. 7.5 m/s, default placement, mesh level 5 (1 354 298 cells for the searched set), steady, wall functions, no board. The searched set ran on the laptop, the one-blade set on the EPYC. Forecast and scoring in `forecast.txt`. Lattice on a perfect mirror (`set_check.py`); "left" is the fin on the outside of the turn.
+
+### searched-on-the-set
+
+| leeway ° | fin | side force N: lattice / simulation | drag N: lattice / simulation |
+|---|---|---|---|
+| 0 | right | -19.8 / -18.5 | 3.4 / 3.3 |
+| 0 | left | +19.8 / +18.6 | 3.4 / 3.3 |
+| 0 | center | +0.2 / +0.1 | 2.4 / 2.4 |
+| 0 | **set** | +0.2 / +0.1 | 9.1 / 9.0; the outside fin's part 0.37 / 0.37 |
+| 4 | right | +42.9 / +40.4 | 3.9 / 3.6 |
+| 4 | left | +80.9 / +71.9 | 5.8 / 8.0 |
+| 4 | center | +33.9 / +34.0 | 3.2 / 3.6 |
+| 4 | **set** | +157.6 / +146.3 | 12.9 / 15.2; the outside fin's part 0.45 / 0.52 |
+| 8 | right | +106.2 / +101.1 | 7.3 / 6.8 |
+| 8 | left | +138.8 / +83.1 | 11.3 / 22.5 |
+| 8 | center | +66.7 / +68.9 | 5.6 / 7.4 |
+| 8 | **set** | +311.7 / +253.1 | 24.1 / 36.7; the outside fin's part 0.47 / 0.61 |
+| 11 | right | +154.6 / +135.6 | 11.7 / 11.7 |
+| 11 | left | +183.8 / +85.8 | 23.2 / 31.4 |
+| 11 | center | +90.4 / +86.8 | 8.4 / 14.0 |
+| 11 | **set** | +428.8 / +308.2 | 43.4 / 57.1; the outside fin's part 0.54 / 0.55 |
+
+### one-blade
+
+| leeway ° | fin | side force N: lattice / simulation | drag N: lattice / simulation |
+|---|---|---|---|
+| 0 | right | +28.9 / +25.4 | 3.7 / 6.6 |
+| 0 | left | -28.9 / -25.4 | 3.7 / 6.5 |
+| 0 | center | +0.0 / +0.0 | 2.5 / 2.7 |
+| 0 | **set** | +0.0 / +0.0 | 9.9 / 15.8; the outside fin's part 0.37 / 0.41 |
+| 4 | right | +93.2 / +94.6 | 5.9 / 6.2 |
+| 4 | left | +43.4 / +45.0 | 15.9 / 18.0 |
+| 4 | center | +33.3 / +30.8 | 3.4 / 4.1 |
+| 4 | **set** | +169.9 / +170.4 | 25.2 / 28.3; the outside fin's part 0.63 / 0.63 |
+| 8 | right | +159.5 / +159.0 | 11.3 / 11.3 |
+| 8 | left | +79.0 / +61.5 | 28.4 / 27.7 |
+| 8 | center | +70.1 / +71.2 | 6.2 / 9.9 |
+| 8 | **set** | +308.5 / +291.7 | 45.9 / 49.0; the outside fin's part 0.62 / 0.57 |
+| 11 | right | +209.1 / +198.7 | 17.1 / 16.9 |
+| 11 | left | +94.8 / +72.4 | 37.3 / 35.9 |
+| 11 | center | +97.9 / +98.1 | 10.6 / 18.8 |
+| 11 | **set** | +401.7 / +369.2 | 65.0 / 71.6; the outside fin's part 0.57 / 0.50 |
+
+- **Where a fin is attached, or stalled from the start, the lattice set has it.** The one-blade set's side force is within 0.3 %, 5 % and 8 % at 4°, 8° and 11°, its drag 6–11 % low; the loaded fins of both sets are within 6 % in force and drag to 8°; the searched set going straight is 9.0 N against 9.1 N.
+- **The searched fin's gain is real at the working leeway and mostly gone in a hard turn.** Its set costs 0.54 of the one-blade set's drag at 4° (15.2 against 28.3 N), 0.75 at 8° and 0.80 at 11°; per newton of side force 0.63, 0.86 and 0.96.
+- **Why: its outside fin lets go between 4° and 8° of leeway, before its section's 2-D end.** It carries 72, 83 and 86 N at 4°, 8° and 11° where the lattice, following the section table to its end, has 81, 139 and 184 N; its drag is 8.0, 22.5 and 31.4 N against 5.8, 11.3 and 23.2 N. The hold measure already stops crediting that fin at its mark (4.4° of leeway in this set), and the simulation sides with that. The drag at the turn's force does not: the 38 N the search scored for this set is too low. Neither set makes the turn's 412 N by 11°; at the ratio each has there the turn costs about 76 and 80 N.
+- **With its outside fin gone the searched set is the looser one**: 253 against 292 N at 8°, 308 against 369 N at 11°.
+- **Going straight the one-blade set reads 15.8 N against the lattice's 9.9 N.** Its side fins are thin (t/c 0.071) and this mesh has two cells on their nose radius: the reading the record has as mesh-limited for thin noses (`docs/CFD-BENCH.md`), not a verdict on the lattice there.
+- The centre fins' drag is 13–77 % above the lattice from 4° on (the ridden centre past its kink at 8° and 11°: 9.9 and 18.8 N against 6.2 and 10.6 N).
+
+What follows for the score: hold, the drag going straight and the drag at the working force are read as the simulation has them. The drag at the turn's force is not usable for a set whose outside fin is still attached at its mark, until the lattice knows where such a fin lets go: `outside-fin/plan-L6.json`, the searched side fin alone at −3.5° to −14.5° in one-degree steps (asked for by Tobias, 2026-12-01).
+
 ## What this rests on, and what it is not
 
-- **Every gain of the set-scored fins comes from the outside fin staying attached.** That rests on the 2-D table's lower ends (the 2-D referee at negative incidence, fully turbulent) and on the lattice. No blade and no set has been simulated in that state. `set-sim/plan.json` puts the searched thruster and the one-blade one on one mesh at 4°, 8°, 0° and 11° of leeway; forecast in `forecast.txt`. Until it is in, the set-scored fins are a model's proposal.
+- **Every gain of the set-scored fins comes from the outside fin staying attached.** The set simulation above shows it attached at the working leeway and gone by 8°: the set-scored fins are a proposal for the working range, and their numbers at the turn's force are not to be quoted.
 - The lattice's number for a stalled outside fin is its weak part (6 % low to 27 % high in drag against the one simulation on file).
 - Every fin is fully under water, as on the flat wall of the set simulations (decided: assumed so).
 - The gates are still the blade's own, against its assumed share (plan 3.4).
