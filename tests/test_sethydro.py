@@ -346,3 +346,21 @@ def test_at_force_brackets_a_set_whose_force_dips():
         assert p.total_force_n == pytest.approx(target, rel=0.03)
     straight = sethydro.point(sp, SPEED, 0.0)
     assert set(straight.share().values()) == {0.0}
+
+
+def test_a_solve_that_did_not_close_is_not_scored():
+    from fingen import optimize as O
+    rider = _rider(FinConfig.TWIN)
+    good = O.evaluate(_side(), rider)
+    assert good.margins["set_solve_residual"] <= O.SET_SOLVE_RESIDUAL_MAX
+    assert "set_solve" not in good.penalties
+    # the same fin with the bound pulled under what its solves reach
+    real = O.SET_SOLVE_RESIDUAL_MAX
+    try:
+        O.SET_SOLVE_RESIDUAL_MAX = 0.5 * good.margins["set_solve_residual"] - 1e-12
+        if O.SET_SOLVE_RESIDUAL_MAX > 0.0:
+            bad = O.evaluate(_side(), rider)
+            assert bad.penalties["set_solve"] == pytest.approx(good.margins["set_solve_residual"])
+            assert not bad.feasible and any("no reading" in i for i in bad.issues)
+    finally:
+        O.SET_SOLVE_RESIDUAL_MAX = real

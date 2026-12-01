@@ -697,6 +697,15 @@ DEFAULT_ASPIRATIONS_SET = {
 # side fin; the set's is that over the share it was calibrated at, for every
 # setup: the turn asks the same of any set.
 SET_WORK_SHARE = 0.6
+# A number read off a set solve that did not close is not a number. The strip
+# iteration ends within 0.002 of every section's lift; where the outside fin
+# sits on the step at the end of its attached range it can stop at 0.01-0.05,
+# and the set's drag then jitters by about 1.5 %. Past this residual the solve
+# has found nothing: a quad searched on the set scored a drag at the turn's
+# force of 25 N off a solve that ended 0.33 from its sections, with a negative
+# drag on one fin. Above the bound the candidate carries the residual as a
+# penalty.
+SET_SOLVE_RESIDUAL_MAX = 0.1
 TASTES = ("yaw_stiffness_nm_rad", "roll_damping_nm_s")
 
 
@@ -1073,6 +1082,13 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
             "turn_drag_n": f_turn * s_turn.total_drag_n / max(s_turn.total_force_n, 1e-9),
             "hold": s_knee.force_n * washout / f_turn,
         }
+        read_at = (*sethydro.line_points(sp), 0.0, bladehydro.TRIM_LEEWAY_DEG)
+        residual = max(s_work.residual, s_turn.residual,
+                       *(sethydro.point(sp, speed, x, table).residual for x in read_at))
+        if residual > SET_SOLVE_RESIDUAL_MAX:
+            penalties["set_solve"] = residual
+            penalty_sum = float(sum(penalties.values()))
+            feasible = False
         slot = designed_slot(rider.config, rear_member)
         outside = sum(v for n, v in s_work.drag_n.items() if n.endswith("left"))
         set_margins = {
@@ -1085,6 +1101,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
             "set_leeway_turn_deg": s_turn.leeway_deg,
             "turn_drag_n": goods["turn_drag_n"],
             "set_drag_outside_n": outside,
+            "set_solve_residual": residual,
             "set_turn_force_n": f_turn,
         }
     shortfalls: dict[str, float] = {}
@@ -1135,6 +1152,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     issues = check_anchor(fin, sheet, span_worst)   # SAME number as the soft gate
     if section_issue is not None:
         issues.append(section_issue)
+    if "set_solve" in penalties:
+        issues.append(f"a set solve the goods are read from ended {penalties['set_solve']:.2f} "
+                      f"from its sections' lift (bound {SET_SOLVE_RESIDUAL_MAX:g}): no reading")
     if margin_gate is not None and margin_peak < margin_gate:
         issues.append(f"peak-turn margin {margin_peak:.1f} deg < required "
                       f"{margin_gate:.1f} deg")

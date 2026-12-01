@@ -148,7 +148,7 @@ def point(sp: FinSetParams, speed: float, leeway_deg: float, table: str = "v1") 
     return _point(sp, round(speed * 1e3), round(leeway_deg * 1e3), table)
 
 
-def _line_points(sp: FinSetParams) -> tuple[float, float]:
+def line_points(sp: FinSetParams) -> tuple[float, float]:
     """Two leeways that put the loaded fin where `bladehydro` reads a blade's line: at 2
     and 6 deg of own incidence (leeway less its toe)."""
     toe = sp.toe if sp.side is not None and sp.config.value != "single" else 0.0
@@ -164,7 +164,7 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     every fin driven the other way round (the outside of the turn) on ITS line, from the
     set going straight, up to its own mark on that side or the knee, whichever is first."""
     _, _, limit, lower = _context(sp, round(speed * 1e3), table)
-    a, b = _line_points(sp)
+    a, b = line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}
     for name in lo.loads:
@@ -225,7 +225,7 @@ def at_force(sp: FinSetParams, speed: float, force_n: float, leeway_max_deg: flo
     if cap.total_force_n <= force_n or leeway_max_deg <= 0.0:
         return cap
     known = {0.0: 0.0, cap.leeway_deg: cap.total_force_n}
-    for x in _line_points(sp):
+    for x in line_points(sp):
         if 0.0 < x < cap.leeway_deg:
             known[x] = point(sp, speed, x, table).total_force_n
     xs = sorted(known)
