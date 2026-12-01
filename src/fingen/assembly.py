@@ -179,6 +179,13 @@ def fin_set(set_params: FinSetParams,
             _cache["side"] = fin_solid(set_params.side, settings)
         return _cache["side"]
 
+    def rear() -> Part:
+        if set_params.rear is None:
+            return side()                 # front and rear are one blade
+        if "rear" not in _cache:
+            _cache["rear"] = fin_solid(set_params.rear, settings)
+        return _cache["rear"]
+
     sx, sy = set_params.side_x, set_params.side_y
     toe, cant = set_params.toe, set_params.cant
 
@@ -196,7 +203,7 @@ def fin_set(set_params: FinSetParams,
         placed += _side_pair(side(), "", toe, cant, sx, sy)
     elif cfg is FinConfig.QUAD:
         placed += _side_pair(side(), "front_", toe, cant, sx, sy)
-        placed += _side_pair(side(), "rear_", set_params.rear_toe,
+        placed += _side_pair(rear(), "rear_", set_params.rear_toe,
                              set_params.rear_cant, set_params.rear_x,
                              set_params.rear_y)
     else:  # pragma: no cover - enum is exhaustive above

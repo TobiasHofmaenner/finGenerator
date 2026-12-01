@@ -290,3 +290,59 @@ def test_a_section_outside_the_table_is_not_scored_as_if_it_were_inside():
     # the one-blade models keep their behaviour
     one = O.evaluate(beyond, dataclasses.replace(rider, hydro_model="lattice-knee"))
     assert "section_table" not in one.penalties
+
+
+# --- a quad's rear pair as a blade of its own ---
+
+def _rear() -> FinParams:
+    return dataclasses.replace(_side(camber=0.03), outline=OutlineParams(
+        depth=105.0, base=100.0, sweep=24.0))
+
+
+def test_a_quad_rear_pair_can_be_its_own_blade():
+    from fingen import lattice
+    same = _set(FinConfig.QUAD)
+    own = dataclasses.replace(same, rear=_rear())
+    assert same.rear_blade == same.side and own.rear_blade == _rear()
+    blades = {b.name: b for b in lattice.set_blades(own)}
+    assert blades["rear_right"].area < blades["front_right"].area
+    assert sethydro.fin_of(own, "rear_left") == _rear()
+    assert sethydro.fin_of(own, "front_left") == own.side
+    # smaller rear fins: less force at a given leeway, and the set says so
+    a, b = sethydro.point(same, SPEED, 6.0), sethydro.point(own, SPEED, 6.0)
+    assert b.force_n["rear_right"] < a.force_n["rear_right"]
+    with pytest.raises(ValueError):
+        dataclasses.replace(_set(FinConfig.THRUSTER), rear=_rear())
+
+
+def test_a_quad_rear_is_searched_in_its_slot():
+    from fingen import optimize as O
+    rider = _rider(FinConfig.QUAD)
+    front, rear = _side(), _rear()
+    a = O.set_with(front, rider)
+    assert a.side == front and a.rear is None
+    ctx = dataclasses.replace(rider, set_context=a)
+    b = O.set_with(rear, ctx, rear_member=True)
+    assert b.side == front and b.rear == rear
+    assert O.designed_slot(FinConfig.QUAD) == "front_right"
+    assert O.designed_slot(FinConfig.QUAD, rear_member=True) == "rear_right"
+    e = O.evaluate(rear, ctx, rear_member=True)
+    assert e.margins["set_share_at_work"] == pytest.approx(
+        sethydro.point(b, SPEED, e.margins["set_leeway_work_deg"]).share()["rear_right"])
+    # the set goes through a file with its rear blade
+    again = O.fin_set_from_dict(O.fin_set_to_dict(b))
+    assert again == b
+
+
+def test_at_force_brackets_a_set_whose_force_dips():
+    # an outside fin that carries much and then lets go: the set's force is not monotone,
+    # and the leeway asked for is still found below the dip, never at no leeway
+    sp = dataclasses.replace(_set(FinConfig.TWIN), side=_thick_side())
+    k = sethydro.knee(sp, SPEED)
+    for part in (0.2, 0.5, 0.8):
+        target = part * sethydro.point(sp, SPEED, k.leeway_deg).total_force_n
+        p = sethydro.at_force(sp, SPEED, target, k.leeway_deg)
+        assert p.leeway_deg > 0.0
+        assert p.total_force_n == pytest.approx(target, rel=0.03)
+    straight = sethydro.point(sp, SPEED, 0.0)
+    assert set(straight.share().values()) == {0.0}

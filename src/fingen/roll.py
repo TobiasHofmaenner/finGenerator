@@ -355,7 +355,7 @@ def _set_placements(sp: FinSetParams) -> list[tuple[str, FinParams, float, float
         return [("center", sp.center, 0.0, 0.0)] + pair("", sp.side, sp.side_y, sp.cant)
     if cfg is FinConfig.QUAD:
         return (pair("front_", sp.side, sp.side_y, sp.cant)
-                + pair("rear_", sp.side, sp.rear_y, sp.rear_cant))
+                + pair("rear_", sp.rear_blade, sp.rear_y, sp.rear_cant))
     raise ValueError(f"unhandled config {cfg}")  # pragma: no cover
 
 

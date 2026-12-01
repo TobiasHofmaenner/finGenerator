@@ -210,9 +210,10 @@ def set_blades(set_params: FinSetParams, *, nz: int = 10, nx: int = 2) -> list[B
     cfg, sp = set_params.config, set_params
     out: list[Blade] = []
 
-    def pair(prefix: str, toe: float, cant: float, x: float, y: float) -> None:
+    def pair(prefix: str, toe: float, cant: float, x: float, y: float,
+             fin: FinParams | None = None) -> None:
         for hand, yy in (("right", y), ("left", -y)):
-            out.append(blade_from_fin(f"{prefix}{hand}", sp.side, nz=nz, nx=nx, hand=hand,
+            out.append(blade_from_fin(f"{prefix}{hand}", fin or sp.side, nz=nz, nx=nx, hand=hand,
                                       toe_deg=toe, cant_deg=cant, xy_mm=(x, yy)))
 
     if cfg in (FinConfig.SINGLE, FinConfig.THRUSTER, FinConfig.TWO_PLUS_ONE):
@@ -221,7 +222,7 @@ def set_blades(set_params: FinSetParams, *, nz: int = 10, nx: int = 2) -> list[B
         pair("", sp.toe, sp.cant, sp.side_x, sp.side_y)
     if cfg is FinConfig.QUAD:
         pair("front_", sp.toe, sp.cant, sp.side_x, sp.side_y)
-        pair("rear_", sp.rear_toe, sp.rear_cant, sp.rear_x, sp.rear_y)
+        pair("rear_", sp.rear_toe, sp.rear_cant, sp.rear_x, sp.rear_y, sp.rear_blade)
     return out
 
 

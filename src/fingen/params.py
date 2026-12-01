@@ -360,6 +360,10 @@ class FinSetParams:
     rear_y: float = 95.0  # quad rear pair outboard offset
     rear_toe: float = 2.0  # quad rear toe-in [Gre26: 1/8–3/16″]
     rear_cant: float = 4.0  # quad rear cant [Gre26: 3–5°]
+    # The blade of a quad's rear pair. None = the side blade, front and rear one
+    # blade (every set before the rear fin was searched on its own). Read through
+    # `rear_blade`.
+    rear: FinParams | None = None
 
     def __post_init__(self) -> None:
         needs_center = self.config in (FinConfig.SINGLE, FinConfig.THRUSTER,
@@ -379,8 +383,15 @@ class FinSetParams:
         # the assembly overlap check (blade-thickness/toe/cant dependent).
         for name, vx in (("side_x", self.side_x), ("rear_x", self.rear_x)):
             _require(-300.0 <= vx <= 100.0, f"{name} {vx} mm outside −300–100 mm")
+        _require(self.rear is None or self.config is FinConfig.QUAD,
+                 f"a rear blade belongs to a quad, not a {self.config.value}")
         for name, vy in (("side_y", self.side_y), ("rear_y", self.rear_y)):
             _require(0.0 < vy <= 400.0, f"{name} {vy} mm outside 0–400 mm (must be outboard)")
+
+    @property
+    def rear_blade(self) -> FinParams | None:
+        """The blade of a quad's rear pair: its own, or the side blade."""
+        return self.rear if self.rear is not None else self.side
 
 
 @dataclass(frozen=True)

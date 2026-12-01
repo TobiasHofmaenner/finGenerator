@@ -188,3 +188,22 @@ Forecast (differences between the two sets on the same mesh are what is read):
   5. the one-blade set's outside fin drags 2 to 3.5 times its loaded fin at 4 and 8 deg (4 in 5).
 If 1 fails by the searched set costing 0.85 or more of the other: the set-scored fins are not to be
 built on, and the outside fin needs its own onset rule before the set score is used for anything.
+
+== 2026-12-01T08:45Z  A quad and a single searched on the set ==
+
+Since the fourth round: a quad's rear pair is a blade of its own (FinSetParams.rear), searched after the
+front fins in the set they make and kept only if the set scores better with it; sethydro.at_force
+brackets the leeway instead of extrapolating to it (a set whose force dips when its outside fin lets go
+sent the secant to no leeway and a division by zero); a candidate that breaks a solve costs a penalty,
+not the search. Same rider, turn and gates; two seeds, 6 000 evaluations.
+Forecast, quad:
+  1. front fins of 5 500-6 500 mm2, 110-125 mm deep, 1.5-2.5 % camber, t/c 0.11-0.16 (3 in 4);
+  2. a rear blade smaller than the front one (0.6-0.9 of its area) is found and kept (1 in 2);
+  3. the set scores between -0.3 and 0.0, behind the thruster's -0.44 (2 in 3): four fins cost
+     10 N or more going straight.
+Forecast, single:
+  4. 14 500-17 000 mm2 and 160-185 mm deep, near the one-blade single (2 in 3);
+  5. a score between -0.5 and -0.7 (2 in 3).
+What would change the plan: a single on the lower edge of its depth corridor or on its shortest base
+with a tab safety factor under 0.5. Then its box, not its hydrodynamics, designs it, and that goes to
+Tobias with the gates question (D13).

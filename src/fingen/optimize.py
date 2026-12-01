@@ -469,10 +469,13 @@ def _roll_context(fin: FinParams, config: FinConfig) -> FinSetParams:
 
 def set_with(fin: FinParams, rider: RiderSpec, rear_member: bool = False) -> FinSetParams:
     """The rider's set with `fin` in the slot it is designed for: the centre slot
-    for a single and for the centre of a set (`rear_member`), the side slot
-    otherwise (a quad's front and rear pairs are the one side blade). Placement
-    and the other fins are `rider.set_context`'s, or the library's defaults."""
+    for a single and for the centre of a set (`rear_member`), the rear pair of a
+    quad (`rear_member`), the side slot otherwise (a quad's rear pair then stays
+    what the set has: its own blade, or the side blade again). Placement and the
+    other fins are `rider.set_context`'s, or the library's defaults."""
     base = rider.set_context or FinSetParams(config=rider.config)
+    if rider.config is FinConfig.QUAD and rear_member:
+        return dataclasses.replace(base, rear=fin)
     if rider.config is FinConfig.SINGLE or rear_member:
         return dataclasses.replace(base, center=fin)
     return dataclasses.replace(base, side=fin)
@@ -481,9 +484,11 @@ def set_with(fin: FinParams, rider: RiderSpec, rear_member: bool = False) -> Fin
 def designed_slot(config: FinConfig, rear_member: bool = False) -> str:
     """The lattice's name for the loaded fin of the designed blade's slot at positive
     leeway (`lattice.set_blades`)."""
+    if config is FinConfig.QUAD:
+        return "rear_right" if rear_member else "front_right"
     if config is FinConfig.SINGLE or rear_member:
         return "center"
-    return "front_right" if config is FinConfig.QUAD else "right"
+    return "right"
 
 
 # --- multi-fin interference environment (bench/falk) -------------------------
@@ -1369,6 +1374,10 @@ class OptimizationResult:
     center: FinParams | None = None
     center_result: EvalResult | None = None
     fin_set: FinSetParams | None = None
+    # A quad searched on the set (spider.SET_MODELS): the rear pair's own blade,
+    # searched in the set the front fins make. `fin` is the front blade.
+    rear: FinParams | None = None
+    rear_result: EvalResult | None = None
 
 
 _SIGMA_A = 0.25  # broad in the normalized box: level-1 sliders explore widely
@@ -1385,10 +1394,12 @@ def _score_candidate(payload: tuple) -> float:
                       use_grooves=use_grooves, family=family, tabs=rider.tabs,
                       camber=searches_camber(rider, family))
         return evaluate(fin, rider, rear_member=rear_member).objective
-    except ValueError:
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError):
         # Production contract: rejection paths live beyond _decode too
         # (chord_schedule's needle-tip/waist guards fire inside flex_report
-        # for outlines planform() accepts).
+        # for outlines planform() accepts). A degenerate candidate that breaks
+        # the arithmetic of a solve (a set making no force, a singular lattice)
+        # is one bad candidate, not a reason to lose the search.
         return DECODE_PENALTY
 
 
@@ -1549,7 +1560,11 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     # third of it) rather than spending extra on top, so `budget_evals` stays
     # the honest total cost and n_evals never exceeds it.
     designs_center = rider.config in _CENTER_DESIGN_CONFIGS
-    budget_c = max(int(budget_evals / 3.0), 1) if designs_center else 0
+    # On the set a quad's rear pair is a blade of its own, searched after the
+    # front fins in the set they make (the same third of the budget).
+    designs_rear = (rider.config is FinConfig.QUAD
+                    and rider.hydro_model in spider.SET_MODELS)
+    budget_c = max(int(budget_evals / 3.0), 1) if (designs_center or designs_rear) else 0
     budget_side = max(budget_evals - budget_c, 1)
     use_grooves = groove_trigger(rider)
     use_offsets = rider.resolved_edge_offsets()
@@ -1658,6 +1673,30 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
         except ValueError:
             center = center_result = fin_set = None
 
+    rear: FinParams | None = None
+    rear_result: EvalResult | None = None
+    if designs_rear:
+        x0_r = _fin_to_sliders(best_fin)
+        if side_camber:
+            lo_c, hi_c = _CAMBER_BOUNDS
+            x0_r = [*x0_r, (best_fin.foil.camber_ratio - lo_c) / (hi_c - lo_c)]
+        xr, _fr, _hr, nc = _run_cma(
+            rider_c, x0_r, _SIGMA_A, use_offsets=False, use_grooves=False,
+            budget=budget_c, seed=seed + 7, rear_member=True, workers=workers,
+            progress=_stage_cb("rear", na + nb, use_offsets=False, use_grooves=False))
+        try:
+            rear = _decode(xr, rider.config, use_offsets=False, use_grooves=False,
+                           tabs=rider.tabs, camber=side_camber)
+            rear_result = evaluate(rear, rider_c, rear_member=True)
+            if rear_result.objective < result.objective:
+                fin_set = set_with(rear, rider_c, rear_member=True)
+                result = evaluate(best_fin, dataclasses.replace(rider, set_context=fin_set))
+            else:      # no rear blade found that serves the set better than the front one
+                rear = rear_result = None
+                fin_set = set_with(best_fin, rider)
+        except ValueError:
+            rear = rear_result = fin_set = None
+
     return OptimizationResult(
         fin=best_fin,
         result=result,
@@ -1670,6 +1709,8 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
         center=center,
         center_result=center_result,
         fin_set=fin_set,
+        rear=rear,
+        rear_result=rear_result,
     )
 
 
@@ -1861,6 +1902,7 @@ def fin_set_to_dict(fin_set: FinSetParams) -> dict:
         "side_x": fin_set.side_x, "side_y": fin_set.side_y,
         "rear_x": fin_set.rear_x, "rear_y": fin_set.rear_y,
         "rear_toe": fin_set.rear_toe, "rear_cant": fin_set.rear_cant,
+        "rear": fin_to_dict(fin_set.rear) if fin_set.rear else None,
     }
 
 
@@ -1880,6 +1922,7 @@ def fin_set_from_dict(data: dict) -> FinSetParams:
         rear_y=float(data.get("rear_y", defaults.rear_y)),
         rear_toe=float(data.get("rear_toe", defaults.rear_toe)),
         rear_cant=float(data.get("rear_cant", defaults.rear_cant)),
+        rear=fin_from_dict(data["rear"]) if data.get("rear") else None,
     )
 
 
@@ -2010,6 +2053,24 @@ def result_to_dict(result: OptimizationResult) -> dict:
             "distance": ((1.0 - CENTER_OBJECTIVE_WEIGHT) * r.distance
                          + CENTER_OBJECTIVE_WEIGHT * cr.distance),
             "feasible": bool(r.feasible and cr.feasible),
+        }
+    # A quad searched on the set: the rear pair's own blade and the set. Front and
+    # rear read the same set, so there is nothing to blend.
+    if result.rear is not None and result.rear_result is not None:
+        rr = result.rear_result
+        out["rear_fin"] = fin_to_dict(result.rear)
+        out["rear"] = {
+            "objective": rr.objective, "penalty": rr.penalty, "feasible": rr.feasible,
+            "margins": rr.margins,
+            "planform": {"area_mm2": metrics(result.rear.outline).area,
+                         "aspect_ratio": metrics(result.rear.outline).aspect_ratio},
+        }
+        out["set"] = {
+            "config": result.rider.config.value,
+            "fin_set": (fin_set_to_dict(result.fin_set)
+                        if result.fin_set is not None else None),
+            "objective": r.objective,
+            "feasible": bool(r.feasible and rr.feasible),
         }
     # The ENTIRE payload goes through the finite-JSON sanitizer at the boundary
     # — see _json_finite for why field-by-field fixing is the wrong altitude.

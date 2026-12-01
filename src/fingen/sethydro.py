@@ -81,6 +81,8 @@ class SetPoint:
     def share(self) -> dict[str, float]:
         """Each fin's part of the set's side force."""
         total = self.total_force_n
+        if abs(total) < 1e-9:             # going straight: the fins cancel, no shares
+            return dict.fromkeys(self.force_n, 0.0)
         return {n: f / total for n, f in self.force_n.items()}
 
 
@@ -102,7 +104,9 @@ class SetKnee:
 def fin_of(sp: FinSetParams, name: str) -> FinParams:
     """The blade in the slot `name` (`lattice.set_blades` names: center, right, left,
     front_right, ...)."""
-    return sp.center if name == "center" else sp.side
+    if name == "center":
+        return sp.center
+    return sp.rear_blade if name.startswith("rear_") else sp.side
 
 
 def toe_of(sp: FinSetParams, name: str) -> float:
@@ -208,22 +212,37 @@ def at_force(sp: FinSetParams, speed: float, force_n: float, leeway_max_deg: flo
     """The set making the side force `force_n`, its leeway capped at `leeway_max_deg`
     (the caller's knee, so the strips are not asked about separated flow).
 
-    The set's force is not a line from zero: the outside fin passes the lower end of its
-    attached range in the first degrees. So the leeway is found by secant steps from the
-    two solves the knee already has, at most three more."""
+    The set's force is not a line from zero, and need not even rise all the way: the
+    outside fin passes the lower end of its attached range on the way, and a set whose
+    outside fin carries much loses force where that fin lets go. So the leeway is
+    bracketed, not extrapolated: between going straight (no force), the two solves the
+    knee already has and the cap, the first pair that encloses the force is narrowed by
+    false position, at most four more solves. A set that does not make the force by the
+    cap is returned at the cap."""
     if force_n <= 0.0:
         raise ValueError(f"force {force_n} N must be positive")
-    a, b = _line_points(sp)
-    p0, p1 = point(sp, speed, a, table), point(sp, speed, b, table)
-    best = p0
+    cap = point(sp, speed, leeway_max_deg, table)
+    if cap.total_force_n <= force_n or leeway_max_deg <= 0.0:
+        return cap
+    known = {0.0: 0.0, cap.leeway_deg: cap.total_force_n}
+    for x in _line_points(sp):
+        if 0.0 < x < cap.leeway_deg:
+            known[x] = point(sp, speed, x, table).total_force_n
+    xs = sorted(known)
+    lo, hi = next((x0, x1) for x0, x1 in zip(xs[:-1], xs[1:], strict=True)
+                  if known[x0] < force_n <= known[x1])
+    f_lo, f_hi = known[lo], known[hi]
+    best = point(sp, speed, hi, table)
     for _ in range(4):
-        f0, f1 = p0.total_force_n, p1.total_force_n
-        if abs(f1 - f0) < 1e-9:
-            break
-        x = p1.leeway_deg + (force_n - f1) * (p1.leeway_deg - p0.leeway_deg) / (f1 - f0)
-        x = min(max(x, 0.0), leeway_max_deg)
+        x = lo + (force_n - f_lo) * (hi - lo) / (f_hi - f_lo)
         best = point(sp, speed, x, table)
-        if abs(best.total_force_n - force_n) <= 0.01 * force_n or x in (0.0, leeway_max_deg):
+        f = best.total_force_n
+        if abs(f - force_n) <= 0.01 * force_n:
             break
-        p0, p1 = p1, best
+        if f < force_n:
+            lo, f_lo = best.leeway_deg, f
+        else:
+            hi, f_hi = best.leeway_deg, f
+        if hi - lo < 2e-3 or f_hi <= f_lo:
+            break
     return best
