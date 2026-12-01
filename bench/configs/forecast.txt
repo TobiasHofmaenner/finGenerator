@@ -388,3 +388,43 @@ area swept to the slider's end.
 The seeds no longer agree (0.2 and 0.6 apart): two basins each. Six more seeds of both are run before
 anything is read off this round. Outside what was checked, again: sweep of 60 deg, and a side fin
 whose own mark is at 20 deg of leeway.
+
+-- as found (2026-12-01T14:13Z): eight seeds of the thruster and the twin on the outside-fin rule --
+Thruster, by score (side fin; the set with its searched centre):
+  low side fins, three seeds: 8 750-9 512 mm2, 103-119 deep, camber 1.2-2.1 %, t/c 0.10-0.12, sweep
+     25-60: -0.31, -0.29, -0.19; 9.4-9.8 N straight, 14.4-15.6 N working, 38-46 N at the turn's force,
+     hold 0.74-0.76; their own mark at 19-21 deg of leeway, the set's knee the centre's at 10 deg.
+  upright side fins, five seeds: 9 102-9 289 mm2, 140 deep, camber 4.3-4.4 %, t/c 0.10-0.13:
+     -0.09 to -0.12; 10.0-10.2 / 13.8-14.0 / 48.7-49.6 N, hold 0.73-0.74.
+Twin:
+  large fins, four seeds: 14 910-15 748 mm2, 140-150 deep, camber 1.6-2.2 %, t/c 0.11, sweep 60 on
+     three and 9 on one: -0.30 to -0.33; 11.5-11.8 / 15.2-15.5 / 39-42 N, hold 1.43-1.52.
+  upright fins of 5.0 % camber, four seeds: 10 569-12 798 mm2, 150 deep: +0.28 to +0.34;
+     9.3-10.9 / 17.5-18.1 / 51-52 N, hold 0.67-0.68.
+Two basins each, half a step to two steps of drag at the turn's force apart, which is the good the
+model reads worst (7-20 % low past a break). The upright thruster side's section (4.3 % camber on
+t/c 0.10) lies between the two kinds of section a simulation has shown the outside fin of: the model
+gives it a held lift of 49 N and 9-16 N of drag there, half what the thin 5 % section's stalled
+branch costs. The large twin is paid mostly for hold twice the aim (the score pays for surplus).
+
+== 2026-12-01T14:13Z  A set simulation of both thruster basins ==
+
+bench/configs/set-sim/plan-round5.json: the upright set and the low set of fins/set5-*, 7.5 m/s,
+level 5, 4, 8 and 11 deg of leeway, on the recipe of the first set simulation (whose one-blade set is
+the common reference: 28.3 / 49.0 / 71.6 N of drag at 170 / 292 / 369 N). EPYC, queued behind the
+level-7 control; that step peaked at 2.6 GiB there.
+The lattice on the simulation's wall, side force and drag per set: upright 168 / 18.1, 281 / 30.7,
+365 / 43.1 N; low 134 / 13.0, 266 / 24.2, 347 / 53.1 N. Outside fin: upright 48-49 N at all three for
+9.2 / 13.5 / 16.3 N of drag; low 69, 116, 130 N for 6.0 / 11.6 / 33.1 N (attached through 8 deg).
+Forecast:
+  1. upright: its outside fin drags 1.3 to 2 times what the lattice has at 8 and 11 deg (2 in 3):
+     the suction-lost drag was read off a section that carries real lift the other way round, and
+     this one carries little; within 30 % of the lattice (1 in 3). Loaded fin and centre within 8 %
+     in force (4 in 5).
+  2. upright: the set's drag between 0.70 and 0.90 of the one-blade set's at 8 deg (2 in 3; the
+     lattice has 0.63).
+  3. low: its outside fin within 15 % of the lattice's force at 4 deg (4 in 5) and within 20 % at
+     8 deg (1 in 2).
+  4. low: the set's drag at 8 deg between 24 and 32 N (2 in 3).
+What it decides: which of the two kinds of thruster the set score may prefer, and whether the rule
+for the outside fin needs the section's kind read more finely than "held" or "table".

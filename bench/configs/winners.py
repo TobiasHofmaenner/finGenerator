@@ -29,16 +29,19 @@ def fin(name: str):
     return O.fin_from_dict(d.get("fin", d))
 
 
-ROWS = (  # label, config, designed fin, the centre of its set (thrusters), searched on the set?
+ROWS = (  # label, config, designed fin, the centre of its set (thrusters)
     ("thruster, gen-2 sides as shipped, ridden centre", T,
      "../foil-family/fins/side-shipped-gen2.json", "ridden-centre"),
     ("thruster, one-blade side, ridden centre", T, "oneblade-thruster", "ridden-centre"),
-    ("thruster, searched on the set, ridden centre", T, "set-thruster-side", "ridden-centre"),
-    ("thruster, searched on the set, its own centre", T, "set-thruster-side",
+    ("thruster on the set: upright side, its centre (5 of 8 seeds)", T,
+     "set5-thruster-upright-side", "set5-thruster-upright-centre"),
+    ("thruster on the set: low side, its centre (3 of 8 seeds)", T,
+     "set5-thruster-low-side", "set5-thruster-low-centre"),
+    ("thruster on the set, round four: the set that was simulated", T, "set-thruster-side",
      "set-thruster-centre"),
     ("twin, one-blade", W, "oneblade-twin", None),
-    ("twin, searched on the set (sweep 17°)", W, "set-twin-upright", None),
-    ("twin, searched on the set (sweep 50°)", W, "set-twin", None),
+    ("twin on the set: large (4 of 8 seeds)", W, "set5-twin-large", None),
+    ("twin on the set: upright, 5 % camber (4 of 8 seeds)", W, "set5-twin-upright", None),
     ("quad, one blade front and rear", Q, "oneblade-quad", None),
     ("2 + 1, one-blade sides, template centre", P, "oneblade-two_plus_one", None),
     ("single, one-blade", S, "oneblade-single", None),

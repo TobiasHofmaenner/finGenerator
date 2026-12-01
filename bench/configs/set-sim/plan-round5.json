@@ -1,0 +1,16 @@
+{
+  "speed": 7.5,
+  "angles": [4, 8, 11],
+  "mesh_level": 5,
+  "end_time": 1500,
+  "side": "../fins/set5-thruster-upright-side.json",
+  "center": "../fins/set5-thruster-upright-centre.json",
+  "toe": 3.5,
+  "cant": 8.0,
+  "side_x": -195.0,
+  "side_y": 118.0,
+  "cases": [
+    {"name": "upright"},
+    {"name": "low", "side": "../fins/set5-thruster-low-side.json", "center": "../fins/set5-thruster-low-centre.json"}
+  ]
+}

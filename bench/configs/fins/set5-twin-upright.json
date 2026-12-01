@@ -1,0 +1,101 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 149.99999341355317,
+   "base": 121.90081880066872,
+   "sweep": 12.652824922055759,
+   "tip_width_ratio": 0.2077232289240512,
+   "le_fullness": 0.9986686838356076,
+   "te_shape": 0.33978267885924995,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.10500211031786805,
+   "camber_ratio": 0.04984861489181856,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.181228082825323,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": 0.2842772158355807,
+ "feasible": true,
+ "area_mm2": 12797.964077217963,
+ "margins": {
+  "trim_drag_n": 10.833536799997725,
+  "work_drag_n": 17.949527027610603,
+  "hold_ratio": 0.683574246852074,
+  "yaw_stiffness_nm_rad": 240.69606596416475,
+  "shortfall_trim_drag": 0.15291438926876105,
+  "shortfall_work_drag": -0.6956867744914322,
+  "shortfall_hold": 0.28212876573962986,
+  "shortfall_turn_drag": 0.2821281204425496,
+  "set_knee_leeway_deg": 10.72149965737797,
+  "set_first_is_designed": 1.0,
+  "set_own_knee_leeway_deg": 10.72149965737797,
+  "set_share_at_knee": 0.8995568042494042,
+  "set_share_at_work": 0.81281371246419,
+  "set_leeway_work_deg": 4.579,
+  "set_leeway_turn_deg": 10.721,
+  "turn_drag_n": 51.1860364227711,
+  "set_drag_outside_n": 8.719622852412684,
+  "set_solve_residual": 0.0019832740306190144,
+  "set_turn_force_n": 411.83511152393174,
+  "stress_sf": 5.763321921743004,
+  "stress_sf_roll": 4.558740503581481,
+  "tab_sf": 0.5329786415532695,
+  "f_wet_hz": 120.08621471024296,
+  "divergence_ms": 66.71759618309726,
+  "area_mm2": 12797.964077217963,
+  "area_min_mm2": 5520.398048780488,
+  "area_max_mm2": Infinity,
+  "capacity_n": 249.3858522094712,
+  "capacity_req_n": 103.44277125,
+  "base_max_mm": 123.5,
+  "alpha_work_deg": -0.6258780900838659,
+  "alpha_peak_deg": 10.183731548818844,
+  "margin_peak_deg": -2.9775414539717566,
+  "washout_pct": 1.4632035914139787,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 1.6777413151901581,
+  "roll_damping_nm_s": 0.5786888127667069,
+  "roll_inertia_kgm2": 0.0034774237208163605,
+  "roll_tau_ms": 6.009142814064131,
+  "roll_agility": 1.7280444652437765,
+  "roll_set_damping_nm_s": 1.6794313676011232
+ },
+ "issues": [
+  "camber beyond the validated range (zero-lift angle 0.9 deg past that of a flat inside face of t/c 0.10): break angle lowered 0.9 deg, so the extra camber earns no max lift or margin \u2014 section polars adjudicate"
+ ],
+ "rider": "60 kg, 7.5 m/s, 48 deg, PPA-CF, click tab",
+ "gates": "bending 1.5, washout 1.5 %, no tab gate",
+ "hydro_model": "lattice-set",
+ "budget": 6000,
+ "round": "fifth: the outside-fin rule in the lattice",
+ "seed": 2,
+ "role": "twin; the other basin, best seed"
+}
