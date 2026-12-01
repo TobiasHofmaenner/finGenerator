@@ -474,6 +474,71 @@ def held_below(polars: list[SectionPolar],
     return out
 
 
+# A section that does carry lift the other way round (a few percent of camber on a
+# round nose: attached to -10 deg with a lift of -0.7) is a different case, and the first
+# searches on the set went for it. Alone at -3.5 to -14.5 deg on mesh level 6 the fin
+# they made (2.2 % camber, t/c 0.12) follows its line to -7.5 deg, is 5 % below it at
+# -8.6 deg, where the table keeps it attached to -11.8, and from there holds its lift:
+# -0.35 to -0.40 through -14.5 deg (bench/configs/outside-fin). The lattice's lift at the
+# knee criterion's mark the other way round, its most loaded strip at KNEE_FRACTION of
+# `SectionPolar.cl_limit_lower`, is -0.383. So no new number for the lift: a blade driven
+# the other way round is attached until its most loaded strip is at that mark, and then
+# every strip holds what it carries (the blade lets go as a whole: holding strip by
+# strip, each at its own mark, leaves the fin's lift growing 15-30 % past the simulation's).
+# Its drag after it is that of a section that has lost the suction at its nose, the
+# resultant square to the chord: the section's least drag plus |lift| x tan|incidence|.
+# On that fin: within 9 % of the simulation for three degrees past the break, 17-19 %
+# low from four degrees on (rows past a break, read for their kind).
+# Where the stalled section carries more than it ever does attached that way (a flat
+# inside face, 5 % of camber on a thin section: their lift the other way round is all on
+# the stalled branch, behind a bubble) the table stands as it is, lift and drag, with
+# `held_below` for the first. Their sets are read as before.
+
+
+def hold_at_mark(cl_a: np.ndarray, cl_b: np.ndarray, x_a: float, x_b: float,
+                 lower: np.ndarray, share: float) -> tuple[float, np.ndarray] | None:
+    """Where a blade driven the other way round lets go, and what each strip then holds.
+
+    `cl_a`, `cl_b`: its strips' lift at two points `x_a` < `x_b` of whatever is being
+    turned (a leeway, an incidence), both on the attached line; `lower`: the strips'
+    limits the other way round (`SectionPolar.cl_limit_lower`, at or below zero). The
+    blade lets go, as a whole, where its most loaded strip is at `share` of its limit:
+    returned are that point and every strip's lift there. None if the strips' lift is not
+    falling along the whole blade (it is loaded on its working side, or not at all)."""
+    rate = (np.asarray(cl_b) - np.asarray(cl_a)) / (x_b - x_a)
+    if not (rate < -1e-6).all():
+        return None
+    x = x_a + float(np.clip((share * np.asarray(lower) - cl_a) / rate, 0.0, None).min())
+    return x, cl_a + rate * (x - x_a)
+
+
+def let_go_below(polars: list[SectionPolar], hold_cl: np.ndarray) -> list[SectionPolar]:
+    """`polars` for a blade driven the other way round that has let go: `held_below`, and
+    below the angle at which a strip's section carries `hold_cl` (its lift when the blade
+    let go, `hold_at_mark`) the lift stays there and the drag is the suction-lost one,
+    unless the section's stalled branch carries more than its attached limit that way. A
+    strip that held nothing to speak of (`hold_cl` above -0.001) keeps the table."""
+    out = []
+    for p, q, hold in zip(polars, held_below(polars), hold_cl, strict=True):
+        if p.attached_deg is None or hold > -1e-3:
+            out.append(q)
+            continue
+        a, lo = p.alpha_deg, p.attached_deg[0]
+        # the attached branch rises with the angle: the angle at which it carries `hold`
+        branch = np.linspace(lo, p.alpha0_deg, 33)
+        a_hold = float(np.interp(hold, np.maximum.accumulate(p.cl_at(branch)), branch))
+        below = a < a_hold
+        # a section whose stalled branch carries more than it ever does attached that way
+        # (a flat inside face: the bubble kind) is on the table there
+        table = below & (a < lo) & (q.cl < p.cl_limit_lower)
+        held = below & ~table
+        lost = p.cd_min + abs(hold) * np.tan(np.radians(np.abs(a)))
+        out.append(dataclasses.replace(
+            q, cl=np.where(held, hold, q.cl),
+            cd=np.where(held, np.maximum(lost, float(p.cd_at(a_hold))), q.cd)))
+    return out
+
+
 def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], speed: float,
                   leeway_deg: float, *, mirror: bool = True, mirror_strength: float = 1.0,
                   relax: float = 0.5, tol: float = 2e-3, max_iter: int = 120,

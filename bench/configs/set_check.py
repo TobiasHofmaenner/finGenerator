@@ -5,7 +5,7 @@ finGenerator-cfd `scripts/mount_sensitivity.py`.
 
 Without results it prints what the lattice has for the plan's cases and angles: the forecast
 to write down before the run. The lattice is solved as `fingen.sethydro` solves it (section
-table v1, the outside fin's lift held past its lower end) but on a perfect mirror, the
+table v1, a fin driven the other way round let go at its mark) but on a perfect mirror, the
 simulation's wall. Forces in N per fin on its own area; "left" is the fin on the outside of
 the turn. The last column of a set's line is the outside fin's part of the set's drag.
 """
@@ -51,8 +51,9 @@ def main() -> None:
     for case in plan["cases"]:
         sp = set_of(plan, case, plan_path.parent)
         blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
-        pol = {b.name: lattice.held_below(
-            lattice.strip_sections(sethydro.fin_of(sp, b.name), b, speed, "v1")) for b in blades}
+        pol, _ = sethydro.solved_polars(
+            blades, {b.name: lattice.strip_sections(sethydro.fin_of(sp, b.name), b, speed, "v1")
+                     for b in blades}, speed, mirror_strength=1.0)
         qa = {b.name: 0.5 * RHO_SEAWATER * speed**2 * b.area for b in blades}
         rows = {r["angle"]: r["coeffs"] for r in sim.get(case["name"], {}).get("rows", [])}
         print(f"\n### {case['name']}\n")

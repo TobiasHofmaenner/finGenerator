@@ -115,19 +115,47 @@ def toe_of(sp: FinSetParams, name: str) -> float:
     return sp.rear_toe if name.startswith("rear_") else sp.toe
 
 
+def lower_limits(polars: list) -> np.ndarray:
+    """What each strip's section carries attached the other way round (at or below zero): a
+    symmetric section the same as on its working side, thin ones included."""
+    return np.array([-max(p.cl_limit, THIN_SECTION_LIMIT)
+                     if p.family is FoilFamily.SYMMETRIC else p.cl_limit_lower for p in polars])
+
+
+def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
+                  mirror_strength: float = bladehydro.BOARD_MIRROR_STRENGTH,
+                  ) -> tuple[dict[str, list], dict[str, float]]:
+    """The polars a set's strips are solved on, and the leeway at which each fin driven the
+    other way round lets go.
+
+    Such a fin (the outside of the turn) is attached until its most loaded strip is at the
+    knee criterion's mark that way, then holds what it carries (`lattice.hold_at_mark`,
+    `lattice.let_go_below`): read on the line it leaves going straight, between no leeway
+    and the trim leeway. Every other fin is on the table (with `lattice.held_below`)."""
+    polars = {n: lattice.held_below(ps) for n, ps in table_polars.items()}
+    d1 = bladehydro.TRIM_LEEWAY_DEG
+    s0, s1 = (lattice.solve_viscous(blades, polars, speed, x,
+                                    mirror_strength=mirror_strength).loads for x in (0.0, d1))
+    let_go: dict[str, float] = {}
+    for n, ps in table_polars.items():
+        found = lattice.hold_at_mark(s0[n].cl_local, s1[n].cl_local, 0.0, d1,
+                                     lower_limits(ps), bladehydro.KNEE_FRACTION)
+        if found is not None:
+            let_go[n] = found[0]
+            polars[n] = lattice.let_go_below(ps, found[1])
+    return polars, let_go
+
+
 @functools.lru_cache(maxsize=64)
 def _context(sp: FinSetParams, speed_key: int, table: str):
     speed = speed_key * 1e-3
     blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
-    polars = {b.name: lattice.held_below(
-        lattice.strip_sections(fin_of(sp, b.name), b, speed, table)) for b in blades}
-    limit = {b.name: np.maximum([p.cl_limit for p in polars[b.name]], THIN_SECTION_LIMIT)
-             for b in blades}
-    # the other way round: a symmetric section has the same limit, thin ones included
-    lower = {b.name: np.array([-max(p.cl_limit, THIN_SECTION_LIMIT)
-                               if p.family is FoilFamily.SYMMETRIC else p.cl_limit_lower
-                               for p in polars[b.name]]) for b in blades}
-    return blades, polars, limit, lower
+    table_polars = {b.name: lattice.strip_sections(fin_of(sp, b.name), b, speed, table)
+                    for b in blades}
+    limit = {n: np.maximum([p.cl_limit for p in ps], THIN_SECTION_LIMIT)
+             for n, ps in table_polars.items()}
+    polars, let_go = solved_polars(blades, table_polars, speed)
+    return blades, polars, limit, let_go
 
 
 @functools.lru_cache(maxsize=2048)
@@ -163,7 +191,7 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     through two solves. The held force: every such fin on its line at that leeway, and
     every fin driven the other way round (the outside of the turn) on ITS line, from the
     set going straight, up to its own mark on that side or the knee, whichever is first."""
-    _, _, limit, lower = _context(sp, round(speed * 1e3), table)
+    _, _, limit, let_go = _context(sp, round(speed * 1e3), table)
     a, b = line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}
@@ -180,25 +208,17 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
         raise ValueError("no fin of the set reaches the knee criterion on this side")
     t = (leeway - a) / (b - a)
     credited = {n: lo.force_n[n] + t * (hi.force_n[n] - lo.force_n[n]) for n in lo.force_n}
-    # fins driven the other way round: their attached line is the one they leave going
-    # straight, read between no leeway and the trim leeway
+    # fins driven the other way round are credited on the line they leave going straight,
+    # up to where they let go or the knee, whichever is first
     d1 = bladehydro.TRIM_LEEWAY_DEG
     s0, s1 = point(sp, speed, 0.0, table), point(sp, speed, d1, table)
-    lower_by_fin: dict[str, float] = {}
-    for name in lo.loads:
-        c0 = s0.loads[name].cl_local
-        rate = (s1.loads[name].cl_local - c0) / d1
-        if not (rate < -1e-6).all():
-            continue                      # loaded on its working side, or not at all
-        mark = bladehydro.KNEE_FRACTION * lower[name]
-        own = float(np.clip((mark - c0) / rate, 0.0, None).min())
-        lower_by_fin[name] = own
+    for name, own in let_go.items():
         at = min(own, leeway)
         credited[name] = s0.force_n[name] + at / d1 * (s1.force_n[name] - s0.force_n[name])
     total = sum(credited.values())
     return SetKnee(leeway_deg=leeway, force_n=total, first=first, by_fin_deg=by_fin,
                    share={n: f / total for n, f in credited.items()}, credited_n=credited,
-                   lower_by_fin_deg=lower_by_fin)
+                   lower_by_fin_deg=dict(let_go))
 
 
 def trim_drag_n(sp: FinSetParams, speed: float, table: str = "v1") -> float:

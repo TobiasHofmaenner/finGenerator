@@ -1,0 +1,56 @@
+"""The searched side fin alone, driven the other way round: the simulation beside the lattice
+on the section table as it is and with the outside-fin rule (`lattice.let_go_below`).
+
+    uv run python bench/configs/outside-fin/polar_check.py [results-L6.json ...]
+
+Lift and drag on the fin's area; perfect mirror, the simulation's wall.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from fingen import bladehydro, lattice, sethydro
+from fingen.optimize import fin_from_dict
+
+HERE = Path(__file__).parent
+
+
+def main() -> None:
+    files = [Path(a) for a in sys.argv[1:]] or [HERE / "results-L6.json"]
+    plan = json.loads((HERE / "plan-L6.json").read_text())
+    fin = fin_from_dict(json.loads((HERE / plan["fin"]).read_text())["fin"])
+    speed = float(plan["speed"])
+    blade = lattice.blade_from_fin("blade", fin, nz=bladehydro.NZ, nx=bladehydro.NX)
+    table = lattice.strip_sections(fin, blade, speed, "v1")
+    # the blade lets go where its most loaded strip is at the mark, read on its own line
+    a, b = -3.5, -5.5
+    la, lb = (lattice.solve_viscous([blade], {"blade": table}, speed, x,
+                                    mirror_strength=1.0).loads["blade"].cl_local for x in (a, b))
+    # hold_at_mark wants its two points in rising order of what is turned: turn the sign
+    at, hold = lattice.hold_at_mark(la, lb, -a, -b, sethydro.lower_limits(table),
+                                    bladehydro.KNEE_FRACTION)
+    print(f"the lattice has the blade let go at {-at:.2f} deg, its strips holding "
+          f"{hold.min():.2f} to {hold.max():.2f}\n")
+    rule = lattice.let_go_below(table, hold)
+    sims = {}
+    for f in files:
+        v = next(iter(json.loads(f.read_text())["variants"].values()))
+        sims[f.stem] = {r["alpha"]: (r["cl"], r["cd"]) for r in v["rows"]}
+    angles = sorted({a for s in sims.values() for a in s}, reverse=True)
+    print("| angle ° | " + " | ".join(f"{n}: lift, drag" for n in sims)
+          + " | lattice on the table | lattice with the rule |")
+    print("|---|" + "---|" * (len(sims) + 2))
+    for a in angles:
+        cells = [f"{s[a][0]:+.3f}, {s[a][1]:.4f}" if a in s else "" for s in sims.values()]
+        for pol in (table, rule):
+            L = lattice.solve_viscous([blade], {"blade": pol}, speed, a,
+                                      mirror_strength=1.0).loads["blade"]
+            cells.append(f"{L.cl:+.3f}, {L.cd:.4f}")
+        print(f"| {a:g} | " + " | ".join(cells) + " |")
+
+
+if __name__ == "__main__":
+    main()

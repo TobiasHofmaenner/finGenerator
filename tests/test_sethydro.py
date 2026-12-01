@@ -364,3 +364,70 @@ def test_a_solve_that_did_not_close_is_not_scored():
             assert not bad.feasible and any("no reading" in i for i in bad.issues)
     finally:
         O.SET_SOLVE_RESIDUAL_MAX = real
+
+
+# --- a fin driven the other way round lets go at its mark and holds ---
+
+def test_a_blade_driven_the_other_way_round_lets_go_as_a_whole():
+    from fingen import lattice
+    fin = _thick_side()
+    blade = lattice.blade_from_fin("blade", fin, nz=bladehydro.NZ, nx=bladehydro.NX)
+    table = lattice.strip_sections(fin, blade, SPEED, "v1")
+    lower = sethydro.lower_limits(table)
+    la, lb = (lattice.solve_viscous([blade], {"blade": table}, SPEED, a).loads["blade"].cl_local
+              for a in (-3.5, -5.5))
+    at, hold = lattice.hold_at_mark(la, lb, 3.5, 5.5, lower, bladehydro.KNEE_FRACTION)
+    # the most loaded strip is at the mark there, every other strip under its own
+    share = hold / lower
+    assert share.max() == pytest.approx(bladehydro.KNEE_FRACTION, rel=1e-6)
+    assert 6.0 < at < 11.0
+    rule = lattice.let_go_below(table, hold)
+
+    def cl_cd(pol, a):
+        L = lattice.solve_viscous([blade], {"blade": pol}, SPEED, a).loads["blade"]
+        return L.cl, L.cd
+
+    # before the mark the two are one; past it the lift is held and the drag goes on
+    assert cl_cd(rule, -at + 1.0) == pytest.approx(cl_cd(table, -at + 1.0), rel=1e-6)
+    c1, d1 = cl_cd(rule, -at - 2.0)
+    c2, d2 = cl_cd(rule, -at - 5.0)
+    assert c2 == pytest.approx(c1, rel=0.03)
+    assert d2 > d1 > cl_cd(table, -at - 2.0)[1]
+    assert abs(cl_cd(table, -at - 2.0)[0]) > 1.15 * abs(c1)
+    # a blade loaded on its working side has nothing to let go
+    ua, ub = (lattice.solve_viscous([blade], {"blade": table}, SPEED, a).loads["blade"].cl_local
+              for a in (2.0, 6.0))
+    assert lattice.hold_at_mark(ua, ub, 2.0, 6.0, lower, bladehydro.KNEE_FRACTION) is None
+
+
+def test_a_bubble_kind_of_section_keeps_its_table_the_other_way_round():
+    # a flat inside face, 5 % of camber on a thin section: what they carry the other way
+    # round is on the stalled branch, and the set is read as it was
+    from fingen import lattice
+    for fin in (_side(camber=0.05),
+                dataclasses.replace(_side(), foil=FoilParams(family=FoilFamily.FLAT_INSIDE,
+                                                             thickness_ratio=0.09))):
+        sp = dataclasses.replace(_set(FinConfig.TWIN), side=fin)
+        blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
+        table = {b.name: lattice.strip_sections(fin, b, SPEED, "v1") for b in blades}
+        pol, _ = sethydro.solved_polars(blades, table, SPEED)
+        old = {n: lattice.held_below(ps) for n, ps in table.items()}
+        for lee in (5.0, 9.0):
+            a = lattice.solve_viscous(blades, pol, SPEED, lee,
+                                      mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
+            b = lattice.solve_viscous(blades, old, SPEED, lee,
+                                      mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
+            assert a["left"].cl == pytest.approx(b["left"].cl, rel=0.12, abs=0.02)
+
+
+def test_the_outside_fin_of_a_set_holds_past_its_mark():
+    sp = dataclasses.replace(_set(FinConfig.TWIN), side=_thick_side())
+    k = sethydro.knee(sp, SPEED)
+    at = k.lower_by_fin_deg["left"]
+    assert 1.0 < at < k.leeway_deg
+    f1 = sethydro.point(sp, SPEED, at + 1.5).force_n["left"]
+    f2 = sethydro.point(sp, SPEED, at + 4.0).force_n["left"]
+    assert f2 == pytest.approx(f1, rel=0.05)
+    # and the solve at the knee has about what the fin is credited with
+    assert sethydro.point(sp, SPEED, k.leeway_deg).force_n["left"] == pytest.approx(
+        k.credited_n["left"], rel=0.10)

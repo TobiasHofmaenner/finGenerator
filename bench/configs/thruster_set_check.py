@@ -6,7 +6,7 @@ The simulation: the shipped gen-2 side fins with the ridden gen-1 centre at the 
 placement on a flat wall, 8.5 m/s, leeway 0/5/10/20 deg, mesh level 2 (`bench/mount/`,
 2026-11-13; a coarse mesh, read for the split between the fins, not for absolute drag).
 The lattice: the same set on section table v1 with a perfect mirror (the wall), the outside
-fin's lift held past its lower end (`lattice.held_below`), as `fingen.sethydro` solves it.
+fin let go at its mark (`lattice.let_go_below`), as `fingen.sethydro` solves it.
 Forces in N per fin; the last column is the outside fin's part of the set's drag.
 """
 
@@ -28,8 +28,9 @@ def main() -> None:
     sim = json.loads((HERE / "../mount/results.json").read_text())["cases"]["baseline"]["rows"]
     sp = load_set(HERE / "thruster-gen2.json")
     blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
-    pol = {b.name: lattice.held_below(
-        lattice.strip_sections(sethydro.fin_of(sp, b.name), b, SPEED, "v1")) for b in blades}
+    pol, _ = sethydro.solved_polars(
+        blades, {b.name: lattice.strip_sections(sethydro.fin_of(sp, b.name), b, SPEED, "v1")
+                 for b in blades}, SPEED, mirror_strength=1.0)
     qa = {b.name: 0.5 * RHO_SEAWATER * SPEED**2 * b.area for b in blades}
     print("| leeway ° | fin | side force N: lattice / simulation | drag N: lattice / simulation |")
     print("|---|---|---|---|")
