@@ -1,0 +1,81 @@
+{
+ "plan": {
+  "speed": 7.5,
+  "mesh_level": 7,
+  "end_time": 800,
+  "exact_surface": true,
+  "fin": "../fins/set-thruster-side.json",
+  "variants": [
+   {
+    "name": "set-side-L7x-negative",
+    "angles": [
+     -8.5,
+     -7.5,
+     -9.5,
+     -11.5,
+     -5.5
+    ]
+   }
+  ]
+ },
+ "variants": {
+  "set-side-L7x-negative": {
+   "patch": {},
+   "rows": [
+    {
+     "alpha": -11.5,
+     "cl": -0.36557376937499997,
+     "cd": 0.0946676150625,
+     "cm": 0.016973004558749998,
+     "iterations": 800.0,
+     "wall_s": 1006.5
+    },
+    {
+     "alpha": -9.5,
+     "cl": -0.37939650625,
+     "cd": 0.0683245888125,
+     "cm": -0.00015144087687499994,
+     "iterations": 800.0,
+     "wall_s": 998.8
+    },
+    {
+     "alpha": -8.5,
+     "cl": -0.37653643125,
+     "cd": 0.042653168875,
+     "cm": -0.031226804749999997,
+     "iterations": 800.0,
+     "wall_s": 1814.3
+    },
+    {
+     "alpha": -7.5,
+     "cl": -0.32258579875,
+     "cd": 0.0277731704375,
+     "cm": -0.0420204716875,
+     "iterations": 800.0,
+     "wall_s": 1001.9
+    },
+    {
+     "alpha": -5.5,
+     "cl": -0.199333979375,
+     "cd": 0.016917894375,
+     "cm": -0.04859347775,
+     "iterations": 800.0,
+     "wall_s": 959.2
+    }
+   ],
+   "area_mm2": 8276.377729748,
+   "foil": {
+    "family": "cambered",
+    "thickness_ratio": 0.12011751144010138,
+    "camber_ratio": 0.022154506805939573,
+    "camber_position": 0.4
+   },
+   "mesh": {
+    "cells": 1324475,
+    "illegal_faces": 0,
+    "snap_wanted_mean_m": 8.92101e-07,
+    "snap_wanted_max_m": 5.49114e-05
+   }
+  }
+ }
+}
