@@ -1,0 +1,4 @@
+{"speed": 7.5, "mesh_level": 6, "end_time": 800, "exact_surface": true,
+ "fin": "../fins/set5-thruster-low-side.json",
+ "variants": [{"name": "low-side-L6x-negative",
+               "angles": [-11.5, -13.5, -9.5, -12.5, -5.5, -14.5, -10.5, -15.5, -7.5, -16.5, -3.5]}]}
