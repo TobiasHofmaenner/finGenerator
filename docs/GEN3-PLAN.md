@@ -1406,6 +1406,17 @@ the ends of a section's range or past the knee: it separates early
   decision and follows it: `HOLD_FLOOR_KNEE = 0.70`. The aspiration is left
   at 0.80 as decided; it was 0.07 above the gen-2 side and is now 0.10 above
   (0.78 would keep the distance). For Tobias to confirm or move.
+  2026-12-02 — Tobias, asked to confirm the floor and aim on the set measure
+  (0.64 / 0.74): the floor may be whatever a generation needs, "its ok to
+  change it as long as we can quantify", the quantity being a simulated
+  reference change from generation to generation. Read as: the number is a
+  working value per generation, not a constant to be confirmed; what carries
+  over is the comparison. Each generation's set and the one before it are
+  simulated as sets on one mesh level and read at equal side force (the
+  record so far: `bench/configs/set-sim/`). What a simulation cannot give is
+  whether a rider feels the difference: below the gen-2 level only the water
+  has evidence (gen 1 slid, gen 2 holds), so a step below it goes out as a
+  pair or as the ladder above.
 - **D13** *(open, 2026-11-22)* Which gates a rider from the quiz gets. The
   quiz's job carries the facts, the design turn, the hold target and the two
   tastes, and no gate, so `RiderSpec`'s defaults apply: tab gate at a safety
