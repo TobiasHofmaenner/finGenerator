@@ -853,3 +853,22 @@ outside fin and which measured wings do not (bench/js37-wing). The measured reco
 wings' leading-edge suction is read next ([Pol96]'s swept-wing part, and the Reynolds-number and
 nose-radius series it cites), before any term is written and before another search.
 Queued: a level-7 control of three rows on the laptop behind the wing run (swept-fin/plan-L7.json).
+
+-- forecast (2026-12-02T21:14Z): a what-if, the thruster searches with sweep held to 40 deg --
+Why: the fin swept 60 deg is a gap; before the term for it exists, what else does the search go
+for inside the range the model was checked in. set_search.py --sweep-max 40, eight seeds on
+"sections", the same on "blade", budget 6000. EPYC, started 21:13Z, results not seen at this
+writing; 2.9 GiB measured on the identical step tonight, limit 12 GiB with no swap.
+Forecast:
+  1. on "sections" five or more of eight seeds end at the new bound, 38 to 40 deg, with 1.5 to
+     2.5 % of camber (2 in 3): the pull towards sweep is a slope, not a pocket at 60 deg.
+  2. two or more seeds on "sections" end at low fins that are not swept, 105 to 115 deep with a
+     wide tip, as seeds 3 and 4 did (1 in 2).
+  3. on "blade" five or more end at the upright 4 % kind (2 in 3).
+  4. best scores -0.20 to -0.27, worse than with sweep free (-0.29).
+What would change the plan: seeds at the 40 deg bound mean the sweep term has to act below 40 deg
+too (the simulation has +7 to +8 % of drag there at the turn's incidence), and it is checked
+against the 40 deg fin as well as the 60 deg one. Seeds at the low wide-tipped fins make those the
+next thing to simulate alone (a blade as deep as its base is long, lift from a tip edge the
+lattice has none of), before the sweep term, since a term for one gap sends the search to the
+next. A what-if either way: nothing from it is offered.
