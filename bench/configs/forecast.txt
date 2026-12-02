@@ -819,3 +819,37 @@ suction, [Pol66] and what cites it) before any search result is offered, and the
 fins are re-read for drag, which item 57 did not ask about. Within 15 %: the swept fin is the
 model's honest reading and goes to Tobias as a candidate with its slip (5.1 deg at the working
 force against 3.9), a shape to judge on the board, not in the score.
+
+-- as found (2026-12-02T21:08Z): the fin swept 60 deg alone, both ways round --
+EPYC, container neg6, 19:56Z to 21:03Z, peak 5.9 GiB (I had told Tobias 4.3: the surface is the
+larger). Level 6, 1 165 209 cells, no faces flagged, snap residual 0.47 um mean (0.2 on the other
+fins). Eight rows ended by the driver's settling test within 250 iterations, two ran to 800; all
+flat in their last windows (-12 deg creeps 0.6 % per 150 iterations in drag).
+swept-fin/results-L6.json, lift and drag, with the lattice's:
+  +2  0.205 0.0154 (0.186 0.0167)    +4  0.298 0.0219 (0.276 0.0215)    +6  0.389 0.0323 (0.365 0.0283)
+  +8  0.482 0.0469 (0.454 0.0368)    +10 0.574 0.0653 (0.541 0.0469)    +12 0.662 0.0871 (0.626 0.0586)
+  +14 0.745 0.1134 (0.709 0.0717)    -6 -0.183 0.0194 (-0.176 0.0170)   -9 -0.328 0.0391 (-0.310 0.0248)
+  -12 -0.467 0.0740 (-0.440 0.0367)
+Scored: 1 half came (drag +27 % at 8 deg, short of the 30 I gave; +39 % at 10 deg), and the
+1-in-4 case (within 15 %) did not come. 2 came: lift 5 to 10 % above the lattice at every row, on
+its line through 14 deg. 3 came: +58 % at -9 deg, +102 % at -12 deg.
+Read with the fins of item 57 for drag, which that item did not ask about (swept-fin/sweep_drag.py;
+those two on level 8, this one on level 6): drag over the lattice's at 9 to 11 deg is -3 % at an
+outline sweep of 5 deg, +7 to +8 % at 40 deg, +39 % at 60 deg; of the suction at the leading edge
+the simulation has lost nothing, 0 to 3 %, and 23 % there. So in this recipe the drag due to lift
+grows with sweep and the lattice has no term for it.
+What that does to the set this fin was searched in (its fins at the turn's slip, 10.1 deg: centre
+8.4 N, loaded side 8.3 N at 6.6 deg of own incidence, outside 12.2 N at -13.6 deg): the loaded
+side's excess is small there (about +18 %, 1.5 N), because with 3.5 deg of toe a fin of this lift
+slope works harder on the outside of the turn than on the inside (116 N against 93 N). The set's
+low drag rests on that outside fin at -13.6 deg keeping the table's attached drag, and the
+simulation has half its suction gone by -12 deg (twice the table's drag): with the simulated
+polar on both side fins the set's 39.6 N at the turn's force becomes about 55 to 58 N, no better
+than the upright kinds under their worse reading.
+What it decides, by the line written before the run: a gap. The swept fin is not offered. Two
+things are not separated by this run: what sweep does to the suction (the loaded side: the trend
+5, 40, 60 deg above) and the recipe's own early loss the other way round, which it shows on every
+outside fin and which measured wings do not (bench/js37-wing). The measured record on swept
+wings' leading-edge suction is read next ([Pol96]'s swept-wing part, and the Reynolds-number and
+nose-radius series it cites), before any term is written and before another search.
+Queued: a level-7 control of three rows on the laptop behind the wing run (swept-fin/plan-L7.json).
