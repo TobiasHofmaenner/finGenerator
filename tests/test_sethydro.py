@@ -405,6 +405,23 @@ def test_a_section_driven_the_other_way_round_loses_its_suction_and_carries_on()
         assert np.array_equal(q.cl, h.cl) and np.array_equal(q.cd, h.cd)
 
 
+def test_the_other_way_round_has_no_step_and_no_wild_value_anywhere_in_the_table():
+    # a tip strip is thin and at a low Reynolds number: attached the other way round for a
+    # hundredth of a degree, or not at all. The line carried on behind such a lower end
+    # once came out at a lift of -17.
+    from fingen import lattice, sections
+    for tc in (0.06, 0.07, 0.09, 0.12, 0.16):
+        for camber in (0.0, 0.005, 0.02, 0.04, 0.05):
+            for re in (1e5, 2e5, 6.5e5):
+                p = sections.polar(FoilFamily.CAMBERED, tc, re, camber, "v1")
+                q = lattice.suction_lost_below([p])[0]
+                a = np.linspace(-22.0, p.alpha0_deg, 2201)
+                cl, cd = q.cl_at(a), q.cd_at(a)
+                assert np.abs(np.diff(cl)).max() < 0.01, (tc, camber, re)
+                assert cl.min() > -1.4 and cl.min() >= min(p.cl_at(a).min(), -0.2) - 0.6
+                assert cd.min() > 0.0 and cd.max() < 0.6, (tc, camber, re)
+
+
 def test_the_two_readings_of_the_outside_fin_are_one_up_to_its_mark():
     from fingen import lattice
     sp = dataclasses.replace(_set(FinConfig.THRUSTER), side=_thick_side())

@@ -725,6 +725,17 @@ line with camber and a 1.8 % section keeping its suction to 0.64-0.68 of the 241
 the share is 0.70 from 2 % of camber up. (c) The first version kept the table wherever the stalled
 branch carried more than the attached limit, which left a step in the lift and set solves that did
 not close at 11-14 deg of leeway; the lift is now the more negative of the two, without a step.
+(d) Found only when the filed winners were re-read on the score's own points (19:00Z), after
+the first commit and ten minutes into the searches, which were stopped: behind a section's
+lower end the rule took the table's drag where it was the larger, and those rows (the 4412 at
+-12 deg: 0.22 at a lift of -0.07) are a two-dimensional stall that never settled, twice the
+tunnels' figure; and on a strip attached that way for a hundredth of a degree (thin, low
+Reynolds number: a tip) the line's slope came out at 4 per degree and the lift at -17. The
+slope is the section's own now, the table's stalled branch stands (lift and drag together)
+only where it carries more than the rule's lift, and a test scans the table for steps and
+wild values. The equal-force table was not touched by either (its leeways stop short of the
+lower ends) except the one-blade set's 250 N row. I had checked the rule at the angles of the
+simulated rows and not over the table it is applied to.
 The rule, the measured points and what is not measured: bench/js37-wing/README.md. The four
 simulated sets at equal force under each reading: bench/configs/outside_rule_check.py.
 Still running: -6.1 deg on all three wings and -4.0 deg on the 4409 (from where the recipe is

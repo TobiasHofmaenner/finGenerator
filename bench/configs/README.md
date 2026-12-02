@@ -302,7 +302,7 @@ The four simulated thruster sets at equal side force, 7.5 m/s (`outside_rule_che
 | one-blade | simulation, level 5 | 3.6°, 27.2 N | 6.6°, 41.9 N |
 | | on the table | 3.7°, 23.3 N | 6.2°, 36.3 N |
 | | blade | 3.7°, 23.3 N | 6.2°, 36.3 N |
-| | sections | 3.6°, 23.3 N | 5.8°, 34.3 N |
+| | sections | 3.7°, 23.3 N | 6.1°, 33.3 N |
 | round four (2.2 % camber, t/c 0.12) | simulation, level 5 | 4.3°, 16.9 N | 7.9°, 36.0 N |
 | | on the table | 3.9°, 12.7 N | 6.4°, 18.7 N |
 | | blade | 3.9°, 12.7 N | 7.1°, 31.1 N |
@@ -317,10 +317,11 @@ The four simulated thruster sets at equal side force, 7.5 m/s (`outside_rule_che
 | | sections | 4.6°, 14.2 N | 7.5°, 22.4 N |
 
 - **At the working force the reading of the outside fin does not matter**: 1.4 N on one set, nothing on the others.
+- These forces are on the simulation's perfect mirror, where 250 N comes at 6–8° of leeway. The score reads the turn's force on the board's weakened mirror at the set's knee (10–11°), deeper into what is not measured. There the two readings are up to 15 N apart, in either direction (`winners.py` under each; blade / sections): one-blade 66.8 / 60.9 N, upright 49.0 / 58.3 N, round four 54.7 / 52.7 N, low 43.2 / 42.9 N; the twins 84.7 / 69.8 (one-blade), 42.3 / 41.8 (large), 51.2 / 62.7 N (upright). Part of that is the knee itself moving (9.6° to 10.5° on the upright set), since the turn's drag is read at it.
 - **In a hard turn it moves a set's drag by up to 8 N** (round four: 22.7 N strip by strip, 31.1 N as a whole blade), and the order of the three set-searched fins with it.
 - **All three set-searched fins are cheaper than the one-blade fin under every reading and in the simulation**: by 9–11 N at the working force, by 9–13 N at 250 N.
 - **The model reads 13–32 % under the level-5 simulation at the working force and 18–37 % under it at 250 N.** The simulation is the upper reading (it loses the suction early on measured wings, and level 5 over-reads a thin nose's drag); how far under it the truth lies waits for a measured blade.
-- The fins alone under the new reading (`outside-fin/polar_check.py`): the round-four fin's lift goes on to −0.60…−0.67 where the simulation holds −0.37, with the simulation's drag from −11.5° on; the upright fin's to −0.38…−0.44 against −0.27…−0.29; the low fin is on the table to −14.5°, where the simulation's drag has left it from −9.5°.
+- The fins alone under the new reading (`outside-fin/polar_check.py`): the round-four fin's lift goes on to −0.58…−0.65 where the simulation holds −0.37, its drag under the simulation's to −10.5° and within 8 % of it from there; the upright fin's lift goes on to −0.38…−0.44 against −0.27…−0.29, at 8–40 % less drag; the low fin is on the table to −14.5°, where the simulation's drag has left it from −9.5°.
 
 Open, in the order they would move a result: a tapered blade letting go as a whole or by strips (both readings are quoted for a hard turn); sections with less than 1.8 % of camber (the share is drawn in a line from the symmetric section's, unmeasured between); a sanded and coated fin's nose between the tunnels' smooth and rough (rough is earlier); sweep past 40° and blades as deep as their base is long.
 

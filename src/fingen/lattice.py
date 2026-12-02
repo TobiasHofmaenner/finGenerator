@@ -584,10 +584,11 @@ def suction_lost_below(polars: list[SectionPolar], share: float | None = None,
                        level_deg: float = LOWER_LEVEL_DEG) -> list[SectionPolar]:
     """`polars` with every cambered section read the other way round as measured ones
     are: `held_below`, and below the angle at which its attached branch carries `share`
-    of `cl_limit_lower` (default: `lower_suction_share` of its camber) the drag is the
-    suction-lost one (never under the table's), the lift going on along the attached
-    line to `level_deg` of incidence, or to that mark if it comes later, and staying
-    there, unless the table's stalled branch carries more. A flat-inside or symmetric
+    of `cl_limit_lower` (default: `lower_suction_share` of its camber) the lift goes on
+    along the attached line to `level_deg` of incidence, or to that mark if it comes
+    later, and stays there; the drag there is the suction-lost one with that lift, the
+    section's least drag plus |lift| x tan|incidence|. Where the table's stalled branch
+    carries more than that, the table stands, lift and drag. A flat-inside or symmetric
     section, or one that carries nothing attached that way, is the table's throughout."""
     out = []
     for p, q in zip(polars, held_below(polars), strict=True):
@@ -600,21 +601,33 @@ def suction_lost_below(polars: list[SectionPolar], share: float | None = None,
         s_p = lower_suction_share(p.camber_ratio) if share is None else share
         a_mark = float(np.interp(s_p * p.cl_limit_lower,
                                  np.maximum.accumulate(p.cl_at(branch)), branch))
-        # the attached line, carried on behind its lower end at its own slope
-        if p.alpha0_deg - lo > 1.0:
-            a_hi, a_lo = p.alpha0_deg - 0.5, max(lo, p.alpha0_deg - 3.0)
-            slope = (float(p.cl_at(a_hi)) - float(p.cl_at(a_lo))) / (a_hi - a_lo)
-        else:
-            slope = -p.cl_limit_lower / (p.alpha0_deg - lo)
-        at = np.maximum(a, min(level_deg, a_mark))
+        # the attached line, carried on behind its lower end at the section's own slope
+        # (the working side's: a section may be attached this way for a hundredth of a
+        # degree only, which gives no slope)
+        slope = math.radians(p.slope_per_rad)
+        a_level = min(level_deg, a_mark)
+        at = np.maximum(a, a_level)
         line = np.where(at >= lo, p.cl_at(np.maximum(at, lo)),
                         float(p.cl_at(lo)) + slope * (at - lo))
         below = a < a_mark
-        # where the table's stalled branch carries more than that, it stands: the lift
-        # then has no step in it, and a strip can settle anywhere along it
-        cl = np.where(below, np.minimum(line, q.cl), q.cl)
+        # Behind the lower end the table's stalled branch stands, lift and drag, wherever
+        # it carries more than that (the bubble kind of section, and any section deep in
+        # its stall): the two meet at the lower end, so the lift has no step. Where the
+        # level is reached before the lower end, what is left of the attached branch is
+        # not taken for it: the table counts again only once it has fallen under the level.
+        if lo >= a_level:
+            a_from = lo
+        else:
+            less = (a < lo) & (q.cl >= line)
+            a_from = a[less].max() if less.any() else -np.inf
+        table = below & (a < a_from) & (q.cl < line)
+        cl = np.where(table, q.cl, np.where(below, line, q.cl))
+        # elsewhere the resultant is square to the chord, with the lift the strip has.
+        # Not the table's drag: its rows behind a lower end whose lift has collapsed (the
+        # 4412 at -12 deg: 0.22 with a lift of -0.07) are a two-dimensional stall that
+        # never settled, at twice what the tunnels have there
         lost = p.cd_min + np.abs(cl) * np.tan(np.radians(np.abs(a)))
-        cd = np.where(below, np.maximum(q.cd, lost), q.cd)
+        cd = np.where(table, np.maximum(q.cd, lost), np.where(below, lost, q.cd))
         out.append(dataclasses.replace(q, cl=cl, cd=cd))
     return out
 
