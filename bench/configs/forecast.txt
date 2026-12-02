@@ -603,7 +603,7 @@ round-four set (36.1), and the low kind's lead is at the working force only (155
 17.0, 19.4 and 27.2), bought with a degree of leeway. Under 18 N the lead stands and the level-6
 row alone is the odd one. Either way the outside-fin rule needs the drag before the mark.
 
--- forecast (2026-12-02T12:40Z): the simulation recipe on three measured wings, the other way round --
+-- forecast (2026-12-02T11:28Z): the simulation recipe on three measured wings, the other way round --
 Why: three fins alone say the nose's suction goes before the lift does, from -4.5 deg of effective
 incidence; the section table (two-dimensional, wall resolved, fully turbulent) has all three
 attached there. A measurement decides between them, and it was on file: [JS37]'s profile drag at
