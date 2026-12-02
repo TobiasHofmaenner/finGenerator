@@ -1,0 +1,75 @@
+"""Outlines of what the searches of `set_search.py` end in (`set-search/`).
+
+    uv run python bench/configs/draw_search.py bench/configs/set-search/outlines.png
+
+Side fins only, all on one scale (mm; leading edge to the left, the base on the board at the
+bottom), one panel per kind of fin the two batches of 2026-12-02 ended in.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).parent))
+import draw  # noqa: E402
+
+from fingen.optimize import fin_from_dict  # noqa: E402
+
+HERE = Path(__file__).parent / "set-search"
+B, O_, A = draw.BLUE, draw.ORANGE, draw.AQUA
+PANELS = (   # title, then (label, result file, colour)
+    ("measured sections: 5 of 8 seeds", (("seed 0", "thruster-sections-0", B),
+                                         ("seed 1", "thruster-sections-1", O_))),
+    ("measured sections: 2 seeds, upright stance", (("seed 3", "thruster-sections-3", B),
+                                                     ("seed 4", "thruster-sections-4", O_))),
+    ("whole blade: 3 of 8 seeds", (("seed 7", "thruster-blade-7", B),
+                                   ("seed 2", "thruster-blade-2", O_))),
+    ("whole blade: 5 of 8 seeds", (("seed 0", "thruster-blade-0", B),
+                                   ("seed 6", "thruster-blade-6", O_))),
+    ("measured sections: 1 seed, thick", (("seed 5", "thruster-sections-5", B),)),
+)
+
+
+def main() -> None:
+    fig, axes = plt.subplots(1, len(PANELS), figsize=(3.3 * len(PANELS), 6.0), sharey=True)
+    for ax, (title, entries) in zip(axes, PANELS, strict=True):
+        lines, longest = [], 0.0
+        for who, name, colour in entries:
+            fin = fin_from_dict(json.loads((HERE / f"{name}.json").read_text())["fin"])
+            draw.outline(ax, fin, colour)
+            lines.append((who, f"{draw.describe(fin)}, swept {fin.outline.sweep:.0f}°", colour))
+            longest = max(longest, fin.outline.base)
+        ax.plot([0, longest], [0, 0], color=draw.INK, lw=3, solid_capstyle="butt")
+        ax.set_aspect("equal")
+        ax.set_xlim(-25, 250)
+        ax.set_ylim(-6, 160)
+        ax.grid(color=draw.GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            ax.spines[side].set_color(draw.GRID)
+        ax.tick_params(colors=draw.INK2, labelsize=9)
+        ax.set_title(title, fontsize=11, color=draw.INK, loc="left", pad=8)
+        for k, (who, text, colour) in enumerate(lines):
+            y = -0.30 - 0.30 * k
+            ax.plot([0.0, 0.09], [y + 0.045] * 2, color=colour, lw=2, transform=ax.transAxes,
+                    ls=draw.STYLE[colour], clip_on=False)
+            ax.text(0.12, y + 0.09, f"{who}: {text}", transform=ax.transAxes, fontsize=9,
+                    color=draw.INK2, va="top", linespacing=1.3)
+    fig.suptitle("Thruster side fins the search ends in, by how the outside fin is read: 60 kg, "
+                 "7.5 m/s, 48° of lean. Model output; mm.", fontsize=12, color=draw.INK, x=0.01,
+                 y=0.985, ha="left")
+    fig.tight_layout(rect=(0, 0.22, 1, 0.94))
+    fig.savefig(sys.argv[1], dpi=110, facecolor="white")
+
+
+if __name__ == "__main__":
+    main()

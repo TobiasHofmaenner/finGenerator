@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 120.95960101389865,
+   "base": 104.0074867349295,
+   "sweep": 32.6846902293057,
+   "tip_width_ratio": 0.3717707015054681,
+   "le_fullness": 0.9794692677211959,
+   "te_shape": -0.7053594052689907,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.10398331895102839,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0728103307528971,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "role": "the centre searched for set6-thruster-swept-side",
+ "seed": 7
+}

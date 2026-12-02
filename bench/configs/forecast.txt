@@ -765,3 +765,57 @@ the same kind of fin (camber within a percent, depth within 15 mm), the open que
 matter for a thruster and the other setups are searched on "sections" alone. If they differ and
 each loses more than a step (6.2 N) of turn drag under the other's reading, both are offered to
 the bench stand as the pair that decides, and the other setups carry both readings.
+
+-- as found (2026-12-02T19:56Z): thruster searches on the outside fin as measured, eight seeds, both readings --
+EPYC, container setsearch1, 19:08Z to 19:49Z (18 and 22 minutes a batch, eight processes), peak
+2.9 GiB. Files in set-search/, each winner under both readings by set_search_read.py, outlines in
+set-search/outlines.png.
+On "sections": five seeds end at one fin (8 750-9 050 mm2, 123-126 deep, swept 57-60 deg, camber
+1.9-2.3 %, t/c 0.116-0.141; hold 0.73, 14.0 N at the working force at 4.7 deg of slip, 36.0-36.4 N
+at the turn's force; -0.28 to -0.29), two at low fins that are not swept (105 and 114 deep, 2.2
+and 1.3 %, t/c 0.12; 39.4-39.9 N; -0.29), one at an upright fin on a thick section (140 deep,
+4.3 %, t/c 0.157; 46.3 N; -0.19). On "blade": five upright (140 deep, 4.1-4.3 %, t/c 0.098-0.119;
+45.7-47.9 N; -0.10 to -0.18), three swept 60 deg (113-116 deep, 1.8-2.0 %; 39.2-39.9 N; -0.24 and
+-0.27, the third with a centre that does not fit it, +1.85).
+Scored: 1 came (six of eight between 1.5 and 3 % of camber, one upright). 2: hold, the working
+drag and the slip came; the turn's drag I gave on the wrong yardstick (21-25 N is the
+perfect-mirror figure at 250 N; the score reads 36-40 N at the knee). 3 came (seed 4, 1.3 %; with
+the share held at 0.70 it reads 42.3 N in place of 39.4, -0.25 in place of -0.29). 4 came, five to
+three.
+Each under the other's reading: the swept fins of the "blade" batch read the same on both (39.2
+to 39.9 N, -0.24 to -0.28); the swept fins of the "sections" batch read 52.9-54.5 N on "blade"
+(+0.5 to +0.8); the low fins that are not swept 56.8-57.1 N (+1.2); the upright fins of the "blade"
+batch 51.7-57.5 N on "sections" (+0.3 to +1.3); the thick upright one 48.7 N on "blade" (-0.12).
+What it decides, by the lines written before the run: the winners of the two batches are the
+same kind by the test I wrote (camber, depth), and that test was too weak: it did not ask about
+sweep. The kind both readings agree on is swept 60 deg, the search's bound, its tip 100 mm behind
+the end of its base; nothing in the model has been checked past 40 deg. Inside the checked range
+the two readings prefer different fins and each loses 5 to 17 N of turn drag under the other: the
+second branch. I told Tobias the first branch from depth and camber alone, before drawing the
+winners and reading them under each other, and corrected it within the half hour.
+
+-- forecast (2026-12-02T19:56Z): the fin swept 60 deg alone, both ways round --
+Why: it is what both batches end in, and the one fin that reads the same under both readings.
+Is that the model's gap or the fin's merit. swept-fin/plan-L6.json: fins/set6-thruster-swept-side
+(9 048 mm2, 114 deep, base 104, swept 60 deg, aspect ratio 1.45, 2.0 % camber, t/c 0.130) alone,
+level 6, exact surface, 7.5 m/s, at 2 to 14 deg and at -6, -9, -12 deg. EPYC, 8 CPUs; a fin alone
+on this step peaked at 4.3 GiB there five times; limit 12 GiB with no swap.
+The lattice has it at a slope of 0.045 per degree, 0.454 / 0.0368 at 8 deg, 0.541 / 0.0469 at
+10 deg, its knee at 16.2 deg; the other way round on the table to -12 deg (-0.440 / 0.0367).
+For a gap: by simple sweep the section square to the leading edge works at four times the
+strip's lift at 60 deg; a blade that swept sheds its nose suction into a leading-edge vortex at a
+few degrees, and its drag due to lift is then lift x tan(incidence): 0.107 at 10 deg. Against:
+the three fins swept 5, 26 and 40 deg let go at one share of their most loaded strip in this
+recipe (item 57), with no sweep term at all, and this nose is round and 13 % thick.
+Forecast:
+  1. drag at 8 and 10 deg 30 % or more above the lattice's (0.048 and 0.061 or more) (2 in 3);
+     within 15 % of it (1 in 4).
+  2. lift at 8 to 12 deg within 10 % of the lattice's or above it (3 in 4): a vortex adds lift.
+  3. the other way round at -9 and -12 deg: drag 50 % or more above the table's (1 in 2).
+What would change the plan: drag 30 % or more above the lattice at the turn's leeway means the
+model has no term for what sweep does to the nose's suction, on either side of the fin, and the
+searches go there for it: then that term is looked for in the measured record (swept-wing
+suction, [Pol66] and what cites it) before any search result is offered, and the 5/26/40 deg
+fins are re-read for drag, which item 57 did not ask about. Within 15 %: the swept fin is the
+model's honest reading and goes to Tobias as a candidate with its slip (5.1 deg at the working
+force against 3.9), a shape to judge on the board, not in the score.

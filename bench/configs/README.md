@@ -325,11 +325,35 @@ The four simulated thruster sets at equal side force, 7.5 m/s (`outside_rule_che
 
 Open, in the order they would move a result: a tapered blade letting go as a whole or by strips (both readings are quoted for a hard turn); sections with less than 1.8 % of camber (the share is drawn in a line from the symmetric section's, unmeasured between); a sanded and coated fin's nose between the tunnels' smooth and rough (rough is earlier); sweep past 40° and blades as deep as their base is long.
 
+## Thruster searches on the outside fin as measured (2026-12-02)
+
+`set_search.py` (the launcher, in the repo from here on), `set-search/` (sixteen result files), `set_search_read.py` (each winner under both readings), `draw_search.py` and `set-search/outlines.png`. Eight seeds, budget 6 000, on "sections", then the same seeds on "blade"; hold paid to its aim in both. Forecast and scoring in `forecast.txt`.
+
+![what the two batches end in](set-search/outlines.png)
+
+Hold, drag at the working force and its slip, drag at the turn's force (read at the set's knee, 9–10.5° of slip), score; on the reading the fin was searched on, then on the other.
+
+| kind of side fin | seeds | as searched | on the other reading |
+|---|---|---|---|
+| swept 57–60°, 123–126 deep, 8 750–9 050 mm², camber 1.9–2.3 %, t/c 0.116–0.141 | 5 of 8 on sections | 0.73, 14.0 N at 4.7°, 36.0–36.4 N, −0.28 to −0.29 | 52.9–54.5 N, +0.5 to +0.8 |
+| swept 60°, 113–116 deep, 9 000–9 050 mm², 1.8–2.0 %, t/c 0.106–0.130 | 3 of 8 on blade (one with a centre that does not fit it) | 0.73–0.74, 14.6–14.7 N at 5.0–5.1°, 39.2–39.9 N, −0.24 and −0.27 | 39.2–39.6 N, −0.24 and −0.28 |
+| low, not swept (8° and 14°), 105 and 114 deep, 7 860–8 120 mm², 1.3 and 2.2 %, t/c 0.12 | 2 of 8 on sections | 0.74, 14.3 N at 4.5–4.6°, 39.4–39.9 N, −0.29 | 56.8–57.1 N, +1.2 |
+| upright, 140 deep, 8 450–8 680 mm², 4.1–4.3 %, t/c 0.098–0.119 | 5 of 8 on blade | 0.74, 13.5–14.7 N at 3.8–3.9° (one 17.9 N), 45.7–47.9 N, −0.10 to −0.18 | 51.7–57.5 N, +0.3 to +1.3 |
+| upright on a thick section, 140 deep, 7 790 mm², 4.3 %, t/c 0.157 | 1 of 8 on sections | 0.74, 13.5 N at 4.1°, 46.3 N, −0.19 | 48.7 N, −0.12 |
+
+- **The fin both readings agree on is swept 60°**, the search's bound: a blade whose tip lies 100 mm behind the end of its base, of aspect ratio 1.45. It reads the same on both because its outside fin, with a lift slope of 0.045 per degree, is nowhere near its mark at the set's knee. Nothing in the model has been checked past 40° of sweep (item 57: fins swept 5, 26 and 40°). Whether this is the model's gap or the fin's merit is being simulated: `swept-fin/plan-L6.json`, the fin alone both ways round, forecast in `forecast.txt`.
+- **Inside the checked sweep range the two readings prefer different fins**, and each batch's winners lose 5 to 17 N at the turn's force under the other reading: low fins of about 2 % camber on "sections", upright ones of 4 % on "blade".
+- **One fin inside the checked range is steady under both**: the upright one on a section 15.7 % thick (46.3 and 48.7 N). Thick sections are the ones the tunnels have keeping their nose suction longest the other way round ([Hof96], [ON85]); the table's reach at that thickness is the thing to check before it is quoted further.
+- **Every kind is at a bound**: depth 140 or sweep 60° or the 104 mm base; and every fin rides one of two kinks of the score, the drag going straight at its aim (9.89 N, 8 % of the board's drag) or the hold at its aim (0.74).
+- **The 1.3 % fin's lead rests on the drawn part of the rule**: with the measured share held at every camber it reads 42.3 N in place of 39.4 N (−0.25 in place of −0.29).
+- **Slip.** At the working force the swept fins need 4.7–5.1° and the upright ones 3.8–4.1°: the degree of difference Tobias proposed as a slider of its own.
+- One "blade" seed ended with a side fin and a centre that do not fit (hold 1.16, +1.85): the side and the centre are searched in turn.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | side and centre searched in turn; the centre scored by what it does for the set; three searched sets simulated, all cheaper than the one-blade set, no order among them | a search on the outside-fin rule as measured (2026-12-02), read under both readings; slip reported with every result; side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
+| thruster | side and centre searched in turn; the centre scored by what it does for the set; three searched sets simulated, all cheaper than the one-blade set, no order among them; searched on the outside fin as measured and on the blade reading, every winner read under both | whether the fin swept 60° that both readings end in is the model's gap (its own polar is running); inside the checked sweep range the two readings prefer different fins, which a measured blade has to settle; side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
 | twin | one blade, fully described | the same choice between two kinds; a set simulation of the one chosen |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) | a search on the model as it is now (the one run scored off an unclosed solve); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |

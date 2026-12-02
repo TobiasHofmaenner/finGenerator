@@ -1,0 +1,24 @@
+{
+ "speed": 7.5,
+ "mesh_level": 6,
+ "end_time": 800,
+ "exact_surface": true,
+ "fin": "../fins/set6-thruster-swept-side.json",
+ "variants": [
+  {
+   "name": "swept-side-L6x",
+   "angles": [
+    8.0,
+    -9.0,
+    4.0,
+    12.0,
+    -12.0,
+    10.0,
+    6.0,
+    -6.0,
+    2.0,
+    14.0
+   ]
+  }
+ ]
+}
