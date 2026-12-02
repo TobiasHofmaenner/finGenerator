@@ -965,3 +965,39 @@ automated access; quoted from the search-engine excerpt only: "any successful ca
 done in the fins and on the rail. Slides … are done with the rotation pivoting around the front
 of the board, ahead of the fins … when you release your fins, you lose speed."
 **Cited for:** the two-family split of turns. Verify against the page before quoting further.
+
+### [SPL58] Savitsky, Prowse & Lueders (1958) — High-Speed Hydrodynamic Characteristics of a Flat Plate and 20° Dead-Rise Surface in Unsymmetrical Planing Conditions
+*NACA TN 4187.* [NTRS PDF](https://ntrs.nasa.gov/api/citations/19930085133/downloads/19930085133.pdf)
+(added 2026-12-02; text read in full, Figures 10(d) and 11(d) read; the data tables, the dead-rise
+figures and the moment figures not used)
+Brass prismatic planing models of 2 in beam (a flat plate with knife-sharp chines, flat plates with
+chine edges 0.091 and 0.182 beam thick, a 20° dead-rise wedge) towed at fixed trim, roll and yaw, free
+in heave, at speed coefficients of 7 to 18: trim 6° to 30°, roll ±15°, yaw 0° to 20°, mean wetted
+length up to 7.7 beams. Six components of force and moment in wind and body axes, wetted areas from
+underwater photographs. No scale effect against the NACA 4 in models; no gravity effect above a speed
+coefficient of 10. The authors call their discussion of roll and yaw "qualitative rather than
+quantitative".
+What it found for the flat plate. The force stays normal to the bottom: "the side-force coefficient
+in the body axis is nearly zero for all test combinations of planing parameters", and the side force
+across the track is the lift times (tan φ cos ψ / cos τ − tan τ sin ψ), their equation (1), "with
+resulting good agreement". The drag at a given lift and trim changes little with roll and yaw; with
+the plate rolled and yawed toward the rolled-down side the pressure part rises (the effective trim
+rises) and the friction part falls (the wetted area shrinks), "a slight increase" in sum. Read off
+Figs. 10(d) and 11(d) at 15° of roll and a lift coefficient of 0.5, yaw 0° → 10°: drag coefficient
+0.130 → 0.134 at 12° of trim, 0.160 → 0.178 at 18°, 0.213 → 0.233 at 24°, 0.268 → 0.284 at 30°
+(the normal force turned by the yaw gives +0.023); with the roll the other way 0.160 → 0.136,
+0.213 → 0.190, 0.268 → 0.246 (−0.023). At 6° of trim, where friction is the larger part, the drag
+per lift FALLS with that yaw, 0.22 → 0.19 (reading error 0.005 on the coefficients).
+A chine edge of finite thickness, rolled down: the cross flow clings to it at small yaw and large
+roll, with suction on the edge and "a large increase in side force", abruptly, and separates again
+as the yaw is increased; on the edge facing the stream the pressure is positive, a normal-force
+coefficient of 1.0 to 1.3 on the wetted edge at 10° to 20° of yaw. The boundaries do not depend on
+the edge's thickness or on speed, and shrink with trim.
+Its limits for a surfboard: roll to 15° where the design turn banks 48°, trim from 6° where a board
+runs at less, a prismatic plate without rocker, outline or rail shape, and no fins.
+**Cited for:** what a board pays when its fins need more slip to make their force
+(`bench/configs/README.md`): not a rail's in-plane force, which a planing bottom does not make, but
+the banked planing force turning with the heading, about the weight × tan(bank) × sin(yaw), against
+the friction it saves by planing on less area. Which wins depends on where the board runs against
+its best planing incidence, so the cost of slip has no sign until there is a planing model of the
+board.

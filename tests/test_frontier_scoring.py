@@ -72,6 +72,30 @@ def test_every_good_is_one_sided_overshoot_is_rewarded_never_taxed():
         assert v2 < v1 < base, key
 
 
+def test_on_the_set_hold_is_paid_up_to_its_aspiration_and_no_further():
+    r = _rider(scoring="frontier", hydro_model="lattice-set")
+    asp = r.resolved_aspirations()
+    d = board_drag_n(60.0)
+
+    def goods(hold: float) -> dict:
+        return {"trim_drag_n": asp["trim_drag_frac"] * d, "work_drag_n": asp["work_drag_frac"] * d,
+                "turn_drag_n": asp["turn_drag_frac"] * d, "hold": hold}
+
+    at, _ = frontier_achievement(goods(asp["hold"]), TASTES, r)
+    short, _ = frontier_achievement(goods(asp["hold"] - 0.05), TASTES, r)
+    past, shortfalls = frontier_achievement(goods(asp["hold"] + 0.75), TASTES, r)
+    assert short > at                       # below the aspiration it counts as before
+    assert past == pytest.approx(at)        # past it, nothing
+    assert shortfalls["hold"] == 0.0
+    # the surplus pay can be asked for, and one blade keeps it
+    paid, _ = frontier_achievement(goods(asp["hold"] + 0.75), TASTES,
+                                   _rider(scoring="frontier", hydro_model="lattice-set",
+                                          hold_surplus=True))
+    assert paid < at
+    assert _rider(scoring="frontier").resolved_hold_surplus()
+    assert not r.resolved_hold_surplus()
+
+
 def test_the_worst_served_good_leads_and_steps_are_noticeable_differences():
     r = _rider(scoring="frontier")
     d = board_drag_n(60.0)

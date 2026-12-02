@@ -350,6 +350,10 @@ class RiderSpec:
     scoring: str = "targets"
     aspirations: dict[str, float] | None = None
     taste_bands: dict[str, tuple[float, float]] | None = None
+    # Whether the frontier score goes on paying for hold past its aspiration.
+    # None: yes where one blade is scored (every result so far), no where the
+    # placed set is (see `resolved_hold_surplus`).
+    hold_surplus: bool | None = None
     # Whether the search's second stage unlocks the twelve edge offsets (le_dx,
     # te_dx). None = the scoring's own default: on under "targets" (every shipped
     # result was found with them), off under "frontier". On the lattice the
@@ -415,6 +419,14 @@ class RiderSpec:
         elif self.hydro_model in spider.STRIP_KNEE:
             base["hold"] = HOLD_ASPIRATION_KNEE
         return {**base, **(self.aspirations or {})}
+
+    def resolved_hold_surplus(self) -> bool:
+        """Whether hold past its aspiration lowers the frontier objective. On the
+        placed set it does not: the aspiration is the hold a rider wants, and a
+        rider who wants more raises it by a known amount (2026-12-02)."""
+        if self.hold_surplus is not None:
+            return self.hold_surplus
+        return self.hydro_model not in spider.SET_MODELS
 
     def resolved_hold_min(self) -> float | None:
         """The floor on hold this rider's fin must clear, or None."""
@@ -630,6 +642,16 @@ def _normalize(raw: dict[str, float], fleet: tuple) -> dict[str, float]:
 # term; the peak margin stays a reported number and the rider's gate
 # (peak_margin_min_deg).
 #
+# On the placed set HOLD IS PAID UP TO ITS ASPIRATION AND NO FURTHER
+# (`RiderSpec.resolved_hold_surplus`). Drag saved is felt at any level; hold
+# past what the design turn asks is force at a leeway that turn never reaches.
+# With the sum term paying 0.20 of hold like a step of drag, four of eight twin
+# searches ended at 15 000 mm2 fins of hold 1.5, their marks at 20 deg of
+# leeway where the turn's force comes at 10.6, three of them at the sweep
+# slider's end (bench/configs/README.md). The fins are not forbidden: they have
+# to earn their place by drag. One blade keeps the surplus pay it was searched
+# with.
+#
 # Steps = one noticeable difference (GEN3-PLAN D2): 5 % of the rider's total
 # board drag for the fin SET (so half of that per blade of a side pair), 20 %
 # of the peak turn force for hold, 30 % of a taste.
@@ -729,10 +751,13 @@ def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], ride
     paired = (rider.config is not FinConfig.SINGLE and not rear_member
               and rider.hydro_model not in spider.SET_MODELS)
     drag_step = DRAG_STEP_SET_FRACTION * d_board / (2.0 if paired else 1.0)
+    hold = (asp["hold"] - goods["hold"]) / HOLD_STEP
+    if not rider.resolved_hold_surplus():
+        hold = max(hold, 0.0)
     d = {
         "trim_drag": (goods["trim_drag_n"] - asp["trim_drag_frac"] * d_board) / drag_step,
         "work_drag": (goods["work_drag_n"] - asp["work_drag_frac"] * d_board) / drag_step,
-        "hold": (asp["hold"] - goods["hold"]) / HOLD_STEP,
+        "hold": hold,
     }
     if "turn_drag_n" in goods and "turn_drag_frac" in asp:
         d["turn_drag"] = (goods["turn_drag_n"] - asp["turn_drag_frac"] * d_board) / drag_step
