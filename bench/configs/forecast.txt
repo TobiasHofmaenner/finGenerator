@@ -673,3 +673,25 @@ is a level-5 reading of a fin at the steepest part of its drag rise, and the low
 simulation is the reading that counts for a set, the lead stands as simulated, and the lattice
 set has to show the same thing by itself (what incidence the outside fin sees there) before the
 outside-fin rule is fitted to fins alone.
+
+-- as found (2026-12-02T15:10Z): the low fin alone on level 5 --
+EPYC, container neg5, 14:20Z to 14:59Z, peak 4.3 GiB (the surface export, as on level 6; I had said
+under 4.5). 507 544 cells, no faces flagged, snap residual 0.49 um mean. outside-fin/results-low-L5.json.
+  -7.5 deg  -0.254 / 0.0240 (converged at 242)     level 6: -0.262 / 0.0254
+  -9.5      -0.359 / 0.0421 (converged at 240)              -0.371 / 0.0529
+  -10.5     -0.411 / 0.0619 (flat from 600)                 -0.417 / 0.0730
+  -11.5     -0.461 / 0.0761 (flat from 600)                 -0.442 / 0.0935
+  -12.5     -0.507 / 0.0970 (swings -0.48..-0.53, means flat)  -0.456 / 0.1108
+Scored: 1 wrong, 2 wrong, the in-between case I gave 1 in 10 came (0.076 at -11.5 deg). 3 came.
+So the 15 N against 24 N is half the level (level 5 alone: 19.5 N) and half the set: the set's
+outside fin has the lift of the fin alone on its own level at -10.95 deg and the drag of -10.4 deg,
+half a degree to a degree less than leeway plus toe, as at 4 deg of leeway (the lattice has the
+neighbours taking 1 to 2 % of its lift, a quarter of a degree). A level-6 set would then read the
+low set's outside fin 4 to 5 N higher at 8 deg, and its drag at 250 N about 34 N against 36 N for
+round four: no lead to speak of in a hard turn on that reading, and the lead at the working force
+(155 N) untouched.
+Not asked by the forecast and worth more than what it asked: on level 5 the fin's LIFT is on the
+lattice's attached line through -12.5 deg (-0.507 against -0.505) while its drag has left that
+line from -9.5 deg (0.042 against 0.032). Level 6 rounds the lift off from -11.5 deg. The coarser
+mesh keeps the lift longer, and what it shows, drag going before the lift, is what two tunnels
+measured on sections (below).
