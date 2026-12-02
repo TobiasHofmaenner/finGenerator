@@ -1352,6 +1352,29 @@ the ends of a section's range or past the knee: it separates early
   slips before the fins give their force; and that the search goes to sweep
   past 40° and to blades as deep as their base is long, where nothing has
   been checked.
+  *2026-12-02, the outside fin as measured (`bench/configs/README.md`,
+  `bench/js37-wing/README.md`):* "the low kind stands" is withdrawn. Its
+  hard-turn lead rested on one row (settled since, 15.3 N) and on a simulation
+  recipe that, run on three measured wings the other way round ([JS37]), loses
+  the nose's suction on all three where the tunnel loses it on the thin one
+  only, with 14–48 % less lift. The outside fin is now read as measured
+  sections are ([JS37], [ON85], [Hof96], [LS49]): strip by strip, suction lost
+  at 0.70 of the table's limit that way (from 2 % of camber; 1 at none), drag
+  from there the suction-lost one, the lift going on to about −8.5° of
+  incidence (`lattice.suction_lost_below`). The reading fitted to the
+  simulated fins stays callable (`FINGEN_OUTSIDE_FIN_RULE=blade`) and both are
+  quoted for a hard turn, since no measurement says whether a tapered blade
+  lets go by strips or as a whole. What stands under every reading and in the
+  simulation: the three set-searched thruster fins are cheaper than the
+  one-blade fin, by 9–11 N at the working force and 9–13 N at 250 N; no order
+  among the three is established; the model reads 13–37 % under the level-5
+  set simulations, which are upper readings. Tobias's answers of the same day
+  (floor and aim are working values per generation, quantified by a set
+  simulation; hold is paid up to its aim and no further; slip is reported, and
+  force per degree of slip is a candidate quiz slider after a lever study) are
+  under D11 and in `bench/configs/README.md`. Next: the set searches on this
+  rule (thruster first), each winner read under both readings and with its
+  slip.
 
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured

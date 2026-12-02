@@ -131,3 +131,45 @@ Level 6 is within 0.005 of these.
 - **On the one measured cambered wing the recipe is not late anywhere.** Its 5 % point is the tunnel's; its fall is a thing the wing does not have. With the two symmetric blades (`../zarruk/knee/`, `../smith2021/knee/`), the recipe lets go at or before the tunnel on every measured round-nosed blade of the record.
 - **It does not give the gen-3 side's fins a measured limit.** At the gen-3 side's most loaded strip (z/depth 0.65) the section is this wing's but for half a percent of camber (t/c 0.092, camber 4.5 %; chord 47 mm, Reynolds number 380 000). On level 8, with the same faces on its nose as this wing has on level 7, that strip holds a strip lift of 1.37 and is short by 1.40 (`../knee/one-degree/`, item 57); this wing's root holds 1.22. So the same recipe lets nearly the same section go at strip lifts 12 % apart on two planforms, and at different pressures at the nose (lowest pressure coefficient on the most loaded strips at the last row held, a single face's value that moves with the mesh: −4.1 on the wing, −5.8 to −7.1 on the three wide-tipped gen-3 planforms, −3.6 to −3.9 on the narrow-tipped one). The fin's rows also stay on their line to the row before they fall, where this wing's bend from 8°. A strip's lift alone does not say where this recipe lets it go.
 - **Not run:** the NACA 4409 on the gen-3 planform, the gen-3 section on this wing, and any mesh with wall layers.
+
+## The other way round: the lower side, measured and simulated (2026-12-02)
+
+A fin on the outside of a turn is driven from its curved side. What a cambered section does then, at a fin's Reynolds number, is on file in four tunnels, and the simulation recipe was run on three of the measured wings to see whether it can referee it.
+
+Files: `js37-negative-drag.csv` ([JS37], profile drag at the lowest test angle, −8°), `on85-negative-side.csv` ([ON85]), `ls49-negative-side.csv` ([LS49], read today), `../ref-osu-naca4415-re0.75M.dat` ([Hof96]); `lower_side.py` puts the first, second and fourth on one yardstick; `plan-neg-<wing>-L6.json` and `results-neg-<wing>-L6.json` are the recipe on the wings, `neg_check.py` the comparison.
+
+### Measured
+
+The yardstick is lift, not angle (the tunnels' angle scales differ by up to two degrees): a point's lift as a share of what the section table has the section carry attached that way (`SectionPolar.cl_limit_lower` at the point's Reynolds number).
+
+- **4 % camber, 9 % and 12 % thick (NACA 4409, 4412): the suction at the nose is kept up to a share of 0.65 and gone by 0.73.** Kept: 0.60 and 0.72 (4409, [ON85]), 0.53 and 0.65 (4412, [JS37]), and the 4412 at a lift of −0.30 at every Reynolds number from 0.7 to 2 million in [LS49] (drag 0.010–0.014). Lost: 0.73 and 0.74 (4409, [ON85] and [JS37]), half lost at 0.66 (4409 at 1.26 million), 0.70–0.83 (4412, [ON85]).
+- **15 % thick keeps it longer**: 0.84 on the 4415 ([Hof96]).
+- **2 % camber: kept at 0.47 (NACA 2412 wing, [JS37]) and at 0.64–0.68 (NACA 23012, [LS49]: drag 0.012–0.014 at a lift of −0.60 to −0.64, 1 to 2 million).** The 23012 has the 2412's thickness form and its camber further forward; its most lift that way is −0.68 at 1.5 million, 0.72 of the 2412's table limit. So with 2 % of camber the suction goes where the lift levels, a few percent before it.
+- **After the loss the drag is the section's least drag plus |lift| × tan|incidence|, with the lift the section has**: eight points of [JS37] and [ON85] within −13 % to +30 %.
+- **The lift does not stop where the suction goes.** The 4409 goes on along its line to −0.43…−0.46 and levels near −0.5 ([ON85]); the 4412 levels at −0.37 ([LS49], 1.5 million, at −8.8°) to −0.40…−0.47 ([ON85]). Both are the line's value at about −8.5° of incidence.
+- **The most lift that way falls in a line with camber** ([LS49], 12 % thick, 1.5 million, smooth): −0.95 without camber (NACA 0012), −0.68 at 1.8 % (23012), −0.37 at 4 % (4412). The section table has −0.94 at 2 % and −0.57 at 4 %: about right without camber, 30–40 % generous with it.
+- **A rough nose is earlier.** With [LS49]'s standard roughness the 23012's drag has doubled at −0.55 and the 4412's at −0.30.
+- Caveat on [LS49]: its symmetric NACA 0012 reads −0.95 this way and +1.22 the other at 1.5 million; this side of its balance data may be up to a fifth low. Its NACA 64-series sections (sharper noses) carry less that way: −0.56 to −0.58 at 1.1 % and 2.2 % of camber, −0.47 at 0.7 million.
+
+### The recipe on three measured wings
+
+Level 6, exact surfaces, 8.48 m/s (Reynolds number 650 000), free-air angle for the test's −8°; laptop, 12 processes, peak memory 7.6 GiB (the container, sampled every 11 s; the second pass is still running). Meshes 3.80–3.97 million cells, no faces flagged, snap residual 0.2 µm mean. The 4409 and 4412 rows are settled; the 2412 row swings without a trend (lift −0.35 to −0.47 within a window of 150 iterations), its mean of the last 300 is given. Lift and profile drag on the blade's area (19 200 mm²).
+
+| wing at −8° | measured ([JS37]) | simulation recipe | lattice on the table | lattice as measured sections are read |
+|---|---|---|---|---|
+| NACA 4409 | −0.29, 0.059 | −0.248, 0.062 | −0.283, 0.016 | −0.283, 0.041 |
+| NACA 4412 | −0.30, 0.016 | −0.157, 0.069 | −0.283, 0.015 | −0.283, 0.015 |
+| NACA 2412 | −0.44, 0.015 | −0.361, 0.048 | −0.441, 0.015 | −0.441, 0.015 |
+| NACA 4415 | −0.30, 0.014 | not run | −0.285, 0.016 | −0.285, 0.016 |
+
+- **The recipe loses the nose's suction on all three wings; the tunnel loses it on the 9 % one only.** Its lift is 14 %, 48 % and 18 % under the measured. On the 4409, where the wing has lost it too, the recipe's drag is right (0.062 against 0.059).
+- **So the recipe is early the other way round on 12 % sections**, in drag and in lift, and a simulated fin or set of this recipe is an upper reading of an outside fin's drag and a lower reading of its lift. It is the direction the record has for round-nosed blades the right way round.
+- **The section table is on the measured point for both 12 % wings and the 15 % one, and misses the 9 % one** (0.016 where the wing has 0.059). Read as measured sections are (`lattice.suction_lost_below`), the lattice has the 4409 at 0.041: the inner half of that wing past its mark, the outer half short of it.
+- Forecast (`../configs/forecast.txt`, 11:28Z): the 4409's drag came; the two 12 % wings' drag was above its range (I gave the recipe 0.025–0.050 and 0.022–0.035); the lift was wrong on all three (I gave it within 0.03).
+- Rows at −6.1° (all three) and −4.0° (4409) are running; they say from where the recipe is early, not whether.
+
+### The rule this makes
+
+`lattice.suction_lost_below`, used by `fingen.sethydro` since today: strip by strip, a cambered section driven from its curved side keeps the table until its attached branch carries 0.70 of its limit that way (from 2 % of camber up; the share runs to 1 at no camber, where that side is the working side and the table stands). Below that angle its drag is the suction-lost one, never under the table's, and its lift goes on along its line to −8.5° of incidence, or to the mark if that comes later, and stays. On the measured points: the table above; the 4412 levels at −0.47 (measured −0.37 to −0.47), the 4409 at −0.47 (−0.5), a 2412 at −0.69 (the 23012: −0.68).
+
+Not measured, and stated with every result that leans on it: whether a tapered, swept blade lets go strip by strip or as a whole (the simulated fins do the second, and the simulation is early); any section between no camber and 1.8 %; a fin's surface, which is sanded and coated, between the tunnels' smooth and rough.

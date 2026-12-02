@@ -175,7 +175,7 @@ Asked for by Tobias after the set simulation. `outside-fin/plan-L6.json`, `plan-
 
 ## The two kinds of thruster side fin, simulated as sets (2026-12-01)
 
-`set-sim/plan-round5.json`, `set-sim/results-round5.json`, histories with `set-sim/hist_set.py`. The same recipe as the first set simulation (level 5, no wall layers, 7.5 m/s, default placement): 1 390 115 cells for the upright set, 1 268 603 for the low one. Every row's last three windows agree within 1 % except the low set's outside fin at 8°, whose drag was still rising at the cap (15.8 N and the set's 30.2 N are readings on the way up). Forecast and scoring in `forecast.txt`.
+`set-sim/plan-round5.json`, `set-sim/results-round5.json`, histories with `set-sim/hist_set.py`. The same recipe as the first set simulation (level 5, no wall layers, 7.5 m/s, default placement): 1 390 115 cells for the upright set, 1 268 603 for the low one. Every row's last three windows agree within 1 % except the low set's outside fin at 8°, whose drag looked to be rising at the cap. Continued to 4 500 iterations on 2026-12-02 it swings without a trend: 15.3 N, the set 29.7 N at 256.6 N of side force (the row in the file is the continued one). Forecast and scoring in `forecast.txt`.
 
 ### upright (4.3 % camber, t/c 0.102, 9 235 mm², 140 mm deep; its centre)
 
@@ -220,7 +220,7 @@ Asked for by Tobias after the set simulation. `outside-fin/plan-L6.json`, `plan-
 | 250 | 41.9 at 6.6° | 36.1 at 7.9° | 38.4 at 6.9° | 29.2 at 7.8° |
 | 300 | 51.4 at 8.3° | 54.1 at 10.6° | 52.3 at 9.0° | 49.5 at 10.3° |
 
-- **The low kind is the one the simulation supports.** It is the cheapest of the four sets at every force up to 250 N: 0.60 of the one-blade set's drag at the working force, 0.70 at 250 N. By 300 N the four sets are within 5 % of each other (rows near and past a break for all of them).
+- **The low kind is the one the simulation supports** (2026-12-01; superseded by the section "The outside fin as measured sections have it" below: the simulation is early on the outside fin, and among the three set-searched fins no order is established). It is the cheapest of the four sets at every force up to 250 N: 0.60 of the one-blade set's drag at the working force, 0.70 at 250 N. By 300 N the four sets are within 5 % of each other (rows near and past a break for all of them).
 - **The lattice reads the low set right where its fins are attached:** every fin within 11 % in force through 8°, the set's drag within 3 % at 4° and 5 % at 11°, a fifth low at 8° on a row still moving.
 - **The lattice reads the upright set's drag a third low** (30.7 against 45.0 N at 8°, 43.1 against 68.0 N at 11°), nearly all of it on the outside fin: 13.5 and 16.3 N in the lattice, 26.1 and 34.0 N in the simulation. That fin does not hold its lift from its mark as the rule has it: it carries less than the lattice at 4° (40 against 48 N) and a third more at 8° and 11° (63 and 66 against 49 N). Five of eight seeds ended at this kind on that under-reading.
 - **The low kind's price is leeway.** It gives the same force about a degree further round than the upright and the one-blade set (4.8° against 3.6–3.9° at the working force). Nothing in the score asks about that yet.
@@ -268,8 +268,8 @@ Also found on the way: where the outside fin crosses the lower end of its sectio
 
 ## What this rests on, and what is open
 
-- The set-scored fins are a model's proposal. Three have been simulated as sets: the fourth round's, and the two kinds of the last round. The low kind stands; the upright kind was preferred by five seeds on a drag the model reads at half.
-- The drag at the turn's force is the good the model reads worst, on rows near and past a break: 7–18 % low on the fourth round's set, 32–37 % low on the upright set, within 5 % to a fifth low on the low set. The gap is the outside fin once it has let go, and it grows with the section's camber: the rule (lift held from the mark, resultant square to the chord) fits the 2.2 % camber fin and not the 4.3 % one. That fin's own polar is running (`outside-fin/plan-upright-L6.json`).
+- The set-scored fins are a model's proposal. Three have been simulated as sets: the fourth round's, and the two kinds of the last round. All three are cheaper than the one-blade fin at the working force and in a hard turn, in the simulation and under every reading of the model; which of the three is cheapest is not established (2026-12-02, the section on the outside fin as measured).
+- The drag at the turn's force is the good the model reads worst, on rows near and past a break: 7–18 % low on the fourth round's set, 32–37 % low on the upright set, within 5 % to a fifth low on the low set. The gap is the outside fin once it has let go. Since 2026-12-02 that fin is read as measured sections are, not as the simulated fins (the section "The outside fin as measured sections have it" below); the simulation is the upper reading of its drag.
 - Every fin is fully under water, as on the flat wall of the set simulations (decided: assumed so).
 - The gates are still the blade's own, against its assumed share (plan 3.4).
 - Outside what was checked, and the search goes there: sweep past 40° (three of four large twins at 60°), and blades as deep as their base is long (the low thruster side, own mark at 19–21° of leeway; the criterion has been checked to about 14°).
@@ -283,11 +283,52 @@ Also found on the way: where the outside fin crosses the lower end of its sectio
 
 What the board itself pays when the fins need more slip is not in the score, and has no sign yet. A planing bottom makes no side force in its own plane when yawed ([SPL58], measured on a flat plate in yaw and roll: the force stays normal to the bottom), so the hull does not share the fins' load by slipping. What changes is where the planing force points: on a banked board its horizontal part, the weight × tan(bank), is square to the heading, and a heading yawed into the turn turns the share sin(yaw) of it aft, 12 N per degree at 48° of bank for 63 kg. [SPL58] has that term to the third figure at 15° of roll (drag coefficient +0.016 to +0.020 at a lift coefficient of 0.5 for 10° of yaw at 18° to 30° of trim, −0.022 to −0.024 with the roll the other way; the turned normal force gives ±0.023). But the same yaw is planing incidence on a banked bottom: the wetted area shrinks and friction with it, and at 6° of trim, the lowest tested and the nearest to a board, the drag per lift FELL with yaw (0.22 to 0.19). So slip costs the board nothing, or pays, while the board runs below its best planing incidence, and costs up to 12 N per degree above it; which of the two a surfboard is at in the design turn needs a planing model of the board (plan item 3.3b's yardstick is the same model). Against that, the thruster kinds differ by 1 to 11 N of fin drag and 0.5° to 1.2° of slip at the working force: the hull term can be as large as what separates them, either way. An earlier estimate of mine (the immersed rail as a slender body, about 1 N per degree and a wash) counted a force the measurement says is not there and missed this one.
 
+## The outside fin as measured sections have it (2026-12-02)
+
+The rule of 2026-12-01 (the blade lets go as a whole at the knee criterion's mark and holds its lift) was fitted to simulated fins. Three things happened to it in a day.
+
+**The fins' own polars and the sets.** `outside-fin/results-upright-L6.json`, `results-low-L6.json`, `results-low-L5.json`; `polar_check.py`. A set's outside fin is its own polar at minus (leeway + toe): eight of nine set rows within about 1 N of drag. The ninth, the low set at 8°, was continued and is settled at 15.3 N where the fin alone has 23.9 N on level 6 and 19.5 N on level 5: half of that gap is the mesh level, the rest the set. On all three fins the simulated drag leaves the attached line one to five degrees before the lift does.
+
+**The recipe on measured wings** (`../js37-wing/README.md`). At −8° the simulation loses the nose's suction on the NACA 4409, 4412 and 2412 wings; the tunnel loses it on the 4409 only, and the simulation's lift is 14–48 % under the measured. So a simulated outside fin is an upper reading in drag and a lower one in lift, and nothing is fitted to it any more.
+
+**Measured sections, four tunnels** (same README; [JS37], [ON85], [Hof96], [LS49]). The suction at the nose goes at 0.70 of what the section table has the section carry attached that way (0.65 kept, 0.73 gone, at 4 % of camber; 0.64–0.68 kept on the one 2 % section driven that far); the drag is then the least drag plus |lift| × tan|incidence|; the lift goes on along its line and levels near −8.5° of incidence. That is `lattice.suction_lost_below`, strip by strip, and `fingen.sethydro` solves on it. The hold is credited as before, each fin up to the knee criterion's mark on its side.
+
+The old reading stays callable (`FINGEN_OUTSIDE_FIN_RULE=blade`, or `sethydro.outside_fin_rule("blade")`), because one thing is not measured: whether a tapered, swept blade lets go strip by strip or as a whole.
+
+The four simulated thruster sets at equal side force, 7.5 m/s (`outside_rule_check.py`): leeway and the fins' drag.
+
+| set | reading | 155 N | 250 N |
+|---|---|---|---|
+| one-blade | simulation, level 5 | 3.6°, 27.2 N | 6.6°, 41.9 N |
+| | on the table | 3.7°, 23.3 N | 6.2°, 36.3 N |
+| | blade | 3.7°, 23.3 N | 6.2°, 36.3 N |
+| | sections | 3.6°, 23.3 N | 5.8°, 34.3 N |
+| round four (2.2 % camber, t/c 0.12) | simulation, level 5 | 4.3°, 16.9 N | 7.9°, 36.0 N |
+| | on the table | 3.9°, 12.7 N | 6.4°, 18.7 N |
+| | blade | 3.9°, 12.7 N | 7.1°, 31.1 N |
+| | sections | 3.9°, 12.7 N | 6.4°, 22.7 N |
+| upright (4.3 %, t/c 0.10) | simulation, level 5 | 3.9°, 19.6 N | 6.9°, 38.4 N |
+| | on the table | 3.7°, 13.4 N | 5.9°, 19.3 N |
+| | blade | 3.7°, 14.8 N | 6.9°, 27.0 N |
+| | sections | 3.7°, 13.4 N | 5.9°, 25.3 N |
+| low (1.9 %, t/c 0.10, swept 35°) | simulation, level 5 | 4.8°, 16.3 N | 7.8°, 28.8 N |
+| | on the table | 4.6°, 14.2 N | 7.5°, 22.4 N |
+| | blade | 4.6°, 14.2 N | 7.5°, 22.4 N |
+| | sections | 4.6°, 14.2 N | 7.5°, 22.4 N |
+
+- **At the working force the reading of the outside fin does not matter**: 1.4 N on one set, nothing on the others.
+- **In a hard turn it moves a set's drag by up to 8 N** (round four: 22.7 N strip by strip, 31.1 N as a whole blade), and the order of the three set-searched fins with it.
+- **All three set-searched fins are cheaper than the one-blade fin under every reading and in the simulation**: by 9–11 N at the working force, by 9–13 N at 250 N.
+- **The model reads 13–32 % under the level-5 simulation at the working force and 18–37 % under it at 250 N.** The simulation is the upper reading (it loses the suction early on measured wings, and level 5 over-reads a thin nose's drag); how far under it the truth lies waits for a measured blade.
+- The fins alone under the new reading (`outside-fin/polar_check.py`): the round-four fin's lift goes on to −0.60…−0.67 where the simulation holds −0.37, with the simulation's drag from −11.5° on; the upright fin's to −0.38…−0.44 against −0.27…−0.29; the low fin is on the table to −14.5°, where the simulation's drag has left it from −9.5°.
+
+Open, in the order they would move a result: a tapered blade letting go as a whole or by strips (both readings are quoted for a hard turn); sections with less than 1.8 % of camber (the share is drawn in a line from the symmetric section's, unmeasured between); a sanded and coated fin's nose between the tunnels' smooth and rough (rough is earlier); sweep past 40° and blades as deep as their base is long.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | side and centre searched in turn; the centre scored by what it does for the set; of the two kinds the low one stands in simulation | the outside-fin rule for sections of 4 % camber and more, so the search stops ending at the upright kind; whether leeway is asked about (the low kind slips a degree more); side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
+| thruster | side and centre searched in turn; the centre scored by what it does for the set; three searched sets simulated, all cheaper than the one-blade set, no order among them | a search on the outside-fin rule as measured (2026-12-02), read under both readings; slip reported with every result; side and centre searched together rather than in turn; the snap case (Phase 2) is not in the score |
 | twin | one blade, fully described | the same choice between two kinds; a set simulation of the one chosen |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) | a search on the model as it is now (the one run scored off an unclosed solve); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |

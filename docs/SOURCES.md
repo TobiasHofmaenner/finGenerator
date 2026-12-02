@@ -1002,6 +1002,39 @@ the friction it saves by planing on less area. Which wins depends on where the b
 its best planing incidence, so the cost of slip has no sign until there is a planing model of the
 board.
 
+### [LS49] Loftin & Smith (1949) — Aerodynamic Characteristics of 15 NACA Airfoil Sections at Seven Reynolds Numbers from 0.7 × 10⁶ to 9.0 × 10⁶
+*NACA Technical Note 1945.*
+[NTRS 19930082618](https://ntrs.nasa.gov/citations/19930082618)
+(text read in full on 2026-12-02; Figures 2, 5, 6, 11, 12 and 14, parts (a) and (c), read with a
+grid laid over a 300 dpi render; the other nine sections' figures and the split-flap parts not used)
+Two-dimensional tests of ten NACA 6-series sections (a thickness series 64-409 to 64₃-418, a
+camber series 64₁-012, 64₁A212, 64₁-412, 64₁-612, and four thickness forms at 15 %) and of the
+NACA 0012, 4412, 4415, 23012 and 23015: 24-inch-chord mahogany models, lacquered and sanded, in the
+Langley two-dimensional low-turbulence tunnel at Reynolds numbers of 0.7, 1.0, 1.5 and 2.0 × 10⁶,
+with the earlier pressure-tunnel data at 3, 6 and 9 × 10⁶. Lift and moment by the balance (the
+dynamic pressure being too low for the floor and ceiling orifices), drag by wake survey; smooth,
+and with the standard roughness (0.011-inch grains over the first 8 % of both surfaces).
+The authors' findings: minimum drag rises and maximum lift falls as the Reynolds number is
+lowered, the fall varying "rather inconsistently" with the section, so that sections have to be
+chosen from data at the Reynolds number of the application; the saving of the 6-series over the
+4- and 5-digit sections disappears at the low end; the roughness was probably too small to give a
+fully turbulent layer at 0.7 × 10⁶; some scatter in the low-speed lift data.
+What is used here is each lift curve's negative end and each polar's lower end
+(`bench/js37-wing/ls49-negative-side.csv`), the lower side carrying the lift. At 1.5 × 10⁶,
+smooth, the most lift that way: NACA 0012 −0.95 (rounded, at −16°), 23012 −0.68 (−9.5°), 4412
+−0.37 (−8.8°); 64₁-012 −1.0, 64₁A212 −0.56, 64₁-412 −0.58. At 0.7 and 1.0 × 10⁶ most curves stop
+at −8° still on their lines (4412 −0.35, 23012 −0.60); the 64₁-412 has levelled at −0.47 (−0.31
+rough). Drag at the polars' lower ends: 23012 0.012–0.014 at a lift of −0.60 to −0.64 (1 to
+2 × 10⁶), 4412 0.010–0.014 at −0.30, 64₁A212 0.012–0.015 at −0.55 to −0.63 and 0.0235 at −0.55 at
+0.7 × 10⁶; rough, the 23012 has 0.0235 at −0.55 and the 4412 0.021–0.024 at −0.30.
+Its own symmetric NACA 0012 reads −0.95 that way and +1.22 the other at 1.5 × 10⁶ (the 64₁-012:
+−1.0 and +1.12), so the negative side of the balance data may be up to a fifth low.
+**Cited for:** the camber dependence of what a section carries when driven from its curved side
+at 0.7 to 2 × 10⁶, and the one measured section with about 2 % of camber on the 4-digit thickness
+form (the 23012) that is driven past a lift of −0.45: suction kept to within a few percent of its
+most lift that way. Basis of `lattice.lower_suction_share` beside [JS37], [ON85] and [Hof96]
+(`bench/js37-wing/README.md`).
+
 ### [ON85] Ostowari & Naik (1985) — Post-Stall Wind Tunnel Data for NACA 44XX Series Airfoil Sections
 *SERI/STR-217-2559 (Texas A&M University, for Rockwell International's Wind Energy Research Center).*
 [OSTI 5791328](https://www.osti.gov/biblio/5791328)

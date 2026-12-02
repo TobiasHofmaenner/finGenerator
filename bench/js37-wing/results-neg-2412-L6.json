@@ -1,0 +1,48 @@
+{
+ "plan": {
+  "speed": 8.48,
+  "mesh_level": 6,
+  "end_time": 800,
+  "fin": "wing-sizer-2412.json",
+  "surface": "naca2412-c80-s240.stl",
+  "reference_area_mm2": 19200,
+  "variants": [
+   {
+    "name": "js37-2412-L6-neg",
+    "angles": [
+     -8.2
+    ]
+   }
+  ]
+ },
+ "variants": {
+  "js37-2412-L6-neg": {
+   "patch": {},
+   "rows": [
+    {
+     "alpha": -8.2,
+     "cl": -0.418063293125,
+     "cd": 0.063758016125,
+     "cm": -0.016400301525,
+     "iterations": 800.0,
+     "wall_s": 6219.5
+    }
+   ],
+   "area_mm2": 16567.895613719826,
+   "surface": "naca2412-c80-s240.stl",
+   "reference_area_mm2": 19200.0,
+   "foil": {
+    "family": "cambered",
+    "thickness_ratio": 0.12,
+    "camber_ratio": 0.02,
+    "camber_position": 0.4
+   },
+   "mesh": {
+    "cells": 3804770,
+    "illegal_faces": 0,
+    "snap_wanted_mean_m": 2.01027e-07,
+    "snap_wanted_max_m": 7.10288e-05
+   }
+  }
+ }
+}

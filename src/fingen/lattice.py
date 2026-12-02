@@ -539,6 +539,86 @@ def let_go_below(polars: list[SectionPolar], hold_cl: np.ndarray) -> list[Sectio
     return out
 
 
+# 2026-12-02: the reading above was fitted to simulated fins, and the same simulation
+# recipe, run on three measured wings the other way round ([JS37]: NACA 4409, 4412 and
+# 2412 at -8 deg), loses the nose's suction on all three where the tunnel loses it on the
+# 9 % one only, with 14 to 48 % less lift than measured (bench/js37-wing). So the rule
+# follows measured sections instead. Four tunnels on one yardstick, the lift as a share
+# of the table's `cl_limit_lower` at the point's Reynolds number ([JS37] wings, [ON85]
+# blades, [Hof96] and [LS49] sections; bench/js37-wing/lower_side.py and README):
+#   - the suction at the nose is kept up to 0.65 of that limit and gone by 0.73 on the
+#     9 % and the 12 % section with 4 % of camber: LOWER_SUCTION_SHARE. The knee
+#     criterion's 0.606 is about half a degree earlier. With 2 % of camber the one
+#     measured section of the fins' thickness form ([LS49], NACA 23012) keeps it at
+#     0.64 to 0.68 and has its most lift that way at 0.72.
+#   - past it the drag is the section's least drag plus |lift| x tan|incidence| with the
+#     lift the section HAS (eight measured points within -13 to +30 %),
+#   - and the lift does not stop there: it goes on along its line and levels where that
+#     line is at about LOWER_LEVEL_DEG of incidence (4409: -0.5; 4412: -0.37 to -0.47),
+#     or at the mark where that comes later. On 12 % sections the two nearly coincide;
+#     on the 9 % one the suction goes well before the lift levels.
+# Without camber the other way round IS the working side, where the table stands up to
+# its limit, and [LS49]'s most lift that way falls in a line with camber (NACA 0012,
+# 23012, 4412 at 1.5 million: -0.95, -0.68, -0.37) where the table's limit falls slowly
+# at first (-0.94 at 2 %, -0.57 at 4 %). So the share runs from 1 at no camber to the
+# measured one at LOWER_SHARE_CAMBER and stays there (`lower_suction_share`). Nothing
+# measured lies between no camber and 1.8 %.
+# Strip by strip, each at its own mark: a section's property, so a set's every blade is
+# read with it. Not measured: whether a tapered blade lets go strip by strip or as a
+# whole, as the simulated fins do. `let_go_below` stays for that second reading
+# (`sethydro.OUTSIDE_FIN_RULE`), and the two bracket a hard turn's drag. A 15 % section
+# keeps its suction past 0.84: the rule is early for sections that thick. A rough nose
+# is earlier ([LS49] with its standard roughness: the drag doubled at 0.6 of the limit).
+LOWER_SUCTION_SHARE = 0.70
+LOWER_SHARE_CAMBER = 0.02
+LOWER_LEVEL_DEG = -8.5
+
+
+def lower_suction_share(camber_ratio: float) -> float:
+    """The share of `cl_limit_lower` at which a section of this camber, driven from its
+    curved side, loses the suction at its nose."""
+    return 1.0 - (1.0 - LOWER_SUCTION_SHARE) * min(abs(camber_ratio) / LOWER_SHARE_CAMBER, 1.0)
+
+
+def suction_lost_below(polars: list[SectionPolar], share: float | None = None,
+                       level_deg: float = LOWER_LEVEL_DEG) -> list[SectionPolar]:
+    """`polars` with every cambered section read the other way round as measured ones
+    are: `held_below`, and below the angle at which its attached branch carries `share`
+    of `cl_limit_lower` (default: `lower_suction_share` of its camber) the drag is the
+    suction-lost one (never under the table's), the lift going on along the attached
+    line to `level_deg` of incidence, or to that mark if it comes later, and staying
+    there, unless the table's stalled branch carries more. A flat-inside or symmetric
+    section, or one that carries nothing attached that way, is the table's throughout."""
+    out = []
+    for p, q in zip(polars, held_below(polars), strict=True):
+        if (p.family is not FoilFamily.CAMBERED or p.attached_deg is None
+                or p.cl_limit_lower > -1e-3):
+            out.append(q)
+            continue
+        a, lo = p.alpha_deg, p.attached_deg[0]
+        branch = np.linspace(lo, p.alpha0_deg, 257)
+        s_p = lower_suction_share(p.camber_ratio) if share is None else share
+        a_mark = float(np.interp(s_p * p.cl_limit_lower,
+                                 np.maximum.accumulate(p.cl_at(branch)), branch))
+        # the attached line, carried on behind its lower end at its own slope
+        if p.alpha0_deg - lo > 1.0:
+            a_hi, a_lo = p.alpha0_deg - 0.5, max(lo, p.alpha0_deg - 3.0)
+            slope = (float(p.cl_at(a_hi)) - float(p.cl_at(a_lo))) / (a_hi - a_lo)
+        else:
+            slope = -p.cl_limit_lower / (p.alpha0_deg - lo)
+        at = np.maximum(a, min(level_deg, a_mark))
+        line = np.where(at >= lo, p.cl_at(np.maximum(at, lo)),
+                        float(p.cl_at(lo)) + slope * (at - lo))
+        below = a < a_mark
+        # where the table's stalled branch carries more than that, it stands: the lift
+        # then has no step in it, and a strip can settle anywhere along it
+        cl = np.where(below, np.minimum(line, q.cl), q.cl)
+        lost = p.cd_min + np.abs(cl) * np.tan(np.radians(np.abs(a)))
+        cd = np.where(below, np.maximum(q.cd, lost), q.cd)
+        out.append(dataclasses.replace(q, cl=cl, cd=cd))
+    return out
+
+
 def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], speed: float,
                   leeway_deg: float, *, mirror: bool = True, mirror_strength: float = 1.0,
                   relax: float = 0.5, tol: float = 2e-3, max_iter: int = 120,

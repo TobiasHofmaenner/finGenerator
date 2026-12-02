@@ -1,5 +1,7 @@
 """The measured wings of [JS37] the other way round: the tunnel's lowest test angle beside the
-simulation recipe, the lattice on the section table and the lattice with the outside-fin rule.
+simulation recipe and the lattice on the section table, on the blade reading of the
+outside-fin rule (`lattice.let_go_below`) and as measured sections are read
+(`lattice.suction_lost_below`, what the set model solves on).
 
     uv run python bench/js37-wing/neg_check.py [results-neg-4409-L6.json ...]
 
@@ -44,7 +46,8 @@ def lattice_wing(tc: float, camber: float):
     found = lattice.hold_at_mark(la, lb, -a, -b, sethydro.lower_limits(table),
                                  bladehydro.KNEE_FRACTION)
     rule = lattice.let_go_below(table, found[1]) if found else table
-    return blade, pol, table, rule, (-found[0] if found else None)
+    readings = (table, rule, lattice.suction_lost_below(table))
+    return blade, pol, readings, (-found[0] if found else None)
 
 
 def main() -> None:
@@ -62,7 +65,7 @@ def main() -> None:
             sims.setdefault(wing, {}).update(
                 {r["alpha"]: (r["cl"] * scale, r["cd"] * scale) for r in v["rows"]})
     for wing, (tc, camber) in WINGS.items():
-        blade, pol, table, rule, mark = lattice_wing(tc, camber)
+        blade, pol, readings, mark = lattice_wing(tc, camber)
         m = min(measured[wing], key=lambda r: abs(float(r["re_test"]) - 646000.0))
         print(f"\n### NACA {wing}\n")
         print(f"measured at a test Reynolds number of {int(m['re_test']):,} and -8 deg (free air "
@@ -71,14 +74,16 @@ def main() -> None:
                                          if m["cd0_zero_lift"] else ""))
         print(f"section on the table: zero lift at {pol.alpha0_deg:+.2f} deg, lower end of the "
               f"attached range {pol.attached_deg[0]:+.2f} deg, limit {pol.cl_limit_lower:+.3f}; "
-              + (f"the rule lets the wing go at {mark:+.2f} deg" if mark is not None else "no mark"))
+              + (f"the blade reading lets the wing go at {mark:+.2f} deg"
+                 if mark is not None else "no mark")
+              + f"; suction share {lattice.lower_suction_share(camber):.2f}")
         print("\n| angle ° | simulation: lift, profile drag | lattice on the table | "
-              "lattice with the rule |")
-        print("|---|---|---|---|")
+              "blade reading | as measured sections |")
+        print("|---|---|---|---|---|")
         sim = sims.get(wing, {})
         for a in sorted(set(sim) | {-4.0, -6.1, -8.1, -10.0, -12.0}, reverse=True):
             cells = [f"{sim[a][0]:+.3f}, {profile(*sim[a]):.4f}" if a in sim else ""]
-            for p in (table, rule):
+            for p in readings:
                 L = lattice.solve_viscous([blade], {"blade": p}, SPEED, a,
                                           mirror_strength=1.0).loads["blade"]
                 cells.append(f"{L.cl:+.3f}, {profile(L.cl, L.cd):.4f}")

@@ -1,0 +1,55 @@
+# [LS49] NACA TN 1945, sections driven from their curved side (negative angle of attack), read off
+# Figs. 2, 5, 6, 11, 12 and 14 (parts a and c) on 2026-12-02 with a grid laid over a 300 dpi render:
+# lift within 0.02 and angle within 0.3 deg where "read" is fine, 0.03 and 0.5 deg where coarse.
+# Langley low-turbulence tunnel, 24-inch chord, lift by balance, drag by wake survey.
+# surface: smooth, or rough = the report's standard leading-edge roughness.
+# kind: line = still on its line at the lowest angle tested; most = the most lift that way;
+#       past = a point behind that; drag = a wake-survey point of the polar's lower end.
+# The NACA 0012 reads -0.95 this way and +1.22 the other at 1.5 million: this side of the
+# balance data may be up to a fifth low. cd is blank where the row is a lift point.
+section,camber_pct,re_million,surface,kind,alpha_deg,cl,cd,read
+0012,0,0.7,smooth,line,-8.3,-0.655,,fine
+0012,0,0.7,smooth,past,-10.3,-0.575,,fine
+0012,0,0.7,rough,line,-8.3,-0.575,,fine
+0012,0,0.7,rough,line,-10.3,-0.66,,fine
+0012,0,1.0,smooth,line,-10.2,-0.755,,fine
+0012,0,1.0,rough,line,-10.2,-0.68,,fine
+0012,0,1.5,smooth,line,-8.0,-0.655,,fine
+0012,0,1.5,smooth,line,-11.9,-0.86,,fine
+0012,0,1.5,smooth,most,-15.7,-0.95,,fine
+64(1)-012,0,0.7,smooth,line,-10.0,-0.82,,coarse
+64(1)-012,0,1.5,smooth,most,-12.0,-1.00,,coarse
+64(1)A212,1.1,0.7,smooth,line,-8.0,-0.51,,fine
+64(1)A212,1.1,0.7,rough,line,-8.0,-0.455,,fine
+64(1)A212,1.1,1.5,smooth,most,-9.3,-0.555,,fine
+64(1)A212,1.1,1.5,smooth,past,-12.0,-0.455,,fine
+64(1)-412,2.2,0.7,smooth,most,-8.2,-0.47,,fine
+64(1)-412,2.2,0.7,smooth,line,-6.2,-0.44,,fine
+64(1)-412,2.2,0.7,rough,most,-8.2,-0.305,,fine
+64(1)-412,2.2,1.5,smooth,most,-10.8,-0.575,,fine
+64(1)-412,2.2,1.5,smooth,past,-12.8,-0.555,,fine
+23012,1.8,0.7,smooth,line,-8.0,-0.60,,coarse
+23012,1.8,1.0,smooth,line,-8.0,-0.62,,coarse
+23012,1.8,1.5,smooth,most,-9.5,-0.68,,coarse
+23012,1.8,1.5,smooth,past,-12.0,-0.64,,coarse
+4412,4,0.7,smooth,line,-8.3,-0.35,,fine
+4412,4,1.0,smooth,line,-8.0,-0.33,,fine
+4412,4,1.5,smooth,most,-8.8,-0.37,,fine
+4412,4,1.5,smooth,past,-12.4,-0.28,,fine
+23012,1.8,0.7,smooth,drag,,-0.40,0.0138,coarse
+23012,1.8,1.0,smooth,drag,,-0.60,0.0140,coarse
+23012,1.8,1.5,smooth,drag,,-0.64,0.0118,coarse
+23012,1.8,2.0,smooth,drag,,-0.64,0.0115,coarse
+23012,1.8,0.7,rough,drag,,-0.55,0.0235,coarse
+4412,4,0.7,smooth,drag,,-0.30,0.0140,coarse
+4412,4,1.0,smooth,drag,,-0.30,0.0120,coarse
+4412,4,1.5,smooth,drag,,-0.30,0.0105,coarse
+4412,4,2.0,smooth,drag,,-0.30,0.0098,coarse
+4412,4,0.7,rough,drag,,-0.30,0.0220,coarse
+64(1)-412,2.2,0.7,smooth,drag,,-0.45,0.0135,coarse
+64(1)-412,2.2,1.0,smooth,drag,,-0.38,0.0120,coarse
+64(1)A212,1.1,0.7,smooth,drag,,-0.55,0.0235,coarse
+64(1)A212,1.1,0.7,smooth,drag,,-0.35,0.0125,coarse
+64(1)A212,1.1,1.0,smooth,drag,,-0.55,0.0147,coarse
+64(1)A212,1.1,1.5,smooth,drag,,-0.60,0.0123,coarse
+64(1)A212,1.1,2.0,smooth,drag,,-0.63,0.0117,coarse

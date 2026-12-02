@@ -1,5 +1,7 @@
 """A side fin alone, driven the other way round: the simulation beside the lattice on the
-section table as it is and with the outside-fin rule (`lattice.let_go_below`).
+section table as it is, on the blade reading of the outside-fin rule
+(`lattice.let_go_below`) and as measured sections are read (`lattice.suction_lost_below`,
+what the set model solves on).
 
     uv run python bench/configs/outside-fin/polar_check.py [--plan plan.json] [results.json ...]
 
@@ -41,9 +43,10 @@ def main() -> None:
     # hold_at_mark wants its two points in rising order of what is turned: turn the sign
     at, hold = lattice.hold_at_mark(la, lb, -a, -b, sethydro.lower_limits(table),
                                     bladehydro.KNEE_FRACTION)
-    print(f"the lattice has the blade let go at {-at:.2f} deg, its strips holding "
+    print(f"the blade reading has the blade let go at {-at:.2f} deg, its strips holding "
           f"{hold.min():.2f} to {hold.max():.2f}\n")
     rule = lattice.let_go_below(table, hold)
+    sect = lattice.suction_lost_below(table)
     sims = {}
     for f in files:
         v = next(iter(json.loads(f.read_text())["variants"].values()))
@@ -51,11 +54,11 @@ def main() -> None:
     angles = sorted({a for s in sims.values() for a in s}
                     or {a for v in plan["variants"] for a in v["angles"]}, reverse=True)
     print("| angle ° | " + " | ".join(f"{n}: lift, drag" for n in sims)
-          + " | lattice on the table | lattice with the rule |")
-    print("|---|" + "---|" * (len(sims) + 2))
+          + " | lattice on the table | blade reading | as measured sections |")
+    print("|---|" + "---|" * (len(sims) + 3))
     for a in angles:
         cells = [f"{s[a][0]:+.3f}, {s[a][1]:.4f}" if a in s else "" for s in sims.values()]
-        for pol in (table, rule):
+        for pol in (table, rule, sect):
             L = lattice.solve_viscous([blade], {"blade": pol}, speed, a,
                                       mirror_strength=1.0).loads["blade"]
             cells.append(f"{L.cl:+.3f}, {L.cd:.4f}")

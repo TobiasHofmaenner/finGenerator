@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 
+import numpy as np
 import pytest
 
 from fingen import bladehydro, sethydro
@@ -366,7 +367,73 @@ def test_a_solve_that_did_not_close_is_not_scored():
         O.SET_SOLVE_RESIDUAL_MAX = real
 
 
-# --- a fin driven the other way round lets go at its mark and holds ---
+# --- a fin driven the other way round, as measured sections are ---
+
+def test_a_section_driven_the_other_way_round_loses_its_suction_and_carries_on():
+    from fingen import lattice, sections
+    # the NACA 4409 and 4412 at the Reynolds number of the measured wings ([JS37])
+    for tc, lost_by, kept_at in ((0.09, -7.0, -6.0), (0.12, -8.0, -7.0)):
+        p = sections.polar(FoilFamily.CAMBERED, tc, 650e3, 0.04, "v1")
+        q = lattice.suction_lost_below([p])[0]
+        # before the mark the table, lift and drag
+        assert float(q.cl_at(kept_at)) == pytest.approx(float(p.cl_at(kept_at)), rel=1e-9)
+        assert float(q.cd_at(kept_at)) == pytest.approx(float(p.cd_at(kept_at)), rel=1e-9)
+        # past it the lift is still on its line and the drag is the suction-lost one:
+        # three to four times the attached drag, where the tunnels have 0.05 to 0.08
+        assert float(q.cl_at(lost_by)) == pytest.approx(float(p.cl_at(lost_by)), rel=1e-9)
+        assert 0.045 < float(q.cd_at(lost_by)) < 0.080
+        assert float(q.cd_at(lost_by)) > 3.0 * float(p.cd_at(lost_by))
+        # and the lift levels where the tunnels' does, not where the suction went
+        level = float(q.cl_at(-12.0))
+        assert -0.50 < level < -0.42
+        assert level < float(q.cl_at(lost_by)) - 0.04
+        assert float(q.cl_at(-14.0)) == pytest.approx(level, abs=1e-9)
+    # the mark: the measured share from 2 % of camber up, the table's limit at none
+    for camber in (0.02, 0.04, 0.06):
+        assert lattice.lower_suction_share(camber) == pytest.approx(lattice.LOWER_SUCTION_SHARE)
+    assert lattice.lower_suction_share(0.0) == pytest.approx(1.0)
+    assert lattice.lower_suction_share(0.01) == pytest.approx(
+        0.5 * (1.0 + lattice.LOWER_SUCTION_SHARE))
+    # 2 % of camber on 12 %: most lift that way near the one measured relative's 0.72
+    p = sections.polar(FoilFamily.CAMBERED, 0.12, 650e3, 0.02, "v1")
+    q = lattice.suction_lost_below([p])[0]
+    assert 0.68 < float(q.cl_at(-13.0)) / p.cl_limit_lower < 0.76
+    # a flat inside face and a symmetric section are `held_below`'s
+    for fam in (FoilFamily.FLAT_INSIDE, FoilFamily.SYMMETRIC):
+        p = sections.polar(fam, 0.10, 650e3, 0.0, "v1")
+        q, h = lattice.suction_lost_below([p])[0], lattice.held_below([p])[0]
+        assert np.array_equal(q.cl, h.cl) and np.array_equal(q.cd, h.cd)
+
+
+def test_the_two_readings_of_the_outside_fin_are_one_up_to_its_mark():
+    from fingen import lattice
+    sp = dataclasses.replace(_set(FinConfig.THRUSTER), side=_thick_side())
+    assert sethydro.OUTSIDE_FIN_RULE == "sections"
+    k = sethydro.knee(sp, SPEED)
+    with sethydro.outside_fin_rule("blade"):
+        kb = sethydro.knee(sp, SPEED)
+        deep_b = sethydro.point(sp, SPEED, 12.0)
+    deep = sethydro.point(sp, SPEED, 12.0)
+    # the hold counts that fin up to the same mark under both; what is left between them
+    # is the outside fin's wash on the loaded fins' lines
+    assert kb.lower_by_fin_deg == pytest.approx(k.lower_by_fin_deg)
+    assert kb.force_n == pytest.approx(k.force_n, rel=0.05)
+    # deep in a turn they part, on the outside fin: strip by strip it carries more
+    assert deep.converged and deep_b.converged
+    assert abs(deep.force_n["left"]) > 1.1 * abs(deep_b.force_n["left"])
+    assert deep.force_n["right"] == pytest.approx(deep_b.force_n["right"], rel=0.05)
+    with pytest.raises(ValueError), sethydro.outside_fin_rule("table"):
+        pass
+    # and the switch is back
+    assert sethydro.OUTSIDE_FIN_RULE == "sections"
+    blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
+    table = {b.name: lattice.strip_sections(sethydro.fin_of(sp, b.name), b, SPEED, "v1")
+             for b in blades}
+    with pytest.raises(ValueError):
+        sethydro.solved_polars(blades, table, SPEED, rule="table")
+
+
+# --- the second reading: the blade lets go as a whole at its mark and holds ---
 
 def test_a_blade_driven_the_other_way_round_lets_go_as_a_whole():
     from fingen import lattice
@@ -402,7 +469,9 @@ def test_a_blade_driven_the_other_way_round_lets_go_as_a_whole():
 
 def test_a_bubble_kind_of_section_keeps_its_table_the_other_way_round():
     # a flat inside face, 5 % of camber on a thin section: what they carry the other way
-    # round is on the stalled branch, and the set is read as it was
+    # round is on the stalled branch, and the set is read as it was. As measured sections
+    # are read, the few strips of the cambered one that do carry something attached go
+    # on along their line: a little more lift, never less.
     from fingen import lattice
     for fin in (_side(camber=0.05),
                 dataclasses.replace(_side(), foil=FoilParams(family=FoilFamily.FLAT_INSIDE,
@@ -410,24 +479,33 @@ def test_a_bubble_kind_of_section_keeps_its_table_the_other_way_round():
         sp = dataclasses.replace(_set(FinConfig.TWIN), side=fin)
         blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
         table = {b.name: lattice.strip_sections(fin, b, SPEED, "v1") for b in blades}
-        pol, _ = sethydro.solved_polars(blades, table, SPEED)
         old = {n: lattice.held_below(ps) for n, ps in table.items()}
-        for lee in (5.0, 9.0):
-            a = lattice.solve_viscous(blades, pol, SPEED, lee,
-                                      mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
-            b = lattice.solve_viscous(blades, old, SPEED, lee,
-                                      mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
-            assert a["left"].cl == pytest.approx(b["left"].cl, rel=0.12, abs=0.02)
+        for rule, more in (("blade", 0.12), ("sections", 0.20)):
+            pol, _ = sethydro.solved_polars(blades, table, SPEED, rule=rule)
+            for lee in (5.0, 9.0):
+                a = lattice.solve_viscous(blades, pol, SPEED, lee,
+                                          mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
+                b = lattice.solve_viscous(blades, old, SPEED, lee,
+                                          mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH).loads
+                assert a["left"].cl == pytest.approx(b["left"].cl, rel=more, abs=0.02)
+                assert abs(a["left"].cl) >= abs(b["left"].cl) - 0.02
 
 
-def test_the_outside_fin_of_a_set_holds_past_its_mark():
+def test_the_outside_fin_of_a_set_holds_past_its_mark_on_the_blade_reading():
     sp = dataclasses.replace(_set(FinConfig.TWIN), side=_thick_side())
-    k = sethydro.knee(sp, SPEED)
-    at = k.lower_by_fin_deg["left"]
-    assert 1.0 < at < k.leeway_deg
-    f1 = sethydro.point(sp, SPEED, at + 1.5).force_n["left"]
-    f2 = sethydro.point(sp, SPEED, at + 4.0).force_n["left"]
-    assert f2 == pytest.approx(f1, rel=0.05)
-    # and the solve at the knee has about what the fin is credited with
-    assert sethydro.point(sp, SPEED, k.leeway_deg).force_n["left"] == pytest.approx(
-        k.credited_n["left"], rel=0.10)
+    with sethydro.outside_fin_rule("blade"):
+        k = sethydro.knee(sp, SPEED)
+        at = k.lower_by_fin_deg["left"]
+        assert 1.0 < at < k.leeway_deg
+        f1 = sethydro.point(sp, SPEED, at + 1.5).force_n["left"]
+        f2 = sethydro.point(sp, SPEED, at + 4.0).force_n["left"]
+        assert f2 == pytest.approx(f1, rel=0.05)
+        # and the solve at the knee has about what the fin is credited with
+        assert sethydro.point(sp, SPEED, k.leeway_deg).force_n["left"] == pytest.approx(
+            k.credited_n["left"], rel=0.10)
+    # as measured sections are read the fin carries on past that mark, and the hold does
+    # not count it: the credit is the same, the solve at the knee has more
+    ks = sethydro.knee(sp, SPEED)
+    assert ks.credited_n["left"] == pytest.approx(k.credited_n["left"], rel=0.05)
+    assert abs(sethydro.point(sp, SPEED, ks.leeway_deg).force_n["left"]) \
+        >= abs(ks.credited_n["left"]) * 0.95

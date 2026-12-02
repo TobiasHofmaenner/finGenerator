@@ -45,8 +45,10 @@ Whether the outside fin of a hard, banked turn is, the model does not know.
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import math
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -122,16 +124,52 @@ def lower_limits(polars: list) -> np.ndarray:
                      if p.family is FoilFamily.SYMMETRIC else p.cl_limit_lower for p in polars])
 
 
+# How a fin driven the other way round (the outside of the turn) is read past its mark.
+# "sections": strip by strip as measured sections are (`lattice.suction_lost_below`).
+# "blade": as the simulated fins have it, the blade letting go as a whole at the knee
+# criterion's mark and holding its lift (`lattice.let_go_below`), the reading every set
+# result up to 2026-12-02 was made on. The simulation is early on measured wings, a
+# measured blade of this kind does not exist: the two bracket a hard turn's drag, and
+# the second stays callable for it (the environment variable, for a search's workers,
+# or `outside_fin_rule` in one process). The hold credits that fin up to the same mark
+# under both; it moves by a few percent with the rule all the same, through what the
+# outside fin's wash does to the loaded fins' lines.
+OUTSIDE_FIN_RULES = ("sections", "blade")
+OUTSIDE_FIN_RULE = os.environ.get("FINGEN_OUTSIDE_FIN_RULE", "sections")
+if OUTSIDE_FIN_RULE not in OUTSIDE_FIN_RULES:
+    raise ValueError(f"FINGEN_OUTSIDE_FIN_RULE={OUTSIDE_FIN_RULE!r}: one of {OUTSIDE_FIN_RULES}")
+
+
+@contextlib.contextmanager
+def outside_fin_rule(rule: str):
+    """The set model on `rule` (OUTSIDE_FIN_RULES) inside the block, in this process."""
+    global OUTSIDE_FIN_RULE
+    if rule not in OUTSIDE_FIN_RULES:
+        raise ValueError(f"outside-fin rule {rule!r}: one of {OUTSIDE_FIN_RULES}")
+    was, OUTSIDE_FIN_RULE = OUTSIDE_FIN_RULE, rule
+    try:
+        yield
+    finally:
+        OUTSIDE_FIN_RULE = was
+
+
 def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
                   mirror_strength: float = bladehydro.BOARD_MIRROR_STRENGTH,
+                  rule: str | None = None,
                   ) -> tuple[dict[str, list], dict[str, float]]:
     """The polars a set's strips are solved on, and the leeway at which each fin driven the
-    other way round lets go.
+    other way round reaches the knee criterion's mark that way (its most loaded strip at
+    KNEE_FRACTION of what its section carries attached; `lattice.hold_at_mark`): read on
+    the line it leaves going straight, between no leeway and the trim leeway. That leeway
+    is what `knee` credits such a fin up to, under either rule.
 
-    Such a fin (the outside of the turn) is attached until its most loaded strip is at the
-    knee criterion's mark that way, then holds what it carries (`lattice.hold_at_mark`,
-    `lattice.let_go_below`): read on the line it leaves going straight, between no leeway
-    and the trim leeway. Every other fin is on the table (with `lattice.held_below`)."""
+    `rule` (default OUTSIDE_FIN_RULE): on "sections" every blade's cambered strips are
+    read as measured sections are (`lattice.suction_lost_below`); on "blade" a fin driven
+    the other way round holds what it carries at that mark (`lattice.let_go_below`) and
+    every other fin is on the table (with `lattice.held_below`)."""
+    rule = OUTSIDE_FIN_RULE if rule is None else rule
+    if rule not in OUTSIDE_FIN_RULES:
+        raise ValueError(f"outside-fin rule {rule!r}: one of {OUTSIDE_FIN_RULES}")
     polars = {n: lattice.held_below(ps) for n, ps in table_polars.items()}
     d1 = bladehydro.TRIM_LEEWAY_DEG
     s0, s1 = (lattice.solve_viscous(blades, polars, speed, x,
@@ -142,25 +180,29 @@ def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
                                      lower_limits(ps), bladehydro.KNEE_FRACTION)
         if found is not None:
             let_go[n] = found[0]
-            polars[n] = lattice.let_go_below(ps, found[1])
+            if rule == "blade":
+                polars[n] = lattice.let_go_below(ps, found[1])
+    if rule == "sections":
+        polars = {n: lattice.suction_lost_below(ps) for n, ps in table_polars.items()}
     return polars, let_go
 
 
 @functools.lru_cache(maxsize=64)
-def _context(sp: FinSetParams, speed_key: int, table: str):
+def _context(sp: FinSetParams, speed_key: int, table: str, rule: str):
     speed = speed_key * 1e-3
     blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
     table_polars = {b.name: lattice.strip_sections(fin_of(sp, b.name), b, speed, table)
                     for b in blades}
     limit = {n: np.maximum([p.cl_limit for p in ps], THIN_SECTION_LIMIT)
              for n, ps in table_polars.items()}
-    polars, let_go = solved_polars(blades, table_polars, speed)
+    polars, let_go = solved_polars(blades, table_polars, speed, rule=rule)
     return blades, polars, limit, let_go
 
 
 @functools.lru_cache(maxsize=2048)
-def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str) -> SetPoint:
-    blades, polars, _, _ = _context(sp, speed_key, table)
+def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str,
+           rule: str) -> SetPoint:
+    blades, polars, _, _ = _context(sp, speed_key, table, rule)
     speed, leeway = speed_key * 1e-3, leeway_key * 1e-3
     sol = lattice.solve_viscous(blades, polars, speed, leeway,
                                 mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH)
@@ -173,7 +215,7 @@ def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str) -> Set
 
 def point(sp: FinSetParams, speed: float, leeway_deg: float, table: str = "v1") -> SetPoint:
     """The set at `leeway_deg` (positive loads the right-hand fins)."""
-    return _point(sp, round(speed * 1e3), round(leeway_deg * 1e3), table)
+    return _point(sp, round(speed * 1e3), round(leeway_deg * 1e3), table, OUTSIDE_FIN_RULE)
 
 
 def line_points(sp: FinSetParams) -> tuple[float, float]:
@@ -191,7 +233,7 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     through two solves. The held force: every such fin on its line at that leeway, and
     every fin driven the other way round (the outside of the turn) on ITS line, from the
     set going straight, up to its own mark on that side or the knee, whichever is first."""
-    _, _, limit, let_go = _context(sp, round(speed * 1e3), table)
+    _, _, limit, let_go = _context(sp, round(speed * 1e3), table, OUTSIDE_FIN_RULE)
     a, b = line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}

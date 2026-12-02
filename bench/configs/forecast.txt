@@ -695,3 +695,62 @@ lattice's attached line through -12.5 deg (-0.507 against -0.505) while its drag
 line from -9.5 deg (0.042 against 0.032). Level 6 rounds the lift off from -11.5 deg. The coarser
 mesh keeps the lift longer, and what it shows, drag going before the lift, is what two tunnels
 measured on sections (below).
+
+-- as found (2026-12-02T18:30Z): the simulation recipe on three measured wings, the other way round --
+Laptop, container js37neg, CPUs 2-19, 11:29Z on; the three rows at the test's angle were in by
+16:43Z (each wing 1.7 h: mesh, then 800 iterations), peak 7.6 GiB. Meshes 3 973 966, 3 897 537 and
+3 804 770 cells, no faces flagged, snap residual 0.18-0.20 um mean. The 4409 and 4412 rows are
+settled; the 2412 row swings without a trend (windows of 150: lift -0.4655 -0.4274 -0.4241 -0.4182
+-0.4171, drag 0.0605 0.0566 0.0635 0.0597 0.0639), filed as its last 150, read here as its last
+300. On the blade's area (19 200 mm2), profile drag = drag less 1.049 CL^2 / (6 pi):
+  4409 at -8.1 deg: -0.248, 0.062   (measured -0.29, 0.059)
+  4412 at -8.1 deg: -0.157, 0.069   (measured -0.30, 0.016)
+  2412 at -8.2 deg: -0.361, 0.048   (measured -0.44, 0.015)
+Scored: 1 came (0.062 in 0.040-0.065). 2 wrong, above its range (0.069; I gave 0.025-0.050).
+3 wrong, above its range (0.048; I gave 0.022-0.035). 4 wrong on all three (0.04, 0.14, 0.08 off;
+I gave 0.03). I expected the recipe to lose part of the suction on the 12 % wings; it loses all of
+it, and a seventh to a half of the lift with it.
+What it decides, by the line written before the run: the recipe loses the suction on the 12 % wings
+too, so it is early for thick sections the other way round as it is on round-nosed blades the right
+way round; the three simulated fins' early drag and their let-go are the recipe's, and the rule
+follows the measured sections, not the simulations.
+Corrections of the day, for the record. (a) At 15:00Z, on the 4412 row alone, I wrote that the
+simulation could not referee the outside fin at all and that hard-turn drag was probably better
+than simulated; [ON85]'s wake surveys of the same section then showed the suction lost at a lift
+of -0.36 to -0.44, so the recipe is about half a degree to a degree early in drag, not wrong in
+kind, and its larger error is the lift. (b) The rule as first put in the code today had the share
+run to the table's limit by 4 % of camber (0.85 at 2 %), from an argument and no measurement;
+[LS49] (NACA TN 1945, fetched and read the same evening) has the most lift that way falling in a
+line with camber and a 1.8 % section keeping its suction to 0.64-0.68 of the 2412's table limit:
+the share is 0.70 from 2 % of camber up. (c) The first version kept the table wherever the stalled
+branch carried more than the attached limit, which left a step in the lift and set solves that did
+not close at 11-14 deg of leeway; the lift is now the more negative of the two, without a step.
+The rule, the measured points and what is not measured: bench/js37-wing/README.md. The four
+simulated sets at equal force under each reading: bench/configs/outside_rule_check.py.
+Still running: -6.1 deg on all three wings and -4.0 deg on the 4409 (from where the recipe is
+early).
+
+-- forecast (2026-12-02T18:32Z): thruster searches on the outside fin as measured, eight seeds, both readings --
+Why: the set searches of 12-01 ran on the blade reading with hold paid past its aim; both have
+changed. bench/configs/set_search.py, the 60 kg test rider, budget 6000, seeds 0-7, first on
+"sections" (lattice.suction_lost_below), then the same seeds on "blade"
+(FINGEN_OUTSIDE_FIN_RULE=blade), hold paid to its aim in both.
+What the model now offers that it did not: a 2-2.5 % camber side on t/c 0.12 keeps its outside
+fin's suction through a 250 N turn (the round-four fin: 22.7 N strip by strip, 31.1 N as a whole
+blade); below 2 % of camber the share runs up towards the table's limit, on a line nothing
+measured supports between no camber and 1.8 %.
+Forecast, on "sections":
+  1. five or more of eight seeds end between 1.5 and 3 % of camber on t/c 0.10 or more (2 in 3);
+     the upright 4.3 % kind keeps two seeds or fewer (2 in 3).
+  2. the winners: 12.5-14.5 N at the working force, 21-25 N at the turn's force, hold 0.72-0.76,
+     leeway 3.7-4.8 deg at the working force.
+  3. at least one seed ends under 1.5 % of camber (1 in 2).
+  4. on "blade" the same two kinds as on 12-01 (upright 4.3 %, low 1.2-2.1 %), five to three or
+     four to four.
+What would change the plan: a winner under 1.5 % of camber, or swept past 40 deg, rests on the
+part of the rule that is a drawn line: it is re-read with the share held at 0.70 and on "blade",
+and the spread is quoted as its uncertainty, not searched away. If the two readings' winners are
+the same kind of fin (camber within a percent, depth within 15 mm), the open question does not
+matter for a thruster and the other setups are searched on "sections" alone. If they differ and
+each loses more than a step (6.2 N) of turn drag under the other's reading, both are offered to
+the bench stand as the pair that decides, and the other setups carry both readings.
