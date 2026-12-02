@@ -1,7 +1,7 @@
 """One search on the placed set, one seed, written as a result file.
 
     FINGEN_WORKERS=1 uv run python bench/configs/set_search.py thruster 0 out/thruster-0.json
-        [--budget 6000] [--hold-surplus yes|no]
+        [--budget 6000] [--hold-surplus yes|no] [--sweep-max 40]
 
 The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs; bending
 1.5, washout 1.5 %, no tab gate), scored on the set by the frontier score, cambered side
@@ -9,6 +9,10 @@ fins. How the fin on the outside of the turn is read is the environment's
 (FINGEN_OUTSIDE_FIN_RULE, default "sections") and is written into the file, with the set's
 leeway at the working and the turn's force. One process per seed: run seeds side by side,
 each with FINGEN_WORKERS=1.
+
+`--sweep-max` narrows the search's sweep bound (60 deg in the library) for a what-if: what the
+search makes inside the range the model has been checked in (40 deg, item 57). It is written
+into the file; it is not a gate of the library's.
 """
 
 from __future__ import annotations
@@ -42,8 +46,12 @@ def main() -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--budget", type=int, default=6000)
     ap.add_argument("--hold-surplus", choices=("yes", "no"), default=None)
+    ap.add_argument("--sweep-max", type=float, default=None)
     a = ap.parse_args()
     surplus = None if a.hold_surplus is None else a.hold_surplus == "yes"
+    if a.sweep_max is not None:
+        O._SLIDER_BOUNDS = tuple((n, lo, a.sweep_max if n == "sweep" else hi)
+                                 for n, lo, hi in O._SLIDER_BOUNDS)
     rider = rider_for(FinConfig(a.config), surplus)
     t0 = time.time()
     res = O.optimize(rider, budget_evals=a.budget, seed=a.seed, workers=1)
@@ -55,6 +63,7 @@ def main() -> None:
         "outside_fin_rule": sethydro.OUTSIDE_FIN_RULE,
         "hold_surplus": rider.resolved_hold_surplus(),
         "budget": a.budget, "seed": a.seed, "wall_s": round(time.time() - t0, 1),
+        "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],
         "slip_deg": {k: m[k] for k in ("set_leeway_work_deg", "set_leeway_turn_deg") if k in m},
     }
     a.out.parent.mkdir(parents=True, exist_ok=True)
