@@ -531,3 +531,74 @@ What it decides: if it lets go before -11 deg alone, the low kind's outside fin 
 the turn's leeway either and its lead at 250 N is smaller than the set rows say (that row had not
 settled). And with three fins: whether one mark serves them, in share of the section's limit or in
 effective incidence of the most loaded strip.
+
+-- as found (2026-12-02T11:20Z): the upright and the low side fin alone, the other way round --
+bench/configs/outside-fin/results-upright-L6.json (laptop, 1 203 771 cells, no flagged faces, snap
+residual 0.34 um) and results-low-L6.json (EPYC, 1 058 571 cells, none, 0.34 um; peak memory 4.3 GiB
+at the start of the step, not the 3.1 GiB I had written down: the export and mesh, the solve sat at
+2.6). Window means (hist.py's three windows of 150 iterations):
+  upright: every row from -5.5 deg at the cap of 800; drag windows flat to 1 % in all but -9.5
+    (0.0713 0.0708 0.0738) and -12.5 (0.1064 0.1074 0.1085); lift swings inside the last window by
+    up to a third at -9.5 and -10.5 deg (-0.243..-0.337), so those rows are means of a swing.
+  low: -3.5, -5.5, -7.5 converged (171-229 iterations); -12.5 settled at the cap; -14.5 to -16.5
+    converged (642-703); NOT settled, drag still climbing window by window: -9.5 (0.0470 0.0493
+    0.0517), -10.5 (0.0640 0.0650 0.0710), -11.5 (0.0818 0.0853 0.0920), -13.5 (0.1207 0.1231
+    0.1254). Those four rows are lower readings of the drag.
+The upright fin's forecast:
+  1. -3.5, -5.5, -6.5 deg within 0.015 of the lattice's lift: came (0.007, 0.010, 0.006).
+  2. 5 % below the line through its -5.5 and -6.5 deg rows between -8.0 and -9.5 deg: wrong. It is
+     8 % below that line at -7.5 deg already (5 % at about -7.1 deg): the 1-in-4 case, and where the
+     rule has it (-7.28 deg).
+  3. lift from -10.5 to -14.5 deg between -0.22 and -0.27: wrong by a little, -0.27 to -0.29.
+  4. drag 0.085-0.115 at -11.5 deg: came (0.097); 0.115-0.150 at -14.5 deg: came (0.128).
+  Decided: the section's doing. Alone, the fin has twice the rule's drag (0.097 against 0.049 at
+  -11.5 deg), and its three set rows are its own polar at minus (leeway + toe) within 1 N of drag.
+The low fin's forecast:
+  1. -3.5 to -9.5 deg within 0.02 of the lattice's lift: came (0.009, 0.009, 0.005, 0.011).
+  2. 5 % below the line through its -5.5 and -7.5 deg rows between -10.5 and -12.5 deg: came, at
+     about -11.8 deg (4 % ABOVE the line at -10.5, 2 % below at -11.5, 11 % below at -12.5).
+  3. lift from -13.5 to -16.5 deg between -0.43 and -0.50: came at -13.5 (-0.476), wrong from
+     -14.5 on (-0.39 to -0.40: it falls a second time).
+  4. drag at -14.5 deg within 15 % of the rule's 0.127: came (0.129).
+  Decided, as asked: it does not let go before -11 deg. But the question was put to the lift, and
+  the miss is in the drag: 0.052 against the lattice's 0.032 at -9.5 deg, 0.071 against 0.037 at
+  -10.5, 0.092 against 0.043 at -11.5 (and still climbing), before the lift lets go at all.
+What I had not forecast, on all three fins (with the round-four fin's polar of 12-01): the drag
+leaves the attached line before the lift does. In chordwise force (drag x cos - lift x sin of the
+fin's own incidence; negative is the nose's suction pulling forward) the suction stops growing
+when the most loaded strips are at an effective incidence of -4.2 to -4.7 deg (the lattice's, on
+the table), and is gone, the resultant square to the chord, at -5.9 (upright), -6.9 (low), -7.6
+(round four; that one keeps 0.64 of it to -6.9 and loses the rest inside one degree, on levels 6
+and 7 alike). The lift lets go at -6.5 to -7.0 deg of that strip on all three, within half a
+degree of the rule's mark (-6.5, -6.5, -7.0). Past it the chordwise force goes on growing, by
+about 0.005 per degree, to 0.02-0.035 above the section's least drag. The section table has all
+three attached there with two to six degrees to spare.
+Each set's outside fin (level 5, in the others' wash) beside the same fin alone (level 6) at minus
+(leeway + toe), side force / drag in N:
+  round four  4 deg  71.9 /  8.0 | alone  78.5 /  6.8     upright  4 deg  39.6 / 10.7 | alone  47.4 / 11.3
+              8 deg  83.1 / 22.5 |        90.3 / 23.4              8 deg  62.6 / 26.1 |        71.2 / 25.9
+             11 deg  85.8 / 31.4 |        88.5 / 31.9             11 deg  65.5 / 34.0 |        77.3 / 34.0
+  low         4 deg  62.1 /  5.6 | alone  67.0 /  6.5
+              8 deg 111.5 / 15.8 |       115.7 / 23.6     <- both rows unsettled, both climbing
+             11 deg 105.7 / 29.8 |       101.1 / 32.9
+Eight of nine drags within 1.3 N (3.1 N at the low set's 11 deg). The ninth is the low set's 8 deg
+row, the one the low kind's lead at 250 N was read from.
+
+-- forecast (2026-12-02T11:20Z): the unsettled rows of the low fin, continued --
+Why: "the low kind stands" (12-01) reads the low set's drag at 250 N off its 8 deg row (30.2 N, of
+which the outside fin 15.8 N and climbing after 1500 iterations). The same fin alone at the same
+incidence has 23.6 N and is climbing too. Four rows continued from their last state, same meshes,
+solver only: the low set's 8 deg row from 1500 to 4500 iterations, and the fin alone at -11.5,
+-10.5 and -9.5 deg from 800 to 3200. EPYC, 8 CPUs; the solve sat at 2.6 GiB in both parent runs'
+memory logs there; limit 12 GiB with no swap.
+Forecast:
+  1. the set's outside fin at 8 deg settles between 20 and 26 N of drag (2 in 3); stays under
+     18 N (1 in 6). Its side force stays within 5 N of 111.5.
+  2. the set's drag at 8 deg then 34 to 40 N (now 30.2), its force within 5 N of 257.
+  3. alone: -9.5 deg settles between 0.055 and 0.070 (now 0.052), -10.5 between 0.075 and 0.095
+     (now 0.071), -11.5 between 0.095 and 0.110 (now 0.092; suction all lost is 0.103); 2 in 3
+     each. Lift within 0.02 of the filed rows.
+What it decides: at 20 N or more the low set's drag at 250 N is 34 N or more, inside 6 % of the
+round-four set (36.1), and the low kind's lead is at the working force only (155 N: 16.3 against
+17.0, 19.4 and 27.2), bought with a degree of leeway. Under 18 N the lead stands and the level-6
+row alone is the odd one. Either way the outside-fin rule needs the drag before the mark.
