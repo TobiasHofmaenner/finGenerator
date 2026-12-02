@@ -1001,3 +1001,34 @@ the banked planing force turning with the heading, about the weight × tan(bank)
 the friction it saves by planing on less area. Which wins depends on where the board runs against
 its best planing incidence, so the cost of slip has no sign until there is a planing model of the
 board.
+
+### [ON85] Ostowari & Naik (1985) — Post-Stall Wind Tunnel Data for NACA 44XX Series Airfoil Sections
+*SERI/STR-217-2559 (Texas A&M University, for Rockwell International's Wind Energy Research Center).*
+[OSTI 5791328](https://www.osti.gov/biblio/5791328)
+(survey-level in `docs/POST-STALL.md` since 2026-11-30; text read in full on 2026-12-02, Figures
+B.1 to B.4, A.5(a), A.9(a) and A.13(a) read; the other 59 force figures not used)
+Constant-chord blades (305 mm chord, laminated Douglas fir) of NACA 4409, 4412, 4415 and 4418
+section on a reflection-plane mount at the floor of the Texas A&M 2.13 × 3.05 m low-speed tunnel,
+spanning it ("aspect ratio infinity") or cut to effective aspect ratios 12, 9 and 6, at Reynolds
+numbers of 0.25, 0.5, 0.75 and 1.0 × 10⁶ and −10° to 110°: lift, drag and moment by the tunnel
+balance, and for the spanning blades the section drag by a wake rake one chord behind the trailing
+edge from −10° to 12°. One blade (4415) with trip strips.
+The authors' findings are about the stalled range (survey notes in `docs/POST-STALL.md`). Their
+own caveats: the blades bend and twist at the higher speeds, "a somewhat finite wing" (lift slope
+0.09 per degree against 0.1; maximum lift falling with Reynolds number, "in apparent contradiction"
+to the standard data), the thin blades were not run at every combination, and the wake survey is
+"not amenable" to separated flow.
+What is used here is its negative end (`bench/js37-wing/on85-negative-side.csv`), the section's lower
+side carrying the lift. The angle scale is not the section's own (zero lift at −2.0° to −2.6° where
+the 44xx sections have −4°), so it is read at equal lift. 4409: section drag 0.010–0.011 at a lift
+of −0.25, 0.052 at −0.33 (the 10⁶ blade at the same set angle), 0.10 at −0.53, 0.13 one step on;
+its lift is on its line to −0.43…−0.46 and levels at −0.5. 4412: 0.011–0.013 at −0.15, no survey
+at −0.30, 0.064–0.081 at −0.36…−0.44, 0.114–0.119 one step on with the lift level or back
+(−0.35…−0.47). 4415: 0.014–0.022 at the −8° step and 0.114–0.119 at −10°, its balance lift already
+level from −6° (−0.31…−0.43), which a section with low drag does not do: the pairing of balance lift
+and mid-span wake fails there. 4418: 0.014–0.025 at −8°, 0.06 at −10° (0.023 at 0.5 × 10⁶).
+**Cited for:** where a cambered section driven from its curved side loses its nose suction at a
+fin's Reynolds number, beside [JS37]'s wings and [Hof96]'s 4415 (`bench/js37-wing/README.md`): the
+4409 between a lift of −0.25 and −0.29, the 4412 between −0.30 and −0.36…−0.44, where
+`lattice.hold_at_mark` has −0.24 and −0.35; and for what follows the loss, drag near the
+suction-lost figure with the lift it then carries, the lift going on for a degree or two.

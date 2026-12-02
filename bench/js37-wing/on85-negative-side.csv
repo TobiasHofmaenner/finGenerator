@@ -1,0 +1,61 @@
+# Section drag by wake survey and lift by balance of four NACA 44xx blades spanning a 2.13 m tunnel ("aspect ratio
+# infinity"; chord 305 mm, wood, reflection-plane mount at the floor) at their negative angles: [ON85], Texas A&M 2.13 x
+# 3.05 m low-speed tunnel, 1983. Read by eye off renders of the report's Figs. B.1 to B.4 (wake-rake drag; 300 dpi, the
+# 4418 at 110 dpi) and A.5(a), A.9(a), A.13(a) (lift; 200 dpi), by the pixel positions of the grid lines.
+# Reading error: 0.001 in drag (0.002 for the 4418), 0.02 in lift, more where symbols lie on one another.
+# alpha_nominal: the test's angle step (-10, -8, -6, -4); the plotted angles carry the tunnel-wall corrections and sit
+# 0.1 to 0.6 deg off these. The wake survey has no point at -6 and -2 deg for any of the four sections.
+# The angle scale is not the section's own: the blades' lift is zero at about -2.0 (4409), -2.6 (4412) and -2.3 deg (4415),
+# where the sections' is -3.9 to -4.1 deg, and the lift slope is 0.09 per degree (the report: the blades bend and twist,
+# "a somewhat finite wing"). Compare with other tunnels at equal LIFT, not at equal angle.
+# Blank: not plotted (the thin blades were not run at every combination, "to prevent the thinner blades from breaking"),
+# or not read (the 4418's lift).
+section,re,alpha_nominal,cl,cd_wake
+4409,500000,-10,-0.53,0.1290
+4409,750000,-10,-0.49,
+4409,500000,-8,-0.53,0.1019
+4409,750000,-8,-0.48,
+4409,500000,-6,-0.46,
+4409,750000,-6,-0.43,
+4409,500000,-4,-0.25,0.0110
+4409,750000,-4,-0.25,0.0095
+4409,1000000,-4,-0.33,0.0524
+4409,750000,-2,-0.03,0.0087
+4409,1000000,-2,-0.10,0.0082
+4412,250000,-10,-0.52,
+4412,500000,-10,-0.47,0.1185
+4412,750000,-10,-0.40,0.1140
+4412,1000000,-10,-0.35,0.1144
+4412,500000,-8,-0.44,0.0640
+4412,750000,-8,-0.40,0.0685
+4412,1000000,-8,-0.36,0.0806
+4412,500000,-6,-0.30,
+4412,750000,-6,-0.30,
+4412,1000000,-6,-0.30,
+4412,500000,-4,-0.15,0.0131
+4412,750000,-4,-0.15,0.0120
+4412,1000000,-4,-0.15,0.0106
+4415,500000,-10,-0.43,0.1192
+4415,750000,-10,-0.36,0.1140
+4415,1000000,-10,-0.31,
+4415,500000,-8,-0.41,0.0220
+4415,750000,-8,-0.36,0.0164
+4415,1000000,-8,-0.33,0.0142
+4415,500000,-6,-0.37,
+4415,750000,-6,-0.37,
+4415,1000000,-6,-0.37,
+4415,500000,-4,-0.16,0.0102
+4415,750000,-4,-0.16,0.0120
+4415,1000000,-4,-0.16,0.0102
+4418,250000,-10,,0.0584
+4418,500000,-10,,0.0230
+4418,750000,-10,,0.0622
+4418,1000000,-10,,0.0641
+4418,250000,-8,,0.0249
+4418,500000,-8,,0.0180
+4418,750000,-8,,0.0138
+4418,1000000,-8,,0.0138
+4418,250000,-4,,0.0206
+4418,500000,-4,,0.0142
+4418,750000,-4,,0.0121
+4418,1000000,-4,,0.0121
