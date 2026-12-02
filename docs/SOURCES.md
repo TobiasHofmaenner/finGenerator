@@ -263,10 +263,28 @@ pressures of the two-dimensional section at 1.03, 1.08, 1.23, 1.36 times its lif
 ratios 4, 2.5, 1.4, 1.0, and separation at the nose follows that nose loading. On swept wings the
 same effect relieves the nose near the root and loads it near the tip ("only in the mid-semispan
 region" does simple sweep theory apply), so nose separation starts outboard. Read in part
-(sections 1.4, 2.3.1, 3.2, concluding remarks).
+(sections 1.4, 2.3.1, 3.2, concluding remarks); section 3, sweptback wings, read in full on
+2026-12-02 (text; its figures 3.1 to 3.10 not yet read off).
+Section 3 as read: on a swept wing the leading-edge separation starts where a strip's lift
+reaches the two-dimensional maximum of the section square to the leading edge, at the streamwise
+Reynolds number, times cos² of the leading-edge sweep (Betz 1935), divided by the strip's nose
+loading over its lift (above one outboard, well under one near the root). Checked there on the
+ONERA variable-sweep wings (ONERA "D" section, 10.5 % thick, nose radius 1.4 %; Reynolds numbers
+0.9 to 3 × 10⁶): 1.02 predicted at 30° of sweep, where the wing stalls as its section does; 0.54 at
+50°, where the measured lift does NOT fall but steepens (a leading-edge vortex), the onset rising
+with Reynolds number. Up to about 30° a swept wing stalls suddenly at that lift; between 30° and
+40° the vortex takes over and the maximum lift comes well after, gently, set by vortex breakdown,
+for which there is "no adequate method". On a tapered wing of 49° (Kolbe & Boltz 1951, NACA
+64A010, aspect ratio 3) the rule is good at the tip, where the separation starts, and at the
+root, and not between.
 **Cited for:** a strip's nose loading as the quantity that ends its attached range on a blade;
 the lattice gives 1.03–1.24 times the two-dimensional value on the outer strips of the gen-2
-planform (`bench/knee/one-degree/README.md`).
+planform (`bench/knee/one-degree/README.md`). And, since 2026-12-02, for what sweep does that the
+lattice has no term for: past 30–40° the lift goes on (which is why the knee, read on the lift,
+showed no sweep term to 40°, item 57) while the suction at the leading edge is lost from a lift
+that falls with cos² of the sweep, a quarter of the section's at 60° (`bench/configs/swept-fin`:
+the simulated fin swept 60° leaves the lattice's drag between a lift of 0.30 and 0.39, where that
+rule puts it).
 
 ### [DAT78] Hoak & Finck (1978) — USAF Stability and Control DATCOM, §4.1.3.2 & §7.1.2.2
 *AFFDL, Wright-Patterson AFB.* [Full scan (Datcom+ mirror)](https://www.holycows.net/datcom/Downloads/USAF%20Stability%20and%20Control%20DATCOM.pdf)
