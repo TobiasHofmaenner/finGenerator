@@ -1,0 +1,1 @@
+{"speed": 8.48, "mesh_level": 6, "end_time": 800, "fin": "wing-sizer.json", "surface": "naca4409-c80-s240.stl", "reference_area_mm2": 19200, "variants": [{"name": "js37-4409-L6-neg", "angles": [-8.1, -4.0, -6.1]}]}

@@ -602,3 +602,33 @@ What it decides: at 20 N or more the low set's drag at 250 N is 34 N or more, in
 round-four set (36.1), and the low kind's lead is at the working force only (155 N: 16.3 against
 17.0, 19.4 and 27.2), bought with a degree of leeway. Under 18 N the lead stands and the level-6
 row alone is the odd one. Either way the outside-fin rule needs the drag before the mark.
+
+-- forecast (2026-12-02T12:40Z): the simulation recipe on three measured wings, the other way round --
+Why: three fins alone say the nose's suction goes before the lift does, from -4.5 deg of effective
+incidence; the section table (two-dimensional, wall resolved, fully turbulent) has all three
+attached there. A measurement decides between them, and it was on file: [JS37]'s profile drag at
+the lowest test angle, -8 deg (bench/js37-wing/js37-negative-drag.csv, read today). At a test
+Reynolds number of 646 000 the NACA 4409 wing (9 % thick, 4 % camber) has 0.059 there against 0.011
+at zero lift, its lift on its line: suction lost, as the upright fin's simulation has it and the
+table has not. The 4412 and the 2412 (12 % thick) have 0.016 and 0.015: kept, as the table has it.
+On the round-four fin (12 %, 2.2 % camber) the simulation keeps 0.64 of the suction at that
+incidence. From 2.3 million up the 4409 keeps it too.
+So neither reading holds across thickness. Before any rule is fitted to the simulated fins, the
+recipe goes on the measured wings: bench/js37-wing/plan-neg-4409-L6.json, -4412-, -2412- (the
+wing case of item 61, level 6, 8.48 m/s, the surfaces by rect_wing_surface.py; free-air angles
+-8.1 / -8.1 / -8.2 deg for the test's -8, then -6.1 and for the 4409 -4.0). Laptop, 12 processes,
+CPUs 2-19; level 7 of this case peaked at 10 GiB here, limit 30 GiB with no swap.
+Profile drag below is the wing's drag on its own area less 1.049 CL^2 / (6 pi).
+Forecast:
+  1. 4409 at -8.1 deg: 0.040 to 0.065 (2 in 3; measured 0.059); under 0.020 (1 in 6).
+  2. 4412 at -8.1 deg: 0.025 to 0.050 (1 in 2), the recipe losing what the wing keeps (measured
+     0.016); under 0.020 (1 in 3).
+  3. 2412 at -8.2 deg: 0.022 to 0.035 (1 in 2; measured 0.015); under 0.018 (1 in 3).
+  4. lift on all three within 0.03 of the measured -0.30, -0.30, -0.45.
+What it decides: if the recipe has the 4409 lost and both 12 % wings kept (within 0.006 of the
+measured), its fin polars are a fair reading of this at a fin's Reynolds number and the rule is
+fitted to them. If it loses the suction on the 12 % wings too, it is early for thick sections as it
+is on round-nosed blades the right way round: then the round-four fin's early drag is the
+recipe's, and the rule has to follow the measured pattern (thin and cambered loses it by -7 deg,
+12 % keeps it), not the simulations. If it keeps the 4409 attached, the three fin polars'
+early drag is something else (sweep, taper, the tip) and is read again.

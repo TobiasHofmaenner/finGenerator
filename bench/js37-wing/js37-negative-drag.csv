@@ -1,0 +1,30 @@
+# Profile drag at the lowest test angle (-8 deg) of three rectangular wings of [JS37] (5 x 30 in, aspect ratio 6, NACA
+# variable-density tunnel, 8-34): the section's lower side carrying the lift. Read by eye off 600 dpi renders of the
+# report's Figs. 6 (N.A.C.A. 2412, test V.D.T. 1164), 7 (4412, V.D.T. 1159) and 9 (4409, V.D.T. 1162): profile-drag
+# coefficient ("results corrected to infinite aspect ratio") against the lift coefficient, one curve per test Reynolds
+# number. Each wing's leftmost symbols are one test angle, -8 deg: the 4409 and 4412 at a lift of -0.29 to -0.31,
+# the 2412 at -0.45; the figure's angle for infinite aspect ratio is the test angle less 3.18 times the lift, about
+# -7.0 deg (4409, 4412) and -6.6 deg (2412). Reading error: 0.001 where a symbol stands free, 0.002 in a cluster
+# (the 2412's 656 000 and 333 000 symbols overlap). The two lowest Reynolds numbers are left out: their symbols
+# cannot be told apart at the edge of the 4409's figure (0.066 and 0.075 there).
+# cd0_zero_lift: the same curve's reading near its least drag by the zero-lift end (lift 0 for the 4409 and 4412, the
+# next test angle, -4 deg; lift -0.15 for the 2412), for the rise; blank where the symbols lie on one another.
+section,re_test,alpha_test,cl,cd0,cd0_zero_lift
+4409,3060000,-8,-0.30,0.0116,0.0093
+4409,2260000,-8,-0.30,0.0126,
+4409,1265000,-8,-0.30,0.0317,
+4409,646000,-8,-0.29,0.0588,0.0114
+4409,329000,-8,-0.30,0.0639,0.013
+4409,165800,-8,-0.31,0.071,0.019
+4412,3000000,-8,-0.30,0.0117,0.0100
+4412,2310000,-8,-0.30,0.0122,
+4412,1240000,-8,-0.30,0.0136,
+4412,638000,-8,-0.30,0.0162,
+4412,331000,-8,-0.29,0.0229,0.0143
+4412,164000,-8,-0.29,0.0341,0.0175
+2412,3120000,-8,-0.45,0.0104,0.0090
+2412,2310000,-8,-0.45,0.0120,
+2412,1235000,-8,-0.45,0.0125,
+2412,656000,-8,-0.44,0.0147,
+2412,333000,-8,-0.44,0.0154,0.0131
+2412,166000,-8,-0.45,0.0187,

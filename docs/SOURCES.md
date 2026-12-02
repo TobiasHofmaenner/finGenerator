@@ -327,6 +327,11 @@ the tunnel's calibration skimmed)
 329 000 into `bench/js37-wing/js37-4409-wing.csv`; the figure's angle is the test angle less 3.18
 times the lift, the lift is the wing's own. That wing is on the knee record's simulation recipe in
 `bench/js37-wing/`.)
+(2026-12-02: the profile-drag panels of Figs. 6, 7 and 9 read at the lowest test angle, −8°, where the
+section's lower side carries the lift: the NACA 2412, 4412 and 4409 at each test Reynolds number, into
+`bench/js37-wing/js37-negative-drag.csv`. At 646 000 the 4409's profile drag there is 0.059 against 0.011
+at zero lift, with its lift on its line; the two 12 % sections stay at 0.015–0.016. From 2.3·10⁶ up all
+three stay low. The measurement the outside fin of a set is read against, `bench/configs/README.md`.)
 Sections of the NACA families, among them the 0009, 0012, 0015, 0018, 2412, 4409, 4412, 4415 and 6412, in
 the variable-density tunnel at tank pressures from a quarter to 20 atmospheres: test Reynolds numbers
 4×10⁴ to 3.1×10⁶ on polished 5 × 30 in rectangular wings. The tunnel's stream is turbulent; the
