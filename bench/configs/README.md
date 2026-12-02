@@ -349,6 +349,24 @@ Hold, drag at the working force and its slip, drag at the turn's force (read at 
 - **Slip.** At the working force the swept fins need 4.7–5.1° and the upright ones 3.8–4.1°: the degree of difference Tobias proposed as a slider of its own.
 - One "blade" seed ended with a side fin and a centre that do not fit (hold 1.16, +1.85): the side and the centre are searched in turn.
 
+### A what-if: the same searches with sweep held to 40°
+
+`set-search-sweep40/` (`set_search.py --sweep-max 40`), drawn in `set-search-sweep40/outlines.png`. Not a result: it asks where the search goes next inside the range the model was checked in.
+
+![the what-if with sweep held to 40°](set-search-sweep40/outlines.png)
+
+| kind of side fin | seeds | as searched | measured share at every camber | on the other reading |
+|---|---|---|---|---|
+| swept 40° (the bound), 127–128 deep, camber 1.0–1.1 % | 3 of 8 on sections | 37.0–37.2 N, −0.27 | 46.8–47.6 N, −0.11 | 56.4–56.6 N, +1.1 |
+| swept 39–40°, 113–114 deep, 1.5 % | 2 of 8 on sections | 39.4–40.0 N, −0.25 | 42.2–42.7 N, −0.21 | 57.5–58.0 N, +1.3 |
+| swept 30–33°, 121–122 deep, 0.7–0.8 % | 2 of 8 on sections | 39.3–39.4 N, −0.27 | 49.8–50.0 N, −0.05 | 58.3–58.6 N, +1.5 |
+| not swept (7°), 105 deep, 2.2 %, wide flat top | 1 of 8 on sections | 40.4 N, −0.28 | 40.4 N, −0.28 | 57.6 N, +1.3 |
+| upright, 140 deep, swept 14–23°, 4.0–4.3 %, t/c 0.11–0.12 | 8 of 8 on blade | 46.0–47.3 N, −0.13 to −0.19 | | 51.0–55.1 N, +0.2 to +0.9 |
+
+- **With sweep held, the search on "sections" moves to the next soft place: camber under 1.5 %**, where the suction share is a line drawn from the symmetric section's and nothing is measured for this thickness form. It is worth 3 to 10 N there. The one measured section in that range ([LS49], 64₁A212, 1.1 %) already has the low limit of the 2 % ones, on a sharper nose than the fins'.
+- **Five of eight seeds still sit at the sweep bound**: the pull towards sweep is a slope, so the sweep term has to act below 40° as well.
+- **Set both aside and a pair is left**: the low fin that is not swept (105 deep, 2.2 %) and the upright one (140 deep, 4.2 %). Each is the better by 6 N on one reading and the worse by 5–11 N on the other, and they differ by a degree of slip at the working force (4.7° against 3.9°). The model cannot rank them; a measured blade can, or the water.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

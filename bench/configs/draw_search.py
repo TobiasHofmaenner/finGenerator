@@ -1,9 +1,12 @@
 """Outlines of what the searches of `set_search.py` end in (`set-search/`).
 
     uv run python bench/configs/draw_search.py bench/configs/set-search/outlines.png
+    uv run python bench/configs/draw_search.py bench/configs/set-search-sweep40/outlines.png \
+        set-search-sweep40
 
 Side fins only, all on one scale (mm; leading edge to the left, the base on the board at the
-bottom), one panel per kind of fin the two batches of 2026-12-02 ended in.
+bottom), one panel per kind of fin the two batches of 2026-12-02 ended in; the second call
+draws the what-if with sweep held to 40 deg.
 """
 
 from __future__ import annotations
@@ -22,9 +25,9 @@ import draw  # noqa: E402
 
 from fingen.optimize import fin_from_dict  # noqa: E402
 
-HERE = Path(__file__).parent / "set-search"
+ROOT = Path(__file__).parent
 B, O_, A = draw.BLUE, draw.ORANGE, draw.AQUA
-PANELS = (   # title, then (label, result file, colour)
+PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("measured sections: 5 of 8 seeds", (("seed 0", "thruster-sections-0", B),
                                          ("seed 1", "thruster-sections-1", O_))),
     ("measured sections: 2 seeds, upright stance", (("seed 3", "thruster-sections-3", B),
@@ -34,15 +37,27 @@ PANELS = (   # title, then (label, result file, colour)
     ("whole blade: 5 of 8 seeds", (("seed 0", "thruster-blade-0", B),
                                    ("seed 6", "thruster-blade-6", O_))),
     ("measured sections: 1 seed, thick", (("seed 5", "thruster-sections-5", B),)),
-)
+), "set-search-sweep40": (
+    ("measured sections: 3 seeds at 40°", (("seed 0", "thruster40-sections-0", B),
+                                           ("seed 6", "thruster40-sections-6", O_))),
+    ("measured sections: 2 seeds, 0.7 %", (("seed 3", "thruster40-sections-3", B),
+                                           ("seed 4", "thruster40-sections-4", O_))),
+    ("measured sections: 2 seeds, 1.5 %", (("seed 2", "thruster40-sections-2", B),
+                                           ("seed 5", "thruster40-sections-5", O_))),
+    ("measured sections: 1 seed, upright stance", (("seed 7", "thruster40-sections-7", B),)),
+    ("whole blade: 8 of 8 seeds", (("seed 1", "thruster40-blade-1", B),
+                                   ("seed 3", "thruster40-blade-3", O_))),
+)}
 
 
 def main() -> None:
-    fig, axes = plt.subplots(1, len(PANELS), figsize=(3.3 * len(PANELS), 6.0), sharey=True)
-    for ax, (title, entries) in zip(axes, PANELS, strict=True):
+    which = sys.argv[2] if len(sys.argv) > 2 else "set-search"
+    panels, here = PANELS[which], ROOT / which
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.3 * len(panels), 6.0), sharey=True)
+    for ax, (title, entries) in zip(axes, panels, strict=True):
         lines, longest = [], 0.0
         for who, name, colour in entries:
-            fin = fin_from_dict(json.loads((HERE / f"{name}.json").read_text())["fin"])
+            fin = fin_from_dict(json.loads((here / f"{name}.json").read_text())["fin"])
             draw.outline(ax, fin, colour)
             lines.append((who, f"{draw.describe(fin)}, swept {fin.outline.sweep:.0f}°", colour))
             longest = max(longest, fin.outline.base)
@@ -57,16 +72,17 @@ def main() -> None:
         for side in ("left", "bottom"):
             ax.spines[side].set_color(draw.GRID)
         ax.tick_params(colors=draw.INK2, labelsize=9)
-        ax.set_title(title, fontsize=11, color=draw.INK, loc="left", pad=8)
+        ax.set_title(title, fontsize=10, color=draw.INK, loc="left", pad=8)
         for k, (who, text, colour) in enumerate(lines):
             y = -0.30 - 0.30 * k
             ax.plot([0.0, 0.09], [y + 0.045] * 2, color=colour, lw=2, transform=ax.transAxes,
                     ls=draw.STYLE[colour], clip_on=False)
             ax.text(0.12, y + 0.09, f"{who}: {text}", transform=ax.transAxes, fontsize=9,
                     color=draw.INK2, va="top", linespacing=1.3)
+    what = " A what-if: sweep held to 40°." if which.endswith("sweep40") else ""
     fig.suptitle("Thruster side fins the search ends in, by how the outside fin is read: 60 kg, "
-                 "7.5 m/s, 48° of lean. Model output; mm.", fontsize=12, color=draw.INK, x=0.01,
-                 y=0.985, ha="left")
+                 f"7.5 m/s, 48° of lean. Model output; mm.{what}", fontsize=12, color=draw.INK,
+                 x=0.01, y=0.985, ha="left")
     fig.tight_layout(rect=(0, 0.22, 1, 0.94))
     fig.savefig(sys.argv[1], dpi=110, facecolor="white")
 

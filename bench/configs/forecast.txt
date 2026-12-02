@@ -872,3 +872,28 @@ against the 40 deg fin as well as the 60 deg one. Seeds at the low wide-tipped f
 next thing to simulate alone (a blade as deep as its base is long, lift from a tip edge the
 lattice has none of), before the sweep term, since a term for one gap sends the search to the
 next. A what-if either way: nothing from it is offered.
+
+-- as found (2026-12-02T21:58Z): the what-if, thruster searches with sweep held to 40 deg --
+EPYC, container setsearch1, 21:13Z to 21:55Z, peak 2.9 GiB. Files in set-search-sweep40/, read
+under both readings by set_search_read.py, drawn in set-search-sweep40/outlines.png.
+On "sections": three seeds at the bound (swept 40 deg, 127-128 deep, camber 1.0-1.1 %; 37.0-37.2 N
+at the turn's force, -0.27), two swept 39-40 deg and 113-114 deep with 1.5 % (39.4-40.0 N), two
+swept 30-33 deg with 0.7-0.8 % (39.3-39.4 N, -0.27 and -0.28), one that is not swept (7 deg, 105
+deep, 2.2 %, a wide flat top; 40.4 N, -0.28, the best). On "blade": eight of eight upright, 140
+deep, swept 14-23 deg, 4.0-4.3 %, t/c 0.111-0.124 (46.0-47.3 N, -0.13 to -0.19).
+Each under the other reading: the "sections" fins read 56.4-58.6 N on "blade" (+1.1 to +1.5), the
+"blade" fins 51.0-55.1 N on "sections" (+0.2 to +0.9). With the measured suction share held at
+every camber the seven "sections" fins under 2 % of camber read 42.2-50.0 N (-0.03 to -0.21): the
+search took 3 to 10 N from the part of the rule that is a drawn line.
+Scored: 1 half came (five of eight at 39-40 deg; their camber is 1.0-1.5 %, under the 1.5-2.5 I
+gave). 2 did not come (one such fin, not two). 3 came (eight). 4: -0.25 to -0.28, a little better
+than I gave.
+What it says, as a what-if: inside the checked sweep range the search has three places to go and
+the model cannot rank them. Low camber under 1.5 % rests on the drawn line (the one measured
+section there, [LS49]'s 64(1)A212 at 1.1 %, already has the low limit of the 2 % ones, on a sharper
+nose than the fins'). Sweep at the bound rests on the gap of the swept fin (+7 to +8 % of drag at
+40 deg in the simulation). What is left when both are set aside is a pair: the low fin that is not
+swept (105 deep, 2.2 %; 40.4 N on "sections", 57.6 N on "blade") and the upright one (140 deep,
+4.2 %; 46-47 N on "blade", 51-55 N on "sections"), which differ by the one thing no measurement
+on file decides, whether a tapered blade lets go by strips or as a whole, and by a degree of slip
+at the working force (4.7 against 3.9 deg).
