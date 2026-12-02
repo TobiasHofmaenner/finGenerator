@@ -1,11 +1,12 @@
-# Profile drag at the lowest test angle (-8 deg) of three rectangular wings of [JS37] (5 x 30 in, aspect ratio 6, NACA
+# Profile drag at the lowest test angle (-8 deg) of four rectangular wings of [JS37] (5 x 30 in, aspect ratio 6, NACA
 # variable-density tunnel, 8-34): the section's lower side carrying the lift. Read by eye off 600 dpi renders of the
-# report's Figs. 6 (N.A.C.A. 2412, test V.D.T. 1164), 7 (4412, V.D.T. 1159) and 9 (4409, V.D.T. 1162): profile-drag
+# report's Figs. 6 (N.A.C.A. 2412, test V.D.T. 1164), 7 (4412, V.D.T. 1159), 9 (4409, V.D.T. 1162) and 10 (4415,
+# V.D.T. 1163): profile-drag
 # coefficient ("results corrected to infinite aspect ratio") against the lift coefficient, one curve per test Reynolds
-# number. Each wing's leftmost symbols are one test angle, -8 deg: the 4409 and 4412 at a lift of -0.29 to -0.31,
+# number. Each wing's leftmost symbols are one test angle, -8 deg: the 4409, 4412 and 4415 at a lift of -0.27 to -0.31,
 # the 2412 at -0.45; the figure's angle for infinite aspect ratio is the test angle less 3.18 times the lift, about
-# -7.0 deg (4409, 4412) and -6.6 deg (2412). Reading error: 0.001 where a symbol stands free, 0.002 in a cluster
-# (the 2412's 656 000 and 333 000 symbols overlap). The two lowest Reynolds numbers are left out: their symbols
+# -7.0 deg (4409, 4412, 4415) and -6.6 deg (2412). Reading error: 0.001 where a symbol stands free, 0.002 in a cluster
+# (the 2412's 656 000 and 333 000 symbols overlap; the 4415's 654 000 symbol is inside its cluster). The two lowest Reynolds numbers are left out: their symbols
 # cannot be told apart at the edge of the 4409's figure (0.066 and 0.075 there).
 # cd0_zero_lift: the same curve's reading near its least drag by the zero-lift end (lift 0 for the 4409 and 4412, the
 # next test angle, -4 deg; lift -0.15 for the 2412), for the rise; blank where the symbols lie on one another.
@@ -28,3 +29,9 @@ section,re_test,alpha_test,cl,cd0,cd0_zero_lift
 2412,656000,-8,-0.44,0.0147,
 2412,333000,-8,-0.44,0.0154,0.0131
 2412,166000,-8,-0.45,0.0187,
+4415,3000000,-8,-0.31,0.0121,0.0105
+4415,2380000,-8,-0.31,0.0125,
+4415,1260000,-8,-0.31,0.0133,
+4415,654000,-8,-0.30,0.014,
+4415,334000,-8,-0.28,0.0160,0.0135
+4415,163000,-8,-0.27,0.0221,0.0175
