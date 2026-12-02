@@ -632,3 +632,44 @@ is on round-nosed blades the right way round: then the round-four fin's early dr
 recipe's, and the rule has to follow the measured pattern (thin and cambered loses it by -7 deg,
 12 % keeps it), not the simulations. If it keeps the 4409 attached, the three fin polars'
 early drag is something else (sweep, taper, the tip) and is read again.
+
+-- as found (2026-12-02T14:20Z): the unsettled rows of the low fin, continued --
+EPYC, container neg4, 11:16Z to 14:16Z, peak 2.3 GiB. Window means of 300 iterations
+(hist_cont.py in the run directory joins the first run's history and the restart's).
+The set at 8 deg, 1500 to 4500 iterations: the outside fin was not climbing, it swings. Its drag
+windows 0.0602 0.0582 0.0615 0.0610 0.0608 0.0597 0.0585 0.0622 0.0573 0.0574, lift 0.432 to
+0.436, no trend in 3000 iterations; mean 0.4335 / 0.0597 = 111.0 N / 15.3 N (filed at the cap:
+111.5 / 15.8). The loaded fin and the centre are flat to the fourth figure. The set: 256.6 N of
+side force for 29.7 N (filed: 257 / 30.2).
+The fin alone, 800 to 3200 iterations: all three rows were finishing an approach, not swinging,
+and are flat from 1100 on: -9.5 deg -0.3706 / 0.0529 (cap: -0.3738 / 0.0516), -10.5 deg
+-0.4174 / 0.0730 (-0.4306 / 0.0708), -11.5 deg -0.4422 / 0.0935 (-0.4516 / 0.0921).
+Scored: 1 wrong, the 1-in-6 case came (15.3 N, under 18). 2 wrong with it (29.7 N). 3 wrong on
+all three drags, each a little under its range (the cap rows were within 3 % of settled); the
+lifts came (0.003, 0.013, 0.009). I read "three windows rising" as a climb twice; a window of 150
+iterations cannot tell a swing of that period from a trend, 300 can.
+So both readings are settled and they differ: the outside fin of the set at 8 deg has the lift of
+the fin alone at -11.3 deg (111 N) and the drag of the fin alone at -9.9 deg (15.3 N against
+23.9 N at -11.5). The other eight set rows are within about 1 N of the fins alone. The set is on
+level 5, the fin alone on level 6: the comparison mixes levels, against my own rule.
+
+-- forecast (2026-12-02T14:20Z): the low fin alone on level 5 --
+Why: to split the 15 N against 24 N into the mesh level and the set's surroundings (cant, the
+other fins). outside-fin/plan-low-L5.json: the fin alone on the set's level, exact surface, at
+-11.5, -10.5, -9.5, -12.5 and -7.5 deg, 1500 iterations as the set had. EPYC, 8 CPUs; level 6 of
+this fin peaked at 4.3 GiB there, limit 12 GiB with no swap.
+For which way: on the round-four fin the level-5 set loses the suction EARLIER than level 6 alone
+(4 deg: 8.0 N against 6.8 N at 7 % less lift), the usual direction of a coarse nose; here level 5
+would have to keep it more than a degree longer. Against: twin sets do not interact, and
+neighbours with lift of the same sign add incidence, they do not take it away.
+Forecast:
+  1. level 5 alone at -11.5 deg reads 0.085 to 0.100 in drag, as level 6 (1 in 2): the set's
+     surroundings do it.
+  2. it reads under 0.070, as the set (2 in 5): the level does it. In between: 1 in 10.
+  3. lift at -11.5 deg within 0.03 of -0.44 either way.
+What it decides: if the level does it, the level-6 reading is the finer one, the set's 8 deg row
+is a level-5 reading of a fin at the steepest part of its drag rise, and the low kind's lead at
+250 N is not established until the set is run on level 6. If the surroundings do it, the set
+simulation is the reading that counts for a set, the lead stands as simulated, and the lattice
+set has to show the same thing by itself (what incidence the outside fin sees there) before the
+outside-fin rule is fitted to fins alone.

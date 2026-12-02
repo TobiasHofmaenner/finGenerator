@@ -70,27 +70,45 @@
     },
     {
      "alpha": -11.5,
-     "cl": -0.451606913125,
-     "cd": 0.092051568,
+     "cl": -0.4422,
+     "cd": 0.0935,
      "cm": 0.056494768125000004,
-     "iterations": 800.0,
-     "wall_s": 1222.4
+     "iterations": 3200.0,
+     "wall_s": 1222.4,
+     "capped": {
+      "cl": -0.451606913125,
+      "cd": 0.092051568,
+      "iterations": 800.0
+     },
+     "continued": "from 800 to 3200 iterations on 2026-12-02; flat from 1100 on (mean of 2001 to 3200); cm is the capped row's"
     },
     {
      "alpha": -10.5,
-     "cl": -0.43056400375,
-     "cd": 0.070833395375,
+     "cl": -0.4174,
+     "cd": 0.073,
      "cm": 0.0377065556875,
-     "iterations": 800.0,
-     "wall_s": 781.3
+     "iterations": 3200.0,
+     "wall_s": 781.3,
+     "capped": {
+      "cl": -0.43056400375,
+      "cd": 0.070833395375,
+      "iterations": 800.0
+     },
+     "continued": "from 800 to 3200 iterations on 2026-12-02; flat from 1100 on (mean of 2001 to 3200); cm is the capped row's"
     },
     {
      "alpha": -9.5,
-     "cl": -0.37383150062500003,
-     "cd": 0.05162356775,
+     "cl": -0.3706,
+     "cd": 0.0529,
      "cm": 0.019513485625,
-     "iterations": 800.0,
-     "wall_s": 780.2
+     "iterations": 3200.0,
+     "wall_s": 780.2,
+     "capped": {
+      "cl": -0.37383150062500003,
+      "cd": 0.05162356775,
+      "iterations": 800.0
+     },
+     "continued": "from 800 to 3200 iterations on 2026-12-02; flat from 1100 on (mean of 2001 to 3200); cm is the capped row's"
     },
     {
      "alpha": -7.5,
