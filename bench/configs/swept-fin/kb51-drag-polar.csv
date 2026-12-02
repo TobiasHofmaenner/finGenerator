@@ -1,0 +1,16 @@
+# [KB51] NACA RM A51G31, Fig. 5(c), Reynolds number 4,000,000, Mach number 0.25: lift against drag
+# of a wing swept 48.5 deg at its leading edge (45 deg at the quarter chord), aspect ratio 3,
+# taper ratio 0.5, NACA 64A010 sections square to the quarter-chord line, on a reflection plane.
+# Read off a 110 dpi render on 2026-12-02: drag within 0.002, lift within 0.01. The report's text:
+# no leading-edge separation below a lift of 0.3 at any Reynolds number tested; at 4,000,000 the
+# lift-curve slope increases beyond 0.4 and decreases beyond 0.73.
+cl,cd
+0.00,0.005
+0.10,0.007
+0.20,0.012
+0.31,0.018
+0.415,0.029
+0.52,0.046
+0.635,0.082
+0.75,0.135
+0.845,0.197

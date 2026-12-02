@@ -1020,6 +1020,30 @@ the friction it saves by planing on less area. Which wins depends on where the b
 its best planing incidence, so the cost of slip has no sign until there is a planing model of the
 board.
 
+### [KB51] Kolbe & Boltz (1951) — The Forces and Pressure Distribution at Subsonic Speeds on a Plane Wing Having 45° of Sweepback, an Aspect Ratio of 3, and a Taper Ratio of 0.5
+*NACA Research Memorandum A51G31.*
+[NTRS 19930086688](https://ntrs.nasa.gov/citations/19930086688)
+(text read in full on 2026-12-02 from a poor scan; Figure 5(c) read off; the pressure tables and
+the other figures not used)
+A semispan wing on the floor of the Ames 12-foot pressure tunnel: leading edge swept 48.5°,
+aspect ratio 3, taper ratio 0.5, no twist, NACA 64A010 sections square to the quarter-chord line;
+lift, drag and moment by the balance and pressures at seven stations, at Reynolds numbers of 4 to
+18 × 10⁶ at a Mach number of 0.25 and up to a Mach number of 0.96 at 4 × 10⁶.
+The authors' findings at low speed: no leading-edge separation below a lift coefficient of 0.3
+at any Reynolds number; above it, separation and reattachment near the leading edge of the outer
+sections, "accompanied by an increase in the lift-curve slope, a rearward movement of the
+aerodynamic center, and an increase in the rate of drag rise"; at 4 × 10⁶ the slope increases
+beyond 0.4 and decreases beyond 0.73, when the outer sections no longer reattach; a higher
+Reynolds number delays all of it. (The rest is compressibility and a study of floor seals.)
+Read off Figure 5(c) at 4 × 10⁶ (`bench/configs/swept-fin/kb51-drag-polar.csv`): against a
+constant plus CL²/(π × 3 × 0.95) the drag is on the line to a lift of 0.31, and of the way from
+there to the resultant square to the chord it has gone 6 % at 0.42, 13 % at 0.52, 31 % at 0.64,
+50 % at 0.75 and 59 % at 0.85 (my arithmetic, with the lift-curve slope taken as 0.049 per degree).
+**Cited for:** a measured swept wing's drag, to check a sweep term for the leading-edge suction
+against before it is used (`bench/configs/swept-fin`): the onset at a lift of 0.3 to 0.4 is where
+[Pol96]'s rule puts it for this section and sweep, and the loss then grows over a lift range of
+0.5, not at once. Its Reynolds number is eight times a fin's.
+
 ### [LS49] Loftin & Smith (1949) — Aerodynamic Characteristics of 15 NACA Airfoil Sections at Seven Reynolds Numbers from 0.7 × 10⁶ to 9.0 × 10⁶
 *NACA Technical Note 1945.*
 [NTRS 19930082618](https://ntrs.nasa.gov/citations/19930082618)
