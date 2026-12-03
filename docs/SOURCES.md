@@ -52,7 +52,9 @@ inside (30 % at 3.5° of incidence, the lattice 32 %). Not a referee for a 2 % f
 fin was run to −4° only. Its sweep series is a check of `lattice.sweep_suction_lost` on a fin
 planform with flat-inside sections: the more swept fin (leading edge 42° to 56° against 27° to
 48°) costs 0.002 to 0.005 more drag to a lift of 0.8 (the term 0.002 to 0.007) and three times
-the term's from 0.9 up, past the knee.
+the term's from 0.9 up, past the knee. Its maximum lifts (0.99, 1.11, 1.19, 1.24 for 2 to 8 %,
+1.14 flat inside) are the first measured ones for cambered fins of this kind: the knee criterion's
+lift is 0.62 to 0.66 of them on four fins alike.
 
 ### [Smi21] Smith, Brandner, Pearce, Venning, Moreau & Clarke (2021) — Steady and unsteady loading on a hydrofoil immersed in a turbulent boundary layer
 *J. Fluids and Structures 102:103225.* [DOI 10.1016/j.jfluidstructs.2021.103225](https://doi.org/10.1016/j.jfluidstructs.2021.103225)

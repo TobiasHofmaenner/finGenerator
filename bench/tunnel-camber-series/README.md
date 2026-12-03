@@ -13,7 +13,7 @@ Looking for a measured blade driven the other way round (the fin on the outside 
 
 Also in it: a sweep series (SHI 006 beside a more and a less swept planform of the same chords, Figures 6 to 10), read below as a check of the sweep term on a fin planform.
 
-Files: `sweep-series.csv`, `sweep_check.py`, `sweep-check-output.md` (the sweep series); `planform.csv` (the dimensioned stations and the traced tip), `polars-re06.csv` (Figure 23 at a Reynolds number of 0.6 million, read by eye on ticked enlargements of a de-skewed 300 dpi scan: 0.001 in drag for a symbol that stands alone, 0.002–0.003 where symbols lie on one another), `check.py`, `check-output.md`.
+Files: `knee_check.py`; `sweep-series.csv`, `sweep_check.py`, `sweep-check-output.md` (the sweep series); `planform.csv` (the dimensioned stations and the traced tip), `polars-re06.csv` (Figure 23 at a Reynolds number of 0.6 million, read by eye on ticked enlargements of a de-skewed 300 dpi scan: 0.001 in drag for a symbol that stands alone, 0.002–0.003 where symbols lie on one another), `check.py`, `check-output.md`.
 
 ## What the tunnel has
 
@@ -57,6 +57,22 @@ Three flat-inside fins of one chord distribution, sheared: leading edge 13° to 
 - **Past that the swept fin pays three times what the term has** (+0.031 to +0.067 from 0.9 to 1.05 against +0.011 to +0.020): the measured rise starts at a lift of about 0.82, just past the criterion's knee for that fin, while its lift goes on rising to 1.2 at 26° where the other two have stalled by 22°. The term has no separated-vortex regime (said where it was written); the set model does not use a fin there.
 - The less swept fin is not measurably cheaper than SHI 006 (within 0.009 either way); the term gives it 0.001 to 0.008.
 - The text of the patent says the same of its own tests: sweep costs drag at moderate incidence and stalls later.
+
+## The knee criterion beside the measured maximum lift
+
+The record had no measured blade of the gen-3 kind of section (thin, cambered, round nose; `../js37-wing/README.md`). These are four on one planform. `knee_check.py`, the lattice with the board mirror at a Reynolds number of 0.6 million; measured maxima read by eye off the lift figures (0.02):
+
+| fin | knee by the criterion: angle, lift | most loaded strip at its limit: angle, lift | measured maximum lift (at) | criterion's lift / measured |
+|---|---|---|---|---|
+| SHI 006, flat inside | 11.4°, 0.74 | 21.3°, 1.23 | 1.14 (22°) | 0.65 |
+| SHI 007, 2 % | 10.4°, 0.61 | 18.5°, 1.01 | 0.99 (24°) | 0.62 |
+| SHI 008, 4 % | 10.7°, 0.73 | 20.4°, 1.20 | 1.11 (22°) | 0.66 |
+| SHI 012, 6 % (the model at the table's 5 %) | 10.6°, 0.77 | 20.9°, 1.27 | 1.19 (23°) | 0.65 |
+
+- **The criterion's lift is one share of the measured maximum on all four, 0.62 to 0.66**: what it credits a fin with moves with camber as the tunnel's maximum does (2 % against flat inside: 0.82 in the criterion, 0.87 measured; 4 % against flat inside: 0.99 and 0.97).
+- **Less camber is less hold, measured**: on one planform and thickness the 2 % fin's maximum is 13 % under the flat-inside fin's and 11 % under the 4 % fin's; 8 % of camber reaches 1.24.
+- With the most loaded strip at the whole of its section's limit the lattice is 2 to 8 % over the measured maximum.
+- The measured lift leaves its own line gradually on every fin (2 to 3 % under it at 16°, 5 % under at 17° to 21°): none of the five lets go suddenly at these Reynolds numbers.
 
 ## What it does not say
 
