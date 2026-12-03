@@ -543,12 +543,87 @@ At equal force, leeway and drag, beside every set simulated on this mesh (`outsi
 - **What follows for a fin to print**: it is picked on the worse of the two readings (`FINGEN_OUTSIDE_FIN_RULE=worse`: `optimize.evaluate` reads the set on each and scores every good at the worse one) until a measured blade says which holds. That is a hydrodynamic measurement (a low-aspect cambered wing taken through its negative stall, in print or in a tank); a bench test of a printed fin's flex does not say it.
 - At 300 N the six simulated sets are within 7 N of one another (48.7–55.5 N) and the two low ones 1.75 and 2.1 times the model on "sections": rows past a break, not read as forces.
 
+### The thruster to print: three design turns (2026-12-03)
+
+Tobias's order of work: the thruster first, to fins he can print and tune the print on. Three design turns for the 60 kg rider (the mid turn is this directory's; the other two are stand-ins for a small-wave and a big-wave set until the rider's own hardest turns are known), two rounds, camber from 2 %, eight seeds each, the tab gate off:
+
+| turn | speed, lean | turn's force | bending, washout gates |
+|---|---|---|---|
+| small | 6.5 m/s, 40° | 311 N | 1.3, 5 % |
+| mid | 7.5 m/s, 48° | 412 N | 1.5, 1.5 % |
+| big | 8.5 m/s, 55° | 530 N | 1.7, 1.5 % |
+
+**On "sections"** (`set-search-print-sections/`, drawn in its `outlines.png`): every winner reads 12 to 25 N more on "blade" (mid 39.3–41.2 N against 55.6–56.9 N; small 29.5–30.6 against 41.7–42.8; big 48.2–51.1 against 68.5–73.8). None is a fin to build while the two readings are open.
+
+**On the worse of the two readings** (`FINGEN_OUTSIDE_FIN_RULE=worse`; `set-search-print-worse/`, every result read with `print_read.py`, all 24 sets can be built):
+
+![thruster sets on the worse reading](set-search-print-worse/outlines.png)
+
+| turn | low kind (90–108 deep, 2.0–2.8 %) | upright kind (130–140 deep, 4.0–5 %) |
+|---|---|---|
+| small | 4 of 8: 30.3–31.2 N on both readings (one 33–34) | 4 of 8: 35.6–37.4 N |
+| mid | none of 8 | 7 of 8: 48.6–49.3 N (the eighth did not settle) |
+| big | 3 of 8: 48.8–52.0 N | 4 of 8: 53.4–56.5 N (the eighth did not settle) |
+
+At the mid turn no seed found the low fin, though low-98 (above; on file from the "blade" batch) scores better than all eight on this very score (41.7 N on both readings). The first round searches the side fin in a template centre, and with that centre a low fin's outside fin is past its mark on "blade", so every seed settles upright and the second round starts from there. `set_search.py --start` begins the first round at a set on file; the mid turn was searched again from low-98 and from the best "sections" set, eight seeds each (`set-search-print-worse2/`):
+
+![the mid turn searched again from two sets](set-search-print-worse2/outlines.png)
+
+Six of sixteen end low at 40.5–41.7 N on both readings (14.6–14.9 N at the working force at 4.6–4.7° of slip), ten upright at 47.4–48.5 N (13.3–13.7 N at 3.8–3.9°). The best is 0.9 N under low-98 at the turn's force. **The low kind's floor at this turn is 40.5 to 41 N, and low-98 is on it.**
+
+The three sets put forward (`print_read.py`; model output; side / centre):
+
+| | small turn (`set-search-print-worse/thruster-small-5`) | mid turn (low-98, `set-search-sweepterm/thruster-blade-7`) | big turn (`set-search-print-worse/thruster-big-4`) |
+|---|---|---|---|
+| side fin | 8 809 mm², 108 on 104, swept 10°, tip 0.60, 2.4 %, t/c 0.123 | 8 190 mm², 98 on 104, swept 28°, tip 0.60, 2.0 %, t/c 0.116 | 7 989 mm², 106 on 104, swept 19°, tip 0.60, 2.8 %, t/c 0.126 |
+| centre fin | 140 on 109, swept 14°, t/c 0.086 | 140 on 105, swept 24°, t/c 0.086 | 140 on 104, swept 23°, t/c 0.077 |
+| hold (floor 0.64, aim 0.74) | 0.74 | 0.74 | 0.67 |
+| going straight | 7.9 N | 9.6 N | 11.9 N |
+| at the working force | 14.3 N at 5.7° | 14.8 N at 4.7° | 15.5 N at 3.5° |
+| at the turn's force, "sections" / "blade" | 30.3 / 30.4 N at 8.4° | 41.7 / 41.5 N at 9.3° | 48.8 / 48.8 N at 8.1° |
+| bending safety factor in roll | 8.6 / 4.8 | 6.3 / 2.0 | 5.3 / 2.0 |
+| tab safety factor (read, not gated) | 1.26 / 1.24 | 1.03 / 0.89 | 0.73 / 0.71 |
+| washout | 0.7 / 3.6 % | 0.3 / 1.1 % | 1.0 / 1.4 % |
+| centre fin's tip deflection at the turn's force | 5.1 mm | | 9.6 mm |
+
+- **One kind at all three turns**: a side fin about as deep as its base is long, tip width at its bound (0.60), 2.0 to 2.8 % of camber, with a 140 mm centre fin (the corridor's bound). The small and the big turn's have a nearly upright leading edge (swept 10–19°); low-98 is swept 28°.
+- **The mid candidate stays low-98**: within 1 N of the best of sixteen, simulated as a set (27.5 N at 250 N, the least of six sets on that mesh), its files with Tobias already. The best of the restart (`thruster-mid-sections-3`: 100 on 104, swept 12°, 40.7 / 40.8 N) is of the small turn's kind and the next to simulate if that kind holds its numbers in round 8 (`set-sim/plan-round8.json`: small-5 and big-4, with rows at 6° and 7°).
+- **The big turn's set gives hold away** (0.67 of an aim of 0.74) and its tabs read 0.71–0.73 with the tab gate off: the gates decision (D13) decides whether it stands as it is.
+- **The upright kind is the better fin at the working force** (1.2 N less at 0.8° less slip at the mid turn) and the worse by 7 N in the hard turn. The score takes the low one; a rider's response lever would move between them.
+- **Defects of the search found on the way and fixed** (2026-12-03): a fin thinner at the base than its tab passed with the tab gate off (now `sizing.tab_overhang_mm`, a penalty whatever the gate); a search started at a set never scored the start, and set its camber back to 0.6 of the range (3.8 % here) at every round (now `optimize.start_from`, and `set_search.py` keeps the start unless a round betters it); the centre search began at the side fin's shape and replaced the set's centre whatever it found (now it begins at the set's own centre and keeps it where nothing found is better); a quad result that kept an earlier round's rear fin was written without it.
+- Still one search after the other, side then centre: the two-basin score at the mid turn (ten seeds upright, six low) is what a joint search has to be measured on.
+
+### Twin and quad on the worse reading (2026-12-03)
+
+`set-search-worse/` (EPYC, eight seeds each, camber from 2 %; twin one round, quad two), read with `set_search_read.py` and the stored goods. Behind the thruster: read and filed, not put forward.
+
+![twin fins on the worse reading](set-search-worse/twin-outlines.png)
+
+| what the search ends in | seeds | hold | going straight | at the turn's force, "sections" / "blade" |
+|---|---|---|---|---|
+| **twin**, large: 15 724 mm², 149 on 117, swept 10°, tip 0.60, 2.4 %, t/c 0.114 | 1 of 8, the best (+0.10) | 1.51 | 12.0 N | 39.6 / 39.6 N |
+| twin, tall and thick: 150 on 113–123, 9 950–12 200 mm², 4.7–5.0 %, t/c 0.129–0.160 | 7 of 8 (+0.47 to +0.64) | 0.64–0.65 | 9.1–10.9 N | 51.1–53.4 / 51.8–53.5 N |
+
+- **A twin that reads the same on both readings exists**: the thruster's low fin at the twin's depth, a third to a half more area than the others and twice the hold the score pays for, 12 to 14 N less in the hard turn for 1 to 3 N more going straight. One seed of eight found it; the batch is searched again started from it. Its tab reads 0.46 with the tab gate off (the other seven 0.53–0.55), its washout is at its gate.
+- Its leading edge stands ahead of the base's front end by 8 mm at a third of its depth: an outline no gate asks about. Drawn before anything is made of it.
+
+![quad fins on the worse reading](set-search-worse/quad-outlines.png)
+
+| what the search ends in | seeds | hold | going straight | at the turn's force, "sections" / "blade" |
+|---|---|---|---|---|
+| **quad**, low front (9 964 mm², 108 on 104, swept 12°, 2.0 %) with a small hooked rear (5 820 mm², 118 deep, tip 0.25, 3.0 %) | 1 of 8 (+0.33) | 0.82 | 12.2 N | 49.0 / 49.0 N |
+| quad, low front (96 deep) with a tall rear (135 deep, 9 638 mm²) | 1 of 8 (+0.67) | 1.25 | 13.7 N | 51.7 / 53.2 N |
+| quad, upright fronts of 3.7–5 %, 124–135 deep | 6 of 8 (+0.29 to +1.06) | 0.65–0.74 | 11.8–15.5 N | 49.0–55.0 / 50.4–53.8 N |
+
+- No good is negative; three winners swept from 7° to 14° of leeway in quarter degrees rise without a fall on both readings (largest step 5.9 N on "sections"; on "blade" 8.6 and 10.6 N at 11–11.75°, one front fin's own drag past its mark on that reading, a degree past the set's knee).
+- The best score (seed 7, +0.29) cannot be read again: its second round kept the first round's rear fin and the file was written without it (fixed, above). The quad is searched again on the fixed tool.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | searched with the sweep term under both readings of the outside fin (2026-12-03), every winner drawn and cross-read; a low fin of 2 to 2.5 % camber stands on measured sections (39.9–40.3 N at the turn's force), one of its kind (98 deep, swept 28°) reads 41.7 N on both readings and is the cheapest of six simulated sets up to 250 N (27.5 N); a 105-deep one of 8° sweep is no cheaper there than the upright set (38 N, its outside fin letting go at 8° in the simulation) | strips or whole blade for the outside fin (40 N or 47–58 N for the low fins of 105–108 deep), which a measured blade settles; a same-mesh set simulation of the one chosen beside the previous generation's; side and centre searched together rather than in turn; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
-| twin | searched with the sweep term on "sections", hold paid to its aim (areas 10 600–12 900 mm², not 15 000); from 2 % of camber up a wide-tipped fin of 131–135 deep reads 43–45 N | strips or whole blade, which is 30 N for the twin (43–48 N or 61–77 N): no kind stands on both; whether the fins under 2 % of camber are as good as the drawn line has them (3–4 N); a set simulation |
-| quad | front and rear blades searched in turn (`FinSetParams.rear`) | a search on the model as it is now (the one run scored off an unclosed solve); rear toe is the board's |
+| thruster | searched with the sweep term under both readings of the outside fin and on the worse of the two at three design turns (2026-12-03), every winner drawn and cross-read; **three sets put forward to print** (small-5, low-98, big-4: one kind, 98–108 deep, 2.0–2.8 % of camber, the same drag on both readings); low-98 is the cheapest of six simulated sets up to 250 N (27.5 N); a 105-deep one of 8° sweep picked on "sections" alone is no cheaper there than the upright set (38 N, its outside fin letting go at 8° in the simulation) | the set simulation of small-5 and big-4 (round 8, running); the rider's own hardest turns in place of the two stand-ins; the gates decision for the big turn's set (tab 0.71–0.73, hold 0.67); strips or whole blade for the outside fin, which a measured blade settles; a same-mesh set simulation beside the previous generation's; side and centre searched together rather than in turn; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
+| twin | searched with the sweep term on "sections" and on the worse of the two readings (2026-12-03); one seed of eight on the worse reading found a large fin of 2.4 % camber (15 724 mm², 149 deep) that reads 39.6 N on both, the other seven are tall and thick at 51–53 N | the batch searched again from that fin; its outline (leading edge ahead of the base) and its tab (0.46 with the gate off); whether the fins under 2 % of camber are as good as the drawn line has them (3–4 N); a set simulation |
+| quad | front and rear blades searched in turn (`FinSetParams.rear`) on both readings and on the worse of the two (2026-12-03, two rounds); a low front fin with a small rear reads 49.0 N on both | the batch again on the fixed tool (the best seed's rear fin was not written); a set simulation (the kit does not place a rear fin of its own yet); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |
 | single | searched with the sweep term: eight seeds at one fin, 229–241 deep, 20 100–22 400 mm², 26 N at the turn's force | its structural case in a US box: the tab reads a safety factor of 0.35 at the turn's force with the tab gate off (D13) |

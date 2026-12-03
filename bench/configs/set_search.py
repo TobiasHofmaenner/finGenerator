@@ -15,15 +15,17 @@ process per seed: run seeds side by side, each with FINGEN_WORKERS=1.
 
 `--rounds` (default 1): the library searches the side fin with a template centre and then the
 centre for that side fin, once each. A further round searches the side fin again in the set
-the last round ended with (from that side fin, another seed), then the centre again; the
-round with the best set is kept and every round's score is written into the file. Each round
-costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
+the best round so far ended with (from that side fin, camber and all, another seed), then the
+centre again from that set's centre, which is kept where nothing found serves the set better;
+the round with the best set is kept and every round's score is written into the file. Each
+round costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
 turn or another rider's gates in place of this directory's test rider's.
 
 `--start` begins the first round at the set of another result file (its designed fin as the
 starting point, its centre or rear fin as the set it is searched in): for a score with
 several basins, where seeds from the library's own starting points end in different ones
-and the best known fin is on file. Written into the file.
+and the best known fin is on file. The start is scored and kept unless a round betters it,
+so a search started at a set never ends below it. Written into the file.
 
 `--sweep-max` narrows the search's sweep bound (60 deg in the library) for a what-if: what the
 search makes inside the range the model has been checked in (40 deg, item 57). `--camber-min`
@@ -64,7 +66,10 @@ def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=No
     starting points and template set."""
     best, log, context, x0 = None, [], rider.set_context, None
     if start is not None:
-        context, x0 = start[1], O._fin_to_sliders(start[0])
+        context, x0 = start[1], O.start_from(start[0])
+        best = as_result(start[0], context, rider, seed)     # kept unless a round betters it
+        log.append({"seed": "start", "objective": best.result.objective,
+                    "feasible": best.result.feasible})
     for k in range(max(rounds, 1)):
         r = dataclasses.replace(rider, set_context=context)
         res = O.optimize(r, budget_evals=budget, seed=seed + 101 * k, workers=1, x0=x0)
@@ -75,8 +80,25 @@ def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=No
             best = res
         if best.fin_set is None:
             break                       # nothing to go round on (a twin, a single)
-        context, x0 = best.fin_set, O._fin_to_sliders(best.fin)
+        context, x0 = best.fin_set, O.start_from(best.fin)
     return best, log
+
+
+def as_result(fin, context, rider: O.RiderSpec, seed: int) -> O.OptimizationResult:
+    """A set on file as a search result: what a search started there ends at when it
+    finds nothing better."""
+    r = dataclasses.replace(rider, set_context=context)
+    fin_set = O.set_with(fin, r)
+    in_set = dataclasses.replace(rider, set_context=fin_set)
+    centre = centre_result = None
+    if rider.config in O._CENTER_DESIGN_CONFIGS:
+        centre = fin_set.center
+        centre_result = O.evaluate(centre, in_set, rear_member=True)
+    goes_round = centre is not None or rider.config is FinConfig.QUAD
+    return O.OptimizationResult(
+        fin=fin, result=O.evaluate(fin, in_set), rider=r, history=[], stage_boundary=0,
+        n_evals=1, seed=seed, grooves_enabled=False, center=centre,
+        center_result=centre_result, fin_set=fin_set if goes_round else None)
 
 
 def main() -> None:

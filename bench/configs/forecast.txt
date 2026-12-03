@@ -1476,3 +1476,69 @@ What would change the plan: an outside fin letting go by 6 or 7 deg on either se
 simulation then has it more than a degree before the "blade" reading: the worse of both does
 not cover it, and that set is not put forward before it is understood); either set over 33 N
 at 250 N.
+
+-- as found (2026-12-03T20:15Z): the mid turn again from two sets on file; the forecast of 17:57Z scored --
+Laptop 17:57Z to 20:10Z, 16 processes, peak 9.7 GiB summed. Results in set-search-print-worse2/,
+the low ones and two upright ones read with print_read.py (both readings, bending, tab,
+washout, tab fit), drawn (outlines.png).
+From low-98 (eight seeds): three end low (-0.264, -0.261, -0.243), five upright (-0.166 to
+-0.172). From the "sections" set (eight): three low (-0.270, -0.268, -0.238), five upright
+(-0.158 to -0.161).
+Low (six): sides 100-104 deep on 104-112, 7 900-8 340 mm2, swept 9-26 deg, tip 0.58-0.60,
+2.1-2.5 %, t/c 0.107-0.156; centres 132-140 deep, t/c 0.056-0.121; hold 0.74, 9.5-9.9 N
+straight, 14.6-14.9 N at 4.6-4.7 deg, 40.5-41.2 N on "sections" and 40.5-41.7 N on "blade" at
+9.0-9.4 deg; bending 5.3-11.6 / 1.5-4.5, tab 0.98-1.02 / 0.90-0.94, washout 0.2-0.9 / 1.1-1.5 %.
+Best: from the "sections" set, seed 3: side 8 125 mm2, 100 on 104, swept 12 deg, tip 0.58,
+2.5 %, t/c 0.120; centre 8 597 mm2, 140 on 107, swept 23 deg, t/c 0.097; 9.5 N, 14.6 N at
+4.7 deg, 40.7 / 40.8 N at 9.2 deg; bending 6.6 / 2.7, tab 1.01 / 0.90, washout 0.9 / 1.5 %.
+Upright (ten): 140 deep on 104-114, 7 900-8 420 mm2, swept 14-26 deg, 3.2-3.5 % (the first
+batch's were 4.5-4.8 %), t/c 0.119-0.147; 9.7-9.9 N, 13.3-13.7 N at 3.8-3.9 deg, 47.4-48.5 N on
+both; side tab 0.71-0.74.
+low-98 read the same way: -0.249 (print_read: -0.253 on its own reading), 9.6 N, 14.8 N at
+4.7 deg, 41.7 / 41.5 N at 9.3 deg; bending 6.3 / 2.0, tab 1.03 / 0.89, washout 0.3 / 1.1 %.
+Scored: 1 did not come (three of eight from low-98 stay low, five end BELOW their start). 2 did
+not (three of eight, not five). 3 came (-0.270).
+On the "what would change the plan" list, the first: seeds from low-98 ending worse than their
+start. Two defects of the tool, both fixed the same hour (optimize.py, set_search.py):
+  - a start was never scored itself (CMA-ES does not evaluate its mean), so nothing kept it;
+    set_search.py now scores the start and keeps it unless a round betters it;
+  - the camber gene began at 0.6 of its range (3.8 % here) whatever the start's camber (2.0 %
+    for low-98), in the first round and in every further round; a start now carries its
+    camber (optimize.start_from), and the centre (a quad: the rear) search begins at the set's
+    own centre and keeps it where nothing found serves the set better.
+The mid candidate: low-98 as it stands. The best of sixteen is 0.9 N under it at the turn's
+force and 0.2 N at the working force, of the small turn's kind (leading edge nearly upright,
+swept 10-12 deg); low-98 is the one simulated as a set (27.5 N at 250 N, the least of six) and
+its files are with Tobias. The small turn's candidate is in simulation (round 8): if that kind
+holds its numbers there, the mid turn's best of this batch is the next to simulate.
+
+-- as found (2026-12-03T20:15Z): twin and quad on the worse reading; the forecast of 16:11Z scored --
+EPYC 17:34Z to 19:57Z, peak 3.0 GiB. Results in set-search-worse/, read with
+set_search_read.py (each reading) and from the stored goods.
+Twin (one round): seven seeds tall and thick: 150 deep on 113-123, 9 950-12 200 mm2, swept
+12-24 deg, 4.7-5.0 %, t/c 0.129-0.160; hold 0.64-0.65, 9.1-10.9 N straight, 13.4-18.8 N at the
+working force, 51.1-53.4 N on "sections" and 51.8-53.5 N on "blade"; +0.47 to +0.64 (one not
+feasible by a hair's depth over its bound). One seed (3) another fin: 15 724 mm2, 149 on 117,
+swept 10 deg, tip 0.60, 2.4 %, t/c 0.114; hold 1.51, 12.0 N straight, 15.5 N at 3.6 deg,
+39.6 N on both at 9.7 deg; +0.101; bending 3.9, tab 0.46, washout 1.5 % (at its gate). The
+thruster's low fin at the twin's depth: a third to a half more area than the others, twice
+the hold the score pays for, 12 to 14 N less in the turn for 1.1 to 2.9 N more going straight.
+Quad (two rounds): best that can be read seed 0, +0.325: front 9 964 mm2, 108 on 104, swept
+12 deg, tip 0.60, 2.0 %, t/c 0.116; rear 5 820 mm2, 118 on 104, swept 23 deg, tip 0.25, 3.0 %,
+t/c 0.083; hold 0.82, 12.2 N straight, 17.6 N at 4.5 deg, 49.0 N on both at 10.3 deg; bending
+7.0 / 1.8, tab 1.13 / 1.39. Seed 2 (+0.672) a 96-deep front with a 135-deep rear, 51.7 / 53.2
+N. Six seeds upright of 3.7-5 % (124-135 deep; 50.4-55.0 N on the worse reading; +0.29 to
++1.06).
+A defect of the result writer: seed 7 (+0.291, the best score) kept the first round's rear
+fin in its second round, and such a result was written without its rear fin and its set. Its
+front fin (6 120 mm2, 124 on 104, 4.9 %, t/c 0.159) cannot be read again without the rear.
+Fixed (result_to_dict writes the set and the rear pair it was scored with); the quad is
+searched again on the fixed tool.
+Scored: twin 1 did not come (39.6 N, under the band: a kind no earlier batch showed). Twin 2
+came (0.03 N apart). Twin 3: t/c 0.13 or more on six of eight came; swept 20-35 deg on half did
+not (three). Quad 1: 49.0 N came; fronts swept 25-42 deg on five or more did not (one). Quad 2:
+no good negative; three winners swept from 7 to 14 deg in quarter degrees rise without a fall
+on both readings, largest step 5.9 N on "sections"; on "blade" 8.6 and 10.6 N at 11 to 11.75
+deg, which is one front fin's own drag past its mark on that reading (20.0, 29.6, 38.5 N in
+three quarter degrees; the rear fins' rows are smooth), a degree past the set's knee where
+the score stops reading. Neither item of the "what would change the plan" list.

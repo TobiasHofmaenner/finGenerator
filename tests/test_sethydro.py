@@ -335,6 +335,58 @@ def test_a_quad_rear_is_searched_in_its_slot():
     assert again == b
 
 
+def test_a_search_handed_a_set_starts_at_its_fins_and_keeps_what_it_cannot_better(monkeypatch):
+    # A search that goes round on its own result (bench/configs/set_search.py): the side
+    # fin starts with its camber, the centre search starts at the set's centre, and a
+    # centre that serves the set worse than the one handed in is not taken.
+    from fingen import optimize as O
+    side, centre = _side(camber=0.025), _centre()
+    rider = _rider(FinConfig.THRUSTER,
+                   set_context=FinSetParams(config=FinConfig.THRUSTER, center=centre))
+    lo, hi = O._CAMBER_BOUNDS
+    assert O.start_from(side)[:-1] == O._fin_to_sliders(side)
+    assert O.start_from(side)[-1] == pytest.approx((0.025 - lo) / (hi - lo))
+    starts: list = []
+
+    def stub(rider, x0, sigma0, **kw):
+        starts.append((kw.get("rear_member", False), list(x0)))
+        x = np.asarray(x0, dtype=float)
+        if kw.get("rear_member"):
+            x = np.full(len(x0), 0.02)           # a sliver of a centre fin
+        return x, 0.0, [0.0], 1
+
+    monkeypatch.setattr(O, "_run_cma", stub)
+    out = O.optimize(rider, budget_evals=9, seed=0, workers=1, x0=O.start_from(side))
+    assert starts[0] == (False, O.start_from(side))          # camber where the start has it
+    assert starts[1] == (True, O._fin_to_sliders(centre))    # the set's own centre
+    assert out.center == centre and out.fin_set.center == centre
+    with_it = O.evaluate(out.fin, dataclasses.replace(rider, set_context=out.fin_set))
+    assert out.result.objective == pytest.approx(with_it.objective)
+    with pytest.raises(ValueError):
+        O.optimize(rider, budget_evals=9, x0=[0.5] * 5)
+
+
+def test_a_quad_result_goes_on_file_with_the_rear_pair_it_was_scored_with():
+    # the second round of a quad search may find no rear blade better than the first
+    # round's: the result then has no rear of its own, and the file still has to say
+    # which rear pair the front fin's numbers were read with
+    from fingen import optimize as O
+    rider = _rider(FinConfig.QUAD)
+    front, rear = _side(), _rear()
+    fin_set = O.set_with(rear, dataclasses.replace(rider, set_context=O.set_with(front, rider)),
+                         rear_member=True)
+    r = dataclasses.replace(rider, set_context=fin_set)
+    res = O.OptimizationResult(fin=front, result=O.evaluate(front, r), rider=r, history=[],
+                               stage_boundary=0, n_evals=1, seed=0, grooves_enabled=False,
+                               fin_set=fin_set)
+    d = O.result_to_dict(res)
+    assert O.fin_from_dict(d["rear_fin"]) == rear
+    assert O.fin_set_from_dict(d["set"]["fin_set"]) == fin_set
+    plain = dataclasses.replace(res, fin_set=O.set_with(front, rider))
+    d = O.result_to_dict(plain)
+    assert "rear_fin" not in d and d["set"]["fin_set"]["rear"] is None
+
+
 def test_at_force_brackets_a_set_whose_force_dips():
     # an outside fin that carries much and then lets go: the set's force is not monotone,
     # and the leeway asked for is still found below the dip, never at no leeway

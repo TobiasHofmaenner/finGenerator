@@ -1424,6 +1424,13 @@ def _fin_to_sliders(fin: FinParams) -> list[float]:
     return [_clip01((src[name] - lo) / (hi - lo)) for name, lo, hi in _SLIDER_BOUNDS]
 
 
+def start_from(fin: FinParams) -> list[float]:
+    """`fin` as a start for `optimize(x0=...)`: its level-1 sliders and, last, its
+    camber as the camber gene (read where the search has camber open)."""
+    lo, hi = _CAMBER_BOUNDS
+    return [*_fin_to_sliders(fin), _clip01((fin.foil.camber_ratio - lo) / (hi - lo))]
+
+
 def groove_trigger(rider: RiderSpec) -> bool:
     """Stage B unlocks grooves only when the rider profile weights flex: a high
     forgiveness or release target. Grooves add tip flex and +11% L/D at high
@@ -1628,14 +1635,25 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     [0,1]^8 box (default None → the template default via `_x0_sliders`, i.e. the
     original behavior). Only stage A's mean moves; stage B still unlocks from
     stage A's optimum. This lets a multistart study spread starts across the
-    grid without touching the search internals.
+    grid without touching the search internals. A ninth value is the start of the
+    camber gene where the search has camber open (`start_from` writes a fin so);
+    without it camber starts at `_CAMBER_X0` wherever the planform starts.
+
+    On a set model with a `set_context`, the centre (a quad: the rear pair) of that
+    set is where the second search starts, and it is kept when no blade found serves
+    the set better: a search that goes round on its own result never ends below it
+    for the second fin's sake.
     """
+    camber_x0 = _CAMBER_X0
     if x0 is None:
         x0_a = _x0_sliders(rider.config)
-    elif len(x0) != _N_SLIDERS:
-        raise ValueError(f"x0 must hold {_N_SLIDERS} level-1 sliders, got {len(x0)}")
+    elif len(x0) not in (_N_SLIDERS, _N_SLIDERS + 1):
+        raise ValueError(f"x0 must hold {_N_SLIDERS} level-1 sliders (and, last, the "
+                         f"camber gene if any), got {len(x0)}")
     else:
-        x0_a = [float(v) for v in x0]
+        x0_a = [float(v) for v in x0[:_N_SLIDERS]]
+        if len(x0) > _N_SLIDERS:
+            camber_x0 = _clip01(float(x0[_N_SLIDERS]))
 
     # Center-design configs carve the center's search OUT of budget_evals (a
     # third of it) rather than spending extra on top, so `budget_evals` stays
@@ -1673,7 +1691,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
 
     side_camber = searches_camber(rider)
     if side_camber:
-        x0_a = [*x0_a, _CAMBER_X0]          # the camber gene rides last
+        x0_a = [*x0_a, camber_x0]           # the camber gene rides last
     xa, fa, hist_a, na = _run_cma(rider, x0_a, _SIGMA_A,
                                   use_offsets=False, use_grooves=False,
                                   budget=budget_a, seed=seed, workers=workers,
@@ -1730,9 +1748,13 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     set_model = rider.hydro_model in spider.SET_MODELS
     rider_c = (dataclasses.replace(rider, set_context=set_with(best_fin, rider))
                if set_model else rider)
+    # A set handed in (`set_context`) has a centre already: the search starts there
+    # and, further down, keeps it when nothing found serves the set better.
+    given_center = (rider.set_context.center
+                    if set_model and rider.set_context is not None else None)
     if designs_center:
         xc, _fc, _hc, nc = _run_cma(
-            rider_c, _fin_to_sliders(best_fin), _SIGMA_A, use_offsets=False,
+            rider_c, _fin_to_sliders(given_center or best_fin), _SIGMA_A, use_offsets=False,
             use_grooves=False, budget=budget_c, seed=seed + 7,
             family=FoilFamily.SYMMETRIC, rear_member=True, workers=workers,
             progress=_stage_cb("center", na + nb, use_offsets=False,
@@ -1750,17 +1772,23 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
             fin_set = (set_with(center, rider_c, rear_member=True) if set_model else
                        FinSetParams(config=rider.config, side=best_fin, center=center))
             if set_model:      # the side fin's numbers in the set as it ends up
-                result = evaluate(best_fin, dataclasses.replace(rider, set_context=fin_set))
+                found = evaluate(best_fin, dataclasses.replace(rider, set_context=fin_set))
+                if given_center is not None and result.objective <= found.objective:
+                    center = given_center      # `result` is the side fin with this centre
+                    center_result = evaluate(center, rider_c, rear_member=True)
+                    fin_set = set_with(center, rider_c, rear_member=True)
+                else:
+                    result = found
         except ValueError:
             center = center_result = fin_set = None
 
     rear: FinParams | None = None
     rear_result: EvalResult | None = None
     if designs_rear:
-        x0_r = _fin_to_sliders(best_fin)
-        if side_camber:
-            lo_c, hi_c = _CAMBER_BOUNDS
-            x0_r = [*x0_r, (best_fin.foil.camber_ratio - lo_c) / (hi_c - lo_c)]
+        given_rear = rider.set_context.rear if rider.set_context is not None else None
+        x0_r = start_from(given_rear or best_fin)
+        if not side_camber:
+            x0_r = x0_r[:_N_SLIDERS]
         xr, _fr, _hr, nc = _run_cma(
             rider_c, x0_r, _SIGMA_A, use_offsets=False, use_grooves=False,
             budget=budget_c, seed=seed + 7, rear_member=True, workers=workers,
@@ -2152,6 +2180,19 @@ def result_to_dict(result: OptimizationResult) -> dict:
                         if result.fin_set is not None else None),
             "objective": r.objective,
             "feasible": bool(r.feasible and rr.feasible),
+        }
+    elif result.fin_set is not None and result.rider.config is FinConfig.QUAD:
+        # No rear blade of this search served the set better than the one it began
+        # with: the rear pair is the set's own (the rider's `set_context`, say an
+        # earlier round's rear blade) or the front blade again. The set goes on file
+        # all the same; without it the numbers above cannot be read again.
+        if result.fin_set.rear is not None:
+            out["rear_fin"] = fin_to_dict(result.fin_set.rear)
+        out["set"] = {
+            "config": result.rider.config.value,
+            "fin_set": fin_set_to_dict(result.fin_set),
+            "objective": r.objective,
+            "feasible": bool(r.feasible),
         }
     # The ENTIRE payload goes through the finite-JSON sanitizer at the boundary
     # — see _json_finite for why field-by-field fixing is the wrong altitude.

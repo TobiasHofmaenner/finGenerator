@@ -3,9 +3,9 @@
     uv run python bench/configs/print_read.py set-search-print-worse/thruster-mid-*.json
 
 Per result, two lines. The fins: side (area, depth on base, sweep, tip width, camber,
-thickness and its tip factor) and centre. The set: score, hold, drag going straight, at
-the working force with its slip, and at the turn's force on each reading of the outside
-fin with the slip there. Then what building asks of each fin (side / centre): bending
+thickness and its tip factor) and centre, or a quad's rear. The set: score, hold, drag
+going straight, at the working force with its slip, and at the turn's force on each
+reading of the outside fin with the slip there. Then what building asks of each fin: bending
 safety factor in roll, tab safety factor (read, not gated, in these searches), washout,
 and how far the tab stands out of the base section past what the loft allows (positive:
 the fin cannot be built).
@@ -39,8 +39,11 @@ def main() -> None:
         side = dataclasses.replace(O.fin_from_dict(d["fin"]), tabs=tabs)
         centre = (dataclasses.replace(O.fin_from_dict(d["center_fin"]), tabs=tabs)
                   if "center_fin" in d else None)
+        rear = (dataclasses.replace(O.fin_from_dict(d["rear_fin"]), tabs=tabs)
+                if "rear_fin" in d else None)
         turn = {k: d["rider"][k] for k in TURN if k in d["rider"]}
-        ctx = FinSetParams(config=config, center=centre) if centre is not None else None
+        ctx = (FinSetParams(config=config, center=centre) if centre is not None else
+               FinSetParams(config=config, rear=rear) if rear is not None else None)
         rider = set_search.rider_for(config, set_context=ctx, **turn)
         read = {}
         for rule in sethydro.OUTSIDE_FIN_RULES:
@@ -56,6 +59,12 @@ def main() -> None:
             fins += (f"; centre {metrics(c).area:,.0f} mm², {c.depth:.0f} on {c.base:.0f}, "
                      f"swept {c.sweep:.0f}°, tip {c.tip_width_ratio:.2f}, t/c "
                      f"{centre.foil.thickness_ratio:.3f}")
+        if rear is not None:
+            c = rear.outline
+            fins += (f"; rear {metrics(c).area:,.0f} mm², {c.depth:.0f} on {c.base:.0f}, "
+                     f"swept {c.sweep:.0f}°, tip {c.tip_width_ratio:.2f}, "
+                     f"{100 * rear.foil.camber_ratio:.1f} %, t/c "
+                     f"{rear.foil.thickness_ratio:.3f}")
         drags = ", ".join(f"{read[r].margins['turn_drag_n']:.1f} on {r}" for r in read)
         print(f"{path.name}: score {d['objective']:+.3f} on "
               f"\"{d['set_search']['outside_fin_rule']}\" | {fins}")
@@ -65,6 +74,8 @@ def main() -> None:
         build = [("side", side, d["margins"])]
         if centre is not None:
             build.append(("centre", centre, d["center"]["margins"]))
+        if rear is not None and "rear" in d:
+            build.append(("rear", rear, d["rear"]["margins"]))
         print(" | " + "; ".join(
             f"{n}: bending {g['stress_sf_roll']:.1f}, tab {g['tab_sf']:.2f}, washout "
             f"{g['washout_pct']:.1f} %, tab out {tab_overhang_mm(fin):+.2f} mm"
