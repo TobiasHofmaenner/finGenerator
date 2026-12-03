@@ -410,7 +410,10 @@ The 60° fin's rise from 2° to 14° is 58 points in the simulation and 56 in th
 | leading edge swept 59°, aspect ratio 2.1, tip chord 0.4 of the root | 3 / 0 at a lift of 0.39, 7 / 4 at 0.47, 14 / 13 at 0.57, 22 / 29 at 0.67 | 2 / 1 at −0.15, 9 / 9 at −0.23, 18 / 24 at −0.33 |
 | leading edge swept 41°, aspect ratio 3, tip chord 0.49 of the root | 0 to 3 up to 0.73, 8 / 0 at 0.84 | 4 / 0 at −0.18, 6 / 0 at −0.29 |
 
-The 41° wing's small rises are what the unswept wing of [LG46] has at those lifts (its section's own). The other way round is the outside fin's case, and here it is measured on a cambered section cut as a fin's is: the wing swept 59° has lost as much at a lift of −0.23 as at +0.52.
+| untapered, swept 60°, NACA 0015 square to the edge, aspect ratio 1.5 | 8 / 2 at 0.32, 14 / 10 at 0.40, 26 / 21 at 0.48, 42 / 37 at 0.57, 62 / 52 at 0.64 | |
+| the same, aspect ratio 3 | 15 / 9 at 0.40, 43 / 28 at 0.53, 74 / 48 at 0.62, 106 / 64 at 0.69 | |
+
+The 41° wing's small rises are what the unswept wing of [LG46] has at those lifts (its section's own). On the symmetric section the term is a sixth low at an aspect ratio of 1.5 and a third low at 3: the report's own remark is that at 60° the wing of higher aspect ratio has the higher drag at high lift, which nothing in the term knows; a fin's aspect ratio is the lower one's. The other way round is the outside fin's case, and here it is measured on a cambered section cut as a fin's is: the wing swept 59° has lost as much at a lift of −0.23 as at +0.52.
 
 ![the sweep term beside the measured wings and the simulated fins](swept-fin/sweep-term.png)
 

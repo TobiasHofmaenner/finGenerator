@@ -1084,8 +1084,8 @@ The same data show the lattice's lift slope 7 % low at 45° and 60°.
 ### [PS47] Purser & Spearman (1947) — Wind-Tunnel Tests at Low Speed of Swept and Yawed Wings Having Various Plan Forms
 *NACA Research Memorandum L7D23* (reissued 1951 as NACA Technical Note 2445).
 [NTRS 20030064944](https://ntrs.nasa.gov/citations/20030064944)
-(text read in full on 2026-12-03 from an OCR of the scan; Figures 12 and 13 read off; the other
-models' figures, the yawed wings and the tuft sketches not used)
+(text read in full on 2026-12-03 from an OCR of the scan; Figures 9, 12 and 13 read off; the
+other models' figures, the yawed wings and the tuft sketches not used)
 Thirty small mahogany wings in the Langley 7- by 10-foot tunnel at 60 and 80 miles per hour,
 Reynolds numbers 0.62 to 1.25 million (turbulence factor 1.6): untapered ones of NACA 0012 and
 0015 square to the leading edge swept ±30°, ±45°, ±60° at aspect ratios 1.5 to 6, and tapered ones
@@ -1101,7 +1101,9 @@ its suction by 0.007 at a lift of 0.47, 0.014 at 0.57, 0.022 at 0.67, and the ot
 by 0.009 at -0.23 and 0.018 at -0.33; model 8 keeps its suction to 0.73.
 **Cited for:** a check of `lattice.sweep_suction_lost` it was not fitted to, on measured wings
 shaped and sectioned as fins are, both ways round (`sweep_term_check.py`: within 0.007 of the
-drag coefficient everywhere, 0.003 up to a lift of 0.57).
+drag coefficient everywhere, 0.003 up to a lift of 0.57). Its untapered wings of NACA 0015 swept
+60° (Figure 9) are the check on a symmetric section: the term is a sixth low at an aspect
+ratio of 1.5 and a third low at 3.
 
 ### [LS49] Loftin & Smith (1949) — Aerodynamic Characteristics of 15 NACA Airfoil Sections at Seven Reynolds Numbers from 0.7 × 10⁶ to 9.0 × 10⁶
 *NACA Technical Note 1945.*

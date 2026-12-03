@@ -116,13 +116,24 @@ def main() -> None:
         f"{lift:.2f}: {1e3 * (c - base - k * lift * lift):.0f} / "
         f"{1e3 * term_at(blade, pol, nose, lift):.0f}" for lift, c in pts if lift > 0.3))
 
-    print("\n## Tapered wings of [PS47], sections cut along the flow: the same, both ways round\n")
+    print("\n## Wings of [PS47]: the same (the tapered ones, sections cut along the flow, both "
+          "ways round)\n")
     ps = measured.rows(HERE / "ps47-wings.csv")
     for model in sorted({r["model"] for r in ps}):
         mine = [r for r in ps if r["model"] == model]
         ar, taper, le = (float(mine[0][k]) for k in ("aspect_ratio", "taper", "sweep_le_deg"))
         semi, root = 100.0 * ar / 2.0, 200.0 / (1.0 + taper)             # mean chord 100
         _, k = measured.slope_and_k(measured.wing(semi, root, taper, le))
+        cl, cd = (np.array([float(r[key]) for r in mine]) for key in ("cl", "cd"))
+        rise = cd - cd.min() - k * cl * cl
+        if taper == 1.0:        # models 3 and 4: NACA 0015 square to the edge, as [LG46]'s are cut
+            blade, pol, nose = wing_case(semi, root, 1.0, le, FoilFamily.SYMMETRIC, 0.15, 0.0,
+                                         0.9e6)
+            print(f"model {model}, swept {le:g}°, aspect ratio {ar:g}, untapered, NACA 0015 "
+                  "square to the edge:  " + "  ".join(
+                      f"{ci:+.2f}: {1e3 * ri:.0f} / {1e3 * term_at(blade, pol, nose, ci):.0f}"
+                      for ci, ri in zip(cl, rise, strict=True) if ci > 0.14))
+            continue
         z = np.linspace(0.0, semi, 451)
         blade = lattice.blade_from_planform(
             "w", z, z * math.tan(math.radians(le)), root * (1.0 - (1.0 - taper) * z / semi),
@@ -132,8 +143,6 @@ def main() -> None:
                                 "v1") for c in blade.chord]
         nose = lattice.nose_limits_of(table, blade.sweep_le, 0.4, "v1")
         pol = lattice.suction_lost_below(table)
-        cl, cd = (np.array([float(r[key]) for r in mine]) for key in ("cl", "cd"))
-        rise = cd - cd.min() - k * cl * cl
         print(f"model {model}, leading edge {le:g}°, aspect ratio {ar:g}, taper {taper:g}:  "
               + "  ".join(f"{ci:+.2f}: {1e3 * ri:.0f} / {1e3 * term_at(blade, pol, nose, ci):.0f}"
                           for ci, ri in zip(cl, rise, strict=True) if abs(ci) > 0.14))
