@@ -1241,3 +1241,25 @@ what Omar's hardest turns are.
   4. tab safety factor 0.9 to 1.1 on the low kind at all three (1 in 2).
 What would change the plan: another kind at the big turn (then one fin does not serve his two
 sets and each gets its own simulation), or a turn at which no seed is feasible.
+
+-- as found (2026-12-03T14:25Z): quad again, on the lattice with the core: a first reading --
+EPYC 13:18Z to 14:23Z (29 and 36 minutes a batch), peak 3.0 GiB. No good is negative; scores
+-0.04 to +0.06 on "sections" and +0.27 to +1.5 on "blade". Three winners swept through the
+lining-up leeway in quarter degrees: forces rise without a dip, the largest step of a set's
+drag is 6.7 N (a front fin's strips passing their marks at 11 deg, where the solve's residual
+is 0.05), under the 8 N I set; so the results are read.
+"sections", eight seeds at one kind: front fins 112-129 deep on the 104 base, swept 8-20 deg,
+tip width 0.38-0.58, camber 0.2-1.5 % on seven (2.5 % on one), 5 600-6 500 mm2; rear fins
+116-123 deep, tip width 0.50-0.60, camber 1.0-2.2 %; hold 0.71-0.73, 10.3-10.7 N going
+straight, 14.9-15.8 N at 4.3-4.8 deg, 48.4-50.3 N at the turn's force at 9.8-11.2 deg.
+"blade": three kinds (fronts upright of 3-4 % with hold 0.67-0.69 or 1.04-1.26; fronts low of
+1.0-1.4 % swept 34-41 deg), 47.7-57.7 N at the turn's force.
+Scored against 11:17Z: 1 came on "sections" (no fin past 20 deg), not on "blade" (fronts at
+34-41 deg on three seeds: 4-in-5 missed). 2 came (eight seeds of the low kind in depth, their
+camber under the thruster's). 3 came (hold 0.71-0.73 on eight). 4 did not: 48 to 50 N, over
+the 34-44 I gave; the quad's two outside fins both drag. 5 did not come (all sixteen feasible).
+"blade" row: half (five upright of 3-4 %). 6: the knees are at 9.8-11.2 deg, at the lining-up
+leeway, and the drags there are smooth as above.
+Not yet done: drawn, read under the other readings, the front fins' camber held to 2 % (seven
+of eight are under 1.5 %, the drawn line again). The quad waits behind the thruster (Tobias,
+12-03).
