@@ -463,6 +463,15 @@ Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the 
 - **The twin's hold is 0.84–1.08, over the aim of 0.74, and nothing is paid for it**: the same fin scores −0.295 with the surplus unpaid and −0.348 with it paid (seed 3). It comes with the depth and area the two drags of the turn ask for. Areas are 10 600–11 900 mm² where the twin of 12-01, paid for its surplus, had 15 000.
 - Cost: 2.9 GiB on the EPYC (eight seeds in one container), 4.9 GiB on the laptop summed over the eight processes and their launchers; 18 to 23 minutes a batch.
 
+### Single
+
+`set-search-sweepterm/single-*.json`, eight seeds (laptop, 4.7 GiB summed, 10 minutes). One fin on the centreline, symmetric: no fin is driven the other way round, so the outside-fin readings do not enter.
+
+![single fins with the sweep term](set-search-sweepterm/single-outlines.png)
+
+- **All eight seeds end at one fin, within 0.004 of score**: 229–241 deep on a base of 115–153, swept 19–23°, tip width 0.44–0.60, t/c 0.074–0.111, 20 100–22 400 mm². Hold 0.74, 7.1–7.6 N going straight, 10.2–10.4 N at the working force at 3.6–3.9° of slip, 25.9–26.7 N at the turn's force at 7.1–7.8°. Base and thickness trade against each other along a flat optimum (a base of 153 with t/c 0.074, or 115 with 0.111).
+- What sets it: the bending gate in roll (safety factor 1.50, the gate's value) and the hold at its aim. **Its tab reads a safety factor of 0.35** with the tab gate off as in every search here: on the tab model as it is, a single fin of this depth does not hold the turn's 412 N in its box. That is the single's open structural case (D13), not a result of the search.
+
 ### A what-if: camber held to 2 % and up
 
 `set-search-camber2/` (`set_search.py --camber-min 0.02`; thruster and twin, "sections", the sweep term, eight seeds each; laptop, 16 processes, 9.5 GiB summed, 34 minutes). From 2 % up the outside-fin rule is the measured one, so nothing here leans on the drawn line. Not a result: it asks what the low-camber fins above are worth beyond the line.

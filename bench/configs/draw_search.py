@@ -64,12 +64,17 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("twin: 4 seeds, tall", (("seed 1", "twin-camber2-1", B),
                              ("seed 7", "twin-camber2-7", O_))),
     ("twin: 2 seeds, thick", (("seed 3", "twin-camber2-3", B),)),
+), "single-sweepterm": (
+    ("8 of 8 seeds: the narrowest and the widest base", (("seed 4", "single-4", B),
+                                                          ("seed 7", "single-7", O_))),
+    ("two more", (("seed 0", "single-0", B), ("seed 1", "single-1", O_))),
 ), "twin-sweepterm": (
     ("measured sections: 7 of 8 seeds", (("seed 3", "twin-sections-3", B),
                                          ("seed 4", "twin-sections-4", O_))),
     ("measured sections: 1 seed, thick", (("seed 5", "twin-sections-5", B),)),
 )}
 DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-search-sweepterm",
+        "single-sweepterm": "set-search-sweepterm", "quad-sweepterm": "set-search-sweepterm",
         "camber2": "set-search-camber2"}
 
 
@@ -88,7 +93,7 @@ def main() -> None:
         ax.plot([0, longest], [0, 0], color=draw.INK, lw=3, solid_capstyle="butt")
         ax.set_aspect("equal")
         ax.set_xlim(-25, 250)
-        ax.set_ylim(-6, 160)
+        ax.set_ylim(-6, 250 if which.startswith("single") else 160)
         ax.grid(color=draw.GRID, lw=0.8)
         ax.set_axisbelow(True)
         for side in ("top", "right"):
@@ -105,8 +110,10 @@ def main() -> None:
                     color=draw.INK2, va="top", linespacing=1.3)
     what = (" A what-if: sweep held to 40°." if which.endswith("sweep40")
             else " With the sweep term." if which.endswith("sweepterm") else "")
-    setup = "Twin" if which.startswith("twin") else "Thruster side"
-    head = (f"{setup} fins the search ends in, by how the outside fin is read:"
+    setup = ("Twin" if which.startswith("twin") else "Single" if which.startswith("single")
+             else "Quad" if which.startswith("quad") else "Thruster side")
+    head = (f"{setup} fins the search ends in:" if which.startswith("single") else
+            f"{setup} fins the search ends in, by how the outside fin is read:"
             if which != "camber2" else
             "Side fins the search ends in with camber held to 2 % and up (a what-if; measured "
             "sections, the sweep term):")
