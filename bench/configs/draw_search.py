@@ -55,12 +55,22 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("whole blade: 7 of 8 seeds", (("seed 0", "thruster-blade-0", B),
                                    ("seed 1", "thruster-blade-1", O_))),
     ("whole blade: 1 seed, low", (("seed 7", "thruster-blade-7", B),)),
+), "camber2": (
+    ("thruster: 6 of 8 seeds", (("seed 7", "thruster-camber2-7", B),
+                                ("seed 1", "thruster-camber2-1", O_))),
+    ("thruster: 2 seeds, thick", (("seed 4", "thruster-camber2-4", B),)),
+    ("twin: 2 seeds, wide tip", (("seed 4", "twin-camber2-4", B),
+                                 ("seed 5", "twin-camber2-5", O_))),
+    ("twin: 4 seeds, tall", (("seed 1", "twin-camber2-1", B),
+                             ("seed 7", "twin-camber2-7", O_))),
+    ("twin: 2 seeds, thick", (("seed 3", "twin-camber2-3", B),)),
 ), "twin-sweepterm": (
     ("measured sections: 7 of 8 seeds", (("seed 3", "twin-sections-3", B),
                                          ("seed 4", "twin-sections-4", O_))),
     ("measured sections: 1 seed, thick", (("seed 5", "twin-sections-5", B),)),
 )}
-DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-search-sweepterm"}
+DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-search-sweepterm",
+        "camber2": "set-search-camber2"}
 
 
 def main() -> None:
@@ -96,9 +106,12 @@ def main() -> None:
     what = (" A what-if: sweep held to 40°." if which.endswith("sweep40")
             else " With the sweep term." if which.endswith("sweepterm") else "")
     setup = "Twin" if which.startswith("twin") else "Thruster side"
-    fig.suptitle(f"{setup} fins the search ends in, by how the outside fin is read:\n60 kg, "
-                 f"7.5 m/s, 48° of lean. Model output; mm.{what}", fontsize=12, color=draw.INK,
-                 x=0.01, y=0.985, ha="left", va="top")
+    head = (f"{setup} fins the search ends in, by how the outside fin is read:"
+            if which != "camber2" else
+            "Side fins the search ends in with camber held to 2 % and up (a what-if; measured "
+            "sections, the sweep term):")
+    fig.suptitle(f"{head}\n60 kg, 7.5 m/s, 48° of lean. Model output; mm.{what}", fontsize=12,
+                 color=draw.INK, x=0.01, y=0.985, ha="left", va="top")
     fig.tight_layout(rect=(0, 0.22, 1, 0.90))
     fig.savefig(sys.argv[1], dpi=110, facecolor="white")
 

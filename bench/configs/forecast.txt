@@ -1075,3 +1075,27 @@ Twin: 1. five or more seeds at the 2 % bound (2 in 3), 43 to 50 N at the turn's 
 What would change the plan: a twin at 2 % no better than the thick fin's 49.7 N (then the twin
 has one kind that stands, and its low-camber lead is the drawn line's alone); a thruster at
 2 % more than 2 N behind the low-camber ones (then the line matters for the thruster too).
+
+-- as found (2026-12-03T11:17Z): thruster on "blade", and the what-if with camber from 2 % --
+Thruster "blade" batch, EPYC 10:18Z to 10:42Z (peak 2.9 GiB): seven of eight seeds upright (140
+deep, swept 14-25 deg, 4.0-4.4 %, t/c 0.10-0.12, tip width 0.58-0.60; 46.6-48.1 N at the turn's
+force; on "sections" 53.7-56.2 N); one seed, the batch's best (-0.25): 98 deep on the 104 base,
+swept 28 deg, tip width 0.60, 2.0 %, t/c 0.116, with a centre 140 deep: 41.6 N, and 41.7 N on
+"sections" and with the share 0.70 throughout. Scored against the forecast of 09:45Z: "eight of
+eight upright" did not come (seven); no swept fin came.
+The what-if, laptop 10:41Z to 11:15Z (16 processes, 9.5 GiB summed): thruster: six of eight seeds
+end at one side fin (105-108 deep, swept 6-11 deg, tip width 0.60, camber 2.2-2.5 %, t/c
+0.12-0.16); four of them with a centre that fits, 39.9-40.3 N at the turn's force, -0.275 to
+-0.284; two with a centre that does not (hold 1.27 and 0.70; 51.5 and 44.1 N). Two seeds
+upright and thick (134 deep, 3.5-3.6 %, t/c 0.160; 46.0 N). Twin: two seeds wide-tipped, 131-135
+deep, 2.2 %, hold 1.23, 43.2-44.9 N, the best (-0.20); four tall with narrow tips, 145-150 deep,
+2.2-2.6 %, 45.9-48.4 N; two thick (4.0 and 4.6 %; 49.7 and 51.7 N).
+Scored: thruster 1 half (six seeds at that side fin, four reaching 39.9-40.3 N; the camber is
+2.2-2.5 %, over the bound, so the bound is not what sets it); 2 came (two); 3 came (six at
+0.59-0.60). Twin 1 came (six seeds at 2.2-2.6 %, 43.2-48.4 N); 2 came (two).
+Neither "what would change the plan" came: the thruster at 2 % is 0.3 to 0.7 N behind the
+low-camber fins (not 2 N), the twin at 2 % is 5 to 6 N in front of the thick fin.
+What it says: the drawn line below 2 % of camber is worth half a newton to the thruster and 3 to
+4 N to the twin. On "blade" these fins read 47-58 N (thruster) and 61-77 N (twin): what is left
+between the kinds is whether a blade driven the other way round lets go by strips or as a whole.
+Drawn: every winner has an upright leading edge and its taper at the trailing edge.

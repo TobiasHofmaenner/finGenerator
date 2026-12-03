@@ -463,6 +463,26 @@ Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the 
 - **The twin's hold is 0.84–1.08, over the aim of 0.74, and nothing is paid for it**: the same fin scores −0.295 with the surplus unpaid and −0.348 with it paid (seed 3). It comes with the depth and area the two drags of the turn ask for. Areas are 10 600–11 900 mm² where the twin of 12-01, paid for its surplus, had 15 000.
 - Cost: 2.9 GiB on the EPYC (eight seeds in one container), 4.9 GiB on the laptop summed over the eight processes and their launchers; 18 to 23 minutes a batch.
 
+### A what-if: camber held to 2 % and up
+
+`set-search-camber2/` (`set_search.py --camber-min 0.02`; thruster and twin, "sections", the sweep term, eight seeds each; laptop, 16 processes, 9.5 GiB summed, 34 minutes). From 2 % up the outside-fin rule is the measured one, so nothing here leans on the drawn line. Not a result: it asks what the low-camber fins above are worth beyond the line.
+
+![side fins with camber held to 2 % and up](set-search-camber2/outlines.png)
+
+| what the search ends in | seeds | on sections | on blade |
+|---|---|---|---|
+| **thruster**, low: 105–108 deep, swept 6–11°, tip width 0.60, camber 2.2–2.5 %, t/c 0.12–0.16 (4.5–4.7°) | 6 of 8 (4 with a centre that fits: 39.9–40.3 N; the other 2 at 44.1 and 51.5 N with the same side fin) | 39.9–40.3 | 47.4 (the one with t/c 0.141), 57.2–57.7 |
+| thruster, upright and thick: 134 deep, 3.5–3.6 %, t/c 0.160 (4.1–4.2°) | 2 of 8 | 46.0 | 51.4 |
+| **twin**, wide tip: 131–135 deep, tip width 0.60, 2.2 %, t/c 0.11–0.12, 12 800–12 900 mm², hold 1.23 (4.4–4.6°) | 2 of 8, the best | 43.2–44.9 | 75.9–77.3 |
+| twin, tall: 145–150 deep, tip width 0.15–0.47, 2.2–2.6 %, t/c 0.13–0.14, hold 0.74–1.05 (4.0–4.2°) | 4 of 8 | 45.9–48.4 | 61.4–74.1 |
+| twin, thick: 150 deep, 4.0–4.6 %, t/c 0.159 | 2 of 8 | 49.7–51.7 | 56.5–60.0 |
+
+- **For the thruster the drawn line is worth half a newton.** With camber from 2 % the search ends at 39.9–40.3 N at the turn's force where the low-camber fins have 39.6 N; the camber it picks is 2.2–2.5 %, not the 2.0 % it was held to. So the thruster's low fin stands on measured sections, and the question below 2 % does not decide it.
+- **For the twin the line is worth 3 to 4 N** (43.2–44.9 N against 39.7–41.4 N), and from 2 % up its best fin is 5 to 6 N in front of the thick one.
+- **What is left is strips or whole blade, and it is large for the twin**: the twin's best fins read 43–48 N on "sections" and 61–77 N on "blade"; the thruster's low fins 40 N and 47–58 N, except the one of the "blade" batch above (98 deep, swept 28°: 41.7 N on both).
+- **The outlines**: with a cost on the leading edge's sweep and nothing asking for rake, the search stands the leading edge upright and takes the taper at the trailing edge. Nothing in the four goods pays for what a surfer has rake for (a tail that holds its line); the rider's tail lever does, and the sweep term is now the price it is paid at.
+- Side and centre are still searched in turn: two thruster seeds end with the common side fin and a centre that does not fit it (hold 1.27 with 51.5 N, hold 0.70 with 44.1 N).
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
