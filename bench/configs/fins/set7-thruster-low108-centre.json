@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 139.97793216464981,
+   "base": 104.14305886642744,
+   "sweep": 12.709540311494818,
+   "tip_width_ratio": 0.5989093265733062,
+   "le_fullness": 0.9961974960228619,
+   "te_shape": -0.73031745817612,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.12161824061853699,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.5480648032379789,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "set-search-camber2/thruster-camber2-7.json",
+ "note": "its centre"
+}

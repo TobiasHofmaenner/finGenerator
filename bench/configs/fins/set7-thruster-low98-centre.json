@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 139.95778306497112,
+   "base": 104.92218136743566,
+   "sweep": 24.165045551490664,
+   "tip_width_ratio": 0.5948089443764927,
+   "le_fullness": 0.004277728829527315,
+   "te_shape": -0.02382242641460608,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.08586493309233795,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.9845209816701631,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "set-search-sweepterm/thruster-blade-7.json",
+ "note": "its centre"
+}

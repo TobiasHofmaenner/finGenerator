@@ -1129,3 +1129,25 @@ Laptop 11:20Z to 11:30Z, peak 4.7 GiB summed. Eight of eight seeds at one fin, s
 factor 0.35 with the tab gate off.
 Scored: 1 came (six of eight at 229-234; the other two 236 and 241). 2 came (all eight). 3 did
 not (two at 0.60; the rest 0.44-0.57). Nothing on the "what would change the plan" list.
+
+-- forecast (2026-12-03T11:36Z): two low thruster sets of 12-03 simulated as sets --
+bench/configs/set-sim/plan-round7.json: "low-98" (the "blade" batch's seed 7: 98 deep, 2.0 %,
+swept 28 deg, with its centre) and "low-108" (the what-if's seed 7: 108 deep, 2.5 %, t/c 0.158,
+swept 6 deg, with its centre), at 4, 8 and 11 deg of leeway, 7.5 m/s, mesh level 5, the recipe
+and case of the sets of 12-01 (same kit: case.py and setcase.py by checksum). Laptop, 12
+processes on CPUs 2-19, 12 GB with no swap; the same run of two sets peaked at 2.7 GiB on the
+EPYC with 8 processes and took 3 h 20 min there.
+The model at equal force on the simulation's wall (sections, the sweep term): low-98 155 N at
+4.4 deg for 14.3 N, 250 N at 7.1 deg for 22.2 N; low-108 14.0 N and 21.2 N at the same leeways.
+The low set of 12-01 (104 deep, 1.9 %, swept 35 deg): model 14.5 and 23.4 N, simulated 16.3 and
+28.8 N (4.8 and 7.8 deg).
+  1. at 155 N both sets 15.5 to 17.5 N at 4.5 to 4.9 deg (2 in 3).
+  2. at 250 N low-98 26 to 31 N, low-108 25 to 32 N, at 7.3 to 7.9 deg (1 in 2).
+  3. both cheaper at 250 N than the simulated upright set's 38.4 N and the one-blade set's
+     41.9 N (4 in 5).
+  4. the outside fin of low-108 has let go by 11 deg (its lift under 0.75 of its line from 4 and
+     8 deg; 1 in 2), that of low-98 has not (1 in 2). The recipe is early the other way round on
+     measured wings, so a let-go here is an upper reading of drag.
+What would change the plan: more than 35 % over the model at 250 N for either set, or a set no
+cheaper than the upright one there: then the low kind's lead in the model is not the
+simulation's, and it is not put forward before a measured blade.

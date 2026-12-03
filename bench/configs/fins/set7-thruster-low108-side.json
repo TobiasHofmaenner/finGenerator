@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 107.70789237108919,
+   "base": 104.02173953554866,
+   "sweep": 5.836788487096758,
+   "tip_width_ratio": 0.5994347502175674,
+   "le_fullness": 0.9685285141128226,
+   "te_shape": 0.27177572513694237,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.1578851528490214,
+   "camber_ratio": 0.024516541152531317,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0127347549170769,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "set-search-camber2/thruster-camber2-7.json",
+ "note": "side fin"
+}
