@@ -403,6 +403,15 @@ less what the strip's own section has already lost by the table, so that it is n
 
 The 60° fin's rise from 2° to 14° is 58 points in the simulation and 56 in the term; the level differs by 14 points all along, from the first row on (the simulated section drag is under the table's before anything is lost). [KB51]'s wing, also not fitted: the term has 0.007, 0.021, 0.025 at lifts of 0.62, 0.72, 0.75 where the wing has 0.005, 0.009, 0.019; its Reynolds number is four times the table's edge.
 
+**And on measured wings shaped like fins** ([PS47], `swept-fin/ps47-wings.csv`, found and read the same afternoon, not fitted): tapered wings whose NACA 23012 sections are cut along the flow, as a fin's are, at Reynolds numbers of 0.6 to 1.25 million, solved here as the fin model solves a fin. The drag's rise over the polar with all its suction, measured / the term, in 0.001 of the drag coefficient (reading error 2):
+
+| wing | the right way round | the other way round |
+|---|---|---|
+| leading edge swept 59°, aspect ratio 2.1, tip chord 0.4 of the root | 3 / 0 at a lift of 0.39, 7 / 4 at 0.47, 14 / 13 at 0.57, 22 / 29 at 0.67 | 2 / 1 at −0.15, 9 / 9 at −0.23, 18 / 24 at −0.33 |
+| leading edge swept 41°, aspect ratio 3, tip chord 0.49 of the root | 0 to 3 up to 0.73, 8 / 0 at 0.84 | 4 / 0 at −0.18, 6 / 0 at −0.29 |
+
+The 41° wing's small rises are what the unswept wing of [LG46] has at those lifts (its section's own). The other way round is the outside fin's case, and here it is measured on a cambered section cut as a fin's is: the wing swept 59° has lost as much at a lift of −0.23 as at +0.52.
+
 ![the sweep term beside the measured wings and the simulated fins](swept-fin/sweep-term.png)
 
 (`swept-fin/draw_term.py`. Left, fitted: one number for all three swept wings. Right, not fitted.)

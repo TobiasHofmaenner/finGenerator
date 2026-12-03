@@ -1081,6 +1081,28 @@ cannot explain; its unyawed rows are used.
 sweep term (how the loss grows past the onset) is fitted to the drag of the three swept wings.
 The same data show the lattice's lift slope 7 % low at 45° and 60°.
 
+### [PS47] Purser & Spearman (1947) — Wind-Tunnel Tests at Low Speed of Swept and Yawed Wings Having Various Plan Forms
+*NACA Research Memorandum L7D23* (reissued 1951 as NACA Technical Note 2445).
+[NTRS 20030064944](https://ntrs.nasa.gov/citations/20030064944)
+(text read in full on 2026-12-03 from an OCR of the scan; Figures 12 and 13 read off; the other
+models' figures, the yawed wings and the tuft sketches not used)
+Thirty small mahogany wings in the Langley 7- by 10-foot tunnel at 60 and 80 miles per hour,
+Reynolds numbers 0.62 to 1.25 million (turbulence factor 1.6): untapered ones of NACA 0012 and
+0015 square to the leading edge swept ±30°, ±45°, ±60° at aspect ratios 1.5 to 6, and tapered ones
+of NACA 23012 "in planes parallel to the original planes of symmetry", among them model 7
+(quarter-chord line swept 56°, aspect ratio 2.1, root over tip chord 2.5) and model 8 (37.5°, 3,
+2.04). No tares for the support strut.
+The authors' findings used here: on the wings swept 60° the one of higher aspect ratio has the
+higher drag at high lift (they put it to the spanwise flow thickening the boundary layer at the
+tips); more taper lowers a swept wing's drag; tufts show "a region of disturbed flow on the
+leading edge" at moderate lift, then the tip stalling and the stall moving in.
+Read off (`bench/configs/swept-fin/ps47-wings.csv`): model 7's drag leaves the polar with all
+its suction by 0.007 at a lift of 0.47, 0.014 at 0.57, 0.022 at 0.67, and the other way round
+by 0.009 at -0.23 and 0.018 at -0.33; model 8 keeps its suction to 0.73.
+**Cited for:** a check of `lattice.sweep_suction_lost` it was not fitted to, on measured wings
+shaped and sectioned as fins are, both ways round (`sweep_term_check.py`: within 0.007 of the
+drag coefficient everywhere, 0.003 up to a lift of 0.57).
+
 ### [LS49] Loftin & Smith (1949) — Aerodynamic Characteristics of 15 NACA Airfoil Sections at Seven Reynolds Numbers from 0.7 × 10⁶ to 9.0 × 10⁶
 *NACA Technical Note 1945.*
 [NTRS 19930082618](https://ntrs.nasa.gov/citations/19930082618)

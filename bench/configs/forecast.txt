@@ -1001,3 +1001,14 @@ fin of the set, and nothing else is searched until it is read); a best fin under
 (the drawn line decides the thruster: data for it before twin and quad); a bound not seen so far
 (tip width at 0.6 with the sweep term, thickness at the table's edge on more than one seed).
 Every winner is drawn, read term by term and under the other reading before anything is said.
+
+-- as found (2026-12-03T10:40Z): the sweep term on measured wings shaped like fins --
+No forecast was written (found and read while the searches ran). [PS47] (NACA RM L7D23), models 7
+and 8: tapered, NACA 23012 cut along the flow, 0.6 to 1.25 million. Nothing fitted; solved as the
+fin model solves a fin. Rise of the drag over the polar with all its suction, measured / the
+term, x 0.001: leading edge 59 deg, aspect ratio 2.1: 3/0, 7/4, 14/13, 22/29 at lifts of 0.39,
+0.47, 0.57, 0.67; the other way round 2/1, 9/9, 18/24 at -0.15, -0.23, -0.33. Leading edge 41 deg,
+aspect ratio 3: 0 to 3 measured up to 0.73 and 8 at 0.84 (the section's own, as on the unswept
+wing of [LG46]), the term nothing. So the term holds on the planform, the section cut and the
+Reynolds number of a fin, on the side of an outside fin too; it is on the high side at the far
+end of both sides of the 59 deg wing (0.006 to 0.007).

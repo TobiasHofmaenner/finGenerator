@@ -681,7 +681,11 @@ def suction_lost_below(polars: list[SectionPolar], share: float | None = None,
 # from the first row); the other way round +27, +64, +91 % at -6, -9, -12 deg (+12, +49,
 # +86). [KB51]'s wing: 0.007, 0.021, 0.025 at lifts of 0.62, 0.72, 0.75 where it has
 # 0.005, 0.009, 0.019 (its Reynolds number is four times the table's edge, and a higher
-# one delays the loss).
+# one delays the loss). And the measured wings most like a fin, [PS47]'s tapered ones of
+# NACA 23012 cut along the flow at 0.6 to 1.25 million: leading edge swept 59 deg, aspect
+# ratio 2.1: 0.004, 0.013, 0.029 at lifts of 0.47, 0.57, 0.67 where it has 0.007, 0.014,
+# 0.022, and the other way round 0.001, 0.009, 0.024 at -0.15, -0.23, -0.33 where it has
+# 0.002, 0.009, 0.018; swept 41 deg, aspect ratio 3: nothing to 0.84, as measured.
 #
 # Not in it: the lift the vortex adds past the onset ([LG46]'s 60 deg wing steepens by a
 # third from a lift of 0.4; the simulated fin does not), and the lattice's lift slope is

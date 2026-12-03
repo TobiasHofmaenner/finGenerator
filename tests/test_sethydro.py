@@ -644,6 +644,29 @@ def test_the_sweep_term_is_on_the_measured_swept_wings():
     assert _term_at_lift(*wing, 1.06) < 0.003
 
 
+def test_the_sweep_term_is_on_a_measured_tapered_wing_it_was_not_fitted_to():
+    # [PS47] model 7: leading edge swept 59 deg, aspect ratio 2.1, root over tip chord 2.5,
+    # NACA 23012 cut along the flow as a fin's sections are; solved as a fin is. The drag's
+    # rise over the polar with all its suction, both ways round (reading error 0.002).
+    import math
+
+    from fingen import lattice, sections
+
+    semi, root, taper, le = 105.0, 200.0 / 1.4, 0.4, 59.3
+    z = np.linspace(0.0, semi, 301)
+    blade = lattice.blade_from_planform("w", z, z * math.tan(math.radians(le)),
+                                        root * (1.0 - (1.0 - taper) * z / semi),
+                                        nz=bladehydro.NZ, nx=bladehydro.NX)
+    camber = 0.30 / lattice._ideal_per_camber(400)
+    table = [sections.polar(FoilFamily.CAMBERED, 0.12, 0.9e6 * c / blade.chord.mean(), camber,
+                            "v1") for c in blade.chord]
+    wing = blade, lattice.suction_lost_below(table), lattice.nose_limits_of(
+        table, blade.sweep_le, 0.4, "v1")
+    for cl, rise in ((0.388, 0.003), (0.475, 0.007), (0.566, 0.014), (0.669, 0.022),
+                     (-0.148, 0.002), (-0.230, 0.009), (-0.328, 0.018)):
+        assert _term_at_lift(*wing, cl) == pytest.approx(rise, abs=0.008), cl
+
+
 def _swept_side(sweep: float) -> FinParams:
     return FinParams(outline=OutlineParams(depth=115.0, base=104.0, sweep=sweep,
                                            tip_width_ratio=0.5),

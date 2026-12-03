@@ -7,9 +7,11 @@ Fitted (one exponent): the measured wings of [LG46], swept 0, 30, 45 and 60 deg,
 the term's drag is printed beside the measured rise of the drag over the polar with all its
 suction (the lattice's far-wake drag; `suction_measured.py`). The unswept wing's row is its
 section's own rise, which the term leaves to the table.
-Not fitted: [KB51]'s wing at a Mach number of 0.08, and the three simulated fins, each at the
-simulation's lift (`sweep_drag.py`): the simulation's drag over the lattice's without the term,
-and the term's.
+Not fitted: [KB51]'s wing at a Mach number of 0.08; the two tapered wings of [PS47]
+(`ps47-wings.csv`: NACA 23012 cut along the flow as a fin's sections are, aspect ratios 2.1 and
+3, leading edges swept 59 and 41 deg), both ways round, solved as the fin model solves a fin;
+and the three simulated fins, each at the simulation's lift (`sweep_drag.py`): the
+simulation's drag over the lattice's without the term, and the term's.
 
 The wings' sections square to the leading edge are the table's cambered family at 12 % with
 the 23012's no-peak lift (0.30), and its symmetric 10 % section for [KB51]; the strips are
@@ -113,6 +115,28 @@ def main() -> None:
     print("[KB51] swept 48.5°, aspect ratio 3, Mach number 0.08:  " + "  ".join(
         f"{lift:.2f}: {1e3 * (c - base - k * lift * lift):.0f} / "
         f"{1e3 * term_at(blade, pol, nose, lift):.0f}" for lift, c in pts if lift > 0.3))
+
+    print("\n## Tapered wings of [PS47], sections cut along the flow: the same, both ways round\n")
+    ps = measured.rows(HERE / "ps47-wings.csv")
+    for model in sorted({r["model"] for r in ps}):
+        mine = [r for r in ps if r["model"] == model]
+        ar, taper, le = (float(mine[0][k]) for k in ("aspect_ratio", "taper", "sweep_le_deg"))
+        semi, root = 100.0 * ar / 2.0, 200.0 / (1.0 + taper)             # mean chord 100
+        _, k = measured.slope_and_k(measured.wing(semi, root, taper, le))
+        z = np.linspace(0.0, semi, 451)
+        blade = lattice.blade_from_planform(
+            "w", z, z * math.tan(math.radians(le)), root * (1.0 - (1.0 - taper) * z / semi),
+            nz=bladehydro.NZ, nx=bladehydro.NX)
+        camber = 0.30 / lattice._ideal_per_camber(400)
+        table = [sections.polar(FoilFamily.CAMBERED, 0.12, 0.9e6 * c / blade.chord.mean(), camber,
+                                "v1") for c in blade.chord]
+        nose = lattice.nose_limits_of(table, blade.sweep_le, 0.4, "v1")
+        pol = lattice.suction_lost_below(table)
+        cl, cd = (np.array([float(r[key]) for r in mine]) for key in ("cl", "cd"))
+        rise = cd - cd.min() - k * cl * cl
+        print(f"model {model}, leading edge {le:g}°, aspect ratio {ar:g}, taper {taper:g}:  "
+              + "  ".join(f"{ci:+.2f}: {1e3 * ri:.0f} / {1e3 * term_at(blade, pol, nose, ci):.0f}"
+                          for ci, ri in zip(cl, rise, strict=True) if abs(ci) > 0.14))
 
     print("\n## Simulated fins, at the simulation's lift: drag over the lattice's without the "
           "term\n")
