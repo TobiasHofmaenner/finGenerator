@@ -1012,3 +1012,18 @@ aspect ratio 3: 0 to 3 measured up to 0.73 and 8 at 0.84 (the section's own, as 
 wing of [LG46]), the term nothing. So the term holds on the planform, the section cut and the
 Reynolds number of a fin, on the side of an outside fin too; it is on the high side at the far
 end of both sides of the 59 deg wing (0.006 to 0.007).
+
+-- forecast (2026-12-03T10:11Z): twin searches with the sweep term, eight seeds, "sections", hold paid to its aim --
+Laptop (CPUs 2-19, eight processes of one thread, about 3 GiB as on the EPYC), budget 6000, the
+thruster's rider and gates; started while the thruster searches run on the EPYC, so this is
+written without their result. The twin of 12-01 (blade reading, hold paid past its aim, no sweep
+term) ended at fins of 14 900-15 750 mm2 with hold 1.4-1.5, three of four swept 60 deg, or at
+upright fins of 5 % camber with hold 0.67-0.68.
+  1. no seed swept past 45 deg (4 in 5).
+  2. hold between 0.72 and 0.76 on six or more seeds (2 in 3): nothing is paid past 0.74.
+  3. areas 10 500 to 13 500 mm2 (2 in 3), none above 14 000 (3 in 4).
+  4. two kinds again, by camber (under 2.5 % and over 3.5 %; 1 in 2), the low-camber kind in
+     front on this reading (1 in 2).
+What would change the plan: a hold far over the aim with nothing paying for it (the rule is not
+doing what was agreed); a bound not seen so far (depth or base at the slider's end); a winner
+swept past 45 deg. Winners are drawn and read under the other reading before anything is said.
