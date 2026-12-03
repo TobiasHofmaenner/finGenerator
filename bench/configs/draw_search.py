@@ -6,7 +6,8 @@
 
 Side fins only, all on one scale (mm; leading edge to the left, the base on the board at the
 bottom), one panel per kind of fin the two batches of 2026-12-02 ended in; the second call
-draws the what-if with sweep held to 40 deg.
+draws the what-if with sweep held to 40 deg; `thruster-sweepterm` and `twin-sweepterm` draw the
+searches of 2026-12-03 with the sweep term (`set-search-sweepterm/`).
 """
 
 from __future__ import annotations
@@ -47,6 +48,13 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("measured sections: 1 seed, upright stance", (("seed 7", "thruster40-sections-7", B),)),
     ("whole blade: 8 of 8 seeds", (("seed 1", "thruster40-blade-1", B),
                                    ("seed 3", "thruster40-blade-3", O_))),
+), "thruster-sweepterm": (
+    ("measured sections: 7 of 8 seeds", (("seed 0", "thruster-sections-0", B),
+                                         ("seed 3", "thruster-sections-3", O_))),
+    ("measured sections: 1 seed, thick", (("seed 5", "thruster-sections-5", B),)),
+    ("whole blade: 7 of 8 seeds", (("seed 0", "thruster-blade-0", B),
+                                   ("seed 1", "thruster-blade-1", O_))),
+    ("whole blade: 1 seed, low", (("seed 7", "thruster-blade-7", B),)),
 ), "twin-sweepterm": (
     ("measured sections: 7 of 8 seeds", (("seed 3", "twin-sections-3", B),
                                          ("seed 4", "twin-sections-4", O_))),
@@ -88,10 +96,10 @@ def main() -> None:
     what = (" A what-if: sweep held to 40°." if which.endswith("sweep40")
             else " With the sweep term." if which.endswith("sweepterm") else "")
     setup = "Twin" if which.startswith("twin") else "Thruster side"
-    fig.suptitle(f"{setup} fins the search ends in, by how the outside fin is read: 60 kg, "
+    fig.suptitle(f"{setup} fins the search ends in, by how the outside fin is read:\n60 kg, "
                  f"7.5 m/s, 48° of lean. Model output; mm.{what}", fontsize=12, color=draw.INK,
-                 x=0.01, y=0.985, ha="left")
-    fig.tight_layout(rect=(0, 0.22, 1, 0.94))
+                 x=0.01, y=0.985, ha="left", va="top")
+    fig.tight_layout(rect=(0, 0.22, 1, 0.90))
     fig.savefig(sys.argv[1], dpi=110, facecolor="white")
 
 

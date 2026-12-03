@@ -436,6 +436,33 @@ The 41° wing's small rises are what the unswept wing of [LG46] has at those lif
 
 The 60° fin's 51–52 N with the term is what the simulated polars gave it by hand on 12-02 (55–58 N on the blade reading; 56.6 N with the term there). Sweep no longer pays: among the fins on file the low one that is not swept is in front on "sections". A search with the term has to say where it goes now.
 
+
+## Searches with the sweep term (2026-12-03)
+
+`set-search-sweepterm/` (`set_search.py`, eight seeds, budget 6000; thruster on the EPYC under each reading of the outside fin, twin on the laptop on "sections" with hold paid to its aim). Every winner drawn (`draw_search.py … thruster-sweepterm`, `twin-sweepterm`) and read under the other readings (`set_search_read.py`): as searched, with the measured share 0.70 at every camber (a constant nose load the other way round, no line up to the symmetric section's), and on the other reading. Forecasts and their scoring: `forecast.txt`.
+
+![thruster side fins with the sweep term](set-search-sweepterm/thruster-outlines.png)
+
+![twin fins with the sweep term](set-search-sweepterm/twin-outlines.png)
+
+Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the working force in brackets):
+
+| what the search ends in | seeds | on sections | share 0.70 at every camber | on blade |
+|---|---|---|---|---|
+| **thruster**, low and not swept: 113–121 deep, swept 6–16°, tip width 0.60, camber 0.7–1.3 %, t/c 0.11–0.15, 7 700–8 020 mm² (4.5–4.7°) | 7 of 8 on sections | 39.6–43.4 | 43.6 (the one of 1.3 %), 48.9–53.2 | 57.3–62.4 |
+| thruster, upright and thick: 140 deep, 4.4 %, t/c 0.157 (4.1°) | 1 of 8 on sections | 46.6 | 46.6 | 48.8 |
+| thruster, upright: 140 deep, swept 14–25°, 4.0–4.4 %, t/c 0.10–0.12, 8 360–8 780 mm² (3.9–4.0°) | 7 of 8 on blade | 53.7–56.2 | the same | 46.6–48.1 |
+| thruster, low with 2 % of camber: 98 deep, swept 28°, tip width 0.60, 2.0 %, t/c 0.116, 8 190 mm², a centre 140 deep (4.7°) | 1 of 8 on blade, its best | 41.7 | 41.7 | 41.6 |
+| **twin**, tall and nearly symmetric: 141–147 deep on a 104–113 base, swept 14–18°, tip width 0.60, camber 0.5–1.5 %, t/c 0.11–0.13, 10 560–11 890 mm², hold 0.84–1.08 (4.3–4.5°) | 7 of 8 | 39.7–41.4 | 55.3–64.9 | 74.5–77.6 |
+| twin, thick: 150 deep, 4.3 %, t/c 0.155, hold 0.73 (4.2°) | 1 of 8 | 49.7 | 49.7 | 58.8 |
+
+- **Sweep is gone.** No winner is swept more than 28°, and the term costs them 0.1 to 0.4 N. The searches of 12-02 ended at 57–60°.
+- **On "sections" both setups go to side fins that are nearly symmetric**, and that rests on the one drawn line of the outside-fin rule: how much lift a section of under 2 % of camber carries the other way round before its nose lets go, between the two measured ends (the symmetric section and 2 %). The twin's whole lead is on that line (10 N in front of the thick fin on it, 6 to 15 N behind off it). On the thruster the line is worth 4 to 10 N to those fins: off it the one of 1.3 % reads 43.6 N, still 3 N in front of the thick upright fin and 2 N behind the low fin of 2 % below.
+- **One thruster fin reads the same on every reading**: the low one with 2.0 % of camber that one seed of the "blade" batch found (41.6–41.7 N, score −0.25 on all three; the low-camber ones are 2 N in front of it on "sections" and 16–20 N behind it on "blade"). Its camber is where the rule is measured, and its outside fin, 98 deep on a 104 base, does not reach its mark before the set's knee on either reading. It slips 4.7° at the working force where the upright ones slip 3.9–4.1°. A blade as deep as its base is long is at the edge of what the knee criterion was checked on.
+- **Every winner is at the tip width's bound** (0.60), new with the term: the lever the simulations confirmed (a wider tip holds more per area), now with nothing pulling the other way.
+- **The twin's hold is 0.84–1.08, over the aim of 0.74, and nothing is paid for it**: the same fin scores −0.295 with the surplus unpaid and −0.348 with it paid (seed 3). It comes with the depth and area the two drags of the turn ask for. Areas are 10 600–11 900 mm² where the twin of 12-01, paid for its surplus, had 15 000.
+- Cost: 2.9 GiB on the EPYC (eight seeds in one container), 4.9 GiB on the laptop summed over the eight processes and their launchers; 18 to 23 minutes a batch.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

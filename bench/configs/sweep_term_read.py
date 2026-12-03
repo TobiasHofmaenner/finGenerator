@@ -52,7 +52,8 @@ def main() -> None:
         o, fo = fin.outline, fin.foil
         side = (f"{metrics(o).area:,.0f} mm², {o.depth:.0f} deep, swept {o.sweep:.0f}°, "
                 f"{100 * fo.camber_ratio:.1f} %, t/c {fo.thickness_ratio:.3f}")
-        held = f", sweep held to {s['sweep_max_deg']:g}°" if s.get("sweep_max_deg") else ""
+        held = (f", sweep held to {s['sweep_max_deg']:g}°"
+                if s.get("sweep_max_deg", 60.0) < 60.0 else "")
         print(f"| {config.value}, {s['outside_fin_rule']}, seed {s['seed']}{held} | {side} | "
               f"{read(fin, centre, config, False)} | {read(fin, centre, config, True)} |")
 
