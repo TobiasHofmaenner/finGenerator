@@ -1451,3 +1451,28 @@ sections, 56.2 N on blade, +1.06 on this score). About 2 h 15 min, 10 GiB summed
 What would change the plan: a seed from low-98 ending worse than its start (the start is not
 kept: a defect); every seed from the "sections" set leaving for the upright kind (then the low
 fin at this turn is a narrow ridge on this score, and the candidate is low-98 as it stands).
+
+-- forecast (2026-12-03T18:00Z): the small and the big turn's print candidates simulated as sets --
+bench/configs/set-sim/plan-round8.json: "small-5" and "big-4" (set-search-print-worse/, the best
+set of each turn on the worse reading; fins/set8-*.json), the recipe, mesh level (5), speed
+(7.5 m/s) and kit of the sets simulated so far, at 4, 6, 7, 8 and 11 deg: two rows more than
+before, so that the 250 N figure rests on rows either side of it and not on the 8 deg row,
+which was the edge for low-105. Laptop, 12 processes on CPUs 2-19, 12 GB without swap (2.8 to
+3.2 GiB measured), queued behind the mid turn's search; about 5 h for the two.
+The model on the simulation's wall: small-5 155 N at 4.0 deg for 14.5 N, 250 N at 6.4 deg for
+21.6 N, the same on both readings to 300 N; big-4 155 N at 4.2 deg for 13.8 N, 250 N at 6.8 deg
+for 21.1 N, and on "blade" its outside fin lets go just under 8 deg (97 N where "sections" has
+103; 300 N then costs 38.8 N against 26.5 N). The big set is designed for 8.5 m/s: at 7.5 m/s
+it needs more slip for the same force than it will have.
+  1. at 155 N small-5 15.5 to 18 N at 4.2 to 4.6 deg, big-4 15 to 17.5 N at 4.4 to 4.9 deg
+     (2 in 3).
+  2. at 250 N small-5 25 to 29 N at 6.6 to 7.2 deg (2 in 3), big-4 24.5 to 29 N at 7.0 to 7.6
+     deg (1 in 2).
+  3. small-5's outside fin holds at 8 deg (within 10 % of its line through 4, 6, 7 deg; 2 in
+     3); big-4's holds at 7 deg (2 in 3) and is letting go at 8 deg (a swing, or more than
+     15 % under its line; 2 in 3).
+  4. both within 3 N of low-98's 27.5 N at 250 N and under the upright set's 38.4 N (2 in 3).
+What would change the plan: an outside fin letting go by 6 or 7 deg on either set (the
+simulation then has it more than a degree before the "blade" reading: the worse of both does
+not cover it, and that set is not put forward before it is understood); either set over 33 N
+at 250 N.
