@@ -1151,3 +1151,33 @@ The low set of 12-01 (104 deep, 1.9 %, swept 35 deg): model 14.5 and 23.4 N, sim
 What would change the plan: more than 35 % over the model at 250 N for either set, or a set no
 cheaper than the upright one there: then the low kind's lead in the model is not the
 simulation's, and it is not put forward before a measured blade.
+
+-- as found (2026-12-03T12:28Z): quad with the sweep term: a defect of the lattice, not a result --
+EPYC, 11:19Z to 12:22Z (two batches, 28 and 35 minutes; peak 3.0 GiB). Scores of -3 to -157 on
+five seeds of "sections" and -32, -40 on two of "blade", every solve closed: the drag at the
+turn's force read -25 to -9 670 N. Cause: at the leeway that lines a quad's front fin up with
+its rear fin (about 11 deg with the default boxes: 135 mm behind, 23 mm inboard) the front
+fin's wake lines run through the rear fin's, and the far-wake drag read a bare line at
+whatever distance it happened to pass one point: -7 782 N on one fin. The search steered every
+seed to that leeway (the knee of each "winner" is 9.3 to 12.2 deg). The solve itself had the
+same bare lines: the rear fin behind the loaded one read 30, 8 and 43 N at 8.75, 11.25 and
+12.25 deg. So the forecast's rows are not scored: none of the sixteen results is read.
+Fixed in lattice.py: vortex lines of ANOTHER blade have a core of half the width of the strip
+that sheds them, in the solve and in the far-wake drag (a line stands for what a strip carries
+over its width; a blade's own lines, read between them by construction, are untouched). With it
+that set's drag runs 27 to 71 N from 8 to 14 deg with no step over 4.5 N and the rear fin's
+force rises from 41 to 79 N without a dip. Thruster and twin winners on file move by at most
+0.03 N (their fins are a hand's width apart), so those results stand. Tests: the quad that read
+-7 800 N, a sweep through the lining-up leeway, and that the core is nothing within a blade.
+I had written "a quad that scores well with a solve that did not close" as what would change
+the plan; what came was a quad that scores well off a solve that closed on a singular wake.
+The quad is searched again on the corrected model.
+
+-- forecast (2026-12-03T12:35Z): quad again, on the lattice with the core --
+The same searches (EPYC, eight seeds on "sections", then eight on "blade"; 3.0 GiB last time, 28
+and 35 minutes). The forecast of 11:17Z stands as written (rows 1 to 5 and the "blade" row),
+with one more: 6. no seed's knee within half a degree of the leeway that lines its fins up
+unless its drag there is within 10 % of the mean of the drags a degree either side (4 in 5):
+the search should have nothing left to find there.
+What would change the plan: any good that is negative or a step of more than 8 N in a winner's
+drag across a quarter degree (the core is not enough); then the quad is not read.

@@ -61,30 +61,51 @@ _MIRROR = np.array([1.0, 1.0, -1.0])
 
 
 # --------------------------------------------------------------- Biot–Savart
-def _seg(P: np.ndarray, P1: np.ndarray, P2: np.ndarray) -> np.ndarray:
-    """Velocity at P (N,1,3) of unit-strength straight vortex segments P1→P2 (1,M,3)."""
+def _seg(P: np.ndarray, P1: np.ndarray, P2: np.ndarray,
+         core2: np.ndarray | float = 0.0) -> np.ndarray:
+    """Velocity at P (N,1,3) of unit-strength straight vortex segments P1→P2 (1,M,3).
+    `core2` (N,M): the square of a core radius, m², per pair (see `_other_blade_core`)."""
     r1, r2, r0 = P - P1, P - P2, P2 - P1
     cr = np.cross(r1, r2)
     k = ((r0 * r1).sum(-1) / (np.linalg.norm(r1, axis=-1) + 1e-12)
          - (r0 * r2).sum(-1) / (np.linalg.norm(r2, axis=-1) + 1e-12))
-    k = k / (_FOUR_PI * ((cr**2).sum(-1) + _CORE))
+    den = (cr**2).sum(-1) + _CORE
+    if not isinstance(core2, float):
+        den = den + core2 * (r0**2).sum(-1)
+    k = k / (_FOUR_PI * den)
     return cr * k[..., None]
 
 
-def _semi(P: np.ndarray, P1: np.ndarray, d: np.ndarray) -> np.ndarray:
+def _semi(P: np.ndarray, P1: np.ndarray, d: np.ndarray,
+          core2: np.ndarray | float = 0.0) -> np.ndarray:
     """Unit-strength semi-infinite vortex from P1 to infinity along the unit vector d."""
     r1 = P - P1
     cr = np.cross(np.broadcast_to(d, r1.shape), r1)
     k = 1.0 + (r1 * d).sum(-1) / (np.linalg.norm(r1, axis=-1) + 1e-12)
-    k = k / (_FOUR_PI * ((cr**2).sum(-1) + _CORE))
+    k = k / (_FOUR_PI * ((cr**2).sum(-1) + core2 + _CORE))
     return cr * k[..., None]
 
 
-def _horseshoe(P, A, B, ATE, BTE, d) -> np.ndarray:
+def _horseshoe(P, A, B, ATE, BTE, d, core2: np.ndarray | float = 0.0) -> np.ndarray:
     """∞ → ATE → A → B → BTE → ∞: bound leg A→B, in-plane legs to the trailing
     edge, wake along d."""
-    return (-_semi(P, ATE, d) + _seg(P, ATE, A) + _seg(P, A, B) + _seg(P, B, BTE)
-            + _semi(P, BTE, d))
+    return (-_semi(P, ATE, d, core2) + _seg(P, ATE, A, core2) + _seg(P, A, B, core2)
+            + _seg(P, B, BTE, core2) + _semi(P, BTE, d, core2))
+
+
+def _other_blade_core(blades: list) -> np.ndarray:
+    """(n, n) square of the core radius each vortex has for the points of OTHER blades:
+    half the width of the strip it belongs to; nothing within a blade.
+
+    A vortex line of the lattice stands for what a strip carries over its width. A
+    blade's own points sit between its own lines by construction; another blade's do
+    not, and where one fin's wake runs through another fin (a quad's front fin over its
+    rear fin at the leeway that lines them up) a bare line gives that fin whatever the
+    distance to one line happens to be. The core spreads the line over its strip for
+    such pairs only. Fins a hand's width apart (a thruster's) do not notice it."""
+    group = np.concatenate([np.full(b.n_panels, k) for k, b in enumerate(blades)])
+    width = np.concatenate([np.linalg.norm(b.BTE - b.ATE, axis=-1) for b in blades])
+    return np.where(group[:, None] != group[None, :], (0.5 * width[None, :]) ** 2, 0.0)
 
 
 # -------------------------------------------------------------------- blades
@@ -267,15 +288,17 @@ def solve(blades: list[Blade], speed: float, leeway_deg: float, *,
     d = np.array([math.cos(beta), math.sin(beta), 0.0])
     v_inf = speed * d
 
+    core2 = _other_blade_core(blades) if len(blades) > 1 else 0.0
+
     def influence(P: np.ndarray) -> np.ndarray:
         P = P[:, None, :]
-        v = _horseshoe(P, A[None], B[None], ATE[None], BTE[None], d)
+        v = _horseshoe(P, A[None], B[None], ATE[None], BTE[None], d, core2)
         if mirror:
             # Image in z = 0 with the orientation reversed, so the circulation
             # runs continuously from the image tip through the root to the tip.
             v = v + mirror_strength * _horseshoe(
                 P, (B * _MIRROR)[None], (A * _MIRROR)[None],
-                (BTE * _MIRROR)[None], (ATE * _MIRROR)[None], d)
+                (BTE * _MIRROR)[None], (ATE * _MIRROR)[None], d, core2)
         return v
 
     aic = (influence(CP) * N[:, None, :]).sum(-1)
@@ -323,7 +346,8 @@ def trefftz_cdi(gamma_strip: np.ndarray, dz: np.ndarray, z: np.ndarray, area: fl
 
 def far_wake_drag(gamma: np.ndarray, ATE: np.ndarray, BTE: np.ndarray, d: np.ndarray,
                   frac: np.ndarray | float = 0.5, *,
-                  mirror: bool = True, mirror_strength: float = 1.0) -> np.ndarray:
+                  mirror: bool = True, mirror_strength: float = 1.0,
+                  group: np.ndarray | None = None) -> np.ndarray:
     """Induced drag [N] of every panel's share of the wake, read in the far wake.
 
     Far downstream each horseshoe is a pair of line vortices along the flow `d`:
@@ -336,17 +360,30 @@ def far_wake_drag(gamma: np.ndarray, ATE: np.ndarray, BTE: np.ndarray, d: np.nda
     blades and a partial image. The force sum on the bound legs, which it
     replaces, reads 10–18 % less drag on a swept blade at any lattice density.
     The total is the system's induced drag; its split between blades follows
-    whose wake carries it."""
+    whose wake carries it.
+
+    `group` (the blade each panel belongs to) gives the lines of OTHER blades a core of
+    half the width of the strip that sheds them. A line stands for the vorticity a strip
+    sheds over its width; where one blade's wake passes through another's (a quad's
+    front fin over its rear fin at the leeway that lines them up, about 11 deg), a bare
+    line makes the drag whatever the distance of that line from one point happens to be:
+    a search found -7 800 N on one fin there (2026-12-03). A blade's own lines and its
+    own image are left as they are: the points they are read at lie between them by
+    construction, and that reading is the one checked against fine lattices."""
     def across(v: np.ndarray) -> np.ndarray:
         return v - (v @ d)[..., None] * d
 
     frac = np.broadcast_to(np.asarray(frac, dtype=float), gamma.shape)[:, None]
     mid = across(ATE + frac * (BTE - ATE))
+    core2 = 0.0
+    if group is not None:
+        width = np.linalg.norm(across(BTE - ATE), axis=-1)
+        core2 = np.where(group[:, None] != group[None, :], (0.5 * width[None, :]) ** 2, 0.0)
 
     def velocity(through: np.ndarray, sign: float) -> np.ndarray:
         r = mid[:, None, :] - across(through)[None, :, :]
         return ((sign * gamma)[None, :, None] * np.cross(d, r)
-                / (r * r).sum(-1)[..., None]).sum(1) / (2.0 * math.pi)
+                / ((r * r).sum(-1) + core2)[..., None]).sum(1) / (2.0 * math.pi)
 
     v = velocity(BTE, 1.0) + velocity(ATE, -1.0)
     if mirror:
@@ -825,13 +862,15 @@ def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], sp
     v_inf = speed * d
     q = 0.5 * RHO_SEAWATER * speed**2
 
+    core2 = _other_blade_core(blades) if len(blades) > 1 else 0.0
+
     def influence(P: np.ndarray) -> np.ndarray:
         P = P[:, None, :]
-        v = _horseshoe(P, A[None], B[None], ATE[None], BTE[None], d)
+        v = _horseshoe(P, A[None], B[None], ATE[None], BTE[None], d, core2)
         if mirror:
             v = v + mirror_strength * _horseshoe(
                 P, (B * _MIRROR)[None], (A * _MIRROR)[None],
-                (BTE * _MIRROR)[None], (ATE * _MIRROR)[None], d)
+                (BTE * _MIRROR)[None], (ATE * _MIRROR)[None], d, core2)
         return v
 
     aic_inv = np.linalg.inv((influence(CP) * N[:, None, :]).sum(-1))
@@ -933,7 +972,10 @@ def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], sp
     force = RHO_SEAWATER * gamma[:, None] * np.cross(v_local, B - A)
     lift_dir = np.array([-math.sin(beta), math.cos(beta), 0.0])
     wake = far_wake_drag(gamma, ATE, BTE, d, np.concatenate([b.cp_frac[b.strip] for b in blades]),
-                         mirror=mirror, mirror_strength=mirror_strength)
+                         mirror=mirror, mirror_strength=mirror_strength,
+                         group=(np.concatenate([np.full(b.n_panels, k)
+                                                for k, b in enumerate(blades)])
+                                if len(blades) > 1 else None))
     a_deg = np.degrees(a_eff)
     cd_k = np.array([float(p.cd_at(a)) for p, a in zip(pol, a_deg, strict=True)])
     sep = np.array([a > p.alpha_break_deg for p, a in zip(pol, a_deg, strict=True)])

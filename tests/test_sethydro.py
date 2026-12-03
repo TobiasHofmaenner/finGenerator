@@ -700,3 +700,69 @@ def test_a_blade_knows_the_sweep_of_its_leading_edge():
     left = lattice.blade_from_fin("b", _swept_side(58.0), nz=bladehydro.NZ, nx=bladehydro.NX,
                                   hand="left", toe_deg=3.0, cant_deg=6.0)
     assert np.allclose(left.sweep_le, b.sweep_le)               # in the blade's own plane
+
+
+# --- one fin's wake through another fin (a quad's front fin over its rear fin) ---
+
+def test_a_fin_in_the_wake_of_another_has_no_wild_drag():
+    # At the leeway that lines a quad's front fin up with its rear fin (about 10 deg with
+    # the default boxes) the front fin's wake runs through the rear fin. A search found
+    # -7 800 N of drag on one fin there, off a bare vortex line (2026-12-03): the lines of
+    # another blade now have a core of half their strip's width.
+    sp = dataclasses.replace(_set(FinConfig.QUAD), rear=_rear())
+    force, drag = [], []
+    for leeway in np.arange(6.0, 14.01, 0.25):
+        p = sethydro.point(sp, SPEED, float(leeway))
+        assert all(d > 0.0 for d in p.drag_n.values()), (leeway, p.drag_n)
+        assert all(ld.cd_induced > -0.002 for ld in p.loads.values()), leeway
+        force.append(p.total_force_n)
+        drag.append(p.total_drag_n)
+    force, drag = np.array(force), np.array(drag)
+    assert np.diff(force).min() > -3.0                # the set's force does not dip
+    assert np.abs(np.diff(drag)).max() < 8.0          # nor does its drag jump (N per 0.25 deg)
+    assert drag.min() > 10.0
+
+
+def test_the_quad_a_search_found_at_minus_7_800_newtons_reads_a_drag():
+    # the two blades of that set (bench/configs/set-search-sweepterm/quad-singular-wake-seed7.json)
+    front = FinParams(
+        outline=OutlineParams(depth=114.644, base=104.002, sweep=10.945, tip_width_ratio=0.487,
+                              le_fullness=0.991, te_shape=-0.654),
+        foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=0.1185,
+                        camber_ratio=0.0009), thickness_tip_factor=0.867)
+    rear = FinParams(
+        outline=OutlineParams(depth=125.946, base=109.165, sweep=12.8, tip_width_ratio=0.436,
+                              le_fullness=1.0, te_shape=-0.543),
+        foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=0.1468,
+                        camber_ratio=0.0216), thickness_tip_factor=1.041)
+    sp = FinSetParams(config=FinConfig.QUAD, side=front, rear=rear)
+    for leeway in (10.75, 11.0, 11.27, 11.5):
+        p = sethydro.point(sp, SPEED, leeway)
+        assert all(2.0 < d < 40.0 for d in p.drag_n.values()), (leeway, p.drag_n)
+        assert 30.0 < p.total_drag_n < 70.0
+
+
+def test_the_core_is_for_other_blades_only():
+    from fingen import lattice
+
+    one = lattice.blade_from_fin("a", _side(), nz=bladehydro.NZ, nx=bladehydro.NX)
+    assert np.all(lattice._other_blade_core([one]) == 0.0)
+    pair = lattice.set_blades(_set(FinConfig.TWIN), nz=bladehydro.NZ, nx=bladehydro.NX)
+    core = lattice._other_blade_core(pair)
+    n = pair[0].n_panels
+    assert np.all(core[:n, :n] == 0.0) and np.all(core[:n, n:] > 0.0)
+    # a thruster's fins are a hand's width apart: the core does not move them
+    sp = _set(FinConfig.THRUSTER)
+    with_core = sethydro.point(sp, SPEED, 6.0)
+    was = lattice._other_blade_core
+    try:
+        lattice._other_blade_core = lambda blades: np.zeros((sum(b.n_panels for b in blades),) * 2)
+        sethydro._context.cache_clear()
+        sethydro._point.cache_clear()
+        bare = sethydro.point(sp, SPEED, 6.0)
+    finally:
+        lattice._other_blade_core = was
+        sethydro._context.cache_clear()
+        sethydro._point.cache_clear()
+    assert with_core.total_force_n == pytest.approx(bare.total_force_n, rel=0.01)
+    assert with_core.total_drag_n == pytest.approx(bare.total_drag_n, rel=0.01)

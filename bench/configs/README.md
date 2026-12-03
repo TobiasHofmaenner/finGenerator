@@ -472,6 +472,12 @@ Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the 
 - **All eight seeds end at one fin, within 0.004 of score**: 229–241 deep on a base of 115–153, swept 19–23°, tip width 0.44–0.60, t/c 0.074–0.111, 20 100–22 400 mm². Hold 0.74, 7.1–7.6 N going straight, 10.2–10.4 N at the working force at 3.6–3.9° of slip, 25.9–26.7 N at the turn's force at 7.1–7.8°. Base and thickness trade against each other along a flat optimum (a base of 153 with t/c 0.074, or 115 with 0.111).
 - What sets it: the bending gate in roll (safety factor 1.50, the gate's value) and the hold at its aim. **Its tab reads a safety factor of 0.35** with the tab gate off as in every search here: on the tab model as it is, a single fin of this depth does not hold the turn's 412 N in its box. That is the single's open structural case (D13), not a result of the search.
 
+### Quad: a defect found, searched again
+
+The first quad searches (EPYC, both readings) came back with scores of −3 to −157: a drag at the turn's force of −25 to −9 670 N, every solve closed. At the leeway that lines a quad's front fin up with its rear fin (about 11° with the default boxes) the front fin's wake runs through the rear fin, and the lattice read a bare vortex line at whatever distance it happened to pass a point: −7 782 N of induced drag on one fin, and a rear fin whose force went 30, 8, 43 N within three degrees. The search took every seed there. None of those sixteen results is read; one is kept as the record of the defect (`set-search-sweepterm/quad-singular-wake-seed7.json`).
+
+Fixed in `lattice.py` (`_other_blade_core`, and the same in `far_wake_drag`): a vortex line of another blade has a core of half the width of the strip that sheds it, which is what the line stands for. A blade's own lines are untouched, and the thruster and twin winners above move by at most 0.03 N. The quad is searched again on the corrected model (below, when in).
+
 ### A what-if: camber held to 2 % and up
 
 `set-search-camber2/` (`set_search.py --camber-min 0.02`; thruster and twin, "sections", the sweep term, eight seeds each; laptop, 16 processes, 9.5 GiB summed, 34 minutes). From 2 % up the outside-fin rule is the measured one, so nothing here leans on the drawn line. Not a result: it asks what the low-camber fins above are worth beyond the line.
