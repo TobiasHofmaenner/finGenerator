@@ -1378,3 +1378,17 @@ Known on this score: the twin's camber-from-2-% winners read 43-48 N on "section
 What would change the plan: a twin whose best is over 60 N on the worse reading (then no twin of
 this search stands on both and the twin waits for the model question, not for a simulation); a
 quad result with a negative good (the core is not enough).
+
+-- as found (2026-12-03T16:20Z): the "sections" batch for the big turn; the forecast of 13:55Z scored --
+EPYC 15:41Z to 16:19Z, peak 3.0 GiB; results in set-search-print-sections/. Big (8.5 m/s, 55
+deg): two kinds, four seeds each. Small and low: 97-100 deep, 6 500-6 980 mm2, swept 7-15 deg,
+2.4-2.8 %, t/c 0.107-0.160, centres 140 deep; hold 0.69, 11.3-11.5 N going straight, 15.1-15.4 N
+at 3.7-4.0 deg, 50.7-51.1 N at the turn's force at 9.0-9.8 deg, scores +0.20 to +0.23. Taller:
+117-119 deep, 8 600-9 000 mm2, swept 16-20 deg, 2.6 %, t/c 0.106, centres 116-129 deep; hold
+0.67-0.68, 48.2-49.1 N, +0.24 to +0.27. On "blade" all eight read 68.5-73.8 N. Tab safety factor
+0.63-0.85 (mid 0.92-1.07, small 1.21-1.30). The hold stays under its aim at this turn (0.67-0.69
+of 0.74; floor 0.64): the score gives hold away for drag where the turn asks for 530 N.
+Scored: 1 came (eight of eight at mid, 39.3-41.2 N). 2 did not: mid and small are one kind
+(106-114 deep, 8 000-8 500 mm2), big is two others. 3 did not (two of eight over t/c 0.13). 4 did
+not (mid only). On the "what would change the plan" list: another kind at the big turn, so one
+fin does not serve both of a rider's sets on this score either.
