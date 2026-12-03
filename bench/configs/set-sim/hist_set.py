@@ -31,4 +31,5 @@ for d in sorted(base.glob("a[0-9+-]*")):
         last, lastd = a[n - w:, icl], a[n - w:, icd]
         print(f"{d.name} {part or 'set':6s} it {n:4d}  cl {cl[0]:.4f} {cl[1]:.4f} {cl[2]:.4f}"
               f"  in last {last.min():.4f}..{last.max():.4f}"
-              f"  cd {cd[0]:.4f} {cd[1]:.4f} {cd[2]:.4f}  in last {lastd.min():.4f}..{lastd.max():.4f}")
+              f"  cd {cd[0]:.4f} {cd[1]:.4f} {cd[2]:.4f}"
+              f"  in last {lastd.min():.4f}..{lastd.max():.4f}")

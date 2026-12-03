@@ -1542,3 +1542,24 @@ on both readings, largest step 5.9 N on "sections"; on "blade" 8.6 and 10.6 N at
 deg, which is one front fin's own drag past its mark on that reading (20.0, 29.6, 38.5 N in
 three quarter degrees; the rear fins' rows are smooth), a degree past the set's knee where
 the score stops reading. Neither item of the "what would change the plan" list.
+
+-- forecast (2026-12-03T20:18Z): the twin from its one large fin, and the quad again, on the fixed tool --
+EPYC, one container (8 CPUs, 12 GB, no swap; 3.0 GiB measured there on the same two steps),
+on the worse reading, camber from 2 %, eight seeds each. Twin: one round started at
+set-search-worse/twin-worse-3.json (+0.101, 39.6 N on both). Quad: two rounds from the
+library's own starting points, as run 7, on the tool as fixed in 89e05bf (a start carries its
+camber, the rear search begins at the set's rear and keeps it, the file has its set). About
+25 min and 2 h.
+  twin 1. no seed ends above +0.101 (the start is kept; anything else is a defect).
+  twin 2. the best betters the start by less than 0.05 of score and 1.5 N at the turn's force
+          (2 in 3): seed 3 was near its basin's floor.
+  twin 3. every winner that moved stays of its kind: 14 000 to 16 500 mm2, 2.0 to 2.8 % of
+          camber (3 in 4).
+  quad 1. every file reads back at its stored score on set_search_read.py (4 in 5).
+  quad 2. at most two of eight second rounds end above their first (four of eight in run 7;
+          1 in 2).
+  quad 3. the best seed +0.20 to +0.33 at 47 to 50 N on the worse reading (1 in 2); its front
+          fin of the low kind (112 deep or less, 2.0 to 2.5 %; 1 in 2).
+What would change the plan: a twin seed above its start, or a quad file that does not read
+back (the fixes are not what I take them for); a twin under -0.1 (the basin is far deeper
+than one seed showed, and the twin's starting points are the next thing to look at).
