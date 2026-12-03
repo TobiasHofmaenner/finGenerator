@@ -49,7 +49,10 @@ uncertainty stated; not reviewed.
 lift slope (right with the board mirror) and its drag at lift (the tunnel 7 to 24 % over it on
 three sections alike); the measured size of what camber saves going straight against a flat
 inside (30 % at 3.5° of incidence, the lattice 32 %). Not a referee for a 2 % fin driven the other way round: that
-fin was run to −4° only.
+fin was run to −4° only. Its sweep series is a check of `lattice.sweep_suction_lost` on a fin
+planform with flat-inside sections: the more swept fin (leading edge 42° to 56° against 27° to
+48°) costs 0.002 to 0.005 more drag to a lift of 0.8 (the term 0.002 to 0.007) and three times
+the term's from 0.9 up, past the knee.
 
 ### [Smi21] Smith, Brandner, Pearce, Venning, Moreau & Clarke (2021) — Steady and unsteady loading on a hydrofoil immersed in a turbulent boundary layer
 *J. Fluids and Structures 102:103225.* [DOI 10.1016/j.jfluidstructs.2021.103225](https://doi.org/10.1016/j.jfluidstructs.2021.103225)

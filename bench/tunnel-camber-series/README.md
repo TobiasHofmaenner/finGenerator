@@ -11,9 +11,9 @@ Looking for a measured blade driven the other way round (the fin on the outside 
 | SHI 013 | 8 % camber | 8.2 % | −10° |
 | SHI 010, 011 | Selig-Donovan 7043, S3025 | 9.4 %, 8.2 % | −4° (not read here) |
 
-Also in it and not read yet: a sweep series (SHI 006 beside a more and a less swept planform, Figures 6 to 10), which is a check of the sweep term on a fin planform.
+Also in it: a sweep series (SHI 006 beside a more and a less swept planform of the same chords, Figures 6 to 10), read below as a check of the sweep term on a fin planform.
 
-Files: `planform.csv` (the dimensioned stations and the traced tip), `polars-re06.csv` (Figure 23 at a Reynolds number of 0.6 million, read by eye on ticked enlargements of a de-skewed 300 dpi scan: 0.001 in drag for a symbol that stands alone, 0.002–0.003 where symbols lie on one another), `check.py`, `check-output.md`.
+Files: `sweep-series.csv`, `sweep_check.py`, `sweep-check-output.md` (the sweep series); `planform.csv` (the dimensioned stations and the traced tip), `polars-re06.csv` (Figure 23 at a Reynolds number of 0.6 million, read by eye on ticked enlargements of a de-skewed 300 dpi scan: 0.001 in drag for a symbol that stands alone, 0.002–0.003 where symbols lie on one another), `check.py`, `check-output.md`.
 
 ## What the tunnel has
 
@@ -40,6 +40,23 @@ Files: `planform.csv` (the dimensioned stations and the traced tip), `polars-re0
 - **The tunnel's drag at a turn's lift (0.3 to 0.75) is 7 to 24 % over the lattice's, on all three sections alike** (22 to 35 % with a perfect mirror). The simulated low-98 set is over the lattice by as much (10 % at the working force, 24 % at a hard turn's 250 N). So the model reads the level of a turn's drag low by a tenth to a fifth; the ranking of sections there is not touched, since the tunnel's polars are one from 0.45 up.
 - **What camber saves going straight is measured, and the lattice has its size**: at 3.5° of incidence the 2 % fin is 30 % under the flat-inside one in the tunnel (0.026 against 0.037) and 32 % under it on the lattice (0.022 against 0.033). At equal low lift the lattice does flatter camber (at 0.07 it has the flat-inside fin 25 % over the tunnel and the 2 % fin 8 % under), but a side fin going straight is not at that lift.
 - **A fin driven the other way round** (6 % and 8 %, the lattice at the table's edge of 5 %, so a reading of the rules and not a check of the model): every reading keeps the lift on its line to −10°, as measured. The drag at the measured lift of −0.20 and −0.29 on the 6 % fin: tunnel 0.083 and 0.115, "sections" (the suction lost, nothing else) 0.060 and 0.070, the table's own stalled branch 0.073 and 0.103. On a thin, strongly cambered section the lower side costs more than its suction once it has gone.
+
+## The sweep series: what sweep costs on a fin, measured
+
+Three flat-inside fins of one chord distribution, sheared: leading edge 13° to 39° (SHI 022), 27° to 48° (SHI 006), 42° to 56° (SHI 021), at a Reynolds number of 0.4 million (Figure 10, lift from 0.5 up). `sweep_check.py`, drag at equal lift:
+
+| lift | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.05 |
+|---|---|---|---|---|---|---|
+| SHI 021 less SHI 006, tunnel | +0.005 | +0.002 | +0.004 | +0.031 | +0.056 | +0.067 |
+| the lattice with the sweep term | +0.002 | +0.004 | +0.007 | +0.011 | +0.017 | +0.020 |
+| the lattice without it | 0 | 0 | 0 | 0 | 0 | 0 |
+| SHI 022 less SHI 006, tunnel | −0.001 | −0.008 | −0.003 | +0.003 | +0.008 | +0.009 |
+| the lattice with the sweep term | −0.001 | −0.001 | −0.002 | −0.004 | −0.006 | −0.008 |
+
+- **Up to the lift a set is worked at, the term has what the tunnel has**: the more swept fin costs 0.002 to 0.005 more to a lift of 0.8 (reading error 0.003), the term 0.002 to 0.007. The knee criterion puts these fins' knees at a lift of 0.70 to 0.76. This is the term's first check on flat-inside sections, where its ideal lift is a stand-in, and on a tapered fin planform swept under 60°.
+- **Past that the swept fin pays three times what the term has** (+0.031 to +0.067 from 0.9 to 1.05 against +0.011 to +0.020): the measured rise starts at a lift of about 0.82, just past the criterion's knee for that fin, while its lift goes on rising to 1.2 at 26° where the other two have stalled by 22°. The term has no separated-vortex regime (said where it was written); the set model does not use a fin there.
+- The less swept fin is not measurably cheaper than SHI 006 (within 0.009 either way); the term gives it 0.001 to 0.008.
+- The text of the patent says the same of its own tests: sweep costs drag at moderate incidence and stalls later.
 
 ## What it does not say
 

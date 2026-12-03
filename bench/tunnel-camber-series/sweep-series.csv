@@ -1,0 +1,30 @@
+# [Dov05] Figures 6A, 7A, 8A and 10 ("Re .4 Lift/Drag Polar"): three flat-inside fins of one chord
+# distribution (planform.csv), sheared: leading-edge offsets at 0, 20, 40, 60, 80, 100 mm
+#   SHI 022   0, 4.5, 10.8, 19.4, 31.0, 47.2    (leading edge 13 deg at the base to 39 deg)
+#   SHI 006   0, 10.3, 22.4, 36.8, 54.1, 76.2   (27 to 48 deg; the fin of [BW04])
+#   SHI 021   0, 17.7, 37.4, 59.2, 84.0, 113.5  (42 to 56 deg)
+# thickness 9.2, 9.0, 8.6, 7.9, 6.8, 5.1 mm at those stations on all three (Figures 6C to 8C).
+# Drag against lift at a Reynolds number of 0.4 million, lift from 0.5 up only, read on 2026-12-03
+# by eye on a ticked enlargement of the 300 dpi scan (no skew on this page): 0.002 in drag, 0.005
+# in lift; c where a symbol lies on another (SHI 022 at 0.88 is hidden behind SHI 006's and not
+# read).
+fin,cl,cd,note
+021,0.545,0.0649,
+021,0.632,0.0786,
+021,0.708,0.1008,
+021,0.805,0.1216,
+021,0.890,0.1657,
+021,0.985,0.2102,
+021,1.056,0.2570,
+006,0.504,0.0565,
+006,0.603,0.0692,c
+006,0.692,0.0949,
+006,0.789,0.1141,c
+006,0.881,0.1355,
+006,0.976,0.1536,
+006,1.063,0.1922,
+022,0.605,0.0676,c
+022,0.699,0.0878,
+022,0.793,0.1118,c
+022,0.985,0.1655,
+022,1.055,0.1975,
