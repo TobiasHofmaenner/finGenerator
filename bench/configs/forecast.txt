@@ -1027,3 +1027,51 @@ upright fins of 5 % camber with hold 0.67-0.68.
 What would change the plan: a hold far over the aim with nothing paying for it (the rule is not
 doing what was agreed); a bound not seen so far (depth or base at the slider's end); a winner
 swept past 45 deg. Winners are drawn and read under the other reading before anything is said.
+
+-- as found (2026-12-03T10:41Z): thruster ("sections" batch) and twin with the sweep term --
+EPYC thruster "sections" 10:00Z to 10:18Z (peak 2.9 GiB); the "blade" batch is still running.
+Laptop twin 10:12Z to 10:32Z, peak 4.9 GiB summed over the eight processes and their launchers
+(I had told Tobias about 3 GiB, the EPYC container's figure for the same eight searches).
+Thruster, "sections": seven of eight seeds end at one kind: not swept (6 to 16 deg), 113-121
+deep on the 104 base, tip width at the slider's 0.60, camber 0.7 to 1.3 %, t/c 0.106-0.146,
+7 700-8 020 mm2; hold 0.74, 9.7-10.0 N going straight, 14.2-14.9 N at 4.5-4.7 deg, 39.6-43.4 N
+at the turn's force at 9.7-10.9 deg; score -0.20 to -0.29. One seed: upright, 140 deep, 4.4 %,
+t/c 0.157 (the table's edge): 13.6 N at 4.1 deg, 46.6 N; -0.19.
+Scored: 1 came (none past 16 deg). 2 mostly (seven seeds low, 39.6-43.4 N; their camber under
+the 1 to 2.3 % I gave, their depth a little over). 3 came (seven under 1.5 %). 4 did not (the
+best is swept 14 deg). On the "what would change the plan" list two things came: the best fins
+are at or under 1 % of camber (0.8-1.3 % within 0.005 of score), and every seed is at the tip
+width's bound.
+Read under the other readings (set_search_read.py), drag at the turn's force: the low-camber
+seven 39.6-43.4 N as searched, 43.6 N (the 1.3 % one) and 48.9-53.2 N (0.7-1.0 %) with the
+share 0.70 at every camber, 57.3-62.4 N on "blade"; the thick upright one 46.6 / 46.6 / 48.8 N.
+Twin, "sections", hold paid to its aim: seven of eight seeds end at one kind: 141-147 deep on a
+104-113 base, swept 14-18 deg, tip width 0.60, camber 0.5 to 1.5 %, t/c 0.11-0.13, 10 560-
+11 890 mm2; hold 0.84-1.08, 9.9 N going straight, 13.8-14.0 N at 4.3-4.5 deg, 39.7-41.4 N at
+11.7-12.3 deg; -0.26 to -0.295. One seed: 150 deep, 4.3 %, t/c 0.155: hold 0.73, 49.7 N; -0.08.
+Scored: 1 came. 2 did not: hold is 0.84-1.08 on seven seeds, over the aim of 0.74 with nothing
+paid for it; it comes with the area and depth the two drags in the turn ask for (to be shown
+by scoring one of them with the surplus paid and unpaid). 3 came (none over 11 900 mm2; the
+twin of 12-01 was 15 000). 4 came (seven low-camber, one of 4.3 %; the low-camber kind in front).
+Read under the other readings: the low-camber seven 39.7-41.4 N as searched, 55.3-64.9 N with
+the share 0.70 at every camber, 74.5-77.6 N on "blade"; the thick one 49.7 / 49.7 / 58.8 N.
+What it says: with sweep paid for, both setups go to side fins that are nearly symmetric, and
+that stands on the one drawn line of the outside-fin rule (how much lift a section of under 2 %
+of camber carries the other way round before its nose lets go; the two measured ends are the
+symmetric section and 2 %). For the twin the whole lead is on that line (10 N in front on it,
+6 to 15 N behind off it); for the thruster a fin of 1.3 % still leads off it by 3 N. The fin
+that reads the same on every reading is the thick upright one, at the table's thickness edge.
+
+-- forecast (2026-12-03T10:41Z): the same searches with camber held to 2 % and up (a what-if) --
+Laptop, thruster and twin side by side, eight seeds each, "sections", the sweep term, budget
+6000; set_search.py --camber-min 0.02. At 2 % and up the outside-fin rule is the measured one,
+so the winners do not lean on the drawn line. Fins on file of this kind: thruster side fins of
+2.2 % camber, 105 deep, not swept: 40.1 to 40.5 N at the turn's force with the term.
+Thruster: 1. six or more seeds at the 2 % bound (camber 2.0 to 2.3 %), low and not swept,
+39.5 to 41.5 N at the turn's force (2 in 3). 2. one or two seeds at the thick upright kind
+(1 in 2). 3. tip width at 0.60 on six or more (3 in 4).
+Twin: 1. five or more seeds at the 2 % bound (2 in 3), 43 to 50 N at the turn's force (1 in 2).
+2. the thick kind on two or more seeds (1 in 2).
+What would change the plan: a twin at 2 % no better than the thick fin's 49.7 N (then the twin
+has one kind that stands, and its low-camber lead is the drawn line's alone); a thruster at
+2 % more than 2 N behind the low-camber ones (then the line matters for the thruster too).
