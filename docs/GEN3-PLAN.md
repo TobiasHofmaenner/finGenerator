@@ -1386,6 +1386,25 @@ the ends of a section's range or past the knee: it separates early
   search's favourite among the fins on file. Searches with the term are
   next.
 
+  *2026-12-03, later (`bench/configs/README.md`, `bench/tunnel-camber-series/`):*
+  searched with the term the thruster ends at a low, nearly unswept side
+  fin of 2 to 2.5 % camber. Simulated as a set, one of that kind (105 deep,
+  swept 8°) is no cheaper than the upright set at a hard turn's 250 N: its
+  outside fin lets go at about 8° of leeway in the simulation, where the
+  model's "blade" reading has it at 8.5° and the "sections" reading not at
+  all. A swept one of the kind (98 deep, 28°) holds to between 8° and 11°
+  and reads the same on both. So until a measured blade says which reading
+  holds, **a fin to be built is searched on the worse of the two**
+  (`FINGEN_OUTSIDE_FIN_RULE=worse`); the library default is unchanged. The
+  search for that measured blade found the rest of [BW04]'s tunnel campaign
+  in a patent ([Dov05]): a camber and a sweep series on the fin planform.
+  It does not settle the outside fin (the 2 % fin was run to −4° only). It
+  does say: the lattice's lift slope is the tunnel's with the board mirror;
+  the tunnel's drag at a turn's lift is 7 to 24 % over the lattice's on
+  every section alike; 2 % of camber saves 30 % against a flat inside at a
+  side fin's toe angle (the lattice: 32 %); and the sweep term has the
+  measured cost of sweep up to the knee.
+
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured
   post-break quantity; until then the sweep/elliptic proxy is not shown.
