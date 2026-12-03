@@ -73,6 +73,15 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("measured sections: 7 of 8 seeds", (("seed 3", "twin-sections-3", B),
                                          ("seed 4", "twin-sections-4", O_))),
     ("measured sections: 1 seed, thick", (("seed 5", "twin-sections-5", B),)),
+), "print-sections": (   # "file:center_fin" draws a result's centre fin
+    ("mid turn, 8 of 8 seeds:\nside and centre of seed 1",
+     (("side", "thruster-mid-1", B), ("centre", "thruster-mid-1:center_fin", O_))),
+    ("small turn, 8 of 8 seeds:\nside and centre of seed 3",
+     (("side", "thruster-small-3", B), ("centre", "thruster-small-3:center_fin", O_))),
+    ("big turn, 4 of 8 seeds, small:\nside and centre of seed 0",
+     (("side", "thruster-big-0", B), ("centre", "thruster-big-0:center_fin", O_))),
+    ("big turn, 4 of 8 seeds, taller:\nside and centre of seed 3",
+     (("side", "thruster-big-3", B), ("centre", "thruster-big-3:center_fin", O_))),
 ), "quad-sweepterm": (   # "file:rear_fin" draws a result's rear fin
     ("measured sections, 8 of 8:\nfront and rear of seed 0",
      (("front", "quad-sections-0", B), ("rear", "quad-sections-0:rear_fin", O_))),
@@ -87,7 +96,8 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
 )}
 DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-search-sweepterm",
         "single-sweepterm": "set-search-sweepterm", "quad-sweepterm": "set-search-sweepterm",
-        "camber2": "set-search-camber2"}
+        "camber2": "set-search-camber2", "print-sections": "set-search-print-sections",
+        "print-worse": "set-search-print-worse"}
 
 
 def main() -> None:
@@ -130,7 +140,16 @@ def main() -> None:
             if which != "camber2" else
             "Side fins the search ends in with camber held to 2 % and up (a what-if; measured "
             "sections, the sweep term):")
-    fig.suptitle(f"{head}\n60 kg, 7.5 m/s, 48° of lean. Model output; mm.{what}", fontsize=12,
+    rider = "60 kg, 7.5 m/s, 48° of lean."
+    if which.startswith("print"):
+        reading = ("the outside fin as measured sections" if which.endswith("sections")
+                   else "each good at the worse of the two readings of the outside fin")
+        head = (f"Thruster sets searched at three design turns, {reading} "
+                "(two rounds, camber from 2 %):")
+        rider = ("60 kg; mid 7.5 m/s at 48° of lean, small 6.5 m/s at 40°, big 8.5 m/s "
+                 "at 55°.")
+        what = " With the sweep term."
+    fig.suptitle(f"{head}\n{rider} Model output; mm.{what}", fontsize=12,
                  color=draw.INK, x=0.01, y=0.985, ha="left", va="top")
     fig.tight_layout(rect=(0, 0.22, 1, 0.90))
     fig.savefig(sys.argv[1], dpi=110, facecolor="white")
