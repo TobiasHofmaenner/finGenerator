@@ -528,6 +528,34 @@ def test_the_outside_fin_of_a_set_holds_past_its_mark_on_the_blade_reading():
         >= abs(ks.credited_n["left"]) * 0.95
 
 
+def test_a_search_on_the_worse_of_both_readings_scores_each_good_at_the_worse_one(monkeypatch):
+    from fingen import optimize as O
+    rider = _rider(FinConfig.TWIN)
+    fin = _thick_side()
+    one = {}
+    for rule in sethydro.OUTSIDE_FIN_RULES:
+        with sethydro.outside_fin_rule(rule):
+            one[rule] = O.evaluate(fin, rider)
+    # a fin the two readings part on at the turn's force, or this says nothing
+    drags = {r: e.margins["turn_drag_n"] for r, e in one.items()}
+    assert max(drags.values()) > 1.05 * min(drags.values())
+    monkeypatch.setattr(sethydro, "OUTSIDE_FIN_RULE", sethydro.WORSE_OF_BOTH)
+    assert sethydro.readings() == sethydro.OUTSIDE_FIN_RULES
+    both = O.evaluate(fin, rider)
+    m = both.margins
+    for good in ("trim_drag_n", "work_drag_n", "turn_drag_n"):
+        assert m[good] == pytest.approx(max(e.margins[good] for e in one.values()))
+    assert m["hold_ratio"] == pytest.approx(min(e.margins["hold_ratio"] for e in one.values()))
+    for rule, drag in drags.items():
+        assert m[f"turn_drag_{rule}_n"] == pytest.approx(drag)
+    # each good at its worse reading: never a better score than either reading gives
+    assert both.objective >= max(e.objective for e in one.values()) - 1e-9
+    # the setting is the search's: the set model itself is read on one reading at a time
+    with pytest.raises(ValueError):
+        sethydro.point(O.set_with(fin, rider), SPEED, 3.0)
+    assert sethydro.OUTSIDE_FIN_RULE == sethydro.WORSE_OF_BOTH   # evaluate put it back
+
+
 # --- what sweep does to the suction at the leading edge (lattice.sweep_suction_lost) ---
 
 def _strip_scan(family, tc, camber, reynolds, sweep_deg, alphas):

@@ -134,10 +134,24 @@ def lower_limits(polars: list) -> np.ndarray:
 # or `outside_fin_rule` in one process). The hold credits that fin up to the same mark
 # under both; it moves by a few percent with the rule all the same, through what the
 # outside fin's wash does to the loaded fins' lines.
+#
+# "worse" is a search's setting, not a third reading: `optimize.evaluate` reads the set on
+# each of the two and scores every good at the worse one (`readings`). A fin searched on
+# "sections" alone can stand 1.5 deg of leeway nearer its outside fin's mark on "blade"
+# for 2 N of turn drag (bench/configs, the low thruster sets simulated 2026-12-03); until
+# a measured blade says which reading holds, a fin to be built is picked on both.
 OUTSIDE_FIN_RULES = ("sections", "blade")
+WORSE_OF_BOTH = "worse"
 OUTSIDE_FIN_RULE = os.environ.get("FINGEN_OUTSIDE_FIN_RULE", "sections")
-if OUTSIDE_FIN_RULE not in OUTSIDE_FIN_RULES:
-    raise ValueError(f"FINGEN_OUTSIDE_FIN_RULE={OUTSIDE_FIN_RULE!r}: one of {OUTSIDE_FIN_RULES}")
+if OUTSIDE_FIN_RULE not in (*OUTSIDE_FIN_RULES, WORSE_OF_BOTH):
+    raise ValueError(f"FINGEN_OUTSIDE_FIN_RULE={OUTSIDE_FIN_RULE!r}: one of "
+                     f"{(*OUTSIDE_FIN_RULES, WORSE_OF_BOTH)}")
+
+
+def readings() -> tuple[str, ...]:
+    """The readings of the outside fin a score is made on: the one in force, or both
+    where the setting is "worse". Read the set on each inside `outside_fin_rule`."""
+    return OUTSIDE_FIN_RULES if OUTSIDE_FIN_RULE == WORSE_OF_BOTH else (OUTSIDE_FIN_RULE,)
 
 
 @contextlib.contextmanager
@@ -188,6 +202,9 @@ def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
     the other way round holds what it carries at that mark (`lattice.let_go_below`) and
     every other fin is on the table (with `lattice.held_below`)."""
     rule = OUTSIDE_FIN_RULE if rule is None else rule
+    if rule == WORSE_OF_BOTH:
+        raise ValueError('"worse" is two readings: read the set on each of `readings()` '
+                         "inside `outside_fin_rule`")
     if rule not in OUTSIDE_FIN_RULES:
         raise ValueError(f"outside-fin rule {rule!r}: one of {OUTSIDE_FIN_RULES}")
     polars = {n: lattice.held_below(ps) for n, ps in table_polars.items()}

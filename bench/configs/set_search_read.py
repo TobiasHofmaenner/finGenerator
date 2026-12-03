@@ -5,7 +5,9 @@
 One line per result: the side fin, its centre, then hold, the drag going straight, at the
 working force and at the turn's force with the slip there, and the score, as the set model
 has them on "sections" (measured sections, the default), on "sections" with the measured
-share at every camber (no line up to the symmetric section's), and on "blade".
+share at every camber (no line up to the symmetric section's), and on "blade", each at the
+design turn and gates the file's search was made on. A search on "worse" scored the worse
+of the first and the last column, good by good.
 """
 
 from __future__ import annotations
@@ -23,10 +25,15 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import set_search  # noqa: E402
 
+TURN = ("speed_ms", "bank_deg", "stress_sf_min", "washout_max")
 
-def read(fin, centre, config: FinConfig, rule: str, flat_share: bool = False) -> str:
+
+def read(fin, centre, config: FinConfig, rule: str, flat_share: bool = False,
+         turn: dict | None = None) -> str:
+    """`turn`: the design turn and gates the search was made on (the file's rider), where
+    they are not this directory's test rider's."""
     ctx = FinSetParams(config=config, center=centre) if centre is not None else None
-    rider = set_search.rider_for(config, set_context=ctx)
+    rider = set_search.rider_for(config, set_context=ctx, **(turn or {}))
     was = lattice.LOWER_SHARE_CAMBER
     try:
         if flat_share:
@@ -65,9 +72,10 @@ def main() -> None:
                 f"{100 * fo.camber_ratio:.1f} %, t/c {fo.thickness_ratio:.3f}")
         cen = (f"{centre.outline.depth:.0f} deep, t/c {centre.foil.thickness_ratio:.3f}"
                if centre is not None else "")
-        cells = [read(fin, centre, config, "sections"),
-                 read(fin, centre, config, "sections", flat_share=True),
-                 read(fin, centre, config, "blade")]
+        turn = {k: d["rider"][k] for k in TURN if k in d["rider"]}
+        cells = [read(fin, centre, config, "sections", turn=turn),
+                 read(fin, centre, config, "sections", flat_share=True, turn=turn),
+                 read(fin, centre, config, "blade", turn=turn)]
         print(f"| {config.value}, {s['outside_fin_rule']}, seed {s['seed']} | {side} | {cen} | "
               + " | ".join(cells) + " |")
 

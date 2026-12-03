@@ -792,6 +792,31 @@ class EvalResult:
     issues: list[str]
 
 
+def _set_goods(sp: FinSetParams, speed: float, table: str, f_turn: float, f_work_set: float,
+               washout: float):
+    """The four goods of the placed set on the reading of the outside fin in force
+    (`sethydro.OUTSIDE_FIN_RULE`), with the knee, the two solves they are read at and the
+    largest residual of the solves behind them."""
+    s_knee = sethydro.knee(sp, speed, table)
+    # a set too small for the working force is priced at the lift-to-drag ratio it has
+    # just short of its knee, as a blade is
+    s_work = sethydro.at_force(sp, speed, min(f_work_set, 0.95 * s_knee.force_n),
+                               s_knee.leeway_deg, table)
+    # the turn's force itself, or the set at its knee where it cannot make it, priced
+    # at the lift-to-drag ratio it has there
+    s_turn = sethydro.at_force(sp, speed, f_turn, s_knee.leeway_deg, table)
+    goods = {
+        "trim_drag_n": sethydro.trim_drag_n(sp, speed, table),
+        "work_drag_n": f_work_set * s_work.total_drag_n / max(s_work.total_force_n, 1e-9),
+        "turn_drag_n": f_turn * s_turn.total_drag_n / max(s_turn.total_force_n, 1e-9),
+        "hold": s_knee.force_n * washout / f_turn,
+    }
+    read_at = (*sethydro.line_points(sp), 0.0, bladehydro.TRIM_LEEWAY_DEG)
+    residual = max(s_work.residual, s_turn.residual,
+                   *(sethydro.point(sp, speed, x, table).residual for x in read_at))
+    return goods, s_knee, s_work, s_turn, residual
+
+
 def evaluate(fin: FinParams, rider: RiderSpec, *,
              rear_member: bool = False) -> EvalResult:
     """Score `fin` for `rider`. <= 50 ms: all tier-0 analytic, no OCCT.
@@ -1091,25 +1116,20 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         # lattice has the wash.
         table = spider.SECTION_TABLE[rider.hydro_model]
         sp = set_with(fin, rider, rear_member)
-        s_knee = sethydro.knee(sp, speed, table)
         f_turn = turn_force_n(rider.weight_kg, rider.bank)
         f_work_set = spider.work_force_n(rider.weight_kg) / SET_WORK_SHARE
-        # a set too small for the working force is priced at the lift-to-drag
-        # ratio it has just short of its knee, as a blade is
-        s_work = sethydro.at_force(sp, speed, min(f_work_set, 0.95 * s_knee.force_n),
-                                   s_knee.leeway_deg, table)
-        # the turn's force itself, or the set at its knee where it cannot make it,
-        # priced at the lift-to-drag ratio it has there
-        s_turn = sethydro.at_force(sp, speed, f_turn, s_knee.leeway_deg, table)
-        goods = {
-            "trim_drag_n": sethydro.trim_drag_n(sp, speed, table),
-            "work_drag_n": f_work_set * s_work.total_drag_n / max(s_work.total_force_n, 1e-9),
-            "turn_drag_n": f_turn * s_turn.total_drag_n / max(s_turn.total_force_n, 1e-9),
-            "hold": s_knee.force_n * washout / f_turn,
-        }
-        read_at = (*sethydro.line_points(sp), 0.0, bladehydro.TRIM_LEEWAY_DEG)
-        residual = max(s_work.residual, s_turn.residual,
-                       *(sethydro.point(sp, speed, x, table).residual for x in read_at))
+        # one reading of the fin on the outside of the turn, or both with every good
+        # at the worse one (`sethydro.readings`); the margins are then those of the
+        # reading with the larger drag at the turn's force
+        read = {}
+        for rule in sethydro.readings():
+            with sethydro.outside_fin_rule(rule):
+                read[rule] = _set_goods(sp, speed, table, f_turn, f_work_set, washout)
+        goods = {k: (min if k == "hold" else max)(r[0][k] for r in read.values())
+                 for k in next(iter(read.values()))[0]}
+        governing = max(read, key=lambda r: read[r][0]["turn_drag_n"])
+        _, s_knee, s_work, s_turn, _ = read[governing]
+        residual = max(r[4] for r in read.values())
         if residual > SET_SOLVE_RESIDUAL_MAX:
             penalties["set_solve"] = residual
             penalty_sum = float(sum(penalties.values()))
@@ -1129,6 +1149,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
             "set_solve_residual": residual,
             "set_turn_force_n": f_turn,
         }
+        if len(read) > 1:
+            set_margins.update({f"turn_drag_{rule}_n": r[0]["turn_drag_n"]
+                                for rule, r in read.items()})
     shortfalls: dict[str, float] = {}
     if rider.scoring == "frontier":
         distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member)

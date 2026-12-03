@@ -498,11 +498,42 @@ Fixed in `lattice.py` (`_other_blade_core`, and the same in `far_wake_drag`): a 
 - **The outlines**: with a cost on the leading edge's sweep and nothing asking for rake, the search stands the leading edge upright and takes the taper at the trailing edge. Nothing in the four goods pays for what a surfer has rake for (a tail that holds its line); the rider's tail lever does, and the sweep term is now the price it is paid at.
 - Side and centre are still searched in turn: two thruster seeds end with the common side fin and a centre that does not fit it (hold 1.27 with 51.5 N, hold 0.70 with 44.1 N).
 
+### Two of the low thruster fins simulated as sets (2026-12-03)
+
+`set-sim/plan-round7.json`, `set-sim/results-round7.json`; the recipe, mesh level (5) and kit of the sets of 12-01, 7.5 m/s, perfect mirror; laptop, two containers (3.2 and 2.8 GiB). "low-98" is the fin that reads the same on both readings (98 deep, swept 28°, 2.0 %, t/c 0.116; `fins/set7-thruster-low98-*.json`), "low-105" one of the camber-from-2-% winners (105 deep, swept 8°, 2.2 %, t/c 0.118; `fins/set7-thruster-low105-*.json`; the 108-deep one first planned has a section the simulation image does not build). Forecasts and scoring in `forecast.txt`.
+
+Rows: side force, drag (centre / inside / outside fin), N.
+
+| leeway | low-98 | low-105 |
+|---|---|---|
+| 4° | 133 for 13.0 (51 / 28 / 54) | 128 for 13.0 (46 / 29 / 53) |
+| 8° | 265 for 29.4 (99 / 71 / 96) | 241 for 34.9 (90 / 74 / 78): **not settled**, the outside fin's lift swings between 0.26 and 0.40 at the cap |
+| 11° | 315 for 57.2 (125 / 107 / 84) | 303 for 56.6 (112 / 109 / 83) |
+
+At equal force, leeway and drag, beside every set simulated on this mesh (`outside_rule_check.py` prints the model's readings beside them):
+
+| set | 155 N | 250 N | 300 N |
+|---|---|---|---|
+| one-blade | 3.6°, 27.2 N | 6.6°, 41.9 N | 8.3°, 51.4 N |
+| round four | 4.3°, 16.9 N | 7.9°, 36.0 N | 10.6°, 54.1 N |
+| upright | 3.9°, 19.6 N | 6.9°, 38.4 N | 9.0°, 52.3 N |
+| low (12-01) | 4.8°, 16.3 N | 7.8°, 28.8 N | 10.3°, 49.4 N |
+| low-98 | 4.7°, 15.7 N | 7.5°, 27.5 N | 10.1°, 48.7 N |
+| low-105 | 4.9°, 18.2 N | 8.4°, 38.0 N | 10.8°, 55.5 N |
+| model, low-98 ("sections" and "blade") | 4.4°, 14.3 N | 7.1°, 22.2 N | 8.5°, 27.9 N |
+| model, low-105 ("sections") | 4.3°, 13.8 N | 7.0°, 21.3 N | 26.7 N ("blade": 40.0 N) |
+
+- **Before any break the three low sets are one**: at 4° 128–133 N for 12.7–13.0 N (model 134–143 N for 13.1–13.5 N; the outside fin carries 10–17 % less than the model has, as on every set so far).
+- **What sets them apart is where the outside fin lets go**, and the model's "blade" reading has the order: it leaves the "sections" reading at 8.5° of leeway on low-105 (285 N of set force), at 9.5° on the low set of 12-01 (298 N) and at 10.0° on low-98 (331 N). In the simulation low-105's outside fin lets go at about 8° (its row swings between held and gone) and the other two between 8° and 11°. The simulation is the "blade" reading half a degree earlier, which is what that reading was drawn from: it is no second witness for it. On the measured wing with 2 % of camber the recipe has lost the nose's suction between −6.1° and −8.2° where the tunnel keeps it (`../js37-wing/`), and that is where these strips work at 8°.
+- **So low-105's 38 N at 250 N is an upper reading and the model's 21 N on "sections" the lower one; for low-98 the two are 27.5 and 22 N.** A fin picked on "sections" alone can sit 1.5° of leeway nearer its outside fin's mark on the other reading for 2 N of the model's turn drag.
+- **What follows for a fin to print**: it is picked on the worse of the two readings (`FINGEN_OUTSIDE_FIN_RULE=worse`, below) until a measured blade says which holds.
+- At 300 N the six simulated sets are within 7 N of one another (48.7–55.5 N) and the two low ones 1.75 and 2.1 times the model on "sections": rows past a break, not read as forces.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | searched with the sweep term under both readings of the outside fin (2026-12-03), every winner drawn and cross-read; a low fin of 2 to 2.5 % camber stands on measured sections (39.9–40.3 N at the turn's force), one of its kind (98 deep) reads 41.7 N on both readings; a fin of that kind was simulated as a set on 12-01, cheapest of four up to 250 N | strips or whole blade for the outside fin (40 N or 47–58 N for the low fins of 105–108 deep), which a measured blade settles; a same-mesh set simulation of the one chosen beside the previous generation's; side and centre searched together rather than in turn; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
+| thruster | searched with the sweep term under both readings of the outside fin (2026-12-03), every winner drawn and cross-read; a low fin of 2 to 2.5 % camber stands on measured sections (39.9–40.3 N at the turn's force), one of its kind (98 deep, swept 28°) reads 41.7 N on both readings and is the cheapest of six simulated sets up to 250 N (27.5 N); a 105-deep one of 8° sweep is no cheaper there than the upright set (38 N, its outside fin letting go at 8° in the simulation) | strips or whole blade for the outside fin (40 N or 47–58 N for the low fins of 105–108 deep), which a measured blade settles; a same-mesh set simulation of the one chosen beside the previous generation's; side and centre searched together rather than in turn; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
 | twin | searched with the sweep term on "sections", hold paid to its aim (areas 10 600–12 900 mm², not 15 000); from 2 % of camber up a wide-tipped fin of 131–135 deep reads 43–45 N | strips or whole blade, which is 30 N for the twin (43–48 N or 61–77 N): no kind stands on both; whether the fins under 2 % of camber are as good as the drawn line has them (3–4 N); a set simulation |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) | a search on the model as it is now (the one run scored off an unclosed solve); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |

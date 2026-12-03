@@ -7,9 +7,10 @@
 The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs; bending
 1.5, washout 1.5 %, no tab gate), scored on the set by the frontier score, cambered side
 fins. How the fin on the outside of the turn is read is the environment's
-(FINGEN_OUTSIDE_FIN_RULE, default "sections") and is written into the file, with the set's
-leeway at the working and the turn's force. One process per seed: run seeds side by side,
-each with FINGEN_WORKERS=1.
+(FINGEN_OUTSIDE_FIN_RULE, default "sections"; "worse" scores every good at the worse of the
+two readings, at twice the time, and is what a fin to be built is searched on) and is
+written into the file, with the set's leeway at the working and the turn's force. One
+process per seed: run seeds side by side, each with FINGEN_WORKERS=1.
 
 `--rounds` (default 1): the library searches the side fin with a template centre and then the
 centre for that side fin, once each. A further round searches the side fin again in the set

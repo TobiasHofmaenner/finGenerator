@@ -19,9 +19,9 @@
     "name": "low-98"
    },
    {
-    "name": "low-108",
-    "side": "../fins/set7-thruster-low108-side.json",
-    "center": "../fins/set7-thruster-low108-centre.json"
+    "name": "low-105",
+    "side": "../fins/set7-thruster-low105-side.json",
+    "center": "../fins/set7-thruster-low105-centre.json"
    }
   ]
  },
@@ -127,6 +127,108 @@
      "wall_s": 3627.2
     }
    ]
+  },
+  "low-105": {
+   "placement": {
+    "toe": 3.5,
+    "cant": 8.0,
+    "side_x": -195.0,
+    "side_y": 118.0
+   },
+   "overrides": {},
+   "rows": [
+    {
+     "angle": 4.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.20316554150943394,
+       "cd": 0.01976232603773585,
+       "cm": 0.15562267358490564,
+       "iterations": 265.0
+      },
+      "right": {
+       "cl": 0.12214880943396227,
+       "cd": 0.013715434528301887,
+       "cm": 0.007535985471698113,
+       "iterations": 265.0
+      },
+      "left": {
+       "cl": 0.2263224603773585,
+       "cd": 0.022624924905660378,
+       "cm": 0.15666560000000002,
+       "iterations": 265.0
+      },
+      "total": {
+       "cl": 0.1836953245283019,
+       "cd": 0.01869077962264151,
+       "cm": 0.41152201320754717,
+       "iterations": 265.0
+      }
+     },
+     "wall_s": 720.4
+    },
+    {
+     "angle": 8.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.392220028,
+       "cd": 0.041257910233333334,
+       "cm": 0.302969449,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.3133065956666667,
+       "cd": 0.026155808633333333,
+       "cm": 0.09604801236666667,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.33196223066666664,
+       "cd": 0.08218614256666666,
+       "cm": 0.15538981233333332,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.3453880816666666,
+       "cd": 0.0499484156,
+       "cm": 0.722348345,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2864.7
+    },
+    {
+     "angle": 11.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.48845765133333335,
+       "cd": 0.07920527453333333,
+       "cm": 0.36477219099999997,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.46241203066666664,
+       "cd": 0.04379752626666667,
+       "cm": 0.16366103833333334,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.35325479000000004,
+       "cd": 0.11996277513333332,
+       "cm": 0.15402982333333334,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.43419653333333336,
+       "cd": 0.0810053817,
+       "cm": 0.8963739426666666,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2746.1
+    }
+   ]
   }
- }
+ },
+ "note": "low-98 ran in the first container (the plan then named low-108, which the simulation image's fingen does not build: section 15.8 % thick); low-105 ran in a second container on the same kit and mesh level. The plan above is plan-round7.json as it stands."
 }

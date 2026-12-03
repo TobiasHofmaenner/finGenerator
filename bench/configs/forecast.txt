@@ -1263,3 +1263,74 @@ leeway, and the drags there are smooth as above.
 Not yet done: drawn, read under the other readings, the front fins' camber held to 2 % (seven
 of eight are under 1.5 %, the drawn line again). The quad waits behind the thruster (Tobias,
 12-03).
+
+-- as found (2026-12-03T15:33Z): the low-105 thruster set simulated --
+Laptop, container setsim7b, 13:42Z to 15:28Z (rows 720 s, 2 865 s and 2 746 s; the 8 and 11 deg
+rows at the 1500 iterations of the plan), peak 2.8 GiB. Mesh level 5, the kit of low-98.
+Rows (side force, drag; centre / inside / outside fin in N): 4 deg 128 N for 13.0 N (46 / 29 /
+53); 8 deg 241 N for 34.9 N (90 / 74 / 78, the outside fin's drag 5.3 -> 19.3 N from 4 deg);
+11 deg 303 N for 56.6 N (112 / 109 / 83).
+The 8 deg row is not a settled value: the outside fin's lift swings between 0.257 and 0.399
+inside the last 150 iterations (window means 0.337, 0.325, 0.339; hist_set.py), its top where
+low-98's outside fin stands at 8 deg (0.405, swing 0.400 to 0.411). So in this recipe low-105's
+outside fin lets go AT about 8 deg and low-98's between 8 and 11 deg, and no force of low-105
+past 4 deg is a row before a break.
+At equal force as the table of 13:44Z has it (the 155 N figure leans on the 8 deg row too):
+  low-105   4.9     18.2     8.4     38.0     10.8     55.5
+The model for low-105 (sections, the sweep term): 4.3 deg 13.8 N, 7.0 deg 21.3 N.
+Scored (low-105 in low-108's place): 1 did not (18.2 N at 4.9 deg; 17.5 N was the top). 2 did
+not (38.0 N at 8.4 deg). 3 came by 0.4 N, which is no lead (upright 38.4 N). 4 came, and
+earlier than written: letting go at 8 deg, not by 11 deg.
+On the "what would change the plan" list, both lines: 78 % over the model at 250 N, and no
+cheaper than the upright set there.
+What it says. At the 4 deg row, before any break, the three low sets are one (128 to 133 N for
+12.7 to 13.0 N; model 134 to 143 N for 13.1 to 13.5 N: the outside fin carries 10 to 17 % less
+than the model has, as on every set so far). What sets low-105 apart is where its outside fin
+lets go, and the model's own "blade" reading has that order: its outside fin leaves the
+"sections" reading at 8.5 deg (285 N of set force), the low set's of 12-01 at 9.5 deg (298 N),
+low-98's at 10.0 deg (331 N); the most loaded strip of the outside fin is at 0.59 of the
+table's lower limit at 8.0, 9.0 and 9.4 deg (scratch: outside_share.py, perfin_rows.py). The
+simulation is that reading half a degree earlier, which is what it was drawn from, so it is
+no second witness for it; and the recipe loses a 2 % section's suction between -6.1 and -8.2
+deg where the measured wing keeps it (bench/js37-wing), which is where these strips work at
+8 deg. So low-105's 38 N at 250 N is an upper reading and the model's 21 N on "sections" the
+lower one; for low-98 the two are 27.5 and 22 N.
+The plan, changed as the line said: the low kind is not put forward on "sections" alone. A
+print candidate is picked on the worse of the two readings ("sections" and "blade") until a
+measured blade says which holds: the three "sections" batches on the EPYC are cross-read on
+"blade" before anything is picked, and a search scored on the worse of the two is added.
+By the model that costs the thruster about 2 N of 40 at the turn's force (low-98 41.7 N on
+every reading; the camber-from-2-% winners 39.9 to 40.3 N on "sections", 47.4 to 57.7 N on
+"blade").
+
+-- forecast (2026-12-03T15:39Z): thruster for printing, searched on the worse of the two readings --
+FINGEN_OUTSIDE_FIN_RULE=worse (optimize.evaluate reads the set on "sections" and on "blade" and
+scores each good at the worse one; twice the solves). Otherwise the searches of 13:55Z: eight
+seeds, budget 6000, --rounds 2, --camber-min 0.02, the sweep term, the three design turns.
+Laptop, from /home/kali/fg-search: mid and small side by side (16 processes of one thread on
+CPUs 2-19; "sections" ran 9.5 GiB summed for 16 processes, the caches are bounded by count so
+about the same is expected and is measured here before anything of it goes to the EPYC); big
+after them or on the EPYC when the "sections" batches there have ended. One round of 16
+processes on "sections" took 34 minutes here: about 2 h 15 min is expected for two rounds at
+twice the solves.
+Known points on this score at the mid turn: low-98 with its centre -0.249 (41.7 N at the
+turn's force on both readings); low-105 +1.24 (40.3 N on "sections", 57.2 N on "blade"); the
+upright fins of 4 % about 54-56 N on the worse reading. No fin can score better here than the
+best on "sections" alone (about -0.29).
+  1. mid: five or more of eight seeds end at a low fin (95-112 deep) whose two readings are
+     within 1 N of each other at the turn's force, 40.5 to 42.5 N (3 in 4); the best seed's
+     score -0.275 to -0.245 (2 in 3).
+  2. mid: those fins are swept 15 to 32 deg (2 in 3) and none of them under 10 deg (3 in 4):
+     sweep is what took low-98's outside fin 1.5 deg further on "blade", and the sweep term
+     prices it from about 30 deg.
+  3. camber at the 2 % it is held to (2.0-2.1 %) on six or more seeds of the low kind (2 in 3):
+     less camber is more room the other way round on "blade" too. If so the question under
+     2 % is open again for this score and is said with the result.
+  4. tip width at 0.60 on six or more seeds per turn (3 in 4).
+  5. small and big end at the mid turn's kind (2 in 3), big with thicker sections (1 in 2).
+  6. cost against "sections" alone at each turn's force: 1 to 3 N (2 in 3), read against the
+     EPYC's "sections" batches of the same turns.
+What would change the plan: no seed within 3 N on the two readings at a turn (then no fin of
+this search stands on both and the print candidate is the least bad, said as such); or the
+winners upright of 4 % (then the worse reading is not what I think it is: read term by term
+before anything is picked).
