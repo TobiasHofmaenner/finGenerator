@@ -1392,3 +1392,15 @@ Scored: 1 came (eight of eight at mid, 39.3-41.2 N). 2 did not: mid and small ar
 (106-114 deep, 8 000-8 500 mm2), big is two others. 3 did not (two of eight over t/c 0.13). 4 did
 not (mid only). On the "what would change the plan" list: another kind at the big turn, so one
 fin does not serve both of a rider's sets on this score either.
+
+-- note (2026-12-03T16:37Z): a fin thinner at the base than its tab cannot be built, and the search did not know --
+export_set.py on the small turn's seed 3 ("sections") stopped in the loft: its centre fin is
+t/c 0.051 on a 104 mm base (5.3 mm; 5.5 mm as lofted) and a click tab is 6.15 mm as printed;
+fingen.tabs refuses a tab that stands out of the base section by more than 0.3 mm a side.
+With the tab gate off (as these searches and Omar's files run) nothing in evaluate said so.
+Of the 218 fins in the result files of this directory two are affected, both small-turn
+centres (seeds 0 and 3, t/c 0.047 and 0.051; the washout gate of 5 % lets a centre be that
+thin). Now in evaluate whatever the tab gate: sizing.tab_overhang_mm, penalty "tab_fit", the
+loft reading the same slack. The searches running at the time (thruster on the worse reading,
+laptop and EPYC) were started before it: their winners are scanned with it, and one that
+cannot be built is searched again.

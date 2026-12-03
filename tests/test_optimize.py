@@ -664,6 +664,52 @@ def test_tab_sf_gate_active_inactive_and_grades():
     assert not any("tab SF" in i for i in ru.issues)
 
 
+def test_a_fin_thinner_at_the_base_than_its_tab_is_not_feasible_whatever_the_tab_gate():
+    # 2026-12-03: set searches without the tab gate made symmetric centres of t/c 0.047
+    # on a 104 mm base (4.9 mm), which the loft refuses: a click tab is 6.15 mm as printed.
+    import dataclasses
+
+    from fingen import tabs as tabs_mod
+    from fingen.params import DEFAULT_SETTINGS, OutlineParams
+    from fingen.sizing import TAB_FIT_SLACK_MM, tab_overhang_mm
+    ungated = RiderSpec(weight_kg=60.0, skill=Skill.ADVANCED, config=FinConfig.THRUSTER,
+                        tab_sf_min=None)
+
+    def centre(tc: float, system: TabSystem) -> FinParams:
+        return FinParams(outline=OutlineParams(depth=140.0, base=104.0),
+                         foil=FoilParams(family=FoilFamily.SYMMETRIC, thickness_ratio=tc),
+                         tabs=TabParams(system=system))
+
+    thin, thick = centre(0.047, TabSystem.CLICK_TAB), centre(0.070, TabSystem.CLICK_TAB)
+    # the search's reading is the loft's: positive where the loft raises, and by how much
+    # (the section as lofted is a few percent thicker than its nominal t/c: the trailing
+    # edge's thickness is added to it)
+    assert tab_overhang_mm(thin) == pytest.approx(
+        (6.15 - 0.047 * 104.0) / 2.0 - TAB_FIT_SLACK_MM, abs=0.12)
+    assert 0.0 < tab_overhang_mm(thin) < (6.15 - 0.047 * 104.0) / 2.0 - TAB_FIT_SLACK_MM
+    with pytest.raises(ValueError, match="base section envelope"):
+        tabs_mod._tab_center_y(thin, DEFAULT_SETTINGS, tabs_mod.system_thickness(thin.tabs))
+    assert tab_overhang_mm(thick) < 0.0
+    tabs_mod._tab_center_y(thick, DEFAULT_SETTINGS, tabs_mod.system_thickness(thick.tabs))
+    r_thin, r_thick = evaluate(thin, ungated), evaluate(thick, ungated)
+    assert r_thin.penalties["tab_fit"] == pytest.approx(tab_overhang_mm(thin) / 6.0)
+    assert not r_thin.feasible and any("cannot be built" in i for i in r_thin.issues)
+    assert "tab_fit" not in r_thick.penalties
+    assert r_thick.margins["tab_overhang_mm"] == pytest.approx(tab_overhang_mm(thick))
+    # glass-on: nothing to fit
+    glass = dataclasses.replace(thin, tabs=TabParams(system=TabSystem.NONE))
+    assert tab_overhang_mm(glass) is None
+    assert "tab_fit" not in evaluate(glass, ungated).penalties
+    # a flat-inside fin's tab is flush with the flat face: it needs the whole thickness
+    flat = FinParams(outline=OutlineParams(depth=110.0, base=104.0),
+                     foil=FoilParams(family=FoilFamily.FLAT_INSIDE, thickness_ratio=0.055),
+                     tabs=TabParams(system=TabSystem.CLICK_TAB))
+    assert tab_overhang_mm(flat) == pytest.approx(6.15 - 0.055 * 104.0 - TAB_FIT_SLACK_MM,
+                                                  abs=0.25)
+    assert tab_overhang_mm(flat) > tab_overhang_mm(
+        dataclasses.replace(flat, foil=dataclasses.replace(flat.foil, thickness_ratio=0.07)))
+
+
 def test_normalize_stable_at_tied_fleet_values():
     # Landscape finding: tied fleet breakpoints made ranks flip 0<->40 under
     # sub-ULP jitter. Ranks at a tie must sit at the tie-group mean, stably.

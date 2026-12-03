@@ -37,6 +37,7 @@ from fingen.params import (
     TabParams,
     TabSystem,
 )
+from fingen.sizing import TAB_FIT_SLACK_MM
 
 # Nominal (slot-side) dimensions in mm from docs/TAB-SYSTEMS.md.
 _DUAL_LEN, _DUAL_DEPTH, _DUAL_THICK, _DUAL_PITCH = 20.0, 14.0, 6.35, 53.0
@@ -174,7 +175,7 @@ def _tab_center_y(fin: FinParams, settings: GenSettings, thick: float) -> float:
     upper, lower = section_points(fin.foil, fin.outline.base,
                                   n_points=settings.n_foil_points)
     y_max, y_min = float(upper[:, 1].max()), float(lower[:, 1].min())
-    slack = 0.3
+    slack = TAB_FIT_SLACK_MM   # the search reads the same (sizing.tab_overhang_mm)
     if y_c + thick / 2.0 > y_max + slack or y_c - thick / 2.0 < y_min - slack:
         raise ValueError(
             f"tab (thickness {thick:.2f} mm at y_offset "

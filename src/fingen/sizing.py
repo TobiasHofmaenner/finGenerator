@@ -31,7 +31,7 @@ from fingen.hydro import (
     zero_lift_alpha_deg,
 )
 from fingen.outline import metrics
-from fingen.params import FinConfig, FinParams, TabSystem
+from fingen.params import FinConfig, FinParams, FoilFamily, TabSystem
 
 G = 9.81
 BOARD_MASS_KG = 3.0  # printed-fin-era shortboard ballpark
@@ -221,6 +221,34 @@ _SINGLE_TAB_DEPTH = 17.5
 _DUAL_TAB_THICK = 6.35
 _CLICK_TAB_THICK = 6.35
 _SINGLE_TAB_THICK = 7.19
+
+
+# What `fingen.tabs` lets a tab stand out of the base section on either side before it
+# refuses to build the fin (its `_tab_center_y`), mm.
+TAB_FIT_SLACK_MM = 0.3
+
+
+def tab_overhang_mm(fin: FinParams, n_points: int = 100) -> float | None:
+    """How far the tab, as `fingen.tabs` lofts it, stands out of the base section's
+    thickness envelope beyond the slack the loft allows, in mm: zero or less and the fin
+    can be built, more and it cannot (`tabs._tab_center_y` raises). None without tabs.
+
+    A flat-inside fin's tab is flush with its flat face, any other is centred on the base
+    section's mid-thickness; `TabParams.y_offset` shifts either. So a symmetric or cambered
+    fin needs a base at least as thick as its tab less twice the slack: 5.55 mm for the
+    click and dual tabs as printed (6.35 mm less the 0.2 mm fit), which is a thickness
+    ratio of about 0.052 on a 104 mm base (the lofted section is a few percent thicker
+    than its nominal ratio)."""
+    system = fin.tabs.system
+    if system is TabSystem.NONE:
+        return None
+    thick = {TabSystem.DUAL_TAB: _DUAL_TAB_THICK, TabSystem.CLICK_TAB: _CLICK_TAB_THICK,
+             TabSystem.SINGLE_TAB: _SINGLE_TAB_THICK}[system] + fin.tabs.fit_offset
+    upper, lower = section_points(fin.foil, fin.outline.base, n_points=n_points)
+    y_max, y_min = float(upper[:, 1].max()), float(lower[:, 1].min())
+    centre = (thick / 2.0 if fin.foil.family is FoilFamily.FLAT_INSIDE
+              else (y_max + y_min) / 2.0) + fin.tabs.y_offset
+    return max(centre + thick / 2.0 - y_max, y_min - (centre - thick / 2.0)) - TAB_FIT_SLACK_MM
 
 
 def tab_neck_stress_mpa(fin: FinParams, moment_nm: float, shear_n: float

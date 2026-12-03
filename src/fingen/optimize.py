@@ -82,6 +82,7 @@ from fingen.sizing import (
     peak_bending_stress_mpa,
     required_side_force_n,
     tab_neck_stress_mpa,
+    tab_overhang_mm,
     turn_force_n,
 )
 
@@ -1007,6 +1008,14 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     tab_sf = math.inf if tab_stress is None else sheet.allow_mpa / max(tab_stress, 1e-12)
     if rider.tab_sf_min is not None and tab_sf < rider.tab_sf_min:
         penalties["tab_sf"] = (rider.tab_sf_min - tab_sf) / rider.tab_sf_min
+    # Whether the fin can be built at all: `fingen.tabs` refuses a tab that stands out
+    # of the base section it grows from (a click tab is 6.15 mm as printed, so a base
+    # under 5.55 mm thick). Not a strength gate and not the rider's to switch off: a
+    # set search without the tab gate made centre fins of t/c 0.047 on a 104 mm base
+    # that the loft rejects (2026-12-03). Graded in tab thicknesses.
+    tab_overhang = tab_overhang_mm(fin)
+    if tab_overhang is not None and tab_overhang > 0.0:
+        penalties["tab_fit"] = tab_overhang / 6.0
 
     # MODEL-VALIDITY gate of the set-level model: a blade thicker or thinner than
     # the section table holds is read as the table's edge section, so past that
@@ -1173,6 +1182,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         "stress_sf": stress_sf,
         "stress_sf_roll": stress_sf_roll,
         "tab_sf": tab_sf,
+        "tab_overhang_mm": float("nan") if tab_overhang is None else tab_overhang,
         "f_wet_hz": flex.f_wet_hz,
         "divergence_ms": flex.divergence_speed_ms,
         "area_mm2": area,
@@ -1222,6 +1232,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         issues.append(f"roll-augmented bending SF {stress_sf_roll:.2f} < "
                       f"{rider.stress_sf_min:.2f} "
                       f"(p_design {design_roll_rate_rad_s(rider.bank):.1f} rad/s)")
+    if "tab_fit" in penalties:
+        issues.append(f"the tab stands {tab_overhang:.2f} mm out of the base section past "
+                      "what the loft allows: the fin cannot be built (thicken the base)")
     if rider.tab_sf_min is not None and tab_sf < rider.tab_sf_min:
         issues.append(f"tab SF {tab_sf:.2f} < {rider.tab_sf_min:.2f} at the "
                       f"combined load ({fin.tabs.system.value})")
