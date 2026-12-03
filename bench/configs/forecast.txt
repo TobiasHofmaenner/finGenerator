@@ -1334,3 +1334,14 @@ What would change the plan: no seed within 3 N on the two readings at a turn (th
 this search stands on both and the print candidate is the least bad, said as such); or the
 winners upright of 4 % (then the worse reading is not what I think it is: read term by term
 before anything is picked).
+\n
+-- as found (2026-12-03T15:43Z): the quad's winners drawn and read under every reading --
+set_search_read.py now reads a quad (its rear fin) and every file at its own design turn;
+draw_search.py quad-sweepterm draws front and rear of five seeds. The sixteen winners:
+"sections" 48.4-50.3 N at the turn's force on sections, 53.4-59.5 N with the share 0.70 at
+every camber (seven fronts under 1.5 %), 61.6-68.0 N on "blade" (and 20.4-22.2 N at the working
+force where sections has 14.9-15.8: both outside fins past their mark at 4.8 deg). "blade":
+three seeds with fronts swept 34-41 deg of 1.0-1.4 % read 48.9-52.4 / 49.5-52.6 / 47.7-51.1 N
+(the same on every reading); five upright of 3-4 % read 51.3-58.7 on sections, 49.7-57.7 on
+blade. The quad waits behind the thruster: searched on the worse reading, two rounds, camber
+from 2 %, when the thruster's print candidates are out.

@@ -6,7 +6,8 @@
 
 Side fins only, all on one scale (mm; leading edge to the left, the base on the board at the
 bottom), one panel per kind of fin the two batches of 2026-12-02 ended in; the second call
-draws the what-if with sweep held to 40 deg; `thruster-sweepterm` and `twin-sweepterm` draw the
+draws the what-if with sweep held to 40 deg; `thruster-sweepterm`, `twin-sweepterm`,
+`single-sweepterm` and `quad-sweepterm` (front and rear fin of a seed in one panel) draw the
 searches of 2026-12-03 with the sweep term (`set-search-sweepterm/`).
 """
 
@@ -72,6 +73,17 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
     ("measured sections: 7 of 8 seeds", (("seed 3", "twin-sections-3", B),
                                          ("seed 4", "twin-sections-4", O_))),
     ("measured sections: 1 seed, thick", (("seed 5", "twin-sections-5", B),)),
+), "quad-sweepterm": (   # "file:rear_fin" draws a result's rear fin
+    ("measured sections, 8 of 8:\nfront and rear of seed 0",
+     (("front", "quad-sections-0", B), ("rear", "quad-sections-0:rear_fin", O_))),
+    ("measured sections:\nfront and rear of seed 5",
+     (("front", "quad-sections-5", B), ("rear", "quad-sections-5:rear_fin", O_))),
+    ("whole blade, 3 of 8, swept fronts:\nfront and rear of seed 7",
+     (("front", "quad-blade-7", B), ("rear", "quad-blade-7:rear_fin", O_))),
+    ("whole blade, 2 of 8, upright 4 %:\nfront and rear of seed 0",
+     (("front", "quad-blade-0", B), ("rear", "quad-blade-0:rear_fin", O_))),
+    ("whole blade, 3 of 8, large:\nfront and rear of seed 1",
+     (("front", "quad-blade-1", B), ("rear", "quad-blade-1:rear_fin", O_))),
 )}
 DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-search-sweepterm",
         "single-sweepterm": "set-search-sweepterm", "quad-sweepterm": "set-search-sweepterm",
@@ -86,7 +98,8 @@ def main() -> None:
     for ax, (title, entries) in zip(axes, panels, strict=True):
         lines, longest = [], 0.0
         for who, name, colour in entries:
-            fin = fin_from_dict(json.loads((here / f"{name}.json").read_text())["fin"])
+            name, _, key = name.partition(":")
+            fin = fin_from_dict(json.loads((here / f"{name}.json").read_text())[key or "fin"])
             draw.outline(ax, fin, colour)
             lines.append((who, f"{draw.describe(fin)}, swept {fin.outline.sweep:.0f}°", colour))
             longest = max(longest, fin.outline.base)

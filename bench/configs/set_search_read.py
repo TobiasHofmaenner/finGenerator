@@ -29,10 +29,11 @@ TURN = ("speed_ms", "bank_deg", "stress_sf_min", "washout_max")
 
 
 def read(fin, centre, config: FinConfig, rule: str, flat_share: bool = False,
-         turn: dict | None = None) -> str:
+         turn: dict | None = None, rear=None) -> str:
     """`turn`: the design turn and gates the search was made on (the file's rider), where
-    they are not this directory's test rider's."""
-    ctx = FinSetParams(config=config, center=centre) if centre is not None else None
+    they are not this directory's test rider's. `rear`: a quad's rear fin."""
+    ctx = (FinSetParams(config=config, center=centre) if centre is not None else
+           FinSetParams(config=config, rear=rear) if rear is not None else None)
     rider = set_search.rider_for(config, set_context=ctx, **(turn or {}))
     was = lattice.LOWER_SHARE_CAMBER
     try:
@@ -58,7 +59,7 @@ def main() -> None:
     files = [Path(a) for a in sys.argv[1:]] or sorted((HERE / "set-search").glob("*.json"))
     print("hold, drag going straight N, at the working force N at its slip, at the turn's "
           "force N at its slip, score\n")
-    print("| search | side fin | centre | on sections | sections, share 0.70 throughout | "
+    print("| search | side fin | centre or rear | on sections | sections, share 0.70 throughout | "
           "on blade |")
     print("|---|---|---|---|---|---|")
     for path in files:
@@ -70,12 +71,16 @@ def main() -> None:
         o, fo = fin.outline, fin.foil
         side = (f"{metrics(o).area:,.0f} mm², {o.depth:.0f} deep, swept {o.sweep:.0f}°, "
                 f"{100 * fo.camber_ratio:.1f} %, t/c {fo.thickness_ratio:.3f}")
+        rear = O.fin_from_dict(d["rear_fin"]) if "rear_fin" in d else None
         cen = (f"{centre.outline.depth:.0f} deep, t/c {centre.foil.thickness_ratio:.3f}"
-               if centre is not None else "")
+               if centre is not None else
+               f"rear: {metrics(rear.outline).area:,.0f} mm², {rear.outline.depth:.0f} deep, "
+               f"swept {rear.outline.sweep:.0f}°, {100 * rear.foil.camber_ratio:.1f} %, "
+               f"t/c {rear.foil.thickness_ratio:.3f}" if rear is not None else "")
         turn = {k: d["rider"][k] for k in TURN if k in d["rider"]}
-        cells = [read(fin, centre, config, "sections", turn=turn),
-                 read(fin, centre, config, "sections", flat_share=True, turn=turn),
-                 read(fin, centre, config, "blade", turn=turn)]
+        cells = [read(fin, centre, config, "sections", turn=turn, rear=rear),
+                 read(fin, centre, config, "sections", flat_share=True, turn=turn, rear=rear),
+                 read(fin, centre, config, "blade", turn=turn, rear=rear)]
         print(f"| {config.value}, {s['outside_fin_rule']}, seed {s['seed']} | {side} | {cen} | "
               + " | ".join(cells) + " |")
 

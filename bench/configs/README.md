@@ -476,7 +476,21 @@ Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the 
 
 The first quad searches (EPYC, both readings) came back with scores of −3 to −157: a drag at the turn's force of −25 to −9 670 N, every solve closed. At the leeway that lines a quad's front fin up with its rear fin (about 11° with the default boxes) the front fin's wake runs through the rear fin, and the lattice read a bare vortex line at whatever distance it happened to pass a point: −7 782 N of induced drag on one fin, and a rear fin whose force went 30, 8, 43 N within three degrees. The search took every seed there. None of those sixteen results is read; one is kept as the record of the defect (`set-search-sweepterm/quad-singular-wake-seed7.json`).
 
-Fixed in `lattice.py` (`_other_blade_core`, and the same in `far_wake_drag`): a vortex line of another blade has a core of half the width of the strip that sheds it, which is what the line stands for. A blade's own lines are untouched, and the thruster and twin winners above move by at most 0.03 N. The quad is searched again on the corrected model (below, when in).
+Fixed in `lattice.py` (`_other_blade_core`, and the same in `far_wake_drag`): a vortex line of another blade has a core of half the width of the strip that sheds it, which is what the line stands for. A blade's own lines are untouched, and the thruster and twin winners above move by at most 0.03 N. The quad is searched again on the corrected model:
+
+`set-search-sweepterm/quad-{sections,blade}-*.json` (EPYC, eight seeds each, one round; no good is negative, and three winners swept through the lining-up leeway in quarter degrees rise without a dip, largest step of a set's drag 6.7 N). Drawn and read under every reading with `set_search_read.py` (hold, drag at the turn's force; in brackets the drag at the working force where it moves):
+
+![quad fins the searches end in](set-search-sweepterm/quad-outlines.png)
+
+| what the search ends in | seeds | on sections | sections, share 0.70 throughout | on blade |
+|---|---|---|---|---|
+| fronts 112–129 deep, 5 600–6 500 mm², swept 8–20°, camber 0.2–1.5 % on seven (2.5 % on one); rears 116–123 deep, 1.0–2.2 %; hold 0.71–0.73 | 8 of 8 on sections | 48.4–50.3 (14.9–15.8) | 53.4–59.5 (50.3 for the one of 2.5 %) | 61.6–68.0 (20.4–22.2) |
+| fronts 113–116 deep, 10 300–10 600 mm², swept 34–41°, 1.0–1.4 %; rears 5 600–6 500 mm²; hold 0.74–1.23 | 3 of 8 on blade | 48.9–52.4 | 49.5–52.6 | 47.7–51.1 |
+| fronts and rears 133–135 deep, 3–4 %, 6 800–9 800 mm²; hold 0.67–1.26 | 5 of 8 on blade | 51.3–58.7 | the same | 49.7–57.7 |
+
+- **The quad repeats the thruster's pattern, larger**: what the search makes on "sections" reads 12 to 19 N more on "blade", and there its two outside fins are past their mark at the working force already (6 N more drag at 4.8°). Seven of its eight front fins are under 1.5 % of camber, where the outside-fin rule is the drawn line (worth 3 to 11 N to them).
+- **One kind reads the same on every reading** (48 to 52 N): a large front fin swept 34–41° with 1.0–1.4 % of camber and a small rear fin. Its sweep is at the edge of what the sweep term was checked on, and its outline is a hatchet (the tip overhangs the base's trailing edge).
+- Not a result to build on yet: one round (side and rear searched in turn), no search on the worse of the two readings, no camber-from-2-% run, no set simulation (the simulation kit does not place a rear fin of its own yet). It waits behind the thruster.
 
 ### A what-if: camber held to 2 % and up
 
