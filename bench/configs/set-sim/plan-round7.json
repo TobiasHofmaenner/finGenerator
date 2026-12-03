@@ -18,9 +18,9 @@
       "name": "low-98"
     },
     {
-      "name": "low-108",
-      "side": "../fins/set7-thruster-low108-side.json",
-      "center": "../fins/set7-thruster-low108-centre.json"
+      "name": "low-105",
+      "side": "../fins/set7-thruster-low105-side.json",
+      "center": "../fins/set7-thruster-low105-centre.json"
     }
   ]
 }

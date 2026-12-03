@@ -1181,3 +1181,39 @@ unless its drag there is within 10 % of the mean of the drags a degree either si
 the search should have nothing left to find there.
 What would change the plan: any good that is negative or a step of more than 8 N in a winner's
 drag across a quarter degree (the core is not enough); then the quad is not read.
+
+-- note (2026-12-03T13:42Z): the second set of the set simulation replaced before it ran --
+The laptop run ended at 13:42Z after low-98 (three rows, peak 3.2 GiB): the simulation image's
+own fingen takes sections up to 15 % thick, and low-108's side fin is 15.8 %. In its place
+"low-105": the what-if's seed 1 (105 deep, 2.2 %, t/c 0.118, swept 8 deg, its centre 140 deep),
+the same kind on a section the image builds. Its model figures at equal force: 13.8 N at 155 N
+(4.3 deg), 21.3 N at 250 N (7.0 deg); on "blade" it reads 40.0 N at 300 N where "sections" has
+26.7 N. The forecast of 11:35Z stands for it in low-108's place.
+
+-- as found (2026-12-03T13:44Z): the low-98 thruster set simulated --
+Laptop, container setsim7, 11:36Z to 13:42Z (the 8 and 11 deg rows ran beside the test suite;
+both stopped at the 1500 iterations of the plan), peak 3.2 GiB. Mesh level 5 as on 12-01.
+Rows (side force, drag; centre / inside / outside fin in N): 4 deg 133 N for 13.0 N (51 / 28 /
+54); 8 deg 265 N for 29.4 N (99 / 71 / 96); 11 deg 315 N for 57.2 N (125 / 107 / 84, the
+outside fin's drag 12.5 -> 25.5 N and the centre's 10.6 -> 21.2 N from 8 to 11 deg).
+At equal force, leeway and drag, beside every set simulated on this mesh:
+            155 N            250 N            300 N
+  one-blade 3.6 deg 27.2 N   6.6 deg 41.9 N    8.3 deg 51.4 N
+  round four 4.3    16.9     7.9     36.0     10.6     54.1
+  upright   3.9     19.6     6.9     38.4      9.0     52.3
+  low 12-01 4.8     16.3     7.8     28.8     10.3     49.4
+  low-98    4.7     15.7     7.5     27.5     10.1     48.7
+The model for low-98 (sections, the sweep term; the same on "blade"): 4.4 deg 14.3 N, 7.1 deg
+22.2 N, 8.5 deg 27.9 N.
+Scored: 1 came (15.7 N at 4.7 deg). 2 came for this set (27.5 N at 7.5 deg). 3 came (11 N under
+the upright set and 14 N under the one-blade set at 250 N). 4 did not: the outside fin of low-98
+HAS let go by 11 deg in the simulation (84 N where its line from 4 and 8 deg has 127 N), which
+neither reading of the model has before the set's knee. Not on the "what would change the
+plan" list: the simulation is 24 % over the model at 250 N (35 % was the line).
+What it says: low-98 is the cheapest of the five simulated sets at every force, by 11 to 14 N
+at 250 N over the upright and the one-blade set. At 300 N the five are within 5.4 N of one
+another (48.7 to 54.1 N) and the simulation is 1.75 times the model for this set: past 8 deg
+the simulated outside fin and the thin centre both give, and the model has neither. The recipe
+lets go early the other way round on measured wings, so its 300 N figure is an upper reading;
+the model's is the lower one. The low kind's lead at a hard turn's 250 N is the simulation's
+too; its lead at the turn's full force is the model's alone.

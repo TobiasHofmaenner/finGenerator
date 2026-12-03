@@ -42,11 +42,14 @@ def main() -> None:
     print("| set | reading | " + " | ".join(f"{f:.0f} N: leeway °, drag N" for f in FORCES) + " |")
     print("|---|---|" + "---|" * len(FORCES))
     for plan_name, res_name in (("plan.json", "results.json"),
-                                ("plan-round5.json", "results-round5.json")):
+                                ("plan-round5.json", "results-round5.json"),
+                                ("plan-round7.json", "results-round7.json")):
         pp = HERE / "set-sim" / plan_name
         plan = json.loads(pp.read_text())
         res = json.loads((pp.parent / res_name).read_text())["cases"]
         for case in plan["cases"]:
+            if case["name"] not in res:           # planned, not run yet
+                continue
             sp = set_check.set_of(plan, case, pp.parent)
             blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
             tab = {b.name: lattice.strip_sections(sethydro.fin_of(sp, b.name), b, SPEED, "v1")

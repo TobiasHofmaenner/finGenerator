@@ -1,12 +1,12 @@
 {
  "fin": {
   "outline": {
-   "depth": 139.97793216464981,
-   "base": 104.14305886642744,
-   "sweep": 12.709540311494818,
-   "tip_width_ratio": 0.5989093265733062,
-   "le_fullness": 0.9961974960228619,
-   "te_shape": -0.73031745817612,
+   "depth": 139.9984863000571,
+   "base": 116.44839192584662,
+   "sweep": 11.606057387849175,
+   "tip_width_ratio": 0.5236107120582923,
+   "le_fullness": 0.9826265262828181,
+   "te_shape": -0.79220223921925,
    "le_dx": [
     0.0,
     0.0,
@@ -26,12 +26,12 @@
   },
   "foil": {
    "family": "symmetric",
-   "thickness_ratio": 0.12161824061853699,
+   "thickness_ratio": 0.09991242400477941,
    "camber_ratio": 0.0,
    "camber_position": 0.4,
    "te_thickness": 0.7
   },
-  "thickness_tip_factor": 0.5480648032379789,
+  "thickness_tip_factor": 0.9071591050485639,
   "grooves": {
    "count": 0,
    "length": 60.0,
@@ -42,6 +42,6 @@
    "surface": "outer"
   }
  },
- "from": "set-search-camber2/thruster-camber2-7.json",
+ "from": "set-search-camber2/thruster-camber2-1.json",
  "note": "its centre"
 }
