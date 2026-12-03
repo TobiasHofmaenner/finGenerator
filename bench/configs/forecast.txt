@@ -1345,3 +1345,36 @@ three seeds with fronts swept 34-41 deg of 1.0-1.4 % read 48.9-52.4 / 49.5-52.6 
 (the same on every reading); five upright of 3-4 % read 51.3-58.7 on sections, 49.7-57.7 on
 blade. The quad waits behind the thruster: searched on the worse reading, two rounds, camber
 from 2 %, when the thruster's print candidates are out.
+
+-- as found (2026-12-03T16:11Z): the "sections" batches for the mid and small turn, read on "blade" --
+EPYC: mid 14:24Z to 15:02Z, small 15:02Z to 15:41Z, peak 3.0 GiB; big running. Two rounds left
+eight of eight seeds with a centre that fits at both turns. Mid: side fins 108-111 deep (one
+97), swept 7-18 deg, 2.1-2.3 %, t/c 0.107-0.126, 8 030-8 150 mm2 (7 240), centres 140 deep
+t/c 0.066-0.109; hold 0.74, 9.4-9.8 N going straight, 14.1-14.6 N at 4.4-4.6 deg, 39.3-41.2 N
+at the turn's force at 9.1-9.6 deg; on "blade" 55.6-56.9 N. Small: 106-114 deep, swept 5-14
+deg, 2.0-2.2 %, t/c 0.106-0.127, 8 010-8 500 mm2, centres 140 deep t/c 0.047-0.108; hold 0.74,
+7.3-8.0 N, 13.7-14.0 N at 5.4-6.0 deg, 29.5-30.6 N at 8.5-9.4 deg; on "blade" 41.7-42.8 N.
+So every one of the sixteen reads 12 to 17 N more on "blade": none is a print candidate by the
+plan of 15:33Z. low-98 with its centre reads 41.7 / 41.5 N (mid), 31.4 / 31.3 N (small), 53.7 /
+53.5 N (big) on the two readings. The forecast of 13:55Z is scored when big is in.
+
+-- forecast (2026-12-03T16:11Z): twin and quad on the worse of the two readings (behind the thruster) --
+EPYC, queued behind the thruster's big turn (one container at a time, 8 CPUs, 12 GB, no swap):
+twin, eight seeds, one round (it has no centre), camber from 2 %; then quad, eight seeds, two
+rounds (front, rear, front, rear), camber from 2 %. Memory: the quad measured 3.0 GiB there; the
+twin's eight processes summed 4.9 GiB of resident memory on the laptop, so up to 5 GiB.
+Known on this score: the twin's camber-from-2-% winners read 43-48 N on "sections" and 61-77 N on
+"blade", its thick ones 49.7-51.7 and 56.5-60.0 N; three quad seeds of the "blade" batch read
+48-52 N on both (fronts swept 34-41 deg of 1.0-1.4 %, under the 2 % held here).
+  twin 1. the best seed's turn drag on the worse reading 48 to 56 N (2 in 3), under the thick
+          fin's 56.5 N at the least (4 in 5).
+  twin 2. its two readings within 3 N of each other (1 in 2).
+  twin 3. side fins of t/c 0.13 or more on five or more seeds (2 in 3), swept 20 to 35 deg on
+          half of them (1 in 2).
+  quad 1. the best seed 49 to 56 N on the worse reading (2 in 3), fronts swept 25 to 42 deg on
+          five or more seeds (1 in 2).
+  quad 2. no good negative, no seed's drag stepping more than 8 N across a quarter degree at
+          the lining-up leeway (4 in 5; the wake core).
+What would change the plan: a twin whose best is over 60 N on the worse reading (then no twin of
+this search stands on both and the twin waits for the model question, not for a simulation); a
+quad result with a negative good (the core is not enough).
