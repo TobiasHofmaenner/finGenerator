@@ -916,3 +916,26 @@ What it means for the swept fin's rows (2.0 % camber, level 6): -6 deg is inside
 is attached on a 2 % wing, -9 and -12 deg are not, so their drag over the lattice (0.039 against
 0.025, 0.074 against 0.037) is sweep and the recipe's earliness together and is not read as sweep
 alone. The right way round the rows stand (the 4409 wing's polar, item 61).
+
+-- forecast (2026-12-03T08:48Z): a sweep term for the leading-edge suction, as a what-if on the three simulated fins --
+The term, nothing fitted: a strip's nose load is n (cl - cl_i cos S), with n the strip's nose
+loading over the two-dimensional one (first-panel share of the planform's lattice, eight panels
+along the chord), cl_i the section's lift without a suction peak (thin-aerofoil theory on its
+camber line) and S the leading edge's sweep at the strip. Its leading-edge thrust is that squared
+over 2 pi cos S: on rectangles, sheared and tapered swept wings and three fins this adds up to
+the lattice's own total (lift x incidence less the far-wake drag) within 4 %. The onset is
+[Pol96]'s: the limit of the section square to the leading edge (thickness and camber over cos S,
+at the streamwise Reynolds number, from the table) times cos^2 S. Past the onset the strip keeps
+the thrust it had there and the rest is drag. On the measured wing of [KB51] (48.5 deg) this cap
+gives 0-2 / 15-24 / 37-45 / 53-60 / 62-68 % of the suction gone at lifts of 0.42 / 0.52 / 0.64 /
+0.75 / 0.85 for a section limit of 1.2 to 1.1, against 6 / 13 / 31 / 50 / 59 measured; a strip
+losing all of it at the onset gives 0-34 / 65-80 / 87-92 / 96 / 97.
+Forecast for the simulated fins the right way round (drag added to the lattice's at 9-11 deg):
+  1. outline sweep 5 deg (level 8; simulation -3 % against the lattice): under 3 % (2 in 3).
+  2. outline sweep 40 deg (level 8; +7 to +8 %): +5 to +15 % (1 in 2).
+  3. outline sweep 60 deg (level 6; +39 % at 10 deg, leaving the lattice between 4 and 6 deg):
+     +25 to +50 % at 10 deg and an onset between 4 and 6 deg (1 in 2).
+What would change the plan: more than 5 % on the 5 deg fin (the term then counts what the table
+already has, through the nose loading of unswept tips); under half or over twice the simulated
+excess on the 60 deg fin (the onset or the cap is wrong in form). Either way the term is not put
+in the model as it is.
