@@ -2,6 +2,7 @@
 
     FINGEN_WORKERS=1 uv run python bench/configs/set_search.py thruster 0 out/thruster-0.json
         [--budget 6000] [--hold-surplus yes|no] [--sweep-max 40] [--camber-min 0.02]
+        [--rounds 2] [--speed 7.5 --bank 48 --stress-sf 1.5 --washout 0.015]
 
 The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs; bending
 1.5, washout 1.5 %, no tab gate), scored on the set by the frontier score, cambered side
@@ -9,6 +10,13 @@ fins. How the fin on the outside of the turn is read is the environment's
 (FINGEN_OUTSIDE_FIN_RULE, default "sections") and is written into the file, with the set's
 leeway at the working and the turn's force. One process per seed: run seeds side by side,
 each with FINGEN_WORKERS=1.
+
+`--rounds` (default 1): the library searches the side fin with a template centre and then the
+centre for that side fin, once each. A further round searches the side fin again in the set
+the last round ended with (from that side fin, another seed), then the centre again; the
+round with the best set is kept and every round's score is written into the file. Each round
+costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
+turn or another rider's gates in place of this directory's test rider's.
 
 `--sweep-max` narrows the search's sweep bound (60 deg in the library) for a what-if: what the
 search makes inside the range the model has been checked in (40 deg, item 57). `--camber-min`
@@ -20,6 +28,7 @@ neither is a gate of the library's.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import time
 from pathlib import Path
@@ -34,11 +43,29 @@ SPEED, BANK, WEIGHT = 7.5, 48.0, 60.0
 
 def rider_for(config: FinConfig, hold_surplus: bool | None = None, **kw) -> O.RiderSpec:
     single = config is FinConfig.SINGLE
-    return O.RiderSpec(
-        weight_kg=WEIGHT, config=config, material="ppa-cf",
-        tabs=TabSystem("single_tab" if single else "click_tab"), bank_deg=BANK, speed_ms=SPEED,
-        scoring="frontier", hydro_model="lattice-set", hold_surplus=hold_surplus,
-        **({} if single else {"side_foil": "cambered"}), **GATES, **kw)
+    return O.RiderSpec(**{
+        "weight_kg": WEIGHT, "config": config, "material": "ppa-cf",
+        "tabs": TabSystem("single_tab" if single else "click_tab"), "bank_deg": BANK,
+        "speed_ms": SPEED, "scoring": "frontier", "hydro_model": "lattice-set",
+        "hold_surplus": hold_surplus, **({} if single else {"side_foil": "cambered"}),
+        **GATES, **kw})
+
+
+def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1):
+    """(the best round's result, every round's (seed, score, feasible))."""
+    best, log, context, x0 = None, [], rider.set_context, None
+    for k in range(max(rounds, 1)):
+        r = dataclasses.replace(rider, set_context=context)
+        res = O.optimize(r, budget_evals=budget, seed=seed + 101 * k, workers=1, x0=x0)
+        log.append({"seed": seed + 101 * k, "objective": res.result.objective,
+                    "feasible": res.result.feasible})
+        if best is None or ((res.result.feasible, -res.result.objective)
+                            > (best.result.feasible, -best.result.objective)):
+            best = res
+        if best.fin_set is None:
+            break                       # nothing to go round on (a twin, a single)
+        context, x0 = best.fin_set, O._fin_to_sliders(best.fin)
+    return best, log
 
 
 def main() -> None:
@@ -50,6 +77,11 @@ def main() -> None:
     ap.add_argument("--hold-surplus", choices=("yes", "no"), default=None)
     ap.add_argument("--sweep-max", type=float, default=None)
     ap.add_argument("--camber-min", type=float, default=None)
+    ap.add_argument("--rounds", type=int, default=1)
+    ap.add_argument("--speed", type=float, default=SPEED)
+    ap.add_argument("--bank", type=float, default=BANK)
+    ap.add_argument("--stress-sf", type=float, default=GATES["stress_sf_min"])
+    ap.add_argument("--washout", type=float, default=GATES["washout_max"])
     a = ap.parse_args()
     surplus = None if a.hold_surplus is None else a.hold_surplus == "yes"
     if a.sweep_max is not None:
@@ -57,14 +89,16 @@ def main() -> None:
                                  for n, lo, hi in O._SLIDER_BOUNDS)
     if a.camber_min is not None:
         O._CAMBER_BOUNDS = (a.camber_min, O._CAMBER_BOUNDS[1])
-    rider = rider_for(FinConfig(a.config), surplus)
+    rider = rider_for(FinConfig(a.config), surplus, speed_ms=a.speed, bank_deg=a.bank,
+                      stress_sf_min=a.stress_sf, washout_max=a.washout)
     t0 = time.time()
-    res = O.optimize(rider, budget_evals=a.budget, seed=a.seed, workers=1)
+    res, rounds = search(rider, a.budget, a.seed, a.rounds)
     d = O.result_to_dict(res)
     m = res.result.margins
     d["set_search"] = {
-        "rider": f"{WEIGHT:g} kg, {SPEED:g} m/s, {BANK:g} deg, PPA-CF",
-        "gates": "bending 1.5, washout 1.5 %, no tab gate",
+        "rider": f"{WEIGHT:g} kg, {a.speed:g} m/s, {a.bank:g} deg, PPA-CF",
+        "gates": f"bending {a.stress_sf:g}, washout {100 * a.washout:g} %, no tab gate",
+        "rounds": rounds,
         "outside_fin_rule": sethydro.OUTSIDE_FIN_RULE,
         "sweep_term": sethydro.SWEEP_TERM,
         "hold_surplus": rider.resolved_hold_surplus(),

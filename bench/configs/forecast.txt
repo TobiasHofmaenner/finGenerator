@@ -1217,3 +1217,27 @@ the simulated outside fin and the thin centre both give, and the model has neith
 lets go early the other way round on measured wings, so its 300 N figure is an upper reading;
 the model's is the lower one. The low kind's lead at a hard turn's 250 N is the simulation's
 too; its lead at the turn's full force is the model's alone.
+
+-- forecast (2026-12-03T13:55Z): thruster for printing: three design turns, two rounds, camber from 2 % --
+Tobias, 12-03: the thruster first, to printable fins, the other setups behind it (scope
+unchanged). EPYC, queued behind the quad, one container (8 CPUs, 12 GB, no swap; eight seeds
+side by side as before, 3 GiB), "sections", the sweep term, budget 6000, --rounds 2 (the side
+fin searched again in the set the first round ended with, then the centre again; the better
+round kept), --camber-min 0.02 (where the outside fin's rule is measured; it cost the thruster
+half a newton in the what-if). Three design turns for the 60 kg rider:
+  mid    7.5 m/s, 48 deg, bending 1.5, washout 1.5 %   (this directory's test rider)
+  small  6.5 m/s, 40 deg, bending 1.3, washout 5 %     (the gates of Omar's small-wave file)
+  big    8.5 m/s, 55 deg, bending 1.7, washout 1.5 %   (the gates of his big-wave file)
+No tab gate, as his files have it; each winner's tab safety factor is reported. The two outer
+turns are my stand-ins for his two sets (the corners of bench/design-points); Tobias to say
+what Omar's hardest turns are.
+  1. mid: seven or more of eight seeds end with a centre that fits (hold 0.72-0.76, 39.5 to
+     41.5 N at the turn's force) where one round left six of eight (2 in 3).
+  2. all three turns end at the same kind (105-112 deep, not swept, tip width 0.60, camber
+     2.0-2.6 %), 7 600 to 8 800 mm2 (2 in 3): the lift coefficient asked for is the same at
+     the three (force and dynamic pressure both go as 0.75 : 1 : 1.29).
+  3. big: thicker sections than mid (t/c over 0.13 on five or more seeds; 1 in 2), from the
+     bending gate at 1.7.
+  4. tab safety factor 0.9 to 1.1 on the low kind at all three (1 in 2).
+What would change the plan: another kind at the big turn (then one fin does not serve his two
+sets and each gets its own simulation), or a turn at which no seed is feasible.
