@@ -10,7 +10,9 @@ Per set: the level-5 set simulation, then the lattice set with that fin read
   sections, 0.70      strip by strip as measured sections, the measured share at every
                       camber,
   sections            the same with the share running to the table's limit at no camber
-                      (`lattice.suction_lost_below`, what `fingen.sethydro` solves on).
+                      (`lattice.suction_lost_below`, what `fingen.sethydro` solves on),
+  sections + sweep    the same with the sweep term (`lattice.sweep_suction_lost`), which is
+                      `fingen.sethydro` since 2026-12-03.
 Leeway and fins' drag at the working force (155 N) and at a hard turn's (250 N), 7.5 m/s,
 perfect mirror as the simulation's wall has it. The simulation recipe loses the nose's
 suction early on measured wings (bench/js37-wing), so its drag is an upper reading.
@@ -58,6 +60,10 @@ def main() -> None:
                 "sections": sethydro.solved_polars(blades, tab, SPEED, mirror_strength=1.0,
                                                    rule="sections")[0],
             }
+            readings["sections + sweep"] = readings["sections"]
+            nose = {b.name: lattice.nose_limits_of(
+                tab[b.name], b.sweep_le, sethydro.fin_of(sp, b.name).foil.camber_position, "v1")
+                for b in blades}
             qa = {b.name: 0.5 * RHO_SEAWATER * SPEED**2 * b.area for b in blades}
             rows = sorted(res[case["name"]]["rows"], key=lambda r: r["angle"])
             ang = [r["angle"] for r in rows]
@@ -72,8 +78,9 @@ def main() -> None:
             for name, pol in readings.items():
                 fm, dm = [], []
                 for x in LEEWAY:
-                    loads = lattice.solve_viscous(blades, pol, SPEED, float(x),
-                                                  mirror_strength=1.0).loads
+                    loads = lattice.solve_viscous(
+                        blades, pol, SPEED, float(x), mirror_strength=1.0,
+                        nose=nose if name.endswith("sweep") else None).loads
                     fm.append(sum(loads[k].cl * qa[k] for k in qa))
                     dm.append(sum(loads[k].cd * qa[k] for k in qa))
                 fm = np.maximum.accumulate(np.array(fm))
