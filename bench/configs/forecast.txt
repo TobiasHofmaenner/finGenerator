@@ -1404,3 +1404,50 @@ thin). Now in evaluate whatever the tab gate: sizing.tab_overhang_mm, penalty "t
 loft reading the same slack. The searches running at the time (thruster on the worse reading,
 laptop and EPYC) were started before it: their winners are scanned with it, and one that
 cannot be built is searched again.
+
+-- as found (2026-12-03T17:57Z): the thruster on the worse reading, three design turns; the forecast of 15:39Z scored --
+Laptop (mid, small) 15:41Z to 17:55Z, 16 processes, peak 9.7 GiB summed; EPYC (big) 16:20Z to
+17:33Z, peak 2.9 GiB. Results in set-search-print-worse/, every one read with print_read.py
+(both readings, bending, tab, washout, whether the tab fits: all 24 sets can be built).
+Mid: NOT ONE of eight seeds ends at a low fin. Seven end upright and thick: 140 deep on 104-117,
+7 880-8 420 mm2, swept 5-20 deg, tip 0.50-0.58, 4.5-4.8 %, t/c 0.155-0.160, centres 120-124
+deep; hold 0.74, 9.9-10.0 N straight, 13.7-13.8 N at 4.1-4.2 deg, 48.6-49.3 N at the turn's
+force on both readings; scores -0.117 to -0.140; side tab 0.72-0.74. One at +0.094 (tip 0.21).
+low-98 with its centre scores -0.249 on this score (41.7 N on both, 14.8 N at 4.7 deg): better
+than all eight by 0.11 or more, and none found it.
+Small: four low (103-108 deep, swept 7-25 deg and one of 44, 2.0-2.5 %, t/c 0.105-0.137;
+30.3-31.2 N on both, one 33-34; -0.363 to -0.469) and four upright (130-140 deep, 4.0-4.7 %;
+35.6-37.4 N; -0.364 to -0.389). Best: seed 5, side 8 809 mm2, 108 on 104, swept 10 deg, tip
+0.60, 2.4 %, t/c 0.123, centre 140 on 109 t/c 0.086; hold 0.74, 7.9 N, 14.3 N at 5.7 deg,
+30.3 / 30.4 N at 8.4 deg; bending 8.6 / 4.8, tab 1.26 / 1.24, washout 0.7 / 3.6 %.
+Big: three low (seed 4 best, +0.273: side 7 989 mm2, 106 on 104, swept 19 deg, tip 0.60,
+2.8 %, t/c 0.126, centre 140 on 104 t/c 0.077; hold 0.67, 11.9 N, 15.5 N at 3.5 deg, 48.8 N on
+both at 8.1 deg; bending 5.3 / 2.0, tab 0.73 / 0.71; seed 7 +0.311, 49.4 N; seed 2 +0.423, 90
+deep, 52.0 N), four upright of 4.5-5 % (53.4-56.5 N; +0.83 to +1.33), one that did not
+settle (+5.4).
+Scored: 1 did not come (no low fin at mid; best -0.140). 2 did not (none to read it on). 3 did
+not (the low fins' camber is 2.0-2.8 %, not at the bound). 4 did not (0.60 on four of the
+small, one of the big, none of the mid). 5 did not as written. 6: small 0.4-0.9 N over the
+"sections" batch (just under the band), big nothing (48.8 N against 48.2-51.1), mid 0.5-2.4 N
+with low-98.
+On the "what would change the plan" list: the mid winners are upright of 4.5-4.8 %. Read term by
+term the reading is what I took it for (the upright fins read the same on both, 7 N over
+low-98, which is the better set on this score). What failed is the search: the side fin is
+searched first in a template centre, where on this score a low fin's outside fin is past its
+mark, so every seed settles upright and the second round starts from there. At the small and
+the big turn half the seeds get out; at the mid turn none.
+
+-- forecast (2026-12-03T17:57Z): the mid turn again on the worse reading, started in the low basin --
+set_search.py --start (new): the first round begins at a set on file. Laptop, 16 processes on
+CPUs 2-19 from /home/kali/fg-search, two rounds, camber from 2 %: eight seeds started at low-98
+(set-search-sweepterm/thruster-blade-7.json, -0.249 on this score) and eight started at the
+best "sections" set of the mid turn (set-search-print-sections/thruster-mid-1.json: 39.4 N on
+sections, 56.2 N on blade, +1.06 on this score). About 2 h 15 min, 10 GiB summed.
+  1. from low-98: all eight end between -0.25 and -0.29 (3 in 4): the start is kept and
+     little is left to gain; their side fins stay swept 20 to 35 deg (2 in 3).
+  2. from the "sections" set: five or more end at a low fin (95-112 deep) within 1 N on the two
+     readings at 40 to 42.5 N (2 in 3).
+  3. the best of the sixteen -0.26 to -0.29 (1 in 2).
+What would change the plan: a seed from low-98 ending worse than its start (the start is not
+kept: a defect); every seed from the "sections" set leaving for the upright kind (then the low
+fin at this turn is a narrow ridge on this score, and the candidate is low-98 as it stands).
