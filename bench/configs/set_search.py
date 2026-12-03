@@ -2,7 +2,8 @@
 
     FINGEN_WORKERS=1 uv run python bench/configs/set_search.py thruster 0 out/thruster-0.json
         [--budget 6000] [--hold-surplus yes|no] [--sweep-max 40] [--camber-min 0.02]
-        [--rounds 2] [--speed 7.5 --bank 48 --stress-sf 1.5 --washout 0.015]
+        [--rounds 2] [--start RESULT.json]
+        [--speed 7.5 --bank 48 --stress-sf 1.5 --washout 0.015]
 
 The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs; bending
 1.5, washout 1.5 %, no tab gate), scored on the set by the frontier score, cambered side
@@ -18,6 +19,11 @@ the last round ended with (from that side fin, another seed), then the centre ag
 round with the best set is kept and every round's score is written into the file. Each round
 costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
 turn or another rider's gates in place of this directory's test rider's.
+
+`--start` begins the first round at the set of another result file (its designed fin as the
+starting point, its centre or rear fin as the set it is searched in): for a score with
+several basins, where seeds from the library's own starting points end in different ones
+and the best known fin is on file. Written into the file.
 
 `--sweep-max` narrows the search's sweep bound (60 deg in the library) for a what-if: what the
 search makes inside the range the model has been checked in (40 deg, item 57). `--camber-min`
@@ -36,7 +42,7 @@ from pathlib import Path
 
 import fingen.optimize as O
 from fingen import sethydro
-from fingen.params import FinConfig, TabSystem
+from fingen.params import FinConfig, FinSetParams, TabSystem
 
 GATES = {"stress_sf_min": 1.5, "washout_max": 0.015, "tab_sf_min": None}
 SPEED, BANK, WEIGHT = 7.5, 48.0, 60.0
@@ -52,9 +58,13 @@ def rider_for(config: FinConfig, hold_surplus: bool | None = None, **kw) -> O.Ri
         **GATES, **kw})
 
 
-def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1):
-    """(the best round's result, every round's (seed, score, feasible))."""
+def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=None):
+    """(the best round's result, every round's (seed, score, feasible)). `start`: a
+    (designed fin, set) pair the first round begins at, in place of the library's own
+    starting points and template set."""
     best, log, context, x0 = None, [], rider.set_context, None
+    if start is not None:
+        context, x0 = start[1], O._fin_to_sliders(start[0])
     for k in range(max(rounds, 1)):
         r = dataclasses.replace(rider, set_context=context)
         res = O.optimize(r, budget_evals=budget, seed=seed + 101 * k, workers=1, x0=x0)
@@ -79,6 +89,7 @@ def main() -> None:
     ap.add_argument("--sweep-max", type=float, default=None)
     ap.add_argument("--camber-min", type=float, default=None)
     ap.add_argument("--rounds", type=int, default=1)
+    ap.add_argument("--start", type=Path, default=None)
     ap.add_argument("--speed", type=float, default=SPEED)
     ap.add_argument("--bank", type=float, default=BANK)
     ap.add_argument("--stress-sf", type=float, default=GATES["stress_sf_min"])
@@ -92,8 +103,16 @@ def main() -> None:
         O._CAMBER_BOUNDS = (a.camber_min, O._CAMBER_BOUNDS[1])
     rider = rider_for(FinConfig(a.config), surplus, speed_ms=a.speed, bank_deg=a.bank,
                       stress_sf_min=a.stress_sf, washout_max=a.washout)
+    start = None
+    if a.start is not None:
+        d0 = json.loads(a.start.read_text())
+        ctx = (FinSetParams(config=rider.config, center=O.fin_from_dict(d0["center_fin"]))
+               if "center_fin" in d0 else
+               FinSetParams(config=rider.config, rear=O.fin_from_dict(d0["rear_fin"]))
+               if "rear_fin" in d0 else None)
+        start = (O.fin_from_dict(d0["fin"]), ctx)
     t0 = time.time()
-    res, rounds = search(rider, a.budget, a.seed, a.rounds)
+    res, rounds = search(rider, a.budget, a.seed, a.rounds, start)
     d = O.result_to_dict(res)
     m = res.result.margins
     d["set_search"] = {
@@ -106,6 +125,7 @@ def main() -> None:
         "budget": a.budget, "seed": a.seed, "wall_s": round(time.time() - t0, 1),
         "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],
         "camber_min": O._CAMBER_BOUNDS[0],
+        "start": None if a.start is None else a.start.name,
         "slip_deg": {k: m[k] for k in ("set_leeway_work_deg", "set_leeway_turn_deg") if k in m},
     }
     a.out.parent.mkdir(parents=True, exist_ok=True)
