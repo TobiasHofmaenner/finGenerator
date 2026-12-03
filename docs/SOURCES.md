@@ -28,6 +28,29 @@ flat pressure side, half-NACA-0009 section (span 120 mm, base 100 mm, AR 3, t/c 
 **Cited for:** baseline fin geometry defaults; near-Re-invariance of the polars over the fin's
 operating range; lift-curve break (stall onset) at α ≈ 12–14°; force nondimensionalisation.
 
+### [Dov05] Dovell (2005) — Surfboard fin (patent application)
+*WO 2005/066018 A1, Surfing Hardware International Holdings; priority 9 January 2004.*
+[Google Patents](https://patents.google.com/patent/WO2005066018A1/en) (text read in full and every
+figure looked at, 2026-12-03; a scan, read by OCR). The rest of the tunnel campaign of [BW04],
+published as the applicant's figures: the fin of [BW04] (SHI 006) and fins of the same planform
+with 2, 4, 6 and 8 % of constant camber and with the Selig-Donovan 7043 and S3025 sections, each
+dimensioned at six stations (leading-edge offset, chord, thickness), plus a more and a less swept
+planform. Tested "in a specially designed dynamometer in a cavitation tunnel" at 8 to 20 knots and
+−10° (most fins −4°) to 26°: lift against angle at Reynolds numbers of 0.4 to 1.0 million (Figures
+9, 17 to 22) and drag against lift (Figures 10, 23, 24). Plots only; no tares, corrections or
+uncertainty stated; not reviewed.
+- The text's own findings: 2 → 4 → 6 → 8 % of camber each add about 10 % of maximum lift and 40,
+  50 and 60 % of drag at no incidence ("cambers of 6% or more generally have unacceptably high
+  drag"); high sweep costs drag at moderate incidence and saves some at none, and stalls later.
+- Read here (`bench/tunnel-camber-series/`): least drag 0.014, 0.016, 0.033, 0.052 for 2 to 8 % and
+  0.024 flat inside; all polars one from a lift of 0.45 up; zero-lift angle −1.8°, −3.2°, −4.1°,
+  −5.3°; the 6 and 8 % fins keep their lift line to −10° while their drag doubles and more.
+**Cited for:** a measured camber series on a fin planform at fin Reynolds numbers: the lattice's
+lift slope (right with the board mirror) and its drag at lift (the tunnel 7 to 24 % over it on
+three sections alike); the measured size of what camber saves going straight against a flat
+inside (30 % at 3.5° of incidence, the lattice 32 %). Not a referee for a 2 % fin driven the other way round: that
+fin was run to −4° only.
+
 ### [Smi21] Smith, Brandner, Pearce, Venning, Moreau & Clarke (2021) — Steady and unsteady loading on a hydrofoil immersed in a turbulent boundary layer
 *J. Fluids and Structures 102:103225.* [DOI 10.1016/j.jfluidstructs.2021.103225](https://doi.org/10.1016/j.jfluidstructs.2021.103225)
 (read in full 2026-11-24; an open four-page forerunner is Smith, Pearce, Brandner, Clarke & Xue,
