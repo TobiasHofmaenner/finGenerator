@@ -526,3 +526,154 @@ def test_the_outside_fin_of_a_set_holds_past_its_mark_on_the_blade_reading():
     assert ks.credited_n["left"] == pytest.approx(k.credited_n["left"], rel=0.05)
     assert abs(sethydro.point(sp, SPEED, ks.leeway_deg).force_n["left"]) \
         >= abs(ks.credited_n["left"]) * 0.95
+
+
+# --- what sweep does to the suction at the leading edge (lattice.sweep_suction_lost) ---
+
+def _strip_scan(family, tc, camber, reynolds, sweep_deg, alphas):
+    """(lift, section drag, the sweep term) of one strip along `alphas`, on the polars the
+    set model solves on."""
+    import math
+
+    from fingen import lattice, sections
+
+    p = sections.polar(family, tc, reynolds, camber, "v1")
+    used = lattice.suction_lost_below([p])[0]
+    one = lattice.nose_limits_of([p], np.array([math.radians(sweep_deg)]), 0.4, "v1")
+    n = len(alphas)
+    nose = lattice.NoseLimits(*(np.full(n, float(getattr(one, f)[0]))
+                                for f in ("shift", "upper", "lower", "cos_sweep")))
+    cl, cd = used.cl_at(alphas), used.cd_at(alphas)
+    return cl, cd, lattice.sweep_suction_lost(nose, [used] * n, cl, alphas), nose
+
+
+_SCAN = [(FoilFamily.CAMBERED, tc, camber) for tc in (0.05, 0.08, 0.11, 0.135, 0.16)
+         for camber in (0.0, 0.007, 0.015, 0.02, 0.03, 0.05)] + \
+        [(FoilFamily.SYMMETRIC, tc, 0.0) for tc in (0.05, 0.10, 0.16)] + \
+        [(FoilFamily.FLAT_INSIDE, tc, 0.0) for tc in (0.07, 0.10, 0.16)]
+
+
+def test_the_sweep_term_is_nothing_on_a_strip_that_is_not_swept():
+    # the table has all an unswept section loses: at no sweep the term adds nothing, at any
+    # angle, for every section of the table
+    alphas = np.arange(-16.0, 18.01, 0.25)
+    for family, tc, camber in _SCAN:
+        for reynolds in (2e5, 5e5, 1e6):
+            for sweep in (0.0, 3.0):
+                _, _, term, _ = _strip_scan(family, tc, camber, reynolds, sweep, alphas)
+                assert term.max() < 1e-9, (family, tc, camber, reynolds, sweep)
+
+
+def test_the_sweep_term_has_no_wild_value_and_the_drag_does_not_come_back():
+    import math
+
+    alphas = np.arange(-16.0, 18.01, 0.25)
+    for family, tc, camber in _SCAN:
+        for reynolds in (2e5, 1e6):
+            _, cd0, _, _ = _strip_scan(family, tc, camber, reynolds, 0.0, alphas)
+            k = int(np.argmin(cd0))
+            own_fall = max(float(-np.diff(cd0[k:]).min(initial=0.0)),
+                           float(np.diff(cd0[:k + 1]).max(initial=0.0)))
+            before = np.zeros(len(alphas))
+            for sweep in (15.0, 30.0, 45.0, 60.0):
+                key = (family, tc, camber, reynolds, sweep)
+                cl, cd, term, nose = _strip_scan(family, tc, camber, reynolds, sweep, alphas)
+                assert np.all(np.isfinite(term)) and np.all(term >= 0.0), key
+                # never more than the thrust the strip's nose carries
+                a = np.maximum(np.abs(cl), np.abs(cl - nose.shift)) + 2.0
+                assert np.all(term <= a * a / (2.0 * math.pi * nose.cos_sweep)), key
+                # more sweep never costs less
+                assert np.all(term >= before - 1e-9), key
+                before = term
+                # going away from the least drag, the strip's drag with the term falls by no
+                # more than the section's own does in the table
+                total = cd + term
+                fall = max(float(-np.diff(total[k:]).min(initial=0.0)),
+                           float(np.diff(total[:k + 1]).max(initial=0.0)))
+                assert fall <= own_fall + 0.02, key
+
+
+def _measured_wing(sweep_deg: float, semi_in: float, chord_in: float):
+    """An untapered wing of [LG46]: section square to the leading edge 12 % thick with the
+    NACA 23012's no-peak lift (0.30), Reynolds number at the table's edge."""
+    import math
+
+    from fingen import lattice, sections
+
+    c = math.cos(math.radians(sweep_deg))
+    z = np.linspace(0.0, semi_in, 301)
+    blade = lattice.blade_from_planform("w", z, z * math.tan(math.radians(sweep_deg)),
+                                        np.full_like(z, chord_in), nz=bladehydro.NZ,
+                                        nx=bladehydro.NX)
+    camber = 0.30 / lattice._ideal_per_camber(400)
+    n = len(blade.z_mid)
+    along = [sections.polar(FoilFamily.CAMBERED, 0.12 * c, 1e6, camber * c, "v1")] * n
+    square = [sections.polar(FoilFamily.CAMBERED, 0.12, 1e6, camber, "v1")] * n
+    return blade, square, lattice.nose_limits_of(along, blade.sweep_le, 0.4, "v1")
+
+
+def _term_at_lift(blade, pol, nose, cl: float) -> float:
+    from fingen import lattice
+
+    def solve(a):
+        return lattice.solve_viscous([blade], {"w": pol}, 10.0, a, mirror_strength=1.0,
+                                     nose={"w": nose}).loads["w"]
+
+    lo, hi = solve(0.0), solve(4.0)
+    slope = (hi.cl - lo.cl) / 4.0
+    a = (cl - lo.cl) / slope
+    for _ in range(6):
+        a += (cl - solve(a).cl) / slope
+    return solve(a).cd_sweep
+
+
+def test_the_sweep_term_is_on_the_measured_swept_wings():
+    # [LG46], bench/configs/swept-fin: the drag's rise over the polar with all its suction.
+    # Swept 60 deg: 0.004, 0.011, 0.032, 0.071 at lifts of 0.41, 0.53, 0.64, 0.77.
+    wing = _measured_wing(60.0, 25.0, 19.82)
+    for cl, rise in ((0.41, 0.004), (0.526, 0.011), (0.643, 0.032), (0.771, 0.071)):
+        assert _term_at_lift(*wing, cl) == pytest.approx(rise, abs=0.008)
+    assert _term_at_lift(*wing, 0.30) < 0.001                   # nothing up to a lift of 0.3
+    # 45 deg: 0.012 at 0.84 and 0.033 at 1.0, nothing to 0.7
+    wing = _measured_wing(45.0, 29.0, 14.04)
+    assert _term_at_lift(*wing, 0.70) < 0.002
+    assert _term_at_lift(*wing, 0.843) == pytest.approx(0.012, abs=0.006)
+    assert _term_at_lift(*wing, 0.996) == pytest.approx(0.033, abs=0.008)
+    # 30 deg: its rise is the unswept wing's own (0.006 to 0.011 at 0.95 to 1.06)
+    wing = _measured_wing(30.0, 25.0, 11.45)
+    assert _term_at_lift(*wing, 1.06) < 0.003
+
+
+def _swept_side(sweep: float) -> FinParams:
+    return FinParams(outline=OutlineParams(depth=115.0, base=104.0, sweep=sweep,
+                                           tip_width_ratio=0.5),
+                     foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=0.12,
+                                     camber_ratio=0.02))
+
+
+def test_a_swept_set_pays_for_its_sweep_and_an_upright_one_does_not():
+    upright = FinSetParams(config=FinConfig.TWIN, side=_swept_side(8.0), center=_centre())
+    raked = FinSetParams(config=FinConfig.TWIN, side=_swept_side(58.0), center=_centre())
+    for sp, least, most in ((upright, 0.0, 0.03), (raked, 0.15, 1.0)):
+        with sethydro.sweep_term(False):
+            off = sethydro.point(sp, SPEED, 9.0)
+        on = sethydro.point(sp, SPEED, 9.0)
+        # the lift is not touched
+        assert on.total_force_n == pytest.approx(off.total_force_n, rel=1e-9)
+        gain = on.total_drag_n / off.total_drag_n - 1.0
+        assert least <= gain <= most, (sp.side.outline.sweep, gain)
+    # the fin driven the other way round (the outside of the turn) pays first and most: its
+    # camber loads its nose that way
+    on = sethydro.point(raked, SPEED, 9.0)
+    assert on.loads["left"].cd_sweep > 0.015 > on.loads["right"].cd_sweep > 0.0
+
+
+def test_a_blade_knows_the_sweep_of_its_leading_edge():
+    from fingen import lattice
+
+    b = lattice.blade_from_fin("b", _swept_side(58.0), nz=bladehydro.NZ, nx=bladehydro.NX)
+    assert b.sweep_le.shape == b.z_mid.shape
+    assert np.degrees(b.sweep_le[3:7]).min() > 45.0
+    left = lattice.blade_from_fin("b", _swept_side(58.0), nz=bladehydro.NZ, nx=bladehydro.NX,
+                                  hand="left", toe_deg=3.0, cant_deg=6.0)
+    assert np.allclose(left.sweep_le, b.sweep_le)               # in the blade's own plane

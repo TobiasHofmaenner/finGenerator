@@ -1375,6 +1375,16 @@ the ends of a section's range or past the knee: it separates early
   under D11 and in `bench/configs/README.md`. Next: the set searches on this
   rule (thruster first), each winner read under both readings and with its
   slip.
+  *2026-12-03, what sweep costs (`bench/configs/README.md`):* the searches
+  ended at the slider's 60° of sweep because the lattice had no cost for
+  it. It has one now, on the measured wings of [LG46] (the suction at the
+  leading edge goes from the lift at which the section square to the edge
+  is at its limit, gradually), checked on three simulated fins it was not
+  fitted to, and in `fingen.sethydro` by default (`FINGEN_SWEEP_TERM=off`
+  is the model before). Nothing up to about 30° of sweep, 4 to 8 N at the
+  turn's force at 40°, 14 to 15 N at 60°: the swept fin is no longer the
+  search's favourite among the fins on file. Searches with the term are
+  next.
 
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured

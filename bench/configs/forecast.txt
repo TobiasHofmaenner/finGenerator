@@ -939,3 +939,65 @@ What would change the plan: more than 5 % on the 5 deg fin (the term then counts
 already has, through the nose loading of unswept tips); under half or over twice the simulated
 excess on the 60 deg fin (the onset or the cap is wrong in form). Either way the term is not put
 in the model as it is.
+
+-- as found (2026-12-03T09:43Z): the sweep term --
+The what-if of 09:05Z (the term with a nose that keeps the thrust it had at the onset):
+  1 came (the 5 deg fin gets nothing). 2 half (+13 % at 9 deg, +23 % at 11 deg; I gave +5 to +15).
+  3 did not come (+60 % at 10 deg, onset before 4 deg; I gave +25 to +50 and 4 to 6 deg).
+Read at the simulation's LIFT, as tunnels are compared, the term was 2.4 times the simulated
+excess on the 60 deg fin and the 40 deg fin had none to give (0 and +3 % to a lift of 1.0):
+"over twice" was the line written down, so that term was not put in the model.
+Three things I had wrong, in the order they came out:
+ (a) The "trend with sweep" of 12-02 (-3 %, +7 to +8 %, +39 % at 5, 40, 60 deg) compared drag at
+     equal angle. The simulated lift is 5 % under the lattice's on the first fin and 3 to 10 %
+     over it on the swept ones. At equal lift: +6 %, 0 to +3 %, +27 %. I told Tobias the sweep
+     term had to act below 40 deg on the strength of the first reading; withdrawn the same day.
+ (b) [KB51]'s polar that the first term "matched" is Figure 5(c), Mach number 0.25. Its own text
+     has the lift-curve slope rising from a lift of 0.4 there and from 0.6 at 0.08, and Figure
+     14(c) has the polar at 0.08: all but 5 % of the suction kept to 0.62, 7 % gone at 0.72. Air
+     data go into a water model at their lowest Mach number, and the report says which that is.
+ (c) The first fit of the exponent on [LG46] compared the model's share of the NOSE thrust with
+     the measured share of the WHOLE scale (lift x tan of the angle from zero lift, less the
+     induced drag): a cambered section carries part of that on its camber line. It gave 0.5. In
+     drag it is 0.8, and at 0.5 the simulated 60 deg fin had only seemed to agree in level (its
+     section drag is 0.002 under the table's from the first row).
+The measured referee was found after the first term was written, not before, against my own rule:
+[LG46] (NACA TN 1046), wings swept 0, 30, 45, 60 deg, NACA 23012, 1 to 2 million. The term now
+in lattice.py: the onset of [Pol96] (the section square to the leading edge at its limit), then a
+share 1 - (a_on / |a|)^0.8 of the nose's thrust, less what the strip's own section has lost by the
+table. One number fitted, on [LG46]'s drag (0.006 rms; 0.004 on the 60 deg wing). Checked on what
+it was not fitted to: the fin swept 40 deg +2, +6, +11, +13, +15 % at 9 to 15 deg (simulation 0,
++3, +9, +12, +15); the fin swept 60 deg a rise of 56 points from 2 to 14 deg (simulation 58), the
+other way round +27, +64, +91 % (+12, +49, +86); the unswept fin nothing; [KB51] at 0.08 within
+0.012 in drag, on the high side. A scan of the table (every family, thickness, camber, Reynolds
+number, sweeps to 75 deg) found two things before any search ran: the term was not nothing at no
+sweep on polars with the table's own lower end (the limit now follows the polars in use), and
+past a strip's stall the drag came back down with the strip model's falling lift (the term is
+now read with the lift at the limit there). Tests hold both.
+Level-7 control of the swept fin (laptop, 08:39Z to 09:05Z, peak 5.3 GiB): +10 deg 0.572 /
+0.0651, +6 deg 0.389 / 0.0323, -9 deg -0.326 / 0.0387, each within 1 % of level 6 (mesh 1.33
+million cells, no faces flagged, snap residual 1.03 um mean, twice level 6's and at the edge of
+what I take).
+The filed winners with the term, "sections" reading, drag at the turn's force: swept 57-60 deg
+36.0-36.4 -> 50.5-51.8 N; swept 40 deg (what-if) 37.0-37.2 -> 45.2-45.5 N; 30-33 deg 39.3 -> 41.5 N;
+not swept and upright unchanged within 0.3 N. Cost of the term in a set evaluation: none
+measurable (129 ms either way).
+
+-- forecast (2026-12-03T09:45Z): thruster searches with the sweep term, sweep free, eight seeds on each reading --
+EPYC, one container (8 CPUs, 12 GB, no swap; the same searches peaked at 2.9 GiB on 12-02),
+budget 6000, 60 kg, 7.5 m/s, 48 deg, gates bending 1.5, washout 1.5 %, no tab gate; results to
+bench/configs/set-search-sweepterm/.
+On "sections":
+  1. no seed ends swept more than 45 deg (4 in 5); five or more of eight under 35 deg (2 in 3).
+  2. the low kind (100 to 118 deep, camber 1 to 2.3 %) takes five or more seeds (1 in 2), drag at
+     the turn's force 39 to 41 N, score -0.29 to -0.26.
+  3. four or more seeds end under 1.5 % of camber (1 in 2): the share below 2 % is still a drawn
+     line, and the what-if went there.
+  4. the best seed is swept 25 to 35 deg (1 in 3); the fins of the what-if swept 30-33 deg read
+     41.5 N with the term, 1 to 2 N behind the unswept ones.
+On "blade": eight of eight upright (140 deep, about 4.2 % camber; 3 in 4); no swept fin (9 in 10).
+What would change the plan: a winner swept past 45 deg (the term has a hole; which strips, which
+fin of the set, and nothing else is searched until it is read); a best fin under 1 % of camber
+(the drawn line decides the thruster: data for it before twin and quad); a bound not seen so far
+(tip width at 0.6 with the sweep term, thickness at the table's edge on more than one seed).
+Every winner is drawn, read term by term and under the other reading before anything is said.

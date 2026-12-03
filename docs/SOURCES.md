@@ -284,7 +284,11 @@ lattice has no term for: past 30–40° the lift goes on (which is why the knee,
 showed no sweep term to 40°, item 57) while the suction at the leading edge is lost from a lift
 that falls with cos² of the sweep, a quarter of the section's at 60° (`bench/configs/swept-fin`:
 the simulated fin swept 60° leaves the lattice's drag between a lift of 0.30 and 0.39, where that
-rule puts it).
+rule puts it). Its section 4.3.1 (round-edged delta wings, read 2026-12-03) has the other half:
+the suction a round leading edge loses comes back as a vortex's normal force ("conservation of
+suction"), and on a round edge the vortex "expands inboard rather slowly", unlike a sharp one.
+The onset rule is the onset of `lattice.sweep_suction_lost`; what follows it there is fitted to
+[LG46], and the vortex's lift is not in the model.
 
 ### [DAT78] Hoak & Finck (1978) — USAF Stability and Control DATCOM, §4.1.3.2 & §7.1.2.2
 *AFFDL, Wright-Patterson AFB.* [Full scan (Datcom+ mirror)](https://www.holycows.net/datcom/Downloads/USAF%20Stability%20and%20Control%20DATCOM.pdf)
@@ -1039,10 +1043,43 @@ Read off Figure 5(c) at 4 × 10⁶ (`bench/configs/swept-fin/kb51-drag-polar.csv
 constant plus CL²/(π × 3 × 0.95) the drag is on the line to a lift of 0.31, and of the way from
 there to the resultant square to the chord it has gone 6 % at 0.42, 13 % at 0.52, 31 % at 0.64,
 50 % at 0.75 and 59 % at 0.85 (my arithmetic, with the lift-curve slope taken as 0.049 per degree).
-**Cited for:** a measured swept wing's drag, to check a sweep term for the leading-edge suction
-against before it is used (`bench/configs/swept-fin`): the onset at a lift of 0.3 to 0.4 is where
-[Pol96]'s rule puts it for this section and sweep, and the loss then grows over a lift range of
-0.5, not at once. Its Reynolds number is eight times a fin's.
+Corrected on 2026-12-03: Figure 5(c) is at a Mach number of 0.25, and the report's own text has
+the lift-curve slope rising from a lift of 0.4 at 0.25 and from 0.6 at 0.08. Figure 14(c) read
+off for 0.08 (`bench/configs/swept-fin/kb51-drag-polar-m008.csv`): the wing keeps all but 4-5 %
+of its suction to a lift of 0.62, 7 % is gone at 0.72 and 13 % at 0.75, where it breaks. The
+early, gradual loss of Figure 5(c) is compressibility at the nose and does not belong in a
+water model; at 8 million it is half as large.
+**Cited for:** a measured swept wing's drag at low Mach number, the check of the sweep term
+that was NOT fitted to it (`lattice.sweep_suction_lost`, `bench/configs/swept-fin`): the term
+is within 0.012 of its drag coefficient, on the high side. Its Reynolds number is eight times
+a fin's, and a higher one delays the loss.
+
+### [LG46] Letko & Goodman (1946) — Preliminary Wind-Tunnel Investigation at Low Speed of Stability and Control Characteristics of Swept-Back Wings
+*NACA Technical Note 1046.*
+[NTRS 19930081666](https://ntrs.nasa.gov/citations/19930081666)
+(text read in full on 2026-12-03 from an OCR of the scan; Figures 3, 10, 20 and 27, parts (a)
+and (b), read off; the control-surface and yaw figures not used)
+Plain untapered wings cut from one pair of panels to 60°, 45°, 30° and 0° of sweepback (aspect
+ratios 2.52, 3.56 and 4.13, 4.36, 5.03 and 4.13), NACA 23012 section square to the leading edge
+(10 in), tips of revolution, in the Langley stability tunnel at a Mach number of 0.165 and
+Reynolds numbers of 1.0 to 2.0 million on the streamwise chord; six components against angle of
+attack at 0° and ±5° of yaw. No tares were taken, so the drag carries a constant that differs
+from wing to wing.
+The authors' findings used here: the maximum lift is about the same at every sweep while its
+angle grows as 1/cos; the 60° wing's lift-curve slope increases from a lift of about 0.4 and the
+45° wing's from about 0.75, with a nose-down change of moment ("an increase in load at the
+tips"), the lift at which this happens a straight line in the sweep (their Figure 43); the 30°
+and 0° wings show none of it before the stall.
+Read off (`bench/configs/swept-fin/lg46-wings.csv`, `suction_measured.py`): of the way from the
+drag with all its suction to the resultant square to the chord the 60° wing has gone 3 % at a
+lift of 0.32, 7 % at 0.41, 14 % at 0.53, 28 % at 0.64, 45 % at 0.77; the 45° wing 4 % to 0.70,
+7 % at 0.84, 14 % at 1.0; the 30° wing no more than the unswept one (4 % at 0.87-1.06, the
+section's own). The other way round the 60° wing leaves its polar by a lift of -0.19. With 5°
+of yaw the unswept wing reads 0.04 more lift than without from a lift of 0.3 on, which I
+cannot explain; its unyawed rows are used.
+**Cited for:** the measured basis of `lattice.sweep_suction_lost`: the one fitted number of the
+sweep term (how the loss grows past the onset) is fitted to the drag of the three swept wings.
+The same data show the lattice's lift slope 7 % low at 45° and 60°.
 
 ### [LS49] Loftin & Smith (1949) — Aerodynamic Characteristics of 15 NACA Airfoil Sections at Seven Reynolds Numbers from 0.7 × 10⁶ to 9.0 × 10⁶
 *NACA Technical Note 1945.*

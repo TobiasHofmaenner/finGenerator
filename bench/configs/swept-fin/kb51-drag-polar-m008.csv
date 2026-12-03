@@ -1,0 +1,14 @@
+# [KB51] NACA RM A51G31, Fig. 14(c), Reynolds number 4,000,000, Mach number 0.08 (the lowest of
+# the test; kb51-drag-polar.csv is Fig. 5(c), Mach number 0.25, where the nose separation starts
+# at two thirds of this lift). Read on 2026-12-03 off a 300 dpi render with the grid lines found
+# by their darkness: drag within 0.001, lift within 0.01. To a lift of 0.62 the symbols of
+# 4,000,000 and 8,000,000 lie on one another; the last two rows are 4,000,000.
+# The report's text: at this Mach number the lift-curve slope increases beyond a lift of 0.6.
+cl,cd
+0.203,0.0113
+0.310,0.0161
+0.412,0.0263
+0.513,0.0376
+0.621,0.0525
+0.725,0.0715
+0.753,0.0865

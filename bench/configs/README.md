@@ -341,7 +341,7 @@ Hold, drag at the working force and its slip, drag at the turn's force (read at 
 | upright, 140 deep, 8 450–8 680 mm², 4.1–4.3 %, t/c 0.098–0.119 | 5 of 8 on blade | 0.74, 13.5–14.7 N at 3.8–3.9° (one 17.9 N), 45.7–47.9 N, −0.10 to −0.18 | 51.7–57.5 N, +0.3 to +1.3 |
 | upright on a thick section, 140 deep, 7 790 mm², 4.3 %, t/c 0.157 | 1 of 8 on sections | 0.74, 13.5 N at 4.1°, 46.3 N, −0.19 | 48.7 N, −0.12 |
 
-- **The fin both readings agree on is swept 60°**, the search's bound: a blade whose tip lies 100 mm behind the end of its base, of aspect ratio 1.45. It reads the same on both because its outside fin, with a lift slope of 0.045 per degree, is nowhere near its mark at the set's knee. Nothing in the model has been checked past 40° of sweep (item 57: fins swept 5, 26 and 40°). Whether this is the model's gap or the fin's merit was simulated the same evening (`swept-fin/`, the fin alone both ways round on level 6; `sweep_drag.py`): **a gap.** The simulation's lift is the lattice's within 5–10 % and on its line through 14°, but its drag leaves the lattice's from 6° on: +14 %, +27 %, +39 %, +49 %, +58 % at 6°, 8°, 10°, 12°, 14°. Read for drag, the fins of item 57 give the trend with sweep at 9–11°: −3 % at an outline sweep of 5°, +7 to +8 % at 40°, +39 % at 60°. The lattice has no term for what sweep does to the suction at the leading edge. In the set, the swept fin's low drag rests on its OUTSIDE fin: with 3.5° of toe and a lift slope this low it carries more than the loaded one at the turn's slip (116 N against 93 N, at −13.6° of own incidence), on the table's attached drag, where the simulation has half its suction gone by −12° (twice the drag). With the simulated polar on both side fins the set's 39.6 N becomes about 55–58 N. The swept fin is not offered. A level-7 control of three rows is queued. The measured record ([Pol96], its part on sweptback wings, read in full the same night) has the rule this needs: on a swept wing the leading-edge separation starts where a strip's lift reaches the section's two-dimensional maximum times cos² of the leading-edge sweep (over the strip's nose loading), and past 30–40° of sweep the lift then does not fall, it steepens, while the suction is gone. That fits what the simulation shows at 60° (cos² = 0.25: a strip lift of about 0.35, the fin's drag leaving the lattice between a lift of 0.30 and 0.39, its lift going on), and it is why the knee, read on the lift, had no sweep term to 40° (item 57). Next: that term in the lattice (a strip's suction lost at its limit times cos² of its leading-edge sweep, on either side, with the strip's nose loading), checked against the onsets [Pol96] reports and a measured swept wing's drag before any search is run on it.
+- **The fin both readings agree on is swept 60°**, the search's bound: a blade whose tip lies 100 mm behind the end of its base, of aspect ratio 1.45. It reads the same on both because its outside fin, with a lift slope of 0.045 per degree, is nowhere near its mark at the set's knee. Nothing in the model has been checked past 40° of sweep (item 57: fins swept 5, 26 and 40°). Whether this is the model's gap or the fin's merit was simulated the same evening (`swept-fin/`, the fin alone both ways round on level 6; `sweep_drag.py`): **a gap.** The simulation's lift is the lattice's within 5–10 % and on its line through 14°, but its drag leaves the lattice's from 6° on: +14 %, +27 %, +39 %, +49 %, +58 % at 6°, 8°, 10°, 12°, 14°. Read for drag at equal ANGLE, the fins of item 57 gave −3 % at an outline sweep of 5°, +7 to +8 % at 40°, +39 % at 60° at 9–11°; that compares two different lifts (the simulated lift is 5 % under the lattice's on the first and 3–10 % over it on the swept ones). At equal LIFT (`sweep_drag.py`, 2026-12-03) the fin swept 40° shows nothing up to a lift of 1.0 (0 and +3 %) and the one swept 60° +27 % at 10°, not +39 %. The lattice had no term for what sweep does to the suction at the leading edge; it has one since 2026-12-03 (the section below). In the set, the swept fin's low drag rests on its OUTSIDE fin: with 3.5° of toe and a lift slope this low it carries more than the loaded one at the turn's slip (116 N against 93 N, at −13.6° of own incidence), on the table's attached drag, where the simulation has half its suction gone by −12° (twice the drag). With the simulated polar on both side fins the set's 39.6 N becomes about 55–58 N. The swept fin is not offered. The level-7 control (`swept-fin/results-L7.json`, 1.33 million cells, snap residual 1.0 µm mean, twice level 6's; laptop, peak 5.3 GiB) has the three rows within 1 % of level 6: +10° 0.572 / 0.0651, +6° 0.389 / 0.0323, −9° −0.326 / 0.0387. The measured record ([Pol96], its part on sweptback wings, read in full the same night) has the rule this needs: on a swept wing the leading-edge separation starts where a strip's lift reaches the section's two-dimensional maximum times cos² of the leading-edge sweep (over the strip's nose loading), and past 30–40° of sweep the lift then does not fall, it steepens, while the suction is gone. That fits what the simulation shows at 60° (cos² = 0.25: a strip lift of about 0.35, the fin's drag leaving the lattice between a lift of 0.30 and 0.39, its lift going on), and it is why the knee, read on the lift, had no sweep term to 40° (item 57). That onset is in the term; what follows the onset is not a sudden loss (the section below).
 - **Inside the checked sweep range the two readings prefer different fins**, and each batch's winners lose 5 to 17 N at the turn's force under the other reading: low fins of about 2 % camber on "sections", upright ones of 4 % on "blade".
 - **One fin inside the checked range is steady under both**: the upright one on a section 15.7 % thick (46.3 and 48.7 N). Thick sections are the ones the tunnels have keeping their nose suction longest the other way round ([Hof96], [ON85]); the table's reach at that thickness is the thing to check before it is quoted further.
 - **Every kind is at a bound**: depth 140 or sweep 60° or the 104 mm base; and every fin rides one of two kinks of the score, the drag going straight at its aim (9.89 N, 8 % of the board's drag) or the hold at its aim (0.74).
@@ -364,8 +364,61 @@ Hold, drag at the working force and its slip, drag at the turn's force (read at 
 | upright, 140 deep, swept 14–23°, 4.0–4.3 %, t/c 0.11–0.12 | 8 of 8 on blade | 46.0–47.3 N, −0.13 to −0.19 | | 51.0–55.1 N, +0.2 to +0.9 |
 
 - **With sweep held, the search on "sections" moves to the next soft place: camber under 1.5 %**, where the suction share is a line drawn from the symmetric section's and nothing is measured for this thickness form. It is worth 3 to 10 N there. The one measured section in that range ([LS49], 64₁A212, 1.1 %) already has the low limit of the 2 % ones, on a sharper nose than the fins'.
-- **Five of eight seeds still sit at the sweep bound**: the pull towards sweep is a slope, so the sweep term has to act below 40° as well.
+- **Five of eight seeds still sit at the sweep bound**: the pull towards sweep is a slope. (Written here on 12-02: "so the sweep term has to act below 40° as well". Read at equal lift the simulated fin swept 40° loses nothing up to a lift of 1.0, and the term as measured gives the fins of this what-if swept 40° 4 to 8 N at the turn's force, those swept 30° 2 N; the section below.)
 - **Set both aside and a pair is left**: the low fin that is not swept (105 deep, 2.2 %) and the upright one (140 deep, 4.2 %). Each is the better by 6 N on one reading and the worse by 5–11 N on the other, and they differ by a degree of slip at the working force (4.7° against 3.9°). The model cannot rank them; a measured blade can, or the water.
+
+
+## What sweep costs: the suction at the leading edge (2026-12-03)
+
+The searches above end at the slider's 60° because the lattice had no cost for sweep. It has one now (`lattice.sweep_suction_lost`, in `fingen.sethydro` by default; `FINGEN_SWEEP_TERM=off` or `sethydro.sweep_term(False)` is the model every result above was made on).
+
+**Measured basis.** [LG46] (`swept-fin/lg46-wings.csv`, read off the report's figures): plain untapered wings swept 0°, 30°, 45° and 60°, NACA 23012 square to the leading edge, Reynolds numbers 1 to 2 million, low speed. `swept-fin/suction_measured.py` puts each row's drag between the polar with all its suction (the lattice's far-wake drag) and the resultant square to the chord:
+
+| wing | share of the suction gone, by lift |
+|---|---|
+| 60° | 3 % at 0.32, 7 % at 0.41, 14 % at 0.53, 28 % at 0.64, 45 % at 0.77 |
+| 45° | 4 % at 0.58–0.70, 7 % at 0.84, 14 % at 1.0 (stalling at 1.08) |
+| 30° | 1 % to 0.83, 3–4 % at 0.95–1.06, 8 % at 1.19 |
+| 0° | 0 % to 0.73, 4 % at 0.87–1.0, 8 % at 1.13 (its section's own drag rise) |
+| 48.5°, [KB51], Mach number 0.08 | 4–5 % from 0.41 to 0.62, 7 % at 0.72, 13 % at 0.75 |
+
+The 60° wing's lift steepens from 0.4 and the 45° one's from about 0.75, as the report says; driven the other way round the 60° wing's drag leaves its polar by a lift of −0.19 (that side of the data carries the 23012's own drag rise and is not used for the fit).
+
+**The term.** Strip by strip. The onset is the classical one: the section square to the leading edge is at its limit, which is the table's limit of that section times cos² of the leading-edge sweep in the strip's lift ([Pol96]); the other way round the same with the lower limit as measured sections have it. Past the onset the strip loses a growing share of the thrust its nose carries,
+
+$$
+\Delta c_d = \frac{a^2}{2\pi\cos\Lambda}\left[1-\left(\frac{a_{on}}{|a|}\right)^{r}\right],\qquad a = c_l - c_{l,i}\cos\Lambda ,
+$$
+
+less what the strip's own section has already lost by the table, so that it is nothing on an unswept strip. One fitted number, r = 0.8, on the DRAG of [LG46]'s three swept wings (0.006 rms in the drag coefficient, 0.004 on the 60° wing; reading error 0.002–0.003). The lift is not touched.
+
+**Checked, not fitted** (`swept-fin/sweep_term_check.py`): the three simulated fins at the simulation's lift, drag over the lattice's without the term.
+
+| fin | simulation | the term |
+|---|---|---|
+| outline sweep 5°, 4° to 13° | −4 to +7 % | 0 |
+| outline sweep 40°, 9° to 15° | 0, +3, +9, +12, +15 % | +2, +6, +11, +13, +15 % |
+| outline sweep 60°, 2° to 14° | −12, −5, +6, +18, +27, +36, +46 % | +2, +9, +20, +32, +43, +52, +58 % |
+| the same the other way round, −6°, −9°, −12° | +12, +49, +86 % | +27, +64, +91 % |
+
+The 60° fin's rise from 2° to 14° is 58 points in the simulation and 56 in the term; the level differs by 14 points all along, from the first row on (the simulated section drag is under the table's before anything is lost). [KB51]'s wing, also not fitted: the term has 0.007, 0.021, 0.025 at lifts of 0.62, 0.72, 0.75 where the wing has 0.005, 0.009, 0.019; its Reynolds number is four times the table's edge.
+
+**What went wrong on the way** (forecast.txt has it in order). The first term I wrote kept the nose's thrust at its onset value and seemed to match [KB51]: I had read that wing's polar at a Mach number of 0.25, where compressibility at the nose already acts; at 0.08 the same wing keeps its suction to a lift of 0.72. That term was two to three times too strong against the simulated fins, and I had compared those at equal angle, not equal lift. And the first fit of the exponent compared shares on two different scales (0.5); in drag it is 0.8.
+
+**Not in it.** The lift a leading-edge vortex adds past the onset (the 60° wing steepens by a third; the simulated fin does not). The lattice's lift slope is 7 % under [LG46]'s at 45° and 60°. Both read a swept fin's drag at a given force a little high. Flat-inside sections (no camber line the theory can use; half the limit stands in, unchecked). Strips whose section square to the edge is thicker than 16 % or more cambered than 5 % (every strip swept past about 50°) are read at the table's edge, an upper reading of the loss.
+
+**The filed winners with the term** (`sweep_term_read.py`, "sections" reading; hold, drag going straight, at the working force, at the turn's force):
+
+| side fin | without | with |
+|---|---|---|
+| swept 57–60° (five of eight on sections, sweep free) | 0.73, 9.9 N, 14.0 N, 36.0–36.4 N | 0.73, 10.2 N, 16.7–17.2 N, 50.5–51.8 N |
+| swept 40° (what-if), camber 1.0–1.1 % | 37.0–37.2 N at the turn's force | 45.2–45.5 N |
+| swept 39–40°, 1.5 % | 39.4–40.0 N | 43.9–44.1 N |
+| swept 30–33°, 0.7–0.8 % | 39.3–39.4 N | 41.5 N |
+| low, not swept (7°, 8°, 14°) | 39.4–40.4 N | 39.5–40.5 N |
+| upright, 140 deep, swept 14–23° | 46.3–57.5 N | the same within 0.3 N |
+
+The 60° fin's 51–52 N with the term is what the simulated polars gave it by hand on 12-02 (55–58 N on the blade reading; 56.6 N with the term there). Sweep no longer pays: among the fins on file the low one that is not swept is in front on "sections". A search with the term has to say where it goes now.
 
 ## Per setup: what is still missing
 

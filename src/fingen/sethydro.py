@@ -153,6 +153,26 @@ def outside_fin_rule(rule: str):
         OUTSIDE_FIN_RULE = was
 
 
+# What sweep does to the suction at a fin's leading edge (`lattice.sweep_suction_lost`:
+# the onset of the section square to the edge, the loss as measured swept wings have it)
+# is in every fin's drag since 2026-12-03. Without it the lattice has no cost for sweep
+# and a set search ends at the slider's 60 deg. Off (the environment variable set to
+# "off", for a search's workers, or `sweep_term(False)` in one process) is the model
+# every set result up to then was made on.
+SWEEP_TERM = os.environ.get("FINGEN_SWEEP_TERM", "on") != "off"
+
+
+@contextlib.contextmanager
+def sweep_term(on: bool):
+    """The set model with or without the sweep term inside the block, in this process."""
+    global SWEEP_TERM
+    was, SWEEP_TERM = SWEEP_TERM, bool(on)
+    try:
+        yield
+    finally:
+        SWEEP_TERM = was
+
+
 def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
                   mirror_strength: float = bladehydro.BOARD_MIRROR_STRENGTH,
                   rule: str | None = None,
@@ -188,7 +208,7 @@ def solved_polars(blades: list, table_polars: dict[str, list], speed: float,
 
 
 @functools.lru_cache(maxsize=64)
-def _context(sp: FinSetParams, speed_key: int, table: str, rule: str):
+def _context(sp: FinSetParams, speed_key: int, table: str, rule: str, sweep: bool = True):
     speed = speed_key * 1e-3
     blades = lattice.set_blades(sp, nz=bladehydro.NZ, nx=bladehydro.NX)
     table_polars = {b.name: lattice.strip_sections(fin_of(sp, b.name), b, speed, table)
@@ -196,16 +216,24 @@ def _context(sp: FinSetParams, speed_key: int, table: str, rule: str):
     limit = {n: np.maximum([p.cl_limit for p in ps], THIN_SECTION_LIMIT)
              for n, ps in table_polars.items()}
     polars, let_go = solved_polars(blades, table_polars, speed, rule=rule)
-    return blades, polars, limit, let_go
+    # the sweep term reads each strip's own section as the table has it and takes off
+    # what the solved polar has already lost
+    nose = ({b.name: lattice.nose_limits_of(
+                 table_polars[b.name],
+                 np.zeros(len(b.z_mid)) if b.sweep_le is None else b.sweep_le,
+                 fin_of(sp, b.name).foil.camber_position, table,
+                 measured_lower=rule == "sections") for b in blades}
+            if sweep else None)
+    return blades, polars, limit, let_go, nose
 
 
 @functools.lru_cache(maxsize=2048)
 def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str,
-           rule: str) -> SetPoint:
-    blades, polars, _, _ = _context(sp, speed_key, table, rule)
+           rule: str, sweep: bool = True) -> SetPoint:
+    blades, polars, _, _, nose = _context(sp, speed_key, table, rule, sweep)
     speed, leeway = speed_key * 1e-3, leeway_key * 1e-3
     sol = lattice.solve_viscous(blades, polars, speed, leeway,
-                                mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH)
+                                mirror_strength=bladehydro.BOARD_MIRROR_STRENGTH, nose=nose)
     q = 0.5 * RHO_SEAWATER * speed**2
     return SetPoint(leeway_deg=leeway, loads=sol.loads,
                     force_n={b.name: sol.loads[b.name].cl * q * b.area for b in blades},
@@ -215,7 +243,8 @@ def _point(sp: FinSetParams, speed_key: int, leeway_key: int, table: str,
 
 def point(sp: FinSetParams, speed: float, leeway_deg: float, table: str = "v1") -> SetPoint:
     """The set at `leeway_deg` (positive loads the right-hand fins)."""
-    return _point(sp, round(speed * 1e3), round(leeway_deg * 1e3), table, OUTSIDE_FIN_RULE)
+    return _point(sp, round(speed * 1e3), round(leeway_deg * 1e3), table, OUTSIDE_FIN_RULE,
+                  SWEEP_TERM)
 
 
 def line_points(sp: FinSetParams) -> tuple[float, float]:
@@ -233,7 +262,8 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     through two solves. The held force: every such fin on its line at that leeway, and
     every fin driven the other way round (the outside of the turn) on ITS line, from the
     set going straight, up to its own mark on that side or the knee, whichever is first."""
-    _, _, limit, let_go = _context(sp, round(speed * 1e3), table, OUTSIDE_FIN_RULE)
+    _, _, limit, let_go, _ = _context(sp, round(speed * 1e3), table, OUTSIDE_FIN_RULE,
+                                      SWEEP_TERM)
     a, b = line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}

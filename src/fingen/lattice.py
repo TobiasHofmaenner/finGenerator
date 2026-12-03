@@ -42,6 +42,7 @@ module does not have.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import math
 from dataclasses import dataclass
 
@@ -108,6 +109,9 @@ class Blade:
     xq_local: np.ndarray    # (n,) chordwise position of each bound-leg midpoint, blade frame
     depth: float            # blade depth, m
     cp_frac: np.ndarray     # (nz,) where across each strip its control points sit, 0 inboard … 1
+    # (nz,) sweep of the leading edge across each strip, rad, in the blade's own plane;
+    # None on a blade built by hand reads as no sweep
+    sweep_le: np.ndarray | None = None
 
     @property
     def n_panels(self) -> int:
@@ -188,7 +192,8 @@ def blade_from_planform(name: str, z_mm: np.ndarray, x_le_mm: np.ndarray,
                  normal=np.tile(rot @ np.array([0.0, sgn, 0.0]), (len(strip_idx), 1)),
                  camber=a0[strip_idx], strip=strip_idx, z_mid=zc * 1e-3,
                  dz=np.diff(ze) * 1e-3, chord=0.5 * (c[:-1] + c[1:]) * 1e-3, area=area,
-                 xq_local=np.concatenate(xq) * 1e-3, depth=float(z_mm[-1]) * 1e-3, cp_frac=t)
+                 xq_local=np.concatenate(xq) * 1e-3, depth=float(z_mm[-1]) * 1e-3, cp_frac=t,
+                 sweep_le=np.arctan2(np.diff(xle), np.diff(ze)))
 
 
 def blade_from_fin(name: str, fin: FinParams, **kw) -> Blade:
@@ -423,6 +428,7 @@ class ViscousLoads:
     z: np.ndarray               # (nz,) strip stations, m
     x_cp_m: float
     z_cp_m: float
+    cd_sweep: float = 0.0       # leading-edge suction lost to sweep (`sweep_suction_lost`), in cd
 
 
 @dataclass(frozen=True)
@@ -632,13 +638,170 @@ def suction_lost_below(polars: list[SectionPolar], share: float | None = None,
     return out
 
 
+# What sweep does to the suction at the leading edge. The lattice's drag is its far wake's
+# (all of the suction a thin wing has at its nose) plus each strip's section drag from the
+# table, and the table knows a section in a flow square to its leading edge. On a swept
+# blade the section that meets the flow that way is the one cut square to the leading edge:
+# shorter by cos S, so thicker and more cambered by 1/cos S, in a flow slower by cos S. It
+# reaches its limit when the strip's lift is that limit times cos^2 S (Betz; the onset rule
+# of [Pol96] for swept wings), a quarter of the section's at 60 deg. What happens then is
+# measured, and is not what an unswept section does: the lift goes on (a vortex along the
+# edge) and the suction goes gradually.
+#
+# Measured ([LG46]: untapered wings of NACA 23012 swept 0, 30, 45 and 60 deg, Reynolds
+# numbers 1 to 2 million; bench/configs/swept-fin/lg46-wings.csv): of the way from the drag
+# with all its suction to the resultant square to the chord, the 60 deg wing has gone 7 %
+# at a lift of 0.41, 14 % at 0.53, 28 % at 0.64 and 45 % at 0.77; the 45 deg wing 4 % at
+# 0.70, 7 % at 0.84 and 14 % at 1.0; the 30 deg wing 4 % at 1.06; the unswept one 4 % at
+# 0.87 to 1.0 (its section's own drag rise, which the table has). [KB51]'s wing of 48.5 deg
+# (NACA 64A010, 4 million) keeps 93-95 % to a lift of 0.72 at a Mach number of 0.08.
+#
+# The term, strip by strip. Nose load a = cl - cl_i cos S, with cl_i the lift the strip's
+# section carries without a suction peak (thin-aerofoil theory on its camber line; it is
+# cl_i / cos S for the section square to the edge, in a flow of cos^2 S the pressure).
+# Onset where that section is at its limit: a_on = (L - cl_i') cos^2 S, L the table's
+# limit of the section square to the edge and cl_i' its own no-peak lift; the other way
+# round (the outside fin) the same with the lower limit as measured sections have it
+# (`lower_suction_share`). Past the onset the strip has lost 1 - (a_on / |a|)^r of the
+# thrust a^2 / (2 pi cos S) a swept strip's nose carries (with the strip's nose loading
+# that expression adds up to the lattice's own total, lift x incidence less the far-wake
+# drag, within 4 % on rectangles, sheared and tapered swept wings and three fins; the nose
+# loading changes nothing on the measured wings and is left out). ONE fitted number,
+# r = 0.8, on the drag of [LG46]'s three swept wings (0.006 rms in the drag coefficient,
+# 0.004 on the 60 deg wing, where the reading error is 0.002 to 0.003; r = 2, a nose that
+# keeps what it had at the onset, is 0.017 out). What the strip's own section has already
+# lost by the table (its drag over its least) is not counted twice: the term is what the
+# sweep loses beyond it, so it is nothing on an unswept strip.
+#
+# Checked, not fitted (bench/configs/swept-fin/sweep_term_check.py): the three simulated
+# fins at the simulation's lift, drag over the lattice's without the term. Outline sweep
+# 5 deg: nothing. 40 deg: +2, +6, +11, +13, +15 % at 9 to 15 deg (simulation 0, +3, +9,
+# +12, +15). 60 deg: a rise of 56 points from 2 to 14 deg (simulation 58), its level 14
+# points over the simulation's all along (the simulated section drag is under the table's
+# from the first row); the other way round +27, +64, +91 % at -6, -9, -12 deg (+12, +49,
+# +86). [KB51]'s wing: 0.007, 0.021, 0.025 at lifts of 0.62, 0.72, 0.75 where it has
+# 0.005, 0.009, 0.019 (its Reynolds number is four times the table's edge, and a higher
+# one delays the loss).
+#
+# Not in it: the lift the vortex adds past the onset ([LG46]'s 60 deg wing steepens by a
+# third from a lift of 0.4; the simulated fin does not), and the lattice's lift slope is
+# 7 % under [LG46]'s at 45 and 60 deg. Both make a swept fin's drag at a given force a
+# little high here. Flat-inside sections have no camber line thin-aerofoil theory can use
+# (their nose slope is not finite): half their limit stands in for cl_i, unchecked. Past
+# 80 deg of sweep (a rounded tip's edge) the strip is read as 80. The section square to
+# the edge is read at the table's edge where it is thicker than 16 % or more cambered
+# than 5 %, which is every strip swept more than about 50 deg; a blunter nose keeps its
+# suction longer, so the term is an upper reading there.
+SWEEP_LOSS_EXPONENT = 0.8
+SWEEP_CLIP_DEG = 80.0
+
+
+@dataclass(frozen=True)
+class NoseLimits:
+    """Per strip of one blade, what `sweep_suction_lost` needs (`nose_limits`)."""
+
+    shift: np.ndarray       # (nz,) lift the strip carries without a suction peak, cl_i cos S
+    upper: np.ndarray       # (nz,) nose load with the section square to the edge at its limit
+    lower: np.ndarray       # (nz,) the same the other way round, as a magnitude
+    cos_sweep: np.ndarray   # (nz,)
+
+
+def ideal_lift(family: FoilFamily, camber_ratio: float, camber_position: float,
+               limit: float) -> float:
+    """Lift coefficient at which a section has no suction peak at its nose: thin-aerofoil
+    theory on a cambered section's camber line (2 x the integral of its slope times
+    cos(theta)), nothing for a symmetric one. A flat-inside section's mean line starts
+    square to the chord, where that integral does not exist: half its `limit` stands in."""
+    if family is FoilFamily.FLAT_INSIDE:
+        return 0.5 * limit
+    if family is not FoilFamily.CAMBERED or camber_ratio <= 0.0:
+        return 0.0
+    return camber_ratio * _ideal_per_camber(round(camber_position * 1e3))
+
+
+@functools.lru_cache(maxsize=64)
+def _ideal_per_camber(position_key: int) -> float:
+    from fingen.foil import _camber
+
+    theta = np.linspace(0.0, math.pi, 2001)
+    x = 0.5 * (1.0 - np.cos(theta))
+    return float(2.0 * np.trapezoid(_camber(x, 1.0, position_key * 1e-3)[1] * np.cos(theta),
+                                    theta))
+
+
+def nose_limits_of(polars: list[SectionPolar], sweep_le: np.ndarray, camber_position: float,
+                   table: str, measured_lower: bool = True) -> NoseLimits:
+    """`NoseLimits` of strips whose own (streamwise) sections are `polars`, swept `sweep_le`
+    [rad] at their leading edges. `measured_lower`: the other way round a cambered section
+    keeps its suction to `lower_suction_share` of the table's limit, as the strips' polars
+    have it after `suction_lost_below`; False where the strips are solved on the table's own
+    lower end (the term is then nothing on an unswept strip on those polars too)."""
+    lo_tc, hi_tc = {}, {}
+    shift, upper, lower, cos_s = [], [], [], []
+    for p, s in zip(polars, sweep_le, strict=True):
+        c = math.cos(min(abs(float(s)), math.radians(SWEEP_CLIP_DEG)))
+        if p.family not in lo_tc:
+            lo_tc[p.family], hi_tc[p.family] = sections.thickness_range(p.family, table)
+        cambered = p.family is FoilFamily.CAMBERED
+        camber_n = min(p.camber_ratio / c, sections.camber_range(table)[1]) if cambered else 0.0
+        q = sections.polar(p.family, min(max(p.thickness_ratio / c, lo_tc[p.family]),
+                                         hi_tc[p.family]), p.reynolds, camber_n, table)
+        own = ideal_lift(p.family, p.camber_ratio, camber_position, p.cl_limit)
+        square = ideal_lift(q.family, q.camber_ratio, camber_position, q.cl_limit)
+        share = lower_suction_share(q.camber_ratio) if cambered and measured_lower else 1.0
+        shift.append(own * c)
+        upper.append(max(q.cl_limit - square, 0.0) * c * c)
+        lower.append(max(-share * q.cl_limit_lower + square, 0.0) * c * c)
+        cos_s.append(c)
+    return NoseLimits(shift=np.array(shift), upper=np.array(upper), lower=np.array(lower),
+                      cos_sweep=np.array(cos_s))
+
+
+def nose_limits(fin: FinParams, blade: Blade, speed: float, table: str = "v1",
+                measured_lower: bool = True) -> NoseLimits:
+    """`NoseLimits` of every strip of `blade`, the lattice of `fin`, at `speed` [m/s]."""
+    sweep = np.zeros(len(blade.z_mid)) if blade.sweep_le is None else blade.sweep_le
+    return nose_limits_of(strip_sections(fin, blade, speed, table), sweep,
+                          fin.foil.camber_position, table, measured_lower)
+
+
+def sweep_suction_lost(nose: NoseLimits, polars: list[SectionPolar], cl_local: np.ndarray,
+                       alpha_eff_deg: np.ndarray,
+                       exponent: float = SWEEP_LOSS_EXPONENT) -> np.ndarray:
+    """(nz,) drag coefficient, on each strip's chord, of the leading-edge suction a strip
+    has lost to its sweep beyond what its own section has lost by `polars` (see the block
+    above). Nothing where the strip is not swept. A strip past the upper end of its
+    section's attached range (either end, for a symmetric section) is read with the lift
+    it had at the limit: the strip model's lift falls there, a swept strip's does not, and
+    its drag does not come back."""
+    cl = np.asarray(cl_local, dtype=float).copy()
+    for k, (p, x) in enumerate(zip(polars, alpha_eff_deg, strict=True)):
+        if p.attached_deg is None:
+            continue
+        if x > p.attached_deg[1]:
+            cl[k] = max(cl[k], p.cl_limit)
+        elif x < p.attached_deg[0] and p.family is FoilFamily.SYMMETRIC:
+            cl[k] = min(cl[k], p.cl_limit_lower)
+    a = cl - nose.shift
+    on = np.where(a >= 0.0, nose.upper, nose.lower)
+    mag = np.maximum(np.abs(a), 1e-12)
+    share = np.where(mag > on, 1.0 - (on / mag) ** exponent, 0.0)
+    thrust = a * a / (2.0 * math.pi * nose.cos_sweep)
+    own = np.array([float(p.cd_at(x)) - p.cd_min
+                    for p, x in zip(polars, alpha_eff_deg, strict=True)])
+    return np.maximum(thrust * share - own, 0.0)
+
+
 def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], speed: float,
                   leeway_deg: float, *, mirror: bool = True, mirror_strength: float = 1.0,
                   relax: float = 0.5, tol: float = 2e-3, max_iter: int = 120,
-                  decamber0: np.ndarray | None = None) -> ViscousSolution:
+                  decamber0: np.ndarray | None = None,
+                  nose: dict[str, NoseLimits] | None = None) -> ViscousSolution:
     """`solve` with every strip following its section polar (see the block above).
 
     `polars[blade.name]` holds one SectionPolar per strip (`strip_sections`).
+    `nose[blade.name]` (`nose_limits`), where given, adds the leading-edge suction a
+    swept strip loses (`sweep_suction_lost`) to that blade's drag; the lift is not touched.
     `decamber0` warm-starts the iteration from a neighbouring angle. Not
     converged does not raise: past the break several solutions can exist and
     the iteration may hunt between them; `converged` and `residual` say so."""
@@ -781,13 +944,19 @@ def solve_viscous(blades: list[Blade], polars: dict[str, list[SectionPolar]], sp
         ok = abs(total) > 1e-12
         cdi = float(wake[i0:i0 + n].sum()) / (q * b.area)
         cdp = float((cd_k[o:o + nz] * b.chord * b.dz).sum()) / b.area
+        cds = 0.0
+        if nose is not None and b.name in nose:
+            lost = sweep_suction_lost(nose[b.name], pol[o:o + nz], cl_k[o:o + nz],
+                                      a_deg[o:o + nz])
+            cds = float((lost * b.chord * b.dz).sum()) / b.area
         out[b.name] = ViscousLoads(
-            cl=total / (q * b.area), cd=cdi + cdp, cd_induced=cdi,
+            cl=total / (q * b.area), cd=cdi + cdp + cds, cd_induced=cdi,
             cd_induced_near=float((f @ d).sum()) / (q * b.area), cd_profile=cdp,
             cl_local=cl_k[o:o + nz].copy(), alpha_eff_deg=a_deg[o:o + nz].copy(),
             separated=sep[o:o + nz].copy(), z=b.z_mid,
             x_cp_m=float((lift * b.xq_local).sum() / total) if ok else float("nan"),
-            z_cp_m=float((strip_lift * b.z_mid).sum() / total) if ok else float("nan"))
+            z_cp_m=float((strip_lift * b.z_mid).sum() / total) if ok else float("nan"),
+            cd_sweep=cds)
         i0 += n
     return ViscousSolution(loads=out, converged=converged, iterations=it, residual=resid_max,
                            decamber=delta)

@@ -305,6 +305,15 @@ def thickness_range(family: FoilFamily, table: str = "v0") -> tuple[float, float
     return float(grid[0]), float(grid[-1])
 
 
+def camber_range(table: str = "v0") -> tuple[float, float]:
+    """The least and the most camber the cambered family has in the shipped `table`
+    ((0, 0) where the table has no cambered rows of its own)."""
+    t = _table(table)
+    if "camber" not in t:
+        return 0.0, 0.0
+    return float(t["camber"][0]), float(t["camber"][-1])
+
+
 def for_station(fin: FinParams, speed: float, chord_mm: float, z_frac: float,
                 table: str = "v0") -> SectionPolar:
     """The section a blade presents at span fraction `z_frac`, where its chord is

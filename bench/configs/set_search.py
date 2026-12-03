@@ -61,6 +61,7 @@ def main() -> None:
         "rider": f"{WEIGHT:g} kg, {SPEED:g} m/s, {BANK:g} deg, PPA-CF",
         "gates": "bending 1.5, washout 1.5 %, no tab gate",
         "outside_fin_rule": sethydro.OUTSIDE_FIN_RULE,
+        "sweep_term": sethydro.SWEEP_TERM,
         "hold_surplus": rider.resolved_hold_surplus(),
         "budget": a.budget, "seed": a.seed, "wall_s": round(time.time() - t0, 1),
         "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],

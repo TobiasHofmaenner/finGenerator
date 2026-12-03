@@ -8,6 +8,11 @@ The gen-3 side with its outline sweep set to 5 and to 40 deg (`bench/knee/one-de
 The lattice's drag is read as a constant plus k CL^2 through its own first rows; "suction lost"
 puts a row's drag between that (0) and the same constant plus CL tan(incidence), the resultant
 square to the chord (1). Perfect mirror, the simulation's wall.
+
+Two comparisons per row: at the row's angle, and at the row's LIFT (the lattice turned until it
+carries the simulation's lift). The second is the one to read: the simulated lift is 5 % under
+the lattice's on the fin swept 5 deg and 3 to 10 % over it on the swept ones, and drag at an
+angle then compares two different lifts.
 """
 
 from __future__ import annotations
@@ -32,6 +37,22 @@ CASES = (
 )
 
 
+def at_lift(blade, pol, speed: float, cl: float, a0: float):
+    """(angle, loads) of the lattice where it carries the lift `cl`, by secant from `a0`."""
+    def solve(a):
+        return lattice.solve_viscous([blade], {"b": pol}, speed, a, mirror_strength=1.0).loads["b"]
+
+    a_lo, a_hi = a0 - 1.5, a0 + 1.5
+    f_lo, f_hi = solve(a_lo).cl - cl, solve(a_hi).cl - cl
+    for _ in range(12):
+        a_new = a_hi - f_hi * (a_hi - a_lo) / (f_hi - f_lo)
+        a_lo, f_lo, a_hi = a_hi, f_hi, a_new
+        f_hi = solve(a_hi).cl - cl
+        if abs(f_hi) < 2e-4:
+            break
+    return a_hi, solve(a_hi)
+
+
 def main() -> None:
     for name, fin_file, res_file, speed in CASES:
         d = json.loads(fin_file.read_text())
@@ -49,13 +70,15 @@ def main() -> None:
         print(f"\n### {name}: {m.area:,.0f} mm², aspect ratio {m.aspect_ratio:.2f}, camber "
               f"{100 * f.camber_ratio:.1f} %, t/c {f.thickness_ratio:.3f}\n")
         print("| angle ° | simulation: lift, drag | lattice | drag over the lattice's | "
-              "suction lost |")
-        print("|---|---|---|---|---|")
+              "lattice at the row's lift: angle °, drag | drag over it | suction lost |")
+        print("|---|---|---|---|---|---|---|")
         for a, cl, cd in rows:
             full, zero = k * cl * cl, cl * math.tan(math.radians(a))
             lost = (cd - cd0 - full) / (zero - full)
+            a_eq, at = at_lift(blade, pol, speed, cl, a)
             print(f"| {a:g} | {cl:+.3f}, {cd:.4f} | {lat[a].cl:+.3f}, {lat[a].cd:.4f} | "
-                  f"{cd / lat[a].cd - 1:+.0%} | {lost:+.0%} |")
+                  f"{cd / lat[a].cd - 1:+.0%} | {a_eq:.2f}, {at.cd:.4f} | "
+                  f"{cd / at.cd - 1:+.0%} | {lost:+.0%} |")
 
 
 if __name__ == "__main__":
