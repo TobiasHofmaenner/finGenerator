@@ -1334,7 +1334,7 @@ What would change the plan: no seed within 3 N on the two readings at a turn (th
 this search stands on both and the print candidate is the least bad, said as such); or the
 winners upright of 4 % (then the worse reading is not what I think it is: read term by term
 before anything is picked).
-\n
+
 -- as found (2026-12-03T15:43Z): the quad's winners drawn and read under every reading --
 set_search_read.py now reads a quad (its rear fin) and every file at its own design turn;
 draw_search.py quad-sweepterm draws front and rear of five seeds. The sixteen winners:
