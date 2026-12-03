@@ -1002,7 +1002,7 @@ fin of the set, and nothing else is searched until it is read); a best fin under
 (tip width at 0.6 with the sweep term, thickness at the table's edge on more than one seed).
 Every winner is drawn, read term by term and under the other reading before anything is said.
 
--- as found (2026-12-03T10:40Z): the sweep term on measured wings shaped like fins --
+-- as found (2026-12-03T10:09Z): the sweep term on measured wings shaped like fins --
 No forecast was written (found and read while the searches ran). [PS47] (NACA RM L7D23), models 7
 and 8: tapered, NACA 23012 cut along the flow, 0.6 to 1.25 million. Nothing fitted; solved as the
 fin model solves a fin. Rise of the drag over the polar with all its suction, measured / the
