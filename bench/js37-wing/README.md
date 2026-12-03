@@ -153,7 +153,7 @@ The yardstick is lift, not angle (the tunnels' angle scales differ by up to two 
 
 ### The recipe on three measured wings
 
-Level 6, exact surfaces, 8.48 m/s (Reynolds number 650 000), free-air angle for the test's −8°; laptop, 12 processes, peak memory 7.6 GiB (the container, sampled every 11 s; the second pass is still running). Meshes 3.80–3.97 million cells, no faces flagged, snap residual 0.2 µm mean. The 4409 and 4412 rows are settled; the 2412 row swings without a trend (lift −0.35 to −0.47 within a window of 150 iterations), its mean of the last 300 is given. Lift and profile drag on the blade's area (19 200 mm²).
+Level 6, exact surfaces, 8.48 m/s (Reynolds number 650 000), free-air angle for the test's −8°; laptop, 12 processes, peak memory 7.9 GiB over both passes (the container, sampled every 11 s). Meshes 3.80–3.97 million cells, no faces flagged, snap residual 0.2 µm mean. The 4409 and 4412 rows are settled; the 2412 row at −8.2° swings without a trend (lift −0.35 to −0.47 within a window of 150 iterations; profile drag 0.041 to 0.048 over its four window means), its last window is filed and given. Lift and profile drag on the blade's area (19 200 mm²).
 
 | wing at −8° | measured ([JS37]) | simulation recipe | lattice on the table | lattice as measured sections are read |
 |---|---|---|---|---|
@@ -166,7 +166,20 @@ Level 6, exact surfaces, 8.48 m/s (Reynolds number 650 000), free-air angle for 
 - **So the recipe is early the other way round on 12 % sections**, in drag and in lift, and a simulated fin or set of this recipe is an upper reading of an outside fin's drag and a lower reading of its lift. It is the direction the record has for round-nosed blades the right way round.
 - **The section table is on the measured point for both 12 % wings and the 15 % one, and misses the 9 % one** (0.016 where the wing has 0.059). Read as measured sections are (`lattice.suction_lost_below`), the lattice has the 4409 at 0.041: the inner half of that wing past its mark, the outer half short of it.
 - Forecast (`../configs/forecast.txt`, 11:28Z): the 4409's drag came; the two 12 % wings' drag was above its range (I gave the recipe 0.025–0.050 and 0.022–0.035); the lift was wrong on all three (I gave it within 0.03).
-- Rows at −6.1° (all three) and −4.0° (4409) are running; they say from where the recipe is early, not whether.
+
+From where the recipe is early (second pass, the same meshes; every row flat over its last 450 iterations):
+
+| wing | angle | simulation recipe | lattice on the table |
+|---|---|---|---|
+| NACA 4409 | −4.0° | +0.008, 0.0127 | +0.014, 0.0130 |
+| NACA 4409 | −6.1° | −0.161, 0.0398 | −0.139, 0.0142 |
+| NACA 4412 | −6.1° | −0.120, 0.0454 | −0.138, 0.0142 |
+| NACA 2412 | −6.1° | −0.288, 0.0141 | −0.291, 0.0138 |
+
+- **With 4 % of camber the recipe has lost the nose's suction by −6.1°, less than two degrees past zero lift, on the 9 % wing and on the 12 % one.** The tunnels keep it up to a share of 0.65 of the table's limit: on the 4409 wing that is a free-air angle of about −7.4°, on the 4412 wing past −8.1°. So the recipe is early by 1.3° to 3.4° on the 4409 and by more than 2° on the 4412. The first pass could not show it on the 4409, where the wing has lost it at −8.1° as well.
+- **With 2 % of camber it is attached at −6.1° and on the table to 1 % in lift and 2 % in drag**, and lost by −8.2°, where the wing keeps it: early by less than 2.1° plus whatever the wing keeps past −8.2°.
+- **Attached, the recipe and the table agree** (the 4409 at −4.0°: drag within 2 %).
+- So a simulated fin of this recipe driven the other way round is an upper reading of drag from two degrees past its zero-lift angle on at 4 % of camber, and from between −6° and −8° at 2 %. `neg_check.py` prints all rows beside the three readings of the lattice.
 
 ### The rule this makes
 

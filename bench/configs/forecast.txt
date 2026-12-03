@@ -897,3 +897,22 @@ swept (105 deep, 2.2 %; 40.4 N on "sections", 57.6 N on "blade") and the upright
 4.2 %; 46-47 N on "blade", 51-55 N on "sections"), which differ by the one thing no measurement
 on file decides, whether a tapered blade lets go by strips or as a whole, and by a degree of slip
 at the working force (4.7 against 3.9 deg).
+
+-- as found (2026-12-03T08:55Z): the recipe on the measured wings, second pass --
+Laptop, container js37neg, ended 08:39Z (the machine slept 23:00Z to 07:53Z, so the 2412 row's
+wall time is not a run time); peak 7.9 GiB over both passes. Every row flat over its last 450
+iterations. On the blade's area, lift and profile drag:
+  4409  -4.0 deg  +0.008 / 0.0127  (lattice on the table +0.014 / 0.0130)   attached
+  4409  -6.1 deg  -0.161 / 0.0398  (-0.139 / 0.0142)                        suction lost
+  4412  -6.1 deg  -0.120 / 0.0454  (-0.138 / 0.0142)                        suction lost
+  2412  -6.1 deg  -0.288 / 0.0141  (-0.291 / 0.0138)                        attached
+No forecast was written for this pass (it was queued with the first as "from where").
+What it says: with 4 % of camber the recipe loses the suction within two degrees of zero lift
+(between -4.0 and -6.1 deg on the 4409, before -6.1 on the 4412), where the tunnels keep it to
+about -7.4 deg on the 4409 wing and past -8.1 on the 4412; with 2 % it is attached at -6.1 and
+lost by -8.2 (the wing keeps it there). So the recipe is early on all three, the 9 % one too,
+which the first pass could not show. Nothing in the rule moves: it rests on the tunnels.
+What it means for the swept fin's rows (2.0 % camber, level 6): -6 deg is inside where the recipe
+is attached on a 2 % wing, -9 and -12 deg are not, so their drag over the lattice (0.039 against
+0.025, 0.074 against 0.037) is sweep and the recipe's earliness together and is not read as sweep
+alone. The right way round the rows stand (the 4409 wing's polar, item 61).
