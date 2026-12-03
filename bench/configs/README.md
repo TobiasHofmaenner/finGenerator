@@ -403,6 +403,10 @@ less what the strip's own section has already lost by the table, so that it is n
 
 The 60° fin's rise from 2° to 14° is 58 points in the simulation and 56 in the term; the level differs by 14 points all along, from the first row on (the simulated section drag is under the table's before anything is lost). [KB51]'s wing, also not fitted: the term has 0.007, 0.021, 0.025 at lifts of 0.62, 0.72, 0.75 where the wing has 0.005, 0.009, 0.019; its Reynolds number is four times the table's edge.
 
+![the sweep term beside the measured wings and the simulated fins](swept-fin/sweep-term.png)
+
+(`swept-fin/draw_term.py`. Left, fitted: one number for all three swept wings. Right, not fitted.)
+
 **What went wrong on the way** (forecast.txt has it in order). The first term I wrote kept the nose's thrust at its onset value and seemed to match [KB51]: I had read that wing's polar at a Mach number of 0.25, where compressibility at the nose already acts; at 0.08 the same wing keeps its suction to a lift of 0.72. That term was two to three times too strong against the simulated fins, and I had compared those at equal angle, not equal lift. And the first fit of the exponent compared shares on two different scales (0.5); in drag it is 0.8.
 
 **Not in it.** The lift a leading-edge vortex adds past the onset (the 60° wing steepens by a third; the simulated fin does not). The lattice's lift slope is 7 % under [LG46]'s at 45° and 60°. Both read a swept fin's drag at a given force a little high. Flat-inside sections (no camber line the theory can use; half the limit stands in, unchecked). Strips whose section square to the edge is thicker than 16 % or more cambered than 5 % (every strip swept past about 50°) are read at the table's edge, an upper reading of the loss.
