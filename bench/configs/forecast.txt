@@ -1099,3 +1099,24 @@ What it says: the drawn line below 2 % of camber is worth half a newton to the t
 4 N to the twin. On "blade" these fins read 47-58 N (thruster) and 61-77 N (twin): what is left
 between the kinds is whether a blade driven the other way round lets go by strips or as a whole.
 Drawn: every winner has an upright leading edge and its taper at the trailing edge.
+
+-- forecast (2026-12-03T11:19Z): quad and single with the sweep term --
+Quad on the EPYC (one container, 8 CPUs, 12 GB, no swap; eight processes as the thruster's, which
+peaked at 2.9 GiB), eight seeds on "sections", then eight on "blade"; front pair and rear pair
+both searched, cambered. Single on the laptop, eight seeds (one fin on the centreline: no fin is
+driven the other way round, so the reading of the outside fin does not enter). Budget 6000, the
+60 kg rider, gates bending 1.5, washout 1.5 %, no tab gate. The quad has not been searched on a
+model that scores only closed solves; the single of 12-01 came out 210 mm deep on a 106 base.
+The 2+1 is not run: in the set model it is the thruster's three slots with other depth bounds,
+and what makes it a 2+1 (a centre in its own box, small side fins) is not in the launcher.
+Quad, "sections": 1. no front or rear fin swept past 35 deg (4 in 5). 2. front fins of the
+thruster's low kind (100-125 deep, camber under 2.5 %) on five or more seeds (1 in 2). 3. hold
+0.71 to 0.77 on five or more (1 in 2). 4. drag at the turn's force 34 to 44 N on the seeds
+that close (1 in 2). 5. two or more seeds end not feasible or with a pair that does not fit the
+other (1 in 2): four blades searched in turn.
+Quad, "blade": upright fronts of 4 % camber on five or more seeds (1 in 2).
+Single: 1. 185 to 235 mm deep on six or more seeds (2 in 3). 2. swept under 30 deg on six or
+more (2 in 3). 3. tip width at 0.60 on four or more (1 in 2).
+What would change the plan: a quad that scores well with a solve that did not close or a rear
+fin at a slider's end (then the quad is not ready to be read); a single at the depth slider's
+300 mm or swept past 45 deg.
