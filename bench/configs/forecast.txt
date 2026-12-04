@@ -1696,3 +1696,42 @@ under the band (44.6 N, not 47-50), the front is of the low kind as forecast. Ne
 of the "what would change the plan" list.
 The quad's best front fin is the low kind with a nearly upright leading edge (8 deg), the
 kind whose outside fin the thruster's simulation has letting go early (round 8).
+
+-- as found (2026-12-04T10:12Z): small-5 at 7 deg; the outside fin across every simulated set; the three design turns are one --
+Round 8, small-5 at 7 deg: 248 N for 32.6 N (centre / inside / outside: force 94 / 71 / 83,
+drag 9.9 / 5.9 / 16.8; at the cap, the set's lift 0.3173, 0.3146, 0.3154 over the last three
+windows, the outside fin 0.335, 0.324, 0.328 and 0.293-0.351 inside the last). At 250 N about
+7.05 deg and 33 N. Scored so far (forecast of 12-03 18:00Z): 1 came for small-5 (16.2 N at 4.3
+deg). 2 did not (33 N, not 25-29). 3 did not: the outside fin has let go by 7 deg (its lift
+0.33 on its own area, its drag coefficient 0.066 against 0.022 at 4 deg). On the "what would
+change the plan" list, both items: the outside fin gone by 7 deg (two degrees before the
+"blade" reading: the worse of both does not cover it) and 33 N at 250 N. small-5 is not put
+forward for the water.
+The outside fin of every simulated thruster set, lift / drag coefficient on its own area
+(outside_table.py in the scratch; from the results files):
+  round four  (2.2 %, swept 14)  4 deg 0.301/0.033   8 deg 0.348/0.094   11 deg 0.360/0.131
+  low 12-01   (1.9 %, swept 35)  4 deg 0.242/0.022   8 deg 0.433/0.060   11 deg 0.413/0.116
+  low-98      (2.0 %, swept 28)  4 deg 0.228/0.021   8 deg 0.405/0.053   11 deg 0.355/0.108
+  low-105     (2.2 %, swept 8)   4 deg 0.226/0.023   8 deg 0.332/0.082   11 deg 0.353/0.120
+  small-5     (2.4 %, swept 10)  4 deg 0.216/0.022   6 deg 0.300/0.049   7 deg 0.328/0.066
+Two groups at 8 deg: lift 0.41-0.43 for a drag of 0.053-0.060 (low 12-01, low-98), lift
+0.33-0.35 for 0.082-0.094 (round four, low-105; small-5 is there by 7 deg). With the nose's
+suction all gone a fin at 0.34 and 11.5 deg of its own incidence would read 0.089: the second
+group has lost it all, the first about half. What sets the groups apart is the leading
+edge's sweep over the outer half of the depth (planform, local slope): 36-50 and 23-34 deg
+on the two that hold, 11-24, 1-7 and 7-14 deg on the three that do not. Not the forward lean
+at the root (low 12-01 leans 5.7 mm and holds). In the recipe an upright leading edge lets
+go along its whole length at once and a swept one from the tip inward, which is the old
+difference between the stall of unswept and swept wings, and the model's two readings are
+those two ("blade" and "sections"). Whether a real upright fin lets go as early as the
+recipe has it is the question it was before (early on the unswept measured wing, js37-wing).
+By this: big-4 (10-12 deg over the outer half) and mid-3 (3-4 deg) go with the second group,
+small-4 (23-25 deg) with the first.
+The three design turns: 311 N at 6.5 m/s, 412 N at 7.5 m/s and 530 N at 8.5 m/s are the same
+force over dynamic pressure within half a percent (414, 412 and 413 N at 7.5 m/s): my
+stand-ins scale speed with the square root of the lean's tangent. So the three searches
+were one hydrodynamic problem under three sets of structural gates, which is why one kind
+came out of all three, and a set simulation at 7.5 m/s is each of them at its own loading.
+They are not a quiver. Until the rider's real hardest turns are known there is one
+candidate, low-98; at the big turn's force its centre reads bending 1.55 (1.7 asked) and
+its tabs 0.80 / 0.69.
