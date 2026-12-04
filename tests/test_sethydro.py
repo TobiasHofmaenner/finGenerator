@@ -366,6 +366,46 @@ def test_a_search_handed_a_set_starts_at_its_fins_and_keeps_what_it_cannot_bette
         O.optimize(rider, budget_evals=9, x0=[0.5] * 5)
 
 
+def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
+    # optimize() searches the side fin in a set that still has a template centre; where the
+    # score has two basins that order decides (bench/configs/README.md, the mid turn on the
+    # worse reading). optimize_joint scores every candidate as the set both blades make.
+    from fingen import optimize as O
+    side, centre = _side(camber=0.025), _centre()
+    rider = _rider(FinConfig.THRUSTER)
+    score, a, b, fin_set = O.joint_results(side, centre, rider)
+    assert fin_set.side == side and fin_set.center == centre
+    in_set = dataclasses.replace(rider, set_context=fin_set)
+    assert a.objective == pytest.approx(O.evaluate(side, in_set).objective)
+    own = sum(v for k, v in b.penalties.items() if k not in O._SET_PENALTIES)
+    assert score == pytest.approx(a.objective + O.PENALTY_WEIGHT * own)
+    seen: list = []
+
+    def stub(rider, x0, sigma0, **kw):
+        seen.append((list(x0), kw["joint_first"]))
+        return np.full(len(x0), 0.02), O.DECODE_PENALTY, [O.DECODE_PENALTY], 1
+
+    monkeypatch.setattr(O, "_run_cma", stub)
+    out = O.optimize_joint(rider, budget_evals=5, seed=0, workers=1, start=(side, centre))
+    # nine genes for the cambered side fin, eight for the symmetric centre, the start's own
+    assert seen == [([*O.start_from(side), *O._fin_to_sliders(centre)], 9)]
+    # nothing found better: the start is what the search ends at, scored as the set it makes
+    assert out.fin.outline.depth == pytest.approx(side.outline.depth)
+    assert out.fin.foil.camber_ratio == pytest.approx(0.025)
+    assert out.center.outline.depth == pytest.approx(centre.outline.depth)
+    assert out.fin_set.side == out.fin and out.fin_set.center == out.center
+    assert out.result.objective == pytest.approx(a.objective, abs=1e-6)
+    assert "center_fin" in O.result_to_dict(out)
+    # a quad: front and rear, both cambered
+    seen.clear()
+    quad = O.optimize_joint(_rider(FinConfig.QUAD), budget_evals=5, start=(side, _rear()))
+    assert seen[0][1] == 9 and len(seen[0][0]) == 18
+    assert quad.rear is not None and quad.fin_set.rear == quad.rear and quad.center is None
+    for config in (FinConfig.TWIN, FinConfig.SINGLE):
+        with pytest.raises(ValueError):
+            O.optimize_joint(_rider(config), budget_evals=5)
+
+
 def test_a_quad_result_goes_on_file_with_the_rear_pair_it_was_scored_with():
     # the second round of a quad search may find no rear blade better than the first
     # round's: the result then has no rear of its own, and the file still has to say

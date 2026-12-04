@@ -1577,6 +1577,7 @@ def _run_cma(rider: RiderSpec, x0: list[float], sigma0: float, *, use_offsets: b
              family: FoilFamily | None = None, rear_member: bool = False,
              workers: int | None = None,
              progress: Callable[[int, float, np.ndarray], None] | None = None,
+             joint_first: int | None = None,
              ) -> tuple[np.ndarray, float, list[float], int]:
     """One CMA-ES stage in the [0,1]^n box. Returns (best_x, best_f, best-so-far
     history per generation, evals spent).
@@ -1584,7 +1585,9 @@ def _run_cma(rider: RiderSpec, x0: list[float], sigma0: float, *, use_offsets: b
     `family`/`rear_member` select what is being designed: the default is the
     dominant blade; the center search passes SYMMETRIC + rear_member=True. They
     are plain values rather than a closure so the work is picklable and a
-    generation can be scored in parallel (see `_score_candidate`)."""
+    generation can be scored in parallel (see `_score_candidate`). `joint_first`:
+    the vector holds two blades of a set, the first that many genes long
+    (`optimize_joint`, `_score_joint`)."""
     import cma
 
     es = cma.CMAEvolutionStrategy(list(x0), sigma0, {
@@ -1600,9 +1603,12 @@ def _run_cma(rider: RiderSpec, x0: list[float], sigma0: float, *, use_offsets: b
     with _generation_mapper(resolve_workers(workers, es.popsize)) as run_generation:
         while not es.stop() and n_evals < budget:
             xs = es.ask()
-            fs = run_generation(_score_candidate,
-                                [(x, rider, use_offsets, use_grooves, family,
-                                  rear_member) for x in xs])
+            if joint_first is None:
+                fs = run_generation(_score_candidate,
+                                    [(x, rider, use_offsets, use_grooves, family,
+                                      rear_member) for x in xs])
+            else:
+                fs = run_generation(_score_joint, [(x, rider, joint_first) for x in xs])
             es.tell(xs, fs)
             n_evals += len(xs)
             i = int(np.argmin(fs))
@@ -1821,6 +1827,100 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
         rear=rear,
         rear_result=rear_result,
     )
+
+
+# Penalties that belong to the set, not to the blade an evaluation is made for: both
+# blades' evaluations carry them, a joint score counts them once.
+_SET_PENALTIES = ("set_solve", "hold_min")
+
+
+def _decode_joint(x: np.ndarray, rider: RiderSpec, n_first: int) -> tuple[FinParams, FinParams]:
+    """The two blades of a joint candidate: the side (a quad: front) blade, then the
+    symmetric centre (a quad: the rear blade, cambered where the front one is)."""
+    quad = rider.config is FinConfig.QUAD
+    camber = searches_camber(rider)
+    first = _decode(x[:n_first], rider.config, use_offsets=False, use_grooves=False,
+                    tabs=rider.tabs, camber=camber)
+    second = _decode(x[n_first:], rider.config, use_offsets=False, use_grooves=False,
+                     family=None if quad else FoilFamily.SYMMETRIC, tabs=rider.tabs,
+                     camber=camber and quad)
+    return first, second
+
+
+def joint_results(first: FinParams, second: FinParams, rider: RiderSpec,
+                  ) -> tuple[float, EvalResult, EvalResult, FinSetParams]:
+    """Two blades scored as one set: (the joint score, the first blade's result in the
+    set, the second's, the set). The joint score is the first blade's objective (the
+    set's goods and that blade's gates) and the second blade's own gates; placements
+    and the remaining fins are `rider.set_context`'s or the library's."""
+    with_second = dataclasses.replace(
+        rider, set_context=set_with(second, rider, rear_member=True))
+    fin_set = set_with(first, with_second)
+    in_set = dataclasses.replace(rider, set_context=fin_set)
+    a = evaluate(first, in_set)
+    b = evaluate(second, in_set, rear_member=True)
+    own = sum(v for k, v in b.penalties.items() if k not in _SET_PENALTIES)
+    return a.objective + PENALTY_WEIGHT * own, a, b, fin_set
+
+
+def _score_joint(payload: tuple) -> float:
+    """Decode + score ONE candidate of a joint search (`_score_candidate`'s twin)."""
+    x, rider, n_first = payload
+    try:
+        first, second = _decode_joint(np.asarray(x), rider, n_first)
+        return joint_results(first, second, rider)[0]
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError):
+        return DECODE_PENALTY
+
+
+def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
+                   start: tuple[FinParams, FinParams] | None = None,
+                   workers: int | None = None) -> OptimizationResult:
+    """Search both designed blades of a set at once: a thruster's side and centre fin,
+    a quad's front and rear fin. One CMA-ES over both blades' level-1 sliders (and
+    camber where the side foil is cambered), every candidate scored as the set it
+    makes (`joint_results`).
+
+    `optimize` searches the first blade in a set that still has a template second
+    blade, then the second blade for it. Where the score has more than one basin that
+    order decides: at this bench's mid turn on the worse of the two outside-fin
+    readings no seed of eight found the low side fin, which only pays with the centre
+    fin that goes with it (bench/configs/README.md). Here no blade is searched in a
+    set it will not be in.
+
+    `start`: (first, second) blades to begin at, in place of the library's templates;
+    the start is scored itself and kept where nothing found betters it. Set models
+    only (`spider.SET_MODELS`); no edge offsets, no grooves. Deterministic under
+    `seed`."""
+    quad = rider.config is FinConfig.QUAD
+    if rider.hydro_model not in spider.SET_MODELS or not (
+            quad or rider.config in _CENTER_DESIGN_CONFIGS):
+        raise ValueError("a joint search needs a set model and a set with a second "
+                         "blade to design (thruster, quad)")
+    camber = searches_camber(rider)
+    n_first = _N_SLIDERS + (1 if camber else 0)
+    n_second = _N_SLIDERS + (1 if camber and quad else 0)
+    if start is None:
+        base = rider.set_context or FinSetParams(config=rider.config)
+        x_first = [*_x0_sliders(rider.config), _CAMBER_X0]
+        second0 = base.rear if quad else base.center
+        x_second = start_from(second0) if second0 is not None else list(x_first)
+    else:
+        x_first, x_second = start_from(start[0]), start_from(start[1])
+    x0 = [*x_first[:n_first], *x_second[:n_second]]
+    f0 = _score_joint((x0, rider, n_first))
+    xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A, use_offsets=False, use_grooves=False,
+                               budget=max(budget_evals - 1, 1), seed=seed, workers=workers,
+                               joint_first=n_first)
+    if f0 <= fb:
+        xb = np.asarray(x0, dtype=float)
+    first, second = _decode_joint(np.asarray(xb), rider, n_first)
+    _, a, b, fin_set = joint_results(first, second, rider)
+    return OptimizationResult(
+        fin=first, result=a, rider=rider, history=[min(f0, h) for h in hist],
+        stage_boundary=len(hist), n_evals=n + 1, seed=seed, grooves_enabled=False,
+        center=None if quad else second, center_result=None if quad else b,
+        fin_set=fin_set, rear=second if quad else None, rear_result=b if quad else None)
 
 
 # --- serialization (web tier + verification handoff) -------------------------

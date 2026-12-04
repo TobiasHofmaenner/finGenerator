@@ -1563,3 +1563,23 @@ camber, the rear search begins at the set's rear and keeps it, the file has its 
 What would change the plan: a twin seed above its start, or a quad file that does not read
 back (the fixes are not what I take them for); a twin under -0.1 (the basin is far deeper
 than one seed showed, and the twin's starting points are the next thing to look at).
+
+-- note (2026-12-04T07:54Z): the laptop was suspended from about 20:25Z to 07:46Z --
+Set-sim round 8 stood still for the night (one row in: small-5 at 4 deg, converged in 209
+iterations, 1.36 million cells, no faces flagged); it goes on from 07:46Z. The EPYC cannot be
+reached (the tunnel is down since the suspend), so run 8's results wait there.
+
+-- forecast (2026-12-04T07:54Z): both fins of the thruster searched at once (optimize_joint), one pilot seed --
+New: optimize.optimize_joint (one CMA-ES over the side fin's nine genes and the centre's
+eight, every candidate scored as the set it makes; the start scored and kept) and
+set_search.py --joint. Pilot on the laptop's spare core beside the set simulation: thruster,
+mid turn, the worse reading, camber from 2 %, seed 0, 6 000 evaluations from the library's
+own start (about an hour; a smoke run of 300 evaluations took 168 s and ended at its start).
+The one-after-the-other search from the same start: 0 of 8 seeds at a low fin, best -0.140;
+from sets on file six of sixteen low at -0.238 to -0.270, ten upright at -0.158 to -0.172.
+  1. the result is feasible (9 in 10).
+  2. it ends at a low side fin (112 deep or less) at -0.24 or better (1 in 2).
+  3. if it ends upright, at -0.14 to -0.18 (3 in 4).
+What would change the plan: a result that is not feasible, or one over -0.10 (seventeen genes
+are too many for this budget and width: the batch of eight then waits for a change of the
+search, not for the EPYC).
