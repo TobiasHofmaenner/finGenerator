@@ -623,6 +623,41 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 - **Defects of the search found on the way and fixed** (2026-12-03): a fin thinner at the base than its tab passed with the tab gate off (now `sizing.tab_overhang_mm`, a penalty whatever the gate); a search started at a set never scored the start, and set its camber back to 0.6 of the range (3.8 % here) at every round (now `optimize.start_from`, and `set_search.py` keeps the start unless a round betters it); the centre search began at the side fin's shape and replaced the set's centre whatever it found (now it begins at the set's own centre and keeps it where nothing found is better); a quad result that kept an earlier round's rear fin was written without it.
 - Still one search after the other, side then centre: the two-basin score at the mid turn (ten seeds upright, six low) is what a joint search has to be measured on.
 
+### The generation's reference: gen 2 on the same mesh (2026-12-04)
+
+`set-sim/plan-round9.json`, `results-round9.json` (EPYC, 8 processes, 2.6 GiB; 1 224 389 cells, no faces flagged). The shipped gen-2 side fins (flat inside, t/c 0.092, 140 deep on 123.5) with the ridden gen-1 centre, the recipe, level, speed and kit of every set above. This is the simulation a generation's working values and its gain are to be quantified by. All five rows at the iteration cap with settled means (`forecast.txt`).
+
+| leeway | side force, drag N | centre / inside / outside fin: force | drag | the model |
+|---|---|---|---|---|
+| 4° | 161, 31.7 | 31 / 68 / 62 | 4.1 / 6.6 / 21.0 | 167, 30.6 |
+| 6° | 232, 41.6 | 48 / 104 / 79 | 6.1 / 7.7 / 27.8 | 238, 41.2 |
+| 7° | 263, 47.2 | 58 / 122 / 83 | 7.6 / 8.7 / 30.9 | 268, 48.3 |
+| 8° | 294, 53.8 | 68 / 140 / 87 | 9.6 / 10.1 / 34.0 | 296, 55.7 |
+| 11° | 371, 75.5 | 95 / 190 / 86 | 18.2 / 16.0 / 41.3 | 382, 80.9 |
+
+| at equal side force | gen 2, simulated | gen 2, model | low-98, simulated (an upper reading) | low-98, model |
+|---|---|---|---|---|
+| 155 N | 3.8°, 31.0 N | 3.7°, 29.4 N | 4.7°, 15.7 N | 4.4°, 14.3 N |
+| 250 N | 6.6°, 44.9 N | 6.4°, 43.9 N | 7.5°, 27.5 N | 7.1°, 22.2 N |
+| 300 N | 8.2°, 55.5 N | 8.1°, 56.5 N | 10.1°, 50 N | 8.5°, 27.9 N |
+
+- **The generation's gain on one mesh: 15.3 N at the working force and 17.4 N at a hard turn's 250 N** (half, and four tenths), for 0.9° more slip at the same force. Two thirds of gen 2's drag at the working force is its outside fin: a flat inside face at 3.5° of toe working against the flow.
+- **For gen 2 the model is the simulation within 2 to 5 %**, row by row within 4 % in force and drag: a flat inside face on the outside of the turn is where the recipe, the table and the tunnel agree. The gen-2 side of the comparison is solid.
+- low-98's rows are now 4°, 8°, 9°, 10° and 11° (`results-round7.json`, `results-round10.json`: 133 N for 13.0 N, 265 for 29.4, 290 for 41.0, 298 for 49.2, 315 for 57.2): the recipe lets go of its outside fin between 8° and 9° (drag coefficient 0.053, then 0.085). Even on that upper reading it is under gen 2 at every force.
+
+### The tab gate, setup by setup (2026-12-04, for D13)
+
+`set_search.py --tab-sf 1.0`, each setup refined from its best set on file (`set-search-tabgate/`, `set-search-single-box/`):
+
+| setup | tabs without the gate | with the gate at 1.0 |
+|---|---|---|
+| thruster (from low-98, click tabs) | 1.03 side, 0.89 centre | free: 41.8 N at the turn's force on both readings (41.7 / 41.5), 9.7 N straight, 14.9 N at the working force; side 101 on 113, swept 26°, 2.8 %; centre 134 on 112; both tabs 1.00 |
+| single (box tab) | 0.65–0.76 | 0.3–0.5 N going straight, nothing in the turn (base 185–189 mm) |
+| twin (from its large fin, click tabs) | 0.46 | no feasible fin: the search ends at 95 deep on 123, tab 0.95, hold at its floor, 76 / 88 N at the turn's force |
+
+- The tab's number is a model's: the whole root moment on the tab's own section, a stress concentration of 2.5 at its shoulder, the print's allowable (`sizing.tab_neck_stress_mpa`). None of it is measured. A printed fin clamped by its tabs and loaded at the tip to failure would say whether the twin's 0.46 is real; that is what the gate should rest on.
+- The gated thruster set is simulated as a set in round 11 (`plan-round11.json`).
+
 ### Twin and quad on the worse reading (2026-12-03)
 
 `set-search-worse/` (EPYC, eight seeds each, camber from 2 %; twin one round, quad two), read with `set_search_read.py` and the stored goods. Behind the thruster: read and filed, not put forward.
@@ -665,7 +700,7 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 
 | setup | on the set today | still missing |
 |---|---|---|
-| thruster | searched with the sweep term under both readings of the outside fin and on the worse of the two (2026-12-03), every winner drawn and cross-read; **one set put forward to print: low-98** (98 deep, leading edge swept 23–34° over its outer half, 2.0 % of camber: 41.7 / 41.5 N on the two readings and 27.5 N at 250 N in the set simulation, the least of seven sets on that mesh); the low fins with an upright leading edge lose their outside fin early in the simulation (33–38 N at 250 N) | the gen-2 set on the same mesh (the generation's reference; running); the rider's own hardest turns (the three stand-ins were one turn); a let-go rule for the outside fin that knows the leading edge's sweep, and a measured wing to say whether an upright fin lets go as early as the recipe has it; the gates decision (D13); side and centre searched together from a start in the low basin; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
+| thruster | searched with the sweep term under both readings of the outside fin and on the worse of the two (2026-12-03), every winner drawn and cross-read; **one set put forward to print: low-98** (98 deep, leading edge swept 23–34° over its outer half, 2.0 % of camber: 41.7 / 41.5 N on the two readings and 27.5 N at 250 N in the set simulation, the least of seven sets on that mesh, against gen 2's 44.9 N there); with the tab gate at 1.0 the same set costs 0.1 N more; the low fins with an upright leading edge lose their outside fin early in the simulation (33–38 N at 250 N) | the rider's own hardest turns (the three stand-ins were one turn); a let-go rule for the outside fin that knows the leading edge's sweep, and a measured wing to say whether an upright fin lets go as early as the recipe has it; the gates decision (D13); side and centre searched together from a start in the low basin; what the rider's tail lever asks for in rake, and its price; the snap case (Phase 2) is not in the score |
 | twin | searched with the sweep term on "sections" and on the worse of the two readings (2026-12-03); one seed of eight on the worse reading found a large fin of 2.4 % camber (15 724 mm², 149 deep) that reads 39.6 N on both, the other seven are tall and thick at 51–53 N | the batch searched again from that fin; its outline (leading edge ahead of the base) and its tab (0.46 with the gate off); whether the fins under 2 % of camber are as good as the drawn line has them (3–4 N); a set simulation |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) on both readings and on the worse of the two (2026-12-03, two rounds, again on the fixed tool); a low front fin of 8° sweep with a tall narrow rear reads 43.8 / 44.6 N | whether a low front fin with a nearly upright leading edge keeps its outside fin (the thruster's simulation says not); both fins searched at once (`optimize_joint` takes a quad); a set simulation (the kit does not place a rear fin of its own yet); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |
