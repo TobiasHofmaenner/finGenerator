@@ -2,7 +2,7 @@
 
     FINGEN_WORKERS=1 uv run python bench/configs/set_search.py thruster 0 out/thruster-0.json
         [--budget 6000] [--hold-surplus yes|no] [--sweep-max 40] [--camber-min 0.02]
-        [--rounds 2] [--start RESULT.json] [--joint]
+        [--rounds 2] [--start RESULT.json] [--joint] [--sigma 0.08]
         [--speed 7.5 --bank 48 --stress-sf 1.5 --washout 0.015]
 
 The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs, a single
@@ -32,7 +32,9 @@ so a search started at a set never ends below it. Written into the file.
 
 `--joint` searches both designed fins of the set at once (`optimize.optimize_joint`: a
 thruster's side and centre, a quad's front and rear), in place of one after the other; a
-further round then starts again at the best set so far with another seed.
+further round then starts again at the best set so far with another seed. `--sigma` is the
+width the searches start with as a share of the box (0.25 in the library: the whole box);
+about 0.08 refines near a `--start` set, which the full width leaves more often than not.
 
 `--sweep-max` narrows the search's sweep bound (60 deg in the library) for a what-if: what the
 search makes inside the range the model has been checked in (40 deg, item 57). `--camber-min`
@@ -82,7 +84,7 @@ def _second(res: O.OptimizationResult):
 
 
 def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=None,
-           joint: bool = False):
+           joint: bool = False, sigma: float | None = None):
     """(the best round's result, every round's (seed, score, feasible)). `start`: a
     (designed fin, set) pair the first round begins at, in place of the library's own
     starting points and template set. `joint`: both designed fins of the set in one
@@ -97,10 +99,11 @@ def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=No
         if joint:
             pair = None if best is None else (best.fin, _second(best))
             res = O.optimize_joint(rider, budget_evals=budget, seed=seed + 101 * k,
-                                   workers=1, start=pair)
+                                   workers=1, start=pair, sigma=sigma)
         else:
             r = dataclasses.replace(rider, set_context=context)
-            res = O.optimize(r, budget_evals=budget, seed=seed + 101 * k, workers=1, x0=x0)
+            res = O.optimize(r, budget_evals=budget, seed=seed + 101 * k, workers=1, x0=x0,
+                             sigma=sigma)
         log.append({"seed": seed + 101 * k, "objective": res.result.objective,
                     "feasible": _rank(res)[0]})
         if best is None or _rank(res) > _rank(best):
@@ -140,6 +143,7 @@ def main() -> None:
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--start", type=Path, default=None)
     ap.add_argument("--joint", action="store_true")
+    ap.add_argument("--sigma", type=float, default=None)
     ap.add_argument("--speed", type=float, default=SPEED)
     ap.add_argument("--bank", type=float, default=BANK)
     ap.add_argument("--stress-sf", type=float, default=GATES["stress_sf_min"])
@@ -164,7 +168,7 @@ def main() -> None:
                if "rear_fin" in d0 else None)
         start = (O.fin_from_dict(d0["fin"]), ctx)
     t0 = time.time()
-    res, rounds = search(rider, a.budget, a.seed, a.rounds, start, a.joint)
+    res, rounds = search(rider, a.budget, a.seed, a.rounds, start, a.joint, a.sigma)
     d = O.result_to_dict(res)
     m = res.result.margins
     d["set_search"] = {
@@ -179,7 +183,7 @@ def main() -> None:
         "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],
         "camber_min": O._CAMBER_BOUNDS[0],
         "start": None if a.start is None else a.start.name,
-        "joint": a.joint,
+        "joint": a.joint, "sigma": a.sigma,
         "slip_deg": {k: m[k] for k in ("set_leeway_work_deg", "set_leeway_turn_deg") if k in m},
     }
     a.out.parent.mkdir(parents=True, exist_ok=True)

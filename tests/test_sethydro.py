@@ -382,13 +382,15 @@ def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
     seen: list = []
 
     def stub(rider, x0, sigma0, **kw):
-        seen.append((list(x0), kw["joint_first"]))
+        seen.append((list(x0), kw["joint_first"], sigma0))
         return np.full(len(x0), 0.02), O.DECODE_PENALTY, [O.DECODE_PENALTY], 1
 
     monkeypatch.setattr(O, "_run_cma", stub)
-    out = O.optimize_joint(rider, budget_evals=5, seed=0, workers=1, start=(side, centre))
-    # nine genes for the cambered side fin, eight for the symmetric centre, the start's own
-    assert seen == [([*O.start_from(side), *O._fin_to_sliders(centre)], 9)]
+    out = O.optimize_joint(rider, budget_evals=5, seed=0, workers=1, start=(side, centre),
+                           sigma=0.08)
+    # nine genes for the cambered side fin, eight for the symmetric centre, the start's own,
+    # at the width asked for (the library's quarter of the box otherwise)
+    assert seen == [([*O.start_from(side), *O._fin_to_sliders(centre)], 9, 0.08)]
     # nothing found better: the start is what the search ends at, scored as the set it makes
     assert out.fin.outline.depth == pytest.approx(side.outline.depth)
     assert out.fin.foil.camber_ratio == pytest.approx(0.025)
@@ -399,7 +401,7 @@ def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
     # a quad: front and rear, both cambered
     seen.clear()
     quad = O.optimize_joint(_rider(FinConfig.QUAD), budget_evals=5, start=(side, _rear()))
-    assert seen[0][1] == 9 and len(seen[0][0]) == 18
+    assert seen[0][1] == 9 and len(seen[0][0]) == 18 and seen[0][2] == O._SIGMA_A
     assert quad.rear is not None and quad.fin_set.rear == quad.rear and quad.center is None
     for config in (FinConfig.TWIN, FinConfig.SINGLE):
         with pytest.raises(ValueError):

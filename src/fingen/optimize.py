@@ -1627,6 +1627,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
              x0: list[float] | None = None,
              workers: int | None = None,
              progress: Callable[[OptimizeProgress], None] | None = None,
+             sigma: float | None = None,
              ) -> OptimizationResult:
     """Search the design space for the fin closest to the rider's targets.
 
@@ -1649,7 +1650,14 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     set is where the second search starts, and it is kept when no blade found serves
     the set better: a search that goes round on its own result never ends below it
     for the second fin's sake.
+
+    `sigma` is the width the level-1 searches start with, as a share of the box
+    (default `_SIGMA_A`, a quarter: a search of the whole box). A search started at
+    a good fin with that width leaves a narrow basin more often than it stays
+    (bench/configs: seven of eight seeds from the twin's best fin); refining near a
+    start wants a width of its own, about a third of that.
     """
+    sigma_a = _SIGMA_A if sigma is None else float(sigma)
     camber_x0 = _CAMBER_X0
     if x0 is None:
         x0_a = _x0_sliders(rider.config)
@@ -1698,7 +1706,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     side_camber = searches_camber(rider)
     if side_camber:
         x0_a = [*x0_a, camber_x0]           # the camber gene rides last
-    xa, fa, hist_a, na = _run_cma(rider, x0_a, _SIGMA_A,
+    xa, fa, hist_a, na = _run_cma(rider, x0_a, sigma_a,
                                   use_offsets=False, use_grooves=False,
                                   budget=budget_a, seed=seed, workers=workers,
                                   progress=_stage_cb("outline", 0,
@@ -1760,7 +1768,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
                     if set_model and rider.set_context is not None else None)
     if designs_center:
         xc, _fc, _hc, nc = _run_cma(
-            rider_c, _fin_to_sliders(given_center or best_fin), _SIGMA_A, use_offsets=False,
+            rider_c, _fin_to_sliders(given_center or best_fin), sigma_a, use_offsets=False,
             use_grooves=False, budget=budget_c, seed=seed + 7,
             family=FoilFamily.SYMMETRIC, rear_member=True, workers=workers,
             progress=_stage_cb("center", na + nb, use_offsets=False,
@@ -1796,7 +1804,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
         if not side_camber:
             x0_r = x0_r[:_N_SLIDERS]
         xr, _fr, _hr, nc = _run_cma(
-            rider_c, x0_r, _SIGMA_A, use_offsets=False, use_grooves=False,
+            rider_c, x0_r, sigma_a, use_offsets=False, use_grooves=False,
             budget=budget_c, seed=seed + 7, rear_member=True, workers=workers,
             progress=_stage_cb("rear", na + nb, use_offsets=False, use_grooves=False))
         try:
@@ -1875,7 +1883,8 @@ def _score_joint(payload: tuple) -> float:
 
 def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                    start: tuple[FinParams, FinParams] | None = None,
-                   workers: int | None = None) -> OptimizationResult:
+                   workers: int | None = None,
+                   sigma: float | None = None) -> OptimizationResult:
     """Search both designed blades of a set at once: a thruster's side and centre fin,
     a quad's front and rear fin. One CMA-ES over both blades' level-1 sliders (and
     camber where the side foil is cambered), every candidate scored as the set it
@@ -1889,9 +1898,9 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     set it will not be in.
 
     `start`: (first, second) blades to begin at, in place of the library's templates;
-    the start is scored itself and kept where nothing found betters it. Set models
-    only (`spider.SET_MODELS`); no edge offsets, no grooves. Deterministic under
-    `seed`."""
+    the start is scored itself and kept where nothing found betters it. `sigma`: the
+    search's starting width as in `optimize`. Set models only (`spider.SET_MODELS`);
+    no edge offsets, no grooves. Deterministic under `seed`."""
     quad = rider.config is FinConfig.QUAD
     if rider.hydro_model not in spider.SET_MODELS or not (
             quad or rider.config in _CENTER_DESIGN_CONFIGS):
@@ -1909,7 +1918,8 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         x_first, x_second = start_from(start[0]), start_from(start[1])
     x0 = [*x_first[:n_first], *x_second[:n_second]]
     f0 = _score_joint((x0, rider, n_first))
-    xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A, use_offsets=False, use_grooves=False,
+    xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A if sigma is None else float(sigma),
+                               use_offsets=False, use_grooves=False,
                                budget=max(budget_evals - 1, 1), seed=seed, workers=workers,
                                joint_first=n_first)
     if f0 <= fb:
