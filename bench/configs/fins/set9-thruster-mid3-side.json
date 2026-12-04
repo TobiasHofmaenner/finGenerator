@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 100.42005232197627,
+   "base": 104.05064587042602,
+   "sweep": 11.973653365361871,
+   "tip_width_ratio": 0.5765238081090969,
+   "le_fullness": 0.32719012239877093,
+   "te_shape": 0.7101562870118989,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.11964598418728178,
+   "camber_ratio": 0.02540739518795808,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.006935648858566,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/set-search-print-worse2/thruster-mid-sections-3.json",
+ "note": "the best of the mid turn's restart on the worse reading: side fin"
+}

@@ -1583,3 +1583,29 @@ from sets on file six of sixteen low at -0.238 to -0.270, ten upright at -0.158 
 What would change the plan: a result that is not feasible, or one over -0.10 (seventeen genes
 are too many for this budget and width: the batch of eight then waits for a change of the
 search, not for the EPYC).
+
+-- forecast (2026-12-04T08:06Z): the gen-2 reference set and the mid turn's best simulated as sets (round 9) --
+bench/configs/set-sim/plan-round9.json: "gen-2" (the shipped gen-2 side fins, flat inside, t/c
+0.092, 140 on 123.5, with the ridden gen-1 centre: the previous generation's set, which no
+simulation on this mesh has yet; fins/set9-thruster-gen2-*.json) and "mid-3" (the best of the
+mid turn's restart, set-search-print-worse2/thruster-mid-sections-3; fins/set9-thruster-mid3-*),
+the recipe, mesh level (5), speed (7.5 m/s), kit and angles of round 8 (4, 6, 7, 8, 11 deg).
+Laptop, 12 processes on CPUs 2-19, 12 GB without swap (2.7 to 3.2 GiB measured on this step),
+queued behind round 8; about 6 h for the two.
+This is the simulation the working values on hold and the generation's gain are to be
+quantified by: each generation's set beside the one before on one mesh.
+The model on the simulation's wall: gen-2 155 N at 3.7 deg for 29.4 N, 250 N at 6.4 deg for
+43.9 N, 300 N at 8.1 deg for 56.5 N, the same on both readings (its outside fin's force
+levels at 80 N from 8 deg); mid-3 155 N at 4.3 deg for 14.0 N, 250 N at 7.0 deg for 21.7 N,
+300 N at 8.4 deg for 27.2 N ("blade": 27.5 N). Simulated so far at 155 / 250 N: low-98 15.7 /
+27.5 N, the one-blade set (5 % camber) 27.2 / 41.9 N.
+  1. gen-2 at 155 N: 27 to 33 N at 3.7 to 4.3 deg (2 in 3); at 250 N: 42 to 52 N at 6.5 to
+     7.3 deg (2 in 3).
+  2. the generation's gain on this mesh, low-98 against gen-2 at equal force: 11 to 17 N at
+     155 N, 14 to 24 N at 250 N (2 in 3).
+  3. mid-3 at 155 N: 15 to 17.5 N at 4.4 to 4.9 deg (2 in 3); at 250 N: 24.5 to 29 N at 7.0 to
+     7.6 deg (1 in 2); its outside fin holds at 7 and 8 deg (within 10 % of its line through
+     4 and 6 deg; 2 in 3) and is gone at 11 deg (4 in 5).
+What would change the plan: gen-2 no dearer than low-98 at 155 N or 250 N (the generation's
+gain is not there on this mesh: nothing is called gen 3 before that is understood); mid-3's
+outside fin letting go by 7 deg (small-5's rows of round 8 will have said so first).

@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 108.49099928621487,
+   "base": 122.84092221935755,
+   "sweep": 32.607425333168315,
+   "tip_width_ratio": 0.4495025369821497,
+   "le_fullness": 0.13859100046713108,
+   "te_shape": -0.02366617281503003,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.045573559485338214,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.199999999732492,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/phase2b/centre-thick/fins/centre-ridden-gen1.json",
+ "note": "the ridden gen-1 centre fin"
+}
