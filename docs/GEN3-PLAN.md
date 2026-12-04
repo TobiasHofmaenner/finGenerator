@@ -1423,6 +1423,21 @@ the ends of a section's range or past the knee: it separates early
   searches both designed fins of a set at once; whether that finds the low
   fin from a cold start is being measured.
 
+  *2026-12-04, later:* two corrections to the paragraph above. The three
+  design turns were one turn (414, 412 and 413 N at one speed: my stand-ins
+  scaled speed with the square root of the lean's tangent), so the three
+  sets are one design at three strength levels and not a quiver. And the
+  small turn's set, simulated as a set, costs 33 N at a hard turn's 250 N
+  with its outside fin gone by 7° of leeway (low-98: 27.5 N): over five
+  simulated low sets the outside fin holds where the leading edge is swept
+  23° and more over the outer half of the depth and lets go early where it
+  is nearly upright, which neither reading of the model has. **One thruster
+  set is put forward, low-98** (swept; good on both readings and in the
+  simulation). The joint search's pilot seed ended upright like the others:
+  searching both fins at once does not leave that basin from a cold start.
+  Owed: the rider's real hardest turns; the gen-2 set on the same mesh
+  (running); a let-go rule for the outside fin that knows sweep.
+
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured
   post-break quantity; until then the sweep/elliptic proxy is not shown.
