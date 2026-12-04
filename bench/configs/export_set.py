@@ -6,8 +6,8 @@ RESULT.json is a file of `set_search.py`. Side fins are written as a right and a
 a symmetric centre whole and as the two halves that print flat. The summary printed (and
 written as OUT_DIR/<name>.md) has, per fin, its outline and section, planform area and volume,
 whether the geometry check passed, and the structural margins the search read: bending and
-roll-bending safety factors, washout, tip deflection, and the tab's safety factor (the
-searches here run without the tab gate, so that one is read, not enforced).
+roll-bending safety factors, washout, tip deflection, and the tab's safety factor (read, not
+enforced, where the search ran without the tab gate; the summary says which).
 """
 
 from __future__ import annotations
@@ -79,7 +79,9 @@ def main() -> None:
         if marg:
             keys = (("stress_sf", "bending safety factor"), ("stress_sf_roll", "in roll"),
                     ("washout_pct", "washout %"), ("tip_deflection_mm", "tip deflection mm"),
-                    ("tab_sf", "tab safety factor (not enforced)"))
+                    ("tab_sf", "tab safety factor (" + ("not enforced" if "no tab gate" in
+                                                        d["set_search"].get("gates", "no tab gate")
+                                                        else "the gate was on") + ")"))
             lines.append("- " + ", ".join(f"{t} {marg[k]:.2f}" for k, t in keys if k in marg) + ".")
         lines += ["- files: " + ", ".join(f"`{w}`" for w in written), ""]
     text = "\n".join(lines)
