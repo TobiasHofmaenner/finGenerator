@@ -1935,3 +1935,35 @@ side with tab-1's centre (134 on 112, t/c 0.088) reads tabs 1.03 / 1.00, hold 0.
 the scratch). tab-1's side fin has 2.8 % of camber and 18 deg of sweep at mid-depth: more
 camber and less sweep than the three sets whose outside fin the recipe keeps (1.9-2.2 %,
 23 deg and more).
+
+-- as found (2026-12-04T16:02Z): the response sweep (EPYC run 9) ended at its start on all eight runs --
+set-search-response/ (15:06Z to 15:49Z, peak 2.9 GiB). Every run's result is the start itself
+with the band's cost on it (+0.047, +0.207, +0.351, +0.481 for 36, 38, 40, 42: the tab-gated
+set's -0.246 plus 0.30, 0.46, 0.60 and 0.73 of taste), response 32.8: no search found
+anything better, though sets that are better exist on file (the upright mid-turn set of
+12-03, response 36.9, scores -0.15 without a band and so under +0.047 with the band at 36).
+Scored (forecast of 13:25Z): 1 did not come (no level reached). 2 and 3 have nothing to
+score. On the "what would change the plan" list: a level no seed reaches.
+Why (joint_probe.py in the scratch: the band at 38, 700 evaluations at the full width): the
+search's own best after 700 evaluations is +0.83 (response 27.9, 48 N), having begun at
+candidates scoring 88; the start is +0.207. Both fins at once is seventeen genes and five or
+six gates that the start sits on (both tabs at 1.00, hold at its aim, the centre's depth and
+washout): at a width of a quarter of the box nearly every candidate breaks one, and 6 000
+evaluations do not bring it back to what it started from. So this says nothing about the
+lever; it says optimize_joint at the library's width is not a search to rely on. (Its pilot
+from the library's start did end at the best upright score, -0.173; the tab-gate run at a
+width of 0.08 did better its start.)
+
+-- forecast (2026-12-04T16:02Z): the response sweep again, two ways (EPYC run 10) --
+Bounds 36, 38, 40, 42 N per degree, one run each way: "near" (both fins at once from the
+tab-gated set, width 0.08) and "cold" (side, centre, side, centre from the library's start,
+which ends upright at 37-40 N per degree without any band). Eight processes, 3 GiB, about
+two hours and a quarter (the cold runs are two rounds).
+  1. cold: 36 and 38 end at the upright kind inside the band at -0.13 to -0.18 (2 in 3); 42
+     is reached within 3 % at a cost (score over -0.10; 1 in 2).
+  2. near: 36 is reached by a low fin at a score better than the cold run's (1 in 2); 40 and
+     42 are not reached from the low start, or cost more than the cold runs' (2 in 3).
+  3. where both ways reach a level, the better of the two has the turn's drag 1 to 3 N over
+     41.8 N at 36 and 5 to 8 N over at 40 and 42 (1 in 2).
+What would change the plan: the near runs ending at their start again (then width is not
+the whole of it, and the joint search is set aside for the lever work).

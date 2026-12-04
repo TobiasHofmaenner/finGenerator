@@ -1,0 +1,521 @@
+{
+ "rider": {
+  "weight_kg": 60.0,
+  "skill": "INTERMEDIATE",
+  "speed_ms": 7.5,
+  "bank_deg": 48.0,
+  "config": "thruster",
+  "material": "ppa-cf",
+  "tabs": "click_tab",
+  "stress_sf_min": 1.5,
+  "washout_max": 0.015,
+  "tab_sf_min": 1.0,
+  "tip_deflection_max_frac": 0.15,
+  "area_max_factor": null,
+  "peak_margin_min_deg": null,
+  "hold_min": null,
+  "spider_targets": {
+   "speed": 0.5224,
+   "drive": 0.5624000000000001,
+   "hold": 0.5344,
+   "pivot": 0.47759999999999997,
+   "release": 0.5072,
+   "forgiveness": 0.5136000000000001,
+   "stability": 0.49723076923076925
+  },
+  "practical_corridor": true,
+  "hydro_model": "lattice-set",
+  "side_foil": "cambered",
+  "scoring": "frontier",
+  "aspirations": null,
+  "taste_bands": {
+   "response_n_per_deg": [
+    36.0,
+    400.0
+   ]
+  },
+  "hold_surplus": null,
+  "edge_offsets": null,
+  "set_context": {
+   "config": "thruster",
+   "center": {
+    "outline": {
+     "depth": 134.22540001529796,
+     "base": 111.9155961665861,
+     "sweep": 29.345206479452493,
+     "tip_width_ratio": 0.4804178414152638,
+     "le_fullness": 0.12159784190106644,
+     "te_shape": -0.17899150490392357,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "symmetric",
+     "thickness_ratio": 0.08802878288947807,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 1.0393697482972613,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "side": {
+    "outline": {
+     "depth": 115.0,
+     "base": 110.0,
+     "sweep": 33.0,
+     "tip_width_ratio": 0.4,
+     "le_fullness": 0.65,
+     "te_shape": -0.3,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "flat_inside",
+     "thickness_ratio": 0.09,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 0.85,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "toe": 3.5,
+   "cant": 8.0,
+   "side_x": -195.0,
+   "side_y": 118.0,
+   "rear_x": -60.0,
+   "rear_y": 95.0,
+   "rear_toe": 2.0,
+   "rear_cant": 4.0,
+   "rear": null
+  }
+ },
+ "fin": {
+  "outline": {
+   "depth": 100.91460547697324,
+   "base": 113.37176149242254,
+   "sweep": 25.564215310443878,
+   "tip_width_ratio": 0.5656024032704016,
+   "le_fullness": 0.40831094486263314,
+   "te_shape": 0.6825511170169656,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.11726724724518836,
+   "camber_ratio": 0.027742590838472452,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0360363188833568,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": 0.04690313060666926,
+ "distance": 0.04690313060666926,
+ "penalty": 0.0,
+ "feasible": true,
+ "spider_predicted": {
+  "speed": 100.0,
+  "drive": 31.53299209924846,
+  "hold": 48.45750077829265,
+  "pivot": 66.61290404603443,
+  "release": 8.415471515228932,
+  "forgiveness": 65.97701049937623,
+  "stability": 26.498919834703642
+ },
+ "spider_target": {
+  "speed": 52.239999999999995,
+  "drive": 56.24000000000001,
+  "hold": 53.44,
+  "pivot": 47.76,
+  "release": 50.72,
+  "forgiveness": 51.36000000000001,
+  "stability": 49.723076923076924
+ },
+ "margins": {
+  "trim_drag_n": 9.684325713271528,
+  "work_drag_n": 14.914074004428262,
+  "hold_ratio": 0.7400001042611637,
+  "yaw_stiffness_nm_rad": 141.2055658533047,
+  "shortfall_trim_drag": -0.033033070680787806,
+  "shortfall_work_drag": -1.1868365606154618,
+  "shortfall_hold": 0.0,
+  "shortfall_turn_drag": -1.2411051240440198,
+  "shortfall_response_n_per_deg": 0.29300060614069623,
+  "response_n_per_deg": 32.83559345368048,
+  "set_knee_leeway_deg": 9.298055814376877,
+  "set_first_is_designed": 0.0,
+  "set_own_knee_leeway_deg": 19.738005321431846,
+  "set_share_at_knee": 0.31660255044998054,
+  "set_share_at_work": 0.293165259347949,
+  "set_leeway_work_deg": 4.722,
+  "set_leeway_turn_deg": 9.298,
+  "turn_drag_n": 41.771998001870756,
+  "set_drag_outside_n": 5.893984320416116,
+  "set_solve_residual": 0.0019197942814337954,
+  "set_turn_force_n": 411.83511152393174,
+  "turn_drag_sections_n": 41.77167117695651,
+  "turn_drag_blade_n": 41.771998001870756,
+  "stress_sf": 9.107946742792004,
+  "stress_sf_roll": 8.07214562633809,
+  "tab_sf": 1.0000043529291784,
+  "tab_overhang_mm": -4.117053377493071,
+  "f_wet_hz": 179.39079396106635,
+  "divergence_ms": 105.44669168774965,
+  "area_mm2": 8743.886379835003,
+  "area_min_mm2": 4416.3184390243905,
+  "area_max_mm2": "inf",
+  "capacity_n": 207.41906006698719,
+  "capacity_req_n": 82.75421700000001,
+  "base_max_mm": 123.5,
+  "alpha_work_deg": 5.534364494159979,
+  "alpha_peak_deg": 19.602262790405625,
+  "margin_peak_deg": -3.620299950432468,
+  "washout_pct": 0.3685740929689158,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 0.6525758710915526,
+  "roll_damping_nm_s": 0.16740927010063997,
+  "roll_inertia_kgm2": 0.001360980987135631,
+  "roll_tau_ms": 8.129663227833571,
+  "roll_agility": 5.97338486332829,
+  "roll_set_damping_nm_s": 0.7531958502849584
+ },
+ "penalties": {},
+ "issues": [],
+ "planform": {
+  "area_mm2": 8743.886379835003,
+  "aspect_ratio": 1.1646717667853919
+ },
+ "generation": {
+  "model": 3,
+  "fingen": "0.13.2",
+  "git": null,
+  "dirty": null
+ },
+ "search": {
+  "n_evals": 1,
+  "seed": 0,
+  "stage_boundary": 0,
+  "grooves_enabled": false,
+  "history": []
+ },
+ "center_fin": {
+  "outline": {
+   "depth": 134.22540001529796,
+   "base": 111.9155961665861,
+   "sweep": 29.345206479452493,
+   "tip_width_ratio": 0.4804178414152638,
+   "le_fullness": 0.12159784190106644,
+   "te_shape": -0.17899150490392357,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.08802878288947807,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0393697482972613,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "center": {
+  "objective": 0.10262246647361387,
+  "distance": 0.10262246647361387,
+  "penalty": 0.0,
+  "feasible": true,
+  "spider_predicted": {
+   "speed": 100.0,
+   "drive": 95.1021512866837,
+   "hold": 31.063216091602747,
+   "pivot": 20.452236532839436,
+   "release": 75.23182843735046,
+   "forgiveness": 22.32830161930808,
+   "stability": 80.32150583192245
+  },
+  "margins": {
+   "trim_drag_n": 9.684325713271528,
+   "work_drag_n": 14.914074004428262,
+   "hold_ratio": 0.7298692116605555,
+   "yaw_stiffness_nm_rad": 191.5728878528175,
+   "shortfall_trim_drag": -0.033033070680787806,
+   "shortfall_work_drag": -1.1868365606154618,
+   "shortfall_hold": 0.05065394169722237,
+   "shortfall_turn_drag": -1.2411051240440198,
+   "shortfall_response_n_per_deg": 0.29300060614069623,
+   "response_n_per_deg": 32.83559345368048,
+   "set_knee_leeway_deg": 9.298055814376877,
+   "set_first_is_designed": 1.0,
+   "set_own_knee_leeway_deg": 9.298055814376877,
+   "set_share_at_knee": 0.3299457903176743,
+   "set_share_at_work": 0.33598801158132063,
+   "set_leeway_work_deg": 4.722,
+   "set_leeway_turn_deg": 9.298,
+   "turn_drag_n": 41.771998001870756,
+   "set_drag_outside_n": 5.893984320416116,
+   "set_solve_residual": 0.0019197942814337954,
+   "set_turn_force_n": 411.83511152393174,
+   "turn_drag_sections_n": 41.77167117695651,
+   "turn_drag_blade_n": 41.771998001870756,
+   "stress_sf": 3.642321546580759,
+   "stress_sf_roll": 2.555454587335067,
+   "tab_sf": 1.0000125927142762,
+   "tab_overhang_mm": -2.2208224005165342,
+   "f_wet_hz": 69.30233278241985,
+   "divergence_ms": 44.74206287534177,
+   "area_mm2": 7996.277680681949,
+   "area_min_mm2": 3312.2388292682926,
+   "area_max_mm2": "inf",
+   "capacity_n": 76.59704552853297,
+   "capacity_req_n": 62.06566275,
+   "base_max_mm": 123.5,
+   "alpha_work_deg": 6.577870583609125,
+   "alpha_peak_deg": 13.148280771204075,
+   "margin_peak_deg": -5.731422844982472,
+   "washout_pct": -1.3690393477340321,
+   "env_factor": 0.7219877246531441,
+   "tip_deflection_mm": 7.556161299377484,
+   "roll_damping_nm_s": 0.330953455771605,
+   "roll_inertia_kgm2": 0.001096547561807736,
+   "roll_tau_ms": 3.3132984191120722,
+   "roll_agility": 3.0215729207859128,
+   "roll_set_damping_nm_s": 1.1938708330958554
+  },
+  "planform": {
+   "area_mm2": 7996.277680681949,
+   "aspect_ratio": 2.253105598470193
+  }
+ },
+ "set": {
+  "config": "thruster",
+  "fin_set": {
+   "config": "thruster",
+   "center": {
+    "outline": {
+     "depth": 134.22540001529796,
+     "base": 111.9155961665861,
+     "sweep": 29.345206479452493,
+     "tip_width_ratio": 0.4804178414152638,
+     "le_fullness": 0.12159784190106644,
+     "te_shape": -0.17899150490392357,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "symmetric",
+     "thickness_ratio": 0.08802878288947807,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 1.0393697482972613,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "side": {
+    "outline": {
+     "depth": 100.91460547697324,
+     "base": 113.37176149242254,
+     "sweep": 25.564215310443878,
+     "tip_width_ratio": 0.5656024032704016,
+     "le_fullness": 0.40831094486263314,
+     "te_shape": 0.6825511170169656,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "cambered",
+     "thickness_ratio": 0.11726724724518836,
+     "camber_ratio": 0.027742590838472452,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 1.0360363188833568,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "toe": 3.5,
+   "cant": 8.0,
+   "side_x": -195.0,
+   "side_y": 118.0,
+   "rear_x": -60.0,
+   "rear_y": 95.0,
+   "rear_toe": 2.0,
+   "rear_cant": 4.0,
+   "rear": null
+  },
+  "objective_weight_center": 0.35,
+  "objective": 0.06640489816009987,
+  "distance": 0.06640489816009987,
+  "feasible": true
+ },
+ "set_search": {
+  "rider": "60 kg, 7.5 m/s, 48 deg, PPA-CF",
+  "gates": "bending 1.5, washout 1.5 %, tab 1",
+  "rounds": [
+   {
+    "seed": "start",
+    "objective": 0.04690313060666926,
+    "feasible": true
+   },
+   {
+    "seed": 0,
+    "objective": 0.04690313060666926,
+    "feasible": true
+   }
+  ],
+  "outside_fin_rule": "worse",
+  "sweep_term": true,
+  "hold_surplus": false,
+  "budget": 6000,
+  "seed": 0,
+  "wall_s": 2508.2,
+  "sweep_max_deg": 60.0,
+  "camber_min": 0.02,
+  "start": "thruster-tabgate-0.json",
+  "joint": true,
+  "sigma": null,
+  "response_band_n_per_deg": [
+   36.0,
+   400.0
+  ],
+  "response_n_per_deg": 32.83559345368048,
+  "slip_deg": {
+   "set_leeway_work_deg": 4.722,
+   "set_leeway_turn_deg": 9.298
+  }
+ }
+}
