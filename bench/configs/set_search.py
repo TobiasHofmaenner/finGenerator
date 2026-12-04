@@ -53,7 +53,7 @@ from pathlib import Path
 
 import fingen.optimize as O
 from fingen import sethydro
-from fingen.params import FinConfig, FinSetParams, TabSystem
+from fingen.params import FinConfig, FinSetParams, TabParams, TabSystem
 
 GATES = {"stress_sf_min": 1.5, "washout_max": 0.015, "tab_sf_min": None}
 SPEED, BANK, WEIGHT = 7.5, 48.0, 60.0
@@ -162,11 +162,17 @@ def main() -> None:
     start = None
     if a.start is not None:
         d0 = json.loads(a.start.read_text())
-        ctx = (FinSetParams(config=rider.config, center=O.fin_from_dict(d0["center_fin"]))
+        # a fin on file carries no tabs: it is read on this rider's, as every candidate is
+        tabs = TabParams(system=rider.tabs)
+
+        def fin_of(key):
+            return dataclasses.replace(O.fin_from_dict(d0[key]), tabs=tabs)
+
+        ctx = (FinSetParams(config=rider.config, center=fin_of("center_fin"))
                if "center_fin" in d0 else
-               FinSetParams(config=rider.config, rear=O.fin_from_dict(d0["rear_fin"]))
+               FinSetParams(config=rider.config, rear=fin_of("rear_fin"))
                if "rear_fin" in d0 else None)
-        start = (O.fin_from_dict(d0["fin"]), ctx)
+        start = (fin_of("fin"), ctx)
     t0 = time.time()
     res, rounds = search(rider, a.budget, a.seed, a.rounds, start, a.joint, a.sigma)
     d = O.result_to_dict(res)
