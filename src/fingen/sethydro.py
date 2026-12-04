@@ -148,10 +148,12 @@ if OUTSIDE_FIN_RULE not in (*OUTSIDE_FIN_RULES, WORSE_OF_BOTH):
                      f"{(*OUTSIDE_FIN_RULES, WORSE_OF_BOTH)}")
 
 
-def readings() -> tuple[str, ...]:
-    """The readings of the outside fin a score is made on: the one in force, or both
-    where the setting is "worse". Read the set on each inside `outside_fin_rule`."""
-    return OUTSIDE_FIN_RULES if OUTSIDE_FIN_RULE == WORSE_OF_BOTH else (OUTSIDE_FIN_RULE,)
+def readings(rule: str | None = None) -> tuple[str, ...]:
+    """The readings of the outside fin a score is made on: `rule` (None: the one in
+    force), or both where that is "worse". Read the set on each inside
+    `outside_fin_rule`."""
+    rule = OUTSIDE_FIN_RULE if rule is None else rule
+    return OUTSIDE_FIN_RULES if rule == WORSE_OF_BOTH else (rule,)
 
 
 @contextlib.contextmanager

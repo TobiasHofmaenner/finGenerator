@@ -355,6 +355,16 @@ class RiderSpec:
     # None: yes where one blade is scored (every result so far), no where the
     # placed set is (see `resolved_hold_surplus`).
     hold_surplus: bool | None = None
+    # Two settings a fin to be BUILT is searched with (the worker's policy for a quiz
+    # job; None = the library's own). `camber_min`: the least camber the side fin's
+    # camber gene may take; the rule for a fin driven the other way round is measured
+    # from 2 % of camber up and a drawn line below (lattice.LOWER_SHARE_CAMBER), so a
+    # search that is to stay on measured ground starts there. `outside_fin_rule`: how
+    # the fin on the outside of the turn is read on the placed set ("sections", "blade",
+    # or "worse" for each good at the worse of the two; None = sethydro's setting, the
+    # environment's). Fields, not module state, so that they reach a process pool.
+    camber_min: float | None = None
+    outside_fin_rule: str | None = None
     # Whether the search's second stage unlocks the twelve edge offsets (le_dx,
     # te_dx). None = the scoring's own default: on under "targets" (every shipped
     # result was found with them), off under "frontier". On the lattice the
@@ -388,6 +398,11 @@ class RiderSpec:
         unknown = set(self.aspirations or {}) - set(GOODS)
         if unknown:
             raise ValueError(f"unknown aspirations: {sorted(unknown)} (known: {GOODS})")
+        if self.camber_min is not None and not 0.0 <= self.camber_min < _CAMBER_BOUNDS[1]:
+            raise ValueError(f"camber_min {self.camber_min!r} outside 0-{_CAMBER_BOUNDS[1]:g}")
+        rules = (*sethydro.OUTSIDE_FIN_RULES, sethydro.WORSE_OF_BOTH)
+        if self.outside_fin_rule is not None and self.outside_fin_rule not in rules:
+            raise ValueError(f"outside_fin_rule {self.outside_fin_rule!r} not in {rules}")
         for name, band in (self.taste_bands or {}).items():
             known = (*TASTES, *SET_TASTES)
             if name not in known or not 0.0 < band[0] < band[1]:
@@ -1143,7 +1158,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         # at the worse one (`sethydro.readings`); the margins are then those of the
         # reading with the larger drag at the turn's force
         read = {}
-        for rule in sethydro.readings():
+        for rule in sethydro.readings(rider.outside_fin_rule):
             with sethydro.outside_fin_rule(rule):
                 read[rule] = _set_goods(sp, speed, table, f_turn, f_work_set, washout)
         goods = {k: (min if k == "hold" else max)(r[0][k] for r in read.values())
@@ -1355,7 +1370,8 @@ def _decode(x: np.ndarray, config: FinConfig, *, use_offsets: bool,
     `family` overrides the config's default foil family — used to decode the
     SYMMETRIC center of a set while `config` still selects its corridor/anchor.
     `camber` reads one more gene AFTER all others and builds a CAMBERED section
-    with that camber ratio (see _CAMBER_BOUNDS)."""
+    with that camber ratio: True over the library's range (_CAMBER_BOUNDS), a
+    (low, high) pair over that one (`camber_range`)."""
     vals = {name: lo + _clip01(x[i]) * (hi - lo)
             for i, (name, lo, hi) in enumerate(_SLIDER_BOUNDS)}
     base = vals["base"]
@@ -1389,7 +1405,7 @@ def _decode(x: np.ndarray, config: FinConfig, *, use_offsets: bool,
     # caller's ValueError→penalty contract catches it before any scoring.
     planform(outline)
     if camber:
-        lo, hi = _CAMBER_BOUNDS
+        lo, hi = _CAMBER_BOUNDS if camber is True else camber
         foil = FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=vals["thickness_ratio"],
                           camber_ratio=lo + _clip01(x[idx + (_N_GROOVES if use_grooves else 0)])
                           * (hi - lo), camber_position=_CAMBER_POSITION)
@@ -1438,10 +1454,22 @@ def _fin_to_sliders(fin: FinParams) -> list[float]:
     return [_clip01((src[name] - lo) / (hi - lo)) for name, lo, hi in _SLIDER_BOUNDS]
 
 
-def start_from(fin: FinParams) -> list[float]:
-    """`fin` as a start for `optimize(x0=...)`: its level-1 sliders and, last, its
-    camber as the camber gene (read where the search has camber open)."""
+def camber_range(rider: RiderSpec, family: FoilFamily | None = None,
+                 ) -> tuple[float, float] | bool:
+    """False where the blade being designed carries no camber gene (`searches_camber`),
+    else the gene's range: the library's, from the rider's `camber_min` up where given."""
+    if not searches_camber(rider, family):
+        return False
     lo, hi = _CAMBER_BOUNDS
+    return (lo if rider.camber_min is None else max(lo, rider.camber_min), hi)
+
+
+def start_from(fin: FinParams, rider: RiderSpec | None = None) -> list[float]:
+    """`fin` as a start for `optimize(x0=...)`: its level-1 sliders and, last, its
+    camber as the camber gene (read where the search has camber open), on the range
+    that `rider`'s search gives the gene (the library's without one)."""
+    rng = camber_range(rider) if rider is not None else True
+    lo, hi = _CAMBER_BOUNDS if rng in (True, False) else rng
     return [*_fin_to_sliders(fin), _clip01((fin.foil.camber_ratio - lo) / (hi - lo))]
 
 
@@ -1494,7 +1522,7 @@ def _score_candidate(payload: tuple) -> float:
     try:
         fin = _decode(np.asarray(x), rider.config, use_offsets=use_offsets,
                       use_grooves=use_grooves, family=family, tabs=rider.tabs,
-                      camber=searches_camber(rider, family))
+                      camber=camber_range(rider, family))
         return evaluate(fin, rider, rear_member=rear_member).objective
     except (ValueError, ArithmeticError, np.linalg.LinAlgError):
         # Production contract: rejection paths live beyond _decode too
@@ -1710,7 +1738,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
             fin = None
             with contextlib.suppress(ValueError):
                 fin = _decode(best_x, rider.config, tabs=rider.tabs,
-                              camber=searches_camber(rider, decode_kw.get("family")),
+                              camber=camber_range(rider, decode_kw.get("family")),
                               **decode_kw)
             progress(OptimizeProgress(
                 stage=stage, evals_done=evals_before + n_stage,
@@ -1727,7 +1755,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
                                                      use_offsets=False,
                                                      use_grooves=False))
     fin_a = _decode(xa, rider.config, use_offsets=False, use_grooves=False,
-                    tabs=rider.tabs, camber=side_camber)
+                    tabs=rider.tabs, camber=camber_range(rider))
 
     best_fin = fin_a
     hist_b: list[float] = []
@@ -1746,7 +1774,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
             try:
                 best_fin = _decode(xb, rider.config, use_offsets=use_offsets,
                                    use_grooves=use_grooves, tabs=rider.tabs,
-                                   camber=side_camber)
+                                   camber=camber_range(rider))
             except ValueError:
                 best_fin = fin_a
 
@@ -1814,7 +1842,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
     rear_result: EvalResult | None = None
     if designs_rear:
         given_rear = rider.set_context.rear if rider.set_context is not None else None
-        x0_r = start_from(given_rear or best_fin)
+        x0_r = start_from(given_rear or best_fin, rider)
         if not side_camber:
             x0_r = x0_r[:_N_SLIDERS]
         xr, _fr, _hr, nc = _run_cma(
@@ -1823,7 +1851,7 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
             progress=_stage_cb("rear", na + nb, use_offsets=False, use_grooves=False))
         try:
             rear = _decode(xr, rider.config, use_offsets=False, use_grooves=False,
-                           tabs=rider.tabs, camber=side_camber)
+                           tabs=rider.tabs, camber=camber_range(rider))
             rear_result = evaluate(rear, rider_c, rear_member=True)
             if rear_result.objective < result.objective:
                 fin_set = set_with(rear, rider_c, rear_member=True)
@@ -1860,12 +1888,12 @@ def _decode_joint(x: np.ndarray, rider: RiderSpec, n_first: int) -> tuple[FinPar
     """The two blades of a joint candidate: the side (a quad: front) blade, then the
     symmetric centre (a quad: the rear blade, cambered where the front one is)."""
     quad = rider.config is FinConfig.QUAD
-    camber = searches_camber(rider)
+    camber = camber_range(rider)
     first = _decode(x[:n_first], rider.config, use_offsets=False, use_grooves=False,
                     tabs=rider.tabs, camber=camber)
     second = _decode(x[n_first:], rider.config, use_offsets=False, use_grooves=False,
                      family=None if quad else FoilFamily.SYMMETRIC, tabs=rider.tabs,
-                     camber=camber and quad)
+                     camber=camber if quad else False)
     return first, second
 
 
@@ -1934,9 +1962,9 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         base = rider.set_context or FinSetParams(config=rider.config)
         x_first = [*_x0_sliders(rider.config), _CAMBER_X0]
         second0 = base.rear if quad else base.center
-        x_second = start_from(second0) if second0 is not None else list(x_first)
+        x_second = start_from(second0, rider) if second0 is not None else list(x_first)
     else:
-        x_first, x_second = start_from(start[0]), start_from(start[1])
+        x_first, x_second = start_from(start[0], rider), start_from(start[1], rider)
     x0 = [*x_first[:n_first], *x_second[:n_second]]
     f0 = _score_joint((x0, rider, n_first))
     xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A if sigma is None else float(sigma),
@@ -2035,7 +2063,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
         res = optimize(in_set, budget_evals=budget_evals, seed=seed, workers=workers,
-                       x0=start_from(side), sigma=COLD_START_SIGMA,
+                       x0=start_from(side, rider), sigma=COLD_START_SIGMA,
                        progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
         ledger.append({"start": name, "objective": res.result.objective,
                        "feasible": _set_rank(res)[0]})

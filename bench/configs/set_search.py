@@ -93,7 +93,7 @@ def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=No
     search (`optimize.optimize_joint`)."""
     best, log, context, x0 = None, [], rider.set_context, None
     if start is not None:
-        context, x0 = start[1], O.start_from(start[0])
+        context, x0 = start[1], O.start_from(start[0], rider)
         best = as_result(start[0], context, rider, seed)     # kept unless a round betters it
         log.append({"seed": "start", "objective": best.result.objective,
                     "feasible": _rank(best)[0]})
@@ -112,7 +112,7 @@ def search(rider: O.RiderSpec, budget: int, seed: int, rounds: int = 1, start=No
             best = res
         if best.fin_set is None:
             break                       # nothing to go round on (a twin, a single)
-        context, x0 = best.fin_set, O.start_from(best.fin)
+        context, x0 = best.fin_set, O.start_from(best.fin, rider)
     return best, log
 
 
@@ -157,11 +157,10 @@ def main() -> None:
     if a.sweep_max is not None:
         O._SLIDER_BOUNDS = tuple((n, lo, a.sweep_max if n == "sweep" else hi)
                                  for n, lo, hi in O._SLIDER_BOUNDS)
-    if a.camber_min is not None:
-        O._CAMBER_BOUNDS = (a.camber_min, O._CAMBER_BOUNDS[1])
     rider = rider_for(FinConfig(a.config), surplus, speed_ms=a.speed, bank_deg=a.bank,
                       stress_sf_min=a.stress_sf, washout_max=a.washout,
                       **({} if a.tab_sf is None else {"tab_sf_min": a.tab_sf}),
+                      **({} if a.camber_min is None else {"camber_min": a.camber_min}),
                       **({} if a.response is None else
                          {"taste_bands": {"response_n_per_deg": tuple(a.response)}}))
     start = None
@@ -192,7 +191,7 @@ def main() -> None:
         "hold_surplus": rider.resolved_hold_surplus(),
         "budget": a.budget, "seed": a.seed, "wall_s": round(time.time() - t0, 1),
         "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],
-        "camber_min": O._CAMBER_BOUNDS[0],
+        "camber_min": O._CAMBER_BOUNDS[0] if a.camber_min is None else a.camber_min,
         "start": None if a.start is None else a.start.name,
         "joint": a.joint, "sigma": a.sigma, "response_band_n_per_deg": a.response,
         "response_n_per_deg": m.get("response_n_per_deg"),

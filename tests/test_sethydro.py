@@ -366,6 +366,37 @@ def test_a_search_handed_a_set_starts_at_its_fins_and_keeps_what_it_cannot_bette
         O.optimize(rider, budget_evals=9, x0=[0.5] * 5)
 
 
+def test_a_built_fin_s_two_settings_travel_with_the_rider():
+    # a worker's policy for a quiz job: the least camber the search may take and how the
+    # outside fin is read. Fields of the rider, so that a process pool has them too.
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    held = dataclasses.replace(rider, camber_min=0.02)
+    assert O.camber_range(rider) == (0.0, 0.05) and O.camber_range(held) == (0.02, 0.05)
+    assert O.camber_range(held, FoilFamily.SYMMETRIC) is False       # the centre has no gene
+    x = np.array([*O._x0_sliders(FinConfig.THRUSTER), 0.0])
+    low = O._decode(x, FinConfig.THRUSTER, use_offsets=False, use_grooves=False,
+                    camber=O.camber_range(held))
+    assert low.foil.camber_ratio == pytest.approx(0.02)
+    fin = _side(camber=0.035)
+    assert O.start_from(fin, held)[-1] == pytest.approx((0.035 - 0.02) / 0.03)
+    assert O.start_from(fin, rider)[-1] == pytest.approx(0.035 / 0.05)
+    assert O.start_from(fin)[-1] == pytest.approx(0.035 / 0.05)
+    # the reading: each good at the worse of the two, without the environment
+    assert sethydro.readings("worse") == sethydro.OUTSIDE_FIN_RULES
+    assert sethydro.readings("blade") == ("blade",)
+    both = O.evaluate(fin, dataclasses.replace(rider, outside_fin_rule="worse"))
+    one = {r: O.evaluate(fin, dataclasses.replace(rider, outside_fin_rule=r))
+           for r in sethydro.OUTSIDE_FIN_RULES}
+    assert both.margins["turn_drag_n"] == pytest.approx(
+        max(e.margins["turn_drag_n"] for e in one.values()))
+    assert both.objective >= max(e.objective for e in one.values()) - 1e-9
+    assert O.evaluate(fin, rider).objective == pytest.approx(one["sections"].objective)
+    for bad in ({"camber_min": 0.06}, {"outside_fin_rule": "strips"}):
+        with pytest.raises(ValueError):
+            dataclasses.replace(rider, **bad)
+
+
 def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     # a quiz job has no result file to start a search from: design_set carries its own
     # starts (the template side fin at two depths and two cambers, a deep template centre),
