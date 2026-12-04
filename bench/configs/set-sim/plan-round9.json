@@ -20,6 +20,11 @@
    "name": "gen-2"
   },
   {
+   "name": "small-4",
+   "side": "../fins/set9-thruster-small4-side.json",
+   "center": "../fins/set9-thruster-small4-centre.json"
+  },
+  {
    "name": "mid-3",
    "side": "../fins/set9-thruster-mid3-side.json",
    "center": "../fins/set9-thruster-mid3-centre.json"

@@ -1627,3 +1627,49 @@ What would change the plan: no feasible single with the gate on (then a printed 
 this depth is not buildable on this tab at this rider's turn, and the single waits on the
 gates decision with that as its finding); a gate-on fin within 0.5 N of the gate-off one
 (then the gate costs nothing and can be on for the single whatever D13 says).
+
+-- as found (2026-12-04T09:42Z): round 8's first two rows (small-5), the joint pilot, the single on the box tab --
+Round 8, small-5 (swept 10 deg): 4 deg 144 N for 14.5 N (centre / inside / outside fin: force
+54 / 35 / 55, drag 5.4 / 3.6 / 5.5; converged, 209 it); 6 deg 215 N for 25.5 N (80 / 59 / 76;
+8.0 / 4.9 / 12.5; at the cap, window means of the set's lift 0.2737, 0.2732, 0.2738: settled,
+the outside fin swinging 0.285-0.310 inside the last window). The model at 6 deg: 235 N for
+20.2 N (78 / 66 / 91; 6.3 / 5.6 / 8.3) on both readings. So at 6 deg the simulation's outside
+fin makes 16 % less force for 51 % more drag: it is losing its nose's suction two degrees
+and more before the model's "blade" mark. At 215 N: small-5 25.5 N, low-98 about 22-23 N
+(between its 4 and 8 deg rows), the model 18.5 N. At 155 N: 4.3 deg, 16.2 N (forecast item 1
+came). The 7, 8 and 11 deg rows and big-4 are to come.
+The pattern of low-105 again: the low fins with a nearly upright leading edge (swept 8-12
+deg) lose their outside fin early in the simulation, the swept one (low-98, 28 deg) does
+not. The recipe loses the nose's suction early on an unswept measured wing at these
+incidences (js37-wing: -6.1 to -8.2 deg where the tunnel keeps it; the outside fin here
+works at about 6 deg of section incidence against its camber), so this may be the recipe;
+the measured sweep series (tunnel-camber-series) has sweep COSTING drag at lift, not saving
+it. Not decidable from here.
+Joint pilot (optimize_joint, thruster, mid, worse, seed 0, 5 824 s on a shared core): -0.173,
+feasible, upright: side 7 366 mm2, 138 on 104, swept 14 deg, 3.6 %, t/c 0.141; 9.9 N, 13.5 N
+at 4.0 deg, 47.5 N on both. Scored: 1 came, 2 did not, 3 came. One seed: searching both fins
+at once does not by itself leave the upright basin from the library's start; it ends at the
+best upright score seen (-0.158 to -0.172 before).
+Single on the box tab, seed 0 (21 and 27 min): gate off -0.613: 20 815 mm2, 233 on 130,
+swept 23 deg, tip 0.59, t/c 0.093; 7.2 N, 10.2 N at 3.8 deg, 26.4 N; bending 1.5, tab 0.65.
+Gate on at 1.0 -0.599: 21 402 mm2, 236 on 187, swept 21 deg, tip 0.45, t/c 0.089; 7.5 N,
+10.4 N, 26.6 N; tab 1.00, washout 1.2 %. Scored: 1 came. 2: the base came (187), the fin is
+not shallower and the turn's drag rises by 0.2 N, not 1 to 4. On the "what would change the
+plan" list, the second: the gate costs 0.2 to 0.3 N on each of the three drags, so the tab
+gate can be on for a single whatever D13 says. One seed each; three more each running.
+
+-- forecast (2026-12-04T09:42Z): round 9 changed before it starts: the small turn's SWEPT low set goes in --
+plan-round9.json is now gen-2, then "small-4" (set-search-print-worse/thruster-small-4: side
+8 802 mm2, 103 on 107, swept 25 deg, tip 0.44, 2.2 %, t/c 0.125; centre 140 on 104, t/c 0.059;
+-0.447 against small-5's -0.469, 31.2 N at the turn's force; fins/set9-thruster-small4-*),
+then mid-3 as planned. Why: small-5 and low-105 (swept 10 and 8 deg) lose their outside fin
+early in the simulation and low-98 (28 deg) does not; small-4 is the same turn's fin with
+sweep. The model on the simulation's wall: 155 N at 4.0 deg for 14.8 N, 250 N at 6.5 deg for
+22.2 N, 300 N at 7.8 deg for 27.5 N; at 6 deg 231 N for 20.4 N (outside fin 90 N for 8.6 N).
+  1. small-4's outside fin at 6 deg costs 8.5 to 11 N (small-5: 12.5 N; 1 in 2).
+  2. small-4 at 215 N: 21.5 to 24 N (small-5 25.5, low-98 22-23; 1 in 2); at 250 N 26 to
+     30.5 N (1 in 2).
+What would change the plan: an outside fin at 6 deg no cheaper than small-5's (then sweep is
+not what keeps low-98's outside fin on in the simulation, and what else sets low-98 apart is
+looked for: 2.0 % of camber, its thickness, its centre fin). If it holds: the swept low fin
+is the kind put forward at every turn, and the unswept ones wait for a measured wing.

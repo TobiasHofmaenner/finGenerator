@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 103.099410034601,
+   "base": 106.5989495584753,
+   "sweep": 25.33401303923717,
+   "tip_width_ratio": 0.4444876348071021,
+   "le_fullness": 0.4841082999101929,
+   "te_shape": 0.9906865940348206,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.12513382886551794,
+   "camber_ratio": 0.021593976908020725,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.1973026820135404,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/set-search-print-worse/thruster-small-4.json",
+ "note": "the small turn's swept low set on the worse reading (swept 25 deg): side fin"
+}

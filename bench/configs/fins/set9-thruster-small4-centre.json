@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 139.98927311488552,
+   "base": 104.25094737677388,
+   "sweep": 21.484330212188546,
+   "tip_width_ratio": 0.531570635401276,
+   "le_fullness": 0.3318419938056245,
+   "te_shape": 0.5801407075000231,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.05917591927699961,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0177845143889999,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/set-search-print-worse/thruster-small-4.json",
+ "note": "its centre fin"
+}
