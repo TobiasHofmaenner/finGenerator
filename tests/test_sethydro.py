@@ -366,6 +366,56 @@ def test_a_search_handed_a_set_starts_at_its_fins_and_keeps_what_it_cannot_bette
         O.optimize(rider, budget_evals=9, x0=[0.5] * 5)
 
 
+def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
+    # a quiz job has no result file to start a search from: design_set carries its own
+    # starts (the template side fin at two depths and two cambers, a deep template centre),
+    # searches each, and refines the best with both fins at once
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    starts = O.cold_starts(rider)
+    assert [(s.outline.depth, s.foil.camber_ratio) for _, s, _ in starts] == [
+        (100.0, 0.022), (100.0, 0.042), (135.0, 0.022), (135.0, 0.042)]
+    assert all(c.outline.depth == 140.0 and c.foil.family is FoilFamily.SYMMETRIC
+               for _, _, c in starts)
+    calls: list = []
+    scores = iter([0.5, -0.2, 0.1, 0.3])
+
+    def fake_optimize(r, budget_evals, seed, workers, x0, sigma, progress):
+        calls.append(("start", r.set_context.center.outline.depth, x0[-1], sigma, budget_evals))
+        side = O._decode(np.asarray(x0), r.config, use_offsets=False, use_grooves=False,
+                         tabs=r.tabs, camber=True)
+        res = O.evaluate(side, r)
+        res = dataclasses.replace(res, objective=next(scores), feasible=True)
+        centre = r.set_context.center
+        return O.OptimizationResult(
+            fin=side, result=res, rider=r, history=[], stage_boundary=0, n_evals=1, seed=seed,
+            grooves_enabled=False, center=centre, center_result=res,
+            fin_set=O.set_with(side, r))
+
+    def fake_joint(r, budget_evals, seed, workers, start, sigma):
+        calls.append(("refine", start[0].outline.depth, start[0].foil.camber_ratio, sigma))
+        res = dataclasses.replace(O.evaluate(start[0], r), objective=-0.25, feasible=True)
+        return O.OptimizationResult(
+            fin=start[0], result=res, rider=r, history=[], stage_boundary=0, n_evals=1,
+            seed=seed, grooves_enabled=False, center=start[1], center_result=res,
+            fin_set=O.set_with(start[0], r))
+
+    monkeypatch.setattr(O, "optimize", fake_optimize)
+    monkeypatch.setattr(O, "optimize_joint", fake_joint)
+    seen: list = []
+    out = O.design_set(rider, budget_evals=10, seed=0, workers=1, progress=seen.append)
+    assert [c[0] for c in calls] == ["start"] * 4 + ["refine"]
+    assert all(c[1] == 140.0 and c[3] == O.COLD_START_SIGMA and c[4] == 10 for c in calls[:4])
+    # the second start scored best (-0.2): it is the one refined, at the narrow width
+    assert calls[4][1] == pytest.approx(100.0, abs=0.5) and calls[4][3] == O.REFINE_SIGMA
+    assert calls[4][2] == pytest.approx(0.042, abs=1e-3)
+    assert out.best.result.objective == -0.25
+    assert [round(row["objective"], 2) for row in out.ledger] == [0.5, -0.2, 0.1, 0.3, -0.25]
+    for config in (FinConfig.TWIN, FinConfig.QUAD, FinConfig.SINGLE):
+        with pytest.raises(ValueError):
+            O.design_set(_rider(config), budget_evals=10)
+
+
 def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
     # side force per degree of slip at the working force: read on the placed set, banded
     # like the other tastes, one felt step per 30 % outside the band

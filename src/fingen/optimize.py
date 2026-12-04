@@ -1954,6 +1954,102 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         fin_set=fin_set, rear=second if quad else None, rear_result=b if quad else None)
 
 
+# --- a set found without a file to start from ---------------------------------
+# What a job from the quiz needs: the rider and nothing else in, a set out. `optimize`
+# called cold ends at one kind of thruster fin on every seed (a tall side fin of 3-5 %
+# camber), because its first search has a template centre in the set; the low side fin
+# that scores better on the placed set was found only from a start in its own basin
+# (bench/configs/README.md, "The thruster to print"). So the recipe carries its starts:
+# sets built from the library's own template, the side fin at two depths and two cambers,
+# the centre at the deep end of the depth corridor. Each is searched side then centre
+# from where it starts, at a width that does not throw the start away; the best is then
+# refined with both fins at once.
+COLD_START_DEPTHS_MM = (100.0, 135.0)
+COLD_START_CAMBERS = (0.022, 0.042)
+COLD_START_SIGMA = 0.12
+REFINE_SIGMA = 0.08
+DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
+
+
+def cold_starts(rider: RiderSpec) -> list[tuple[str, FinParams, FinParams]]:
+    """(name, side fin, centre fin) of every starting set of `design_set`, on the
+    rider's tabs. Nothing in them comes from a search result."""
+    template = OutlineParams()
+    tabs = TabParams(system=rider.tabs)
+    centre = FinParams(
+        outline=dataclasses.replace(template, depth=_DEPTH_CORRIDOR_MM[rider.config][1]),
+        foil=FoilParams(family=FoilFamily.SYMMETRIC), tabs=tabs)
+    out = []
+    for depth in COLD_START_DEPTHS_MM:
+        for camber in COLD_START_CAMBERS:
+            side = FinParams(outline=dataclasses.replace(template, depth=depth),
+                             foil=FoilParams(family=FoilFamily.CAMBERED, camber_ratio=camber),
+                             tabs=tabs)
+            out.append((f"{depth:.0f} mm, {100 * camber:.1f} %", side, centre))
+    return out
+
+
+@dataclass
+class SetDesign:
+    """What `design_set` found: the set, and what each start ended at (name, objective,
+    feasible), the refinement last: the ledger a result page shows, so that one lucky
+    start cannot pass for a search."""
+
+    best: OptimizationResult
+    ledger: list[dict]
+
+
+def _set_rank(res: OptimizationResult) -> tuple[bool, float]:
+    """Feasible first (both designed fins), then the lower score."""
+    second = res.center_result or res.rear_result
+    return (res.result.feasible and (second is None or second.feasible),
+            -res.result.objective)
+
+
+def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
+               workers: int | None = None,
+               progress: Callable[[OptimizeProgress], None] | None = None) -> SetDesign:
+    """The set for a rider, from the rider alone (a quiz job): every start of
+    `cold_starts` searched side then centre (`budget_evals` each), the best of them
+    refined with both fins at once (`budget_evals` again). Set models and the configs of
+    DESIGN_CONFIGS only: the recipe is measured where it is offered. `progress` gets
+    whole-run counts, its stage naming the start. Deterministic under `seed`."""
+    if rider.hydro_model not in spider.SET_MODELS or rider.config not in DESIGN_CONFIGS:
+        raise ValueError("design_set takes a set model and one of "
+                         f"{sorted(c.value for c in DESIGN_CONFIGS)}")
+    starts = cold_starts(rider)
+    total = (len(starts) + 1) * budget_evals
+
+    def stage_cb(k: int, name: str):
+        if progress is None:
+            return None
+
+        def cb(p: OptimizeProgress) -> None:
+            progress(OptimizeProgress(
+                stage=f"{name}: {p.stage}", evals_done=k * budget_evals + p.evals_done,
+                evals_budget=total, best_objective=p.best_objective, best_fin=p.best_fin))
+        return cb
+
+    best, ledger = None, []
+    for k, (name, side, centre) in enumerate(starts):
+        in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
+            rider.set_context or FinSetParams(config=rider.config), center=centre))
+        res = optimize(in_set, budget_evals=budget_evals, seed=seed, workers=workers,
+                       x0=start_from(side), sigma=COLD_START_SIGMA,
+                       progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
+        ledger.append({"start": name, "objective": res.result.objective,
+                       "feasible": _set_rank(res)[0]})
+        if best is None or _set_rank(res) > _set_rank(best):
+            best = res
+    refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed, workers=workers,
+                             start=(best.fin, best.center), sigma=REFINE_SIGMA)
+    ledger.append({"start": "the best, both fins at once",
+                   "objective": refined.result.objective, "feasible": _set_rank(refined)[0]})
+    if _set_rank(refined) > _set_rank(best):
+        best = refined
+    return SetDesign(best=best, ledger=ledger)
+
+
 # --- serialization (web tier + verification handoff) -------------------------
 
 
