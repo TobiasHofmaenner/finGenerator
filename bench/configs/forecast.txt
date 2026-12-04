@@ -1786,3 +1786,20 @@ big-4, 12-04 08:06Z item 3 for mid-3) stay unscored. Kept: gen-2 (the reference;
 face, where the recipe stands), small-4 behind it in the same container (the forecast of
 09:40Z: does the recipe hold a swept blade at the small turn too), and low-98 at 9 and 10 deg
 (the upper reading of the candidate's drag between 250 and 300 N).
+
+-- as found (2026-12-04T11:12Z): round 8 closed at small-5's 8 deg row; the forecast of 12-03 18:00Z scored --
+set-sim/results-round8.json (laptop, 2.8-3.0 GiB; 1 360 901 cells, no faces flagged). small-5:
+  4 deg  144 N for 14.5 N   centre / inside / outside: force 54 / 35 / 55, drag 5.4 / 3.6 / 5.5   (converged)
+  6 deg  215 N for 25.5 N   80 / 59 / 76;  8.0 / 4.9 / 12.5    (cap; settled)
+  7 deg  248 N for 32.6 N   94 / 71 / 83;  9.9 / 5.9 / 16.8    (cap; settled, outside fin swinging 9 %)
+  8 deg  278 N for 39.8 N   108 / 84 / 86; 12.3 / 7.0 / 20.5   (cap; the set's lift 0.3502, 0.3531, 0.3523
+                            over three windows; the outside fin 0.326, 0.339, 0.336 and 0.278-0.373 inside
+                            the last)
+At equal force: 155 N at 4.3 deg for 16.2 N; 250 N at 7.1 deg for 33.0 N (300 N not reached).
+The model: 14.5 N and 21.6 N. The outside fin's lift on its own area 0.216, 0.300, 0.328,
+0.337: it levels at 0.33-0.34 from 7 deg, the lift at which this recipe lets go of the
+measured NACA 2412 wing (0.36, where the tunnel has 0.44 attached).
+Scored: 1 came for small-5 (big-4 not run). 2 did not for small-5 (33.0 N at 7.1 deg, not 25-29
+at 6.6-7.2). 3 did not (its outside fin is 12 % under its line at 8 deg and has cost three
+times its 4 deg drag by 7). 4 did not for small-5 (5.5 N over low-98, under the upright set's
+38.4 N). Read as an upper reading (correction of 11:00Z).

@@ -43,7 +43,8 @@ def main() -> None:
     print("|---|---|" + "---|" * len(FORCES))
     for plan_name, res_name in (("plan.json", "results.json"),
                                 ("plan-round5.json", "results-round5.json"),
-                                ("plan-round7.json", "results-round7.json")):
+                                ("plan-round7.json", "results-round7.json"),
+                                ("plan-round8.json", "results-round8.json")):
         pp = HERE / "set-sim" / plan_name
         plan = json.loads(pp.read_text())
         res = json.loads((pp.parent / res_name).read_text())["cases"]
