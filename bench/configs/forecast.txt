@@ -1765,3 +1765,15 @@ reading stands on four: the gate costs 0.3-0.5 N going straight and nothing in t
 Round 9 on the EPYC, gen-2 at 4 deg (at the cap): 161 N for 31.7 N (centre / inside /
 outside: force 31 / 68 / 62, drag 4.1 / 6.6 / 21.0); the model 167 N for 30.6 N (33 / 72 / 62;
 3.4 / 6.8 / 20.4). 1 224 389 cells.
+
+-- correction (2026-12-04T11:00Z): what small-5's simulation does and does not say --
+I wrote at 10:11Z that small-5 "is not put forward for the water" on its 33 N at 250 N. The
+record of 12-02 (bench/js37-wing) already has the same recipe on the measured NACA 2412 wing
+at -8 deg: tunnel lift 0.44 for a drag of 0.015, attached; recipe 0.36 for 0.048, let go. That
+is the lift (0.33-0.36) at which the recipe has every upright low set's outside fin letting
+go. So those rows are upper readings of drag, as that record says of any simulated outside
+fin, and the sweep pattern is a pattern of the recipe: it lets go of an upright blade early
+and of a swept one later. What it leaves: small-5 between 22 N (model, measured sections) and
+33 N (recipe) at 250 N, low-98 between 22 and 27.5 N. low-98 is put forward for its narrower
+bracket. I read a simulation past a known limit of its recipe as if it were a referee; the
+rule in my own notes (read the CFD bench record first) covers it and I did not apply it.
