@@ -1609,3 +1609,21 @@ levels at 80 N from 8 deg); mid-3 155 N at 4.3 deg for 14.0 N, 250 N at 7.0 deg 
 What would change the plan: gen-2 no dearer than low-98 at 155 N or 250 N (the generation's
 gain is not there on this mesh: nothing is called gen 3 before that is understood); mid-3's
 outside fin letting go by 7 deg (small-5's rows of round 8 will have said so first).
+
+-- forecast (2026-12-04T08:48Z): the single on the box tab, the tab gate off and on --
+New: TabSystem.BOX_TAB (the US centre box: one tab as long as the base, 9 mm; base up to
+228 mm) and set_search.py --tab-sf. The singles searched so far were on the long single tab
+(a Futures-type tab, which no centre box takes): eight seeds at one fin, 229-241 deep, bases
+115-153 mm, 26.2-26.7 N at the turn's force, tab safety factor 0.33-0.35. Read on the box tab
+two of them have 0.59 (base 115) and 0.78 (base 153).
+Laptop, the spare core, one seed at a time (the rest of the machine is the set simulation);
+the EPYC cannot be reached. Seed 0 with the gate on first, to time it; then seed 0 with the
+gate off; more seeds as cores come free.
+  1. gate off: the fin of before (base 110-160, 225-241 deep, 26 to 27 N; 4 in 5): the base
+     was not at its old bound either.
+  2. gate on at 1.0: the base grows to 185-228 mm (3 in 4) and the fin gets shallower by 10
+     to 40 mm (1 in 2); the turn's drag rises by 1 to 4 N (1 in 2).
+What would change the plan: no feasible single with the gate on (then a printed single of
+this depth is not buildable on this tab at this rider's turn, and the single waits on the
+gates decision with that as its finding); a gate-on fin within 0.5 N of the gate-off one
+(then the gate costs nothing and can be on for the single whatever D13 says).

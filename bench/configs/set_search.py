@@ -20,7 +20,9 @@ the best round so far ended with (from that side fin, camber and all, another se
 centre again from that set's centre, which is kept where nothing found serves the set better;
 the round with the best set is kept and every round's score is written into the file. Each
 round costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
-turn or another rider's gates in place of this directory's test rider's.
+turn or another rider's gates in place of this directory's test rider's; `--tab-sf` switches
+the tab gate on at that safety factor (off in this directory's searches, as in the rider
+files the fins on the water were made from).
 
 `--start` begins the first round at the set of another result file (its designed fin as the
 starting point, its centre or rear fin as the set it is searched in): for a score with
@@ -142,6 +144,7 @@ def main() -> None:
     ap.add_argument("--bank", type=float, default=BANK)
     ap.add_argument("--stress-sf", type=float, default=GATES["stress_sf_min"])
     ap.add_argument("--washout", type=float, default=GATES["washout_max"])
+    ap.add_argument("--tab-sf", type=float, default=None)
     a = ap.parse_args()
     surplus = None if a.hold_surplus is None else a.hold_surplus == "yes"
     if a.sweep_max is not None:
@@ -150,7 +153,8 @@ def main() -> None:
     if a.camber_min is not None:
         O._CAMBER_BOUNDS = (a.camber_min, O._CAMBER_BOUNDS[1])
     rider = rider_for(FinConfig(a.config), surplus, speed_ms=a.speed, bank_deg=a.bank,
-                      stress_sf_min=a.stress_sf, washout_max=a.washout)
+                      stress_sf_min=a.stress_sf, washout_max=a.washout,
+                      **({} if a.tab_sf is None else {"tab_sf_min": a.tab_sf}))
     start = None
     if a.start is not None:
         d0 = json.loads(a.start.read_text())
@@ -165,7 +169,8 @@ def main() -> None:
     m = res.result.margins
     d["set_search"] = {
         "rider": f"{WEIGHT:g} kg, {a.speed:g} m/s, {a.bank:g} deg, PPA-CF",
-        "gates": f"bending {a.stress_sf:g}, washout {100 * a.washout:g} %, no tab gate",
+        "gates": (f"bending {a.stress_sf:g}, washout {100 * a.washout:g} %, "
+                  + ("no tab gate" if a.tab_sf is None else f"tab {a.tab_sf:g}")),
         "rounds": rounds,
         "outside_fin_rule": sethydro.OUTSIDE_FIN_RULE,
         "sweep_term": sethydro.SWEEP_TERM,
