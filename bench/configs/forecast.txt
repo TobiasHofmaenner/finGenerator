@@ -1901,3 +1901,21 @@ tab-gated set at the search's full width. About an hour and a half.
      (2 in 3).
 What would change the plan: gen 2's response (42) for under 3 N at the turn's force (then it
 is nearly free and belongs in the balanced fin); a level no seed reaches.
+
+-- as found (2026-12-04T15:07Z): small-4 as a set (round 9, EPYC); the forecast of 09:40Z scored --
+small-4 (the small turn's swept low set; outer half of the leading edge 23-25 deg), in
+set-sim/results-round9.json:
+  4 deg  143 N for 14.4 N   centre / inside / outside: force 57 / 31 / 55, drag 5.7 / 3.5 / 5.2   (converged, 168 it)
+  6 deg  216 N for 20.9 N   86 / 53 / 76;   8.7 / 4.8 / 7.4     (converged, 315 it)
+  7 deg  252 N for 26.7 N   100 / 65 / 87;  10.8 / 5.7 / 10.2   (cap; settled)
+  8 deg  278 N for 37.8 N   116 / 77 / 85;  14.1 / 6.9 / 16.8   (cap; NOT settled: the outside fin's lift
+                            0.364, 0.348, 0.322 over three windows and falling)
+ 11 deg  348 N for 65.3 N   155 / 115 / 78; 28.0 / 11.5 / 25.8  (cap; settled)
+At equal force: 155 N at 4.3 deg for 15.4 N; 250 N at 7.0 deg for 26.4 N; 300 N at 9.0 deg for
+46.5 N. The model: 14.8, 22.2 and 27.5 N. Its outside fin is on its line at 7 deg and going at
+8 (low-98's goes between 8 and 9, small-5's by 7).
+Scored: 1 did not come as written (7.4 N at 6 deg, under the 8.5-11 N band: better). 2: 20.9 N
+at 216 N is under its band (21.5-24) by half a newton; 26.4 N at 250 N came. The pattern the
+forecast was written to test holds on a fin simulated after it was stated: the recipe keeps
+a swept low fin's outside fin a degree or two longer than an upright one's. It is the
+recipe's pattern (correction of 11:00Z).

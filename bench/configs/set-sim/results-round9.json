@@ -194,7 +194,171 @@
      "wall_s": 1950.4
     }
    ]
+  },
+  "small-4": {
+   "placement": {
+    "toe": 3.5,
+    "cant": 8.0,
+    "side_x": -195.0,
+    "side_y": 118.0
+   },
+   "overrides": {
+    "side": "../fins/set9-thruster-small4-side.json",
+    "center": "../fins/set9-thruster-small4-centre.json"
+   },
+   "rows": [
+    {
+     "angle": 4.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.19902472352941178,
+       "cd": 0.019653341176470586,
+       "cm": 0.04509507,
+       "iterations": 168.0
+      },
+      "right": {
+       "cl": 0.12151907352941176,
+       "cd": 0.01386241205882353,
+       "cm": -0.012838964117647058,
+       "iterations": 168.0
+      },
+      "left": {
+       "cl": 0.2174876588235294,
+       "cd": 0.020414275588235296,
+       "cm": 0.11400803235294119,
+       "iterations": 168.0
+      },
+      "total": {
+       "cl": 0.18020508235294116,
+       "cd": 0.018050048823529414,
+       "cm": 0.2941192205882353,
+       "iterations": 168.0
+      }
+     },
+     "wall_s": 843.3
+    },
+    {
+     "angle": 6.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.29844927301587304,
+       "cd": 0.029978765873015876,
+       "cm": 0.06688001063492063,
+       "iterations": 315.0
+      },
+      "right": {
+       "cl": 0.2094087285714286,
+       "cd": 0.0189586426984127,
+       "cm": 0.012919410952380951,
+       "iterations": 315.0
+      },
+      "left": {
+       "cl": 0.3012665666666666,
+       "cd": 0.02917269841269841,
+       "cm": 0.13753458253968254,
+       "iterations": 315.0
+      },
+      "total": {
+       "cl": 0.2709659380952381,
+       "cd": 0.026209211904761904,
+       "cm": 0.4416175904761905,
+       "iterations": 315.0
+      }
+     },
+     "wall_s": 495.8
+    },
+    {
+     "angle": 7.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.346665224,
+       "cd": 0.03735250283333333,
+       "cm": 0.07739530673333334,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.2544757186666667,
+       "cd": 0.022571245400000002,
+       "cm": 0.0258086345,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.34313743933333335,
+       "cd": 0.0401156814,
+       "cm": 0.14364411766666668,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.31615569433333335,
+       "cd": 0.0335217851,
+       "cm": 0.5118789483333334,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2324.9
+    },
+    {
+     "angle": 8.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.40183358799999996,
+       "cd": 0.048935340333333334,
+       "cm": 0.08813645343333333,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.302752544,
+       "cd": 0.0270421323,
+       "cm": 0.039373315000000006,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.33464428366666665,
+       "cd": 0.06610944106666668,
+       "cm": 0.11157567733333333,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.34883554,
+       "cd": 0.047431142333333336,
+       "cm": 0.5259630646666666,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2312.4
+    },
+    {
+     "angle": 11.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.537046002,
+       "cd": 0.09692850596666666,
+       "cm": 0.10714806066666666,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.452120064,
+       "cd": 0.0454178128,
+       "cm": 0.07904627793333333,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.30870259466666666,
+       "cd": 0.10182824933333334,
+       "cm": 0.08273947256666667,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.4371925756666667,
+       "cd": 0.08207144023333333,
+       "cm": 0.604475063,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2325.5
+    }
+   ]
   }
  },
- "note": "gen-2 ran on the EPYC (8 processes, 2.6 GiB, 12-04 09:54Z to 12:48Z; 1 224 389 cells, no faces flagged); small-4 follows in the same container and is added when in. mid-3 was taken out before it ran (README). The plan above is plan-round9.json as it stands."
+ "note": "gen-2 and small-4 ran on the EPYC (one container, 8 processes, peak 3.15 GiB, 12-04 09:54Z to 15:06Z; 1 224 389 cells for gen-2, no faces flagged). mid-3 was taken out before it ran (README). The plan above is plan-round9.json as it stands."
 }
