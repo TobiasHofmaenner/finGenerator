@@ -1443,9 +1443,12 @@ the ends of a section's range or past the knee: it separates early
   with its outside fin gone by 7° of leeway (low-98: 27.5 N): over five
   simulated low sets the outside fin holds where the leading edge is swept
   23° and more over the outer half of the depth and lets go early where it
-  is nearly upright, which neither reading of the model has. **One thruster
-  set is put forward, low-98** (swept; good on both readings and in the
-  simulation). The joint search's pilot seed ended upright like the others:
+  is nearly upright, which neither reading of the model has. That is a
+  pattern of the recipe, which lets go at the same lift on the measured
+  NACA 2412 wing where the tunnel is attached (`bench/js37-wing`): an upper
+  reading of an upright fin's drag, not a verdict on it. **One thruster
+  set is put forward, low-98** (swept; its bracket between model and
+  recipe is the narrow one, 22 to 27.5 N at 250 N against 22 to 33 N). The joint search's pilot seed ended upright like the others:
   searching both fins at once does not leave that basin from a cold start.
   Owed: the rider's real hardest turns; the gen-2 set on the same mesh
   (running); a let-go rule for the outside fin that knows sweep.
