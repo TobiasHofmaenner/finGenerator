@@ -22,7 +22,9 @@ the round with the best set is kept and every round's score is written into the 
 round costs the whole budget. `--speed`, `--bank`, `--stress-sf` and `--washout` put another design
 turn or another rider's gates in place of this directory's test rider's; `--tab-sf` switches
 the tab gate on at that safety factor (off in this directory's searches, as in the rider
-files the fins on the water were made from).
+files the fins on the water were made from). `--response LOW HIGH` holds the set's side
+force per degree of slip at the working force inside a band, N per degree (a taste, like
+yaw stiffness and roll damping: `optimize.SET_TASTES`).
 
 `--start` begins the first round at the set of another result file (its designed fin as the
 starting point, its centre or rear fin as the set it is searched in): for a score with
@@ -149,6 +151,7 @@ def main() -> None:
     ap.add_argument("--stress-sf", type=float, default=GATES["stress_sf_min"])
     ap.add_argument("--washout", type=float, default=GATES["washout_max"])
     ap.add_argument("--tab-sf", type=float, default=None)
+    ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
     a = ap.parse_args()
     surplus = None if a.hold_surplus is None else a.hold_surplus == "yes"
     if a.sweep_max is not None:
@@ -158,7 +161,9 @@ def main() -> None:
         O._CAMBER_BOUNDS = (a.camber_min, O._CAMBER_BOUNDS[1])
     rider = rider_for(FinConfig(a.config), surplus, speed_ms=a.speed, bank_deg=a.bank,
                       stress_sf_min=a.stress_sf, washout_max=a.washout,
-                      **({} if a.tab_sf is None else {"tab_sf_min": a.tab_sf}))
+                      **({} if a.tab_sf is None else {"tab_sf_min": a.tab_sf}),
+                      **({} if a.response is None else
+                         {"taste_bands": {"response_n_per_deg": tuple(a.response)}}))
     start = None
     if a.start is not None:
         d0 = json.loads(a.start.read_text())
@@ -189,7 +194,8 @@ def main() -> None:
         "sweep_max_deg": dict((n, hi) for n, _, hi in O._SLIDER_BOUNDS)["sweep"],
         "camber_min": O._CAMBER_BOUNDS[0],
         "start": None if a.start is None else a.start.name,
-        "joint": a.joint, "sigma": a.sigma,
+        "joint": a.joint, "sigma": a.sigma, "response_band_n_per_deg": a.response,
+        "response_n_per_deg": m.get("response_n_per_deg"),
         "slip_deg": {k: m[k] for k in ("set_leeway_work_deg", "set_leeway_turn_deg") if k in m},
     }
     a.out.parent.mkdir(parents=True, exist_ok=True)

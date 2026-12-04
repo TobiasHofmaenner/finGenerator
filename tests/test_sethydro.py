@@ -366,6 +366,33 @@ def test_a_search_handed_a_set_starts_at_its_fins_and_keeps_what_it_cannot_bette
         O.optimize(rider, budget_evals=9, x0=[0.5] * 5)
 
 
+def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
+    # side force per degree of slip at the working force: read on the placed set, banded
+    # like the other tastes, one felt step per 30 % outside the band
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    fin = _side()
+    e = O.evaluate(fin, rider)
+    resp = e.margins["response_n_per_deg"]
+    slip = e.margins["set_leeway_work_deg"]
+    assert resp == pytest.approx(
+        sethydro.point(O.set_with(fin, rider), SPEED, slip).total_force_n / slip, rel=1e-6)
+    assert 15.0 < resp < 80.0
+    inside = O.evaluate(fin, dataclasses.replace(
+        rider, taste_bands={"response_n_per_deg": (0.9 * resp, 1.1 * resp)}))
+    assert inside.objective == pytest.approx(e.objective)
+    above = O.evaluate(fin, dataclasses.replace(
+        rider, taste_bands={"response_n_per_deg": (1.3 * resp, 2.0 * resp)}))
+    assert above.objective - e.objective == pytest.approx(
+        (1.3 - 1.0) / 1.3 / O.TASTE_STEP, rel=1e-6)
+    # a taste of the set: a one-blade model has no slip to read it at
+    with pytest.raises(ValueError):
+        O.evaluate(fin, dataclasses.replace(rider, hydro_model="lattice-knee",
+                                            taste_bands={"response_n_per_deg": (30.0, 40.0)}))
+    with pytest.raises(ValueError):
+        dataclasses.replace(rider, taste_bands={"snap": (1.0, 2.0)})
+
+
 def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
     # optimize() searches the side fin in a set that still has a template centre; where the
     # score has two basins that order decides (bench/configs/README.md, the mid turn on the

@@ -389,8 +389,9 @@ class RiderSpec:
         if unknown:
             raise ValueError(f"unknown aspirations: {sorted(unknown)} (known: {GOODS})")
         for name, band in (self.taste_bands or {}).items():
-            if name not in TASTES or not 0.0 < band[0] < band[1]:
-                raise ValueError(f"taste band {name!r}: {band!r} (known: {TASTES}, 0 < low < high)")
+            known = (*TASTES, *SET_TASTES)
+            if name not in known or not 0.0 < band[0] < band[1]:
+                raise ValueError(f"taste band {name!r}: {band!r} (known: {known}, 0 < low < high)")
         if self.spider_targets is not None:
             unknown = set(self.spider_targets) - set(spider.AXES)
             if unknown:
@@ -730,6 +731,14 @@ SET_WORK_SHARE = 0.6
 # penalty.
 SET_SOLVE_RESIDUAL_MAX = 0.1
 TASTES = ("yaw_stiffness_nm_rad", "roll_damping_nm_s")
+# A taste the placed set alone has (`spider.SET_MODELS`): the set's side force per
+# degree of slip at the working force, N per degree. Tobias's proposal of 2026-12-02:
+# how directly the board answers. Two sets of one score differ in it by a fifth (a tall
+# side fin of 3-5 % camber makes the working force at 3.9 deg of slip, a low one of 2 %
+# at 4.7 deg, for 7 N less in a hard turn), so it is a lever a rider could be given;
+# whether it is felt is for a ridden pair to say. A band on it is `RiderSpec.taste_bands`
+# like the others'; `optimize_with_tastes` (the quiz's two) does not take it yet.
+SET_TASTES = ("response_n_per_deg",)
 
 
 def board_drag_n(weight_kg: float) -> float:
@@ -765,6 +774,9 @@ def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], ride
     value = max(d.values()) + FRONTIER_RHO * sum(d.values())
     for name, band in (rider.taste_bands or {}).items():
         lo, hi = band
+        if name not in tastes:
+            raise ValueError(f"the taste {name!r} is read on the placed set: it needs a "
+                             f"set model (hydro_model in {sorted(spider.SET_MODELS)})")
         x = tastes[name]
         out = max((lo - x) / lo, (x - hi) / hi, 0.0) / TASTE_STEP
         d[name] = out
@@ -1145,7 +1157,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
             feasible = False
         slot = designed_slot(rider.config, rear_member)
         outside = sum(v for n, v in s_work.drag_n.items() if n.endswith("left"))
+        tastes["response_n_per_deg"] = s_work.total_force_n / max(s_work.leeway_deg, 1e-6)
         set_margins = {
+            "response_n_per_deg": tastes["response_n_per_deg"],
             "set_knee_leeway_deg": s_knee.leeway_deg,
             "set_first_is_designed": float(s_knee.first == slot),
             "set_own_knee_leeway_deg": s_knee.by_fin_deg[slot],
