@@ -28,6 +28,15 @@ _TAB_MAP = {"none": TabSystem.NONE, "dual": TabSystem.DUAL_TAB,
             "box": TabSystem.BOX_TAB}
 
 
+def _box_track_args(parser) -> None:
+    """The box tab's two heights that follow the BOX's pin track (docs/TAB-SYSTEMS.md)."""
+    parser.add_argument("--box-pin-depth", type=float, default=None, dest="box_pin_depth",
+                        help="box tab: pin centre below the base plane, mm "
+                             "(default: the library's; measure a fin that fits)")
+    parser.add_argument("--box-ear-height", type=float, default=None, dest="box_ear_height",
+                        help="box tab: underside of the screw ear below the base plane, mm")
+
+
 def _add_geometry_args(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--family", choices=["symmetric", "flat", "cambered"],
                      default="flat", help="foil family (default: flat side fin)")
@@ -52,12 +61,13 @@ def _add_geometry_args(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--tabs", choices=["none", "dual", "single", "click", "box"],
                      default="none",
                      help="mounting tabs: dual (FCS-compatible), single "
-                          "(Futures-compatible), click (FCS II-compatible); "
-                          "see docs/TAB-SYSTEMS.md")
+                          "(Futures-compatible), click (FCS II-compatible), box "
+                          "(US-box-compatible); see docs/TAB-SYSTEMS.md")
     sub.add_argument("--tab-fit", type=float, default=_TABS.fit_offset, dest="tab_fit",
                      help="tab thickness offset in mm; calibrate with `fingen coupon`")
     sub.add_argument("--tab-depth", type=float, default=None, dest="tab_depth",
                      help="override tab insertion depth in mm (default: system value)")
+    _box_track_args(sub)
     sub.add_argument("--tab-x", type=float, default=_TABS.x_offset, dest="tab_x",
                      help="slide the tab set along the base, mm (+ = toward TE)")
     sub.add_argument("--tab-y", type=float, default=_TABS.y_offset, dest="tab_y",
@@ -102,7 +112,8 @@ def _fin_from_args(args: argparse.Namespace):
         thickness_tip_factor=args.tip_factor,
         tabs=TabParams(system=_TAB_MAP[args.tabs], fit_offset=args.tab_fit,
                        tab_depth=args.tab_depth, x_offset=args.tab_x,
-                       y_offset=args.tab_y),
+                       y_offset=args.tab_y, box_pin_depth=args.box_pin_depth,
+                       box_ear_height=args.box_ear_height),
         grooves=GrooveParams(count=args.grooves, length=args.groove_length,
                              pitch=args.groove_pitch, width=args.groove_width,
                              depth_ratio=args.groove_depth,
@@ -147,6 +158,7 @@ def _build_parser() -> argparse.ArgumentParser:
     coupon.add_argument("--tabs", choices=["dual", "single", "click", "box"], required=True)
     coupon.add_argument("--tab-fit", type=float, default=_TABS.fit_offset, dest="tab_fit")
     coupon.add_argument("--tab-depth", type=float, default=None, dest="tab_depth")
+    _box_track_args(coupon)
 
     opt = sub.add_parser("optimize", help="search the design space for the fin "
                                           "closest to a rider's spider targets; "
@@ -240,7 +252,9 @@ def main(argv: list[str] | None = None) -> int:
 
         part = coupon_solid(TabParams(system=_TAB_MAP[args.tabs],
                                       fit_offset=args.tab_fit,
-                                      tab_depth=args.tab_depth))
+                                      tab_depth=args.tab_depth,
+                                      box_pin_depth=args.box_pin_depth,
+                                      box_ear_height=args.box_ear_height))
         writer = to_stl if args.output.suffix.lower() == ".stl" else to_step
         written = writer(part, args.output)
         print(f"wrote {written} ({written.stat().st_size} bytes) — trial-fit and "
