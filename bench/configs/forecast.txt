@@ -1882,3 +1882,22 @@ What would change the plan: nothing in the candidate's standing (the recipe's re
 upper one either way); if 1 comes, tab-1 takes low-98's place as the set put forward, with
 both tabs at 1.0 and the same bracket; if not, low-98 stays for its narrower bracket and the
 tab's 0.89 on its centre goes to the gates decision.
+
+-- forecast (2026-12-04T13:22Z): the response lever on the thruster, a first sweep --
+New: optimize.SET_TASTES ("response_n_per_deg": the set's side force per degree of slip at
+the working force, a band like the other tastes; set_search.py --response LOW HIGH). Read on
+the design mirror: the tab-gated candidate 32.8 N per degree (14.9 N at 4.72 deg), low-98 32.7,
+the upright kind 36.9 to 40.2 (13.3-13.7 N at 3.9-4.2 deg, 48-49 N at the turn's force); gen 2
+about 41 (simulated: 155 N at 3.8 deg; low-98 simulated 33). So the candidate answers a fifth
+less directly than what the test rider rides now.
+EPYC, behind the set simulation there, one container (8 CPUs, 12 GB, no swap; 3 GiB): the
+thruster with the response held to 36, 38, 40 and 42 N per degree and up, two seeds each;
+both fins at once, the worse reading, the tab gate at 1.0, camber from 2 %, started at the
+tab-gated set at the search's full width. About an hour and a half.
+  1. every level is reached (within 3 % of its bound) by at least one seed (3 in 4).
+  2. the turn's drag over the candidate's 41.8 N: 1 to 3 N at 36, 2 to 5 N at 38, 3 to 7 N at
+     40, 5 to 9 N at 42 (1 in 2 for the row as a whole; 2 in 3 for its being monotone).
+  3. at 40 and up the side fin is taller than 120 mm (2 in 3); at 36 it is still a low one
+     (2 in 3).
+What would change the plan: gen 2's response (42) for under 3 N at the turn's force (then it
+is nearly free and belongs in the balanced fin); a level no seed reaches.
