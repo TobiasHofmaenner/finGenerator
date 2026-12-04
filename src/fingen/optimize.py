@@ -2036,12 +2036,15 @@ def _set_rank(res: OptimizationResult) -> tuple[bool, float]:
 
 def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                workers: int | None = None,
-               progress: Callable[[OptimizeProgress], None] | None = None) -> SetDesign:
+               progress: Callable[[OptimizeProgress], None] | None = None,
+               between: Callable[[], None] | None = None) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` searched side then centre (`budget_evals` each), the best of them
     refined with both fins at once (`budget_evals` again). Set models and the configs of
     DESIGN_CONFIGS only: the recipe is measured where it is offered. `progress` gets
-    whole-run counts, its stage naming the start. Deterministic under `seed`."""
+    whole-run counts, its stage naming the start; `between` is called before every
+    search and may raise to stop the run (a worker that lost its lease). Deterministic
+    under `seed`."""
     if rider.hydro_model not in spider.SET_MODELS or rider.config not in DESIGN_CONFIGS:
         raise ValueError("design_set takes a set model and one of "
                          f"{sorted(c.value for c in DESIGN_CONFIGS)}")
@@ -2060,6 +2063,8 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
 
     best, ledger = None, []
     for k, (name, side, centre) in enumerate(starts):
+        if between is not None:
+            between()
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
         res = optimize(in_set, budget_evals=budget_evals, seed=seed, workers=workers,
@@ -2069,6 +2074,8 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                        "feasible": _set_rank(res)[0]})
         if best is None or _set_rank(res) > _set_rank(best):
             best = res
+    if between is not None:
+        between()
     refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed, workers=workers,
                              start=(best.fin, best.center), sigma=REFINE_SIGMA)
     ledger.append({"start": "the best, both fins at once",
