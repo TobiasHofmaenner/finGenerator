@@ -1919,3 +1919,19 @@ at 216 N is under its band (21.5-24) by half a newton; 26.4 N at 250 N came. The
 forecast was written to test holds on a fin simulated after it was stated: the recipe keeps
 a swept low fin's outside fin a degree or two longer than an upright one's. It is the
 recipe's pattern (correction of 11:00Z).
+
+-- as found (2026-12-04T15:17Z): the tab-gated set as a set, to 7 deg (round 11, laptop) --
+tab-1: 4 deg 132 N for 13.1 N (centre / inside / outside: force 46 / 39 / 46, drag 4.6 / 3.8 /
+4.8; converged); 6 deg 198 N for 21.8 N (68 / 61 / 69; 6.7 / 5.3 / 9.9; cap, the outside fin's
+drag still creeping: 0.037, 0.039, 0.040 over three windows); 7 deg 228 N for 28.5 N (79 / 73 /
+77; 8.1 / 6.3 / 14.2; cap, settled). Its outside fin 0.183 / 0.019, 0.274 / 0.039, 0.304 / 0.056:
+going from 6 deg, where small-4's was at 0.301 / 0.029 and low-98's holds to 8. At 228 N it
+costs 28.5 N where low-98 and small-4 cost about 23-24 N.
+Scored so far (forecast of 13:17Z): 1 will not come (the outside fin is going at 7 deg).
+As forecast for that case: low-98 stays the set put forward, and its centre's tab of 0.89
+goes to the gates decision. A way to tabs of 1.0 that keeps the simulated side fins: low-98's
+side with tab-1's centre (134 on 112, t/c 0.088) reads tabs 1.03 / 1.00, hold 0.71 (the aim
+0.74), 9.5 N straight, 14.9 N at 4.9 deg, 41.8 / 41.6 N at the turn's force (mixed_set.py in
+the scratch). tab-1's side fin has 2.8 % of camber and 18 deg of sweep at mid-depth: more
+camber and less sweep than the three sets whose outside fin the recipe keeps (1.9-2.2 %,
+23 deg and more).
