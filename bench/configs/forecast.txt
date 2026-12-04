@@ -1735,3 +1735,16 @@ came out of all three, and a set simulation at 7.5 m/s is each of them at its ow
 They are not a quiver. Until the rider's real hardest turns are known there is one
 candidate, low-98; at the big turn's force its centre reads bending 1.55 (1.7 asked) and
 its tabs 0.80 / 0.69.
+
+-- forecast (2026-12-04T10:15Z): low-98 at 9 and 10 deg (round 10), and the laptop's queue reordered --
+The one set put forward has rows at 4, 8 and 11 deg: its outside fin holds at 8 (0.405 on its
+own area for a drag of 0.053) and is gone at 11 (0.355 for 0.108). Three degrees is too wide
+to say where. plan-round10.json: low-98 at 9 and 10 deg, the recipe, mesh level and kit of
+round 7. Laptop, behind round 8, which is stopped after small-5's 8 deg row (its 11 deg row
+is past its break and is not read as a force; big-4 moves behind this run, then mid-3).
+  1. at 9 deg the outside fin still holds: lift 0.42 or more for a drag of 0.075 or less
+     (1 in 2); the set 285 to 295 N for 34 to 40 N (2 in 3).
+  2. at 10 deg it is gone: lift 0.40 or less, or a drag of 0.09 or more (2 in 3); the set 298
+     to 310 N for 42 to 52 N (2 in 3).
+What would change the plan: gone at 9 deg with the set over 42 N there (then low-98 holds
+less than a degree past a hard turn's 250 N, and a low fin with more sweep is looked for).

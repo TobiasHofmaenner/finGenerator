@@ -1,0 +1,20 @@
+{
+ "speed": 7.5,
+ "angles": [
+  9,
+  10
+ ],
+ "mesh_level": 5,
+ "end_time": 1500,
+ "side": "../fins/set7-thruster-low98-side.json",
+ "center": "../fins/set7-thruster-low98-centre.json",
+ "toe": 3.5,
+ "cant": 8.0,
+ "side_x": -195.0,
+ "side_y": 118.0,
+ "cases": [
+  {
+   "name": "low-98"
+  }
+ ]
+}
