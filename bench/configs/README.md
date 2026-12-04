@@ -585,9 +585,11 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 | tab safety factor (read, not gated) | 1.26 / 1.24 | 1.03 / 0.89 | 0.73 / 0.71 |
 | washout | 0.7 / 3.6 % | 0.3 / 1.1 % | 1.0 / 1.4 % |
 | centre fin's tip deflection at the turn's force | 5.1 mm | | 9.6 mm |
+| leading edge ahead of the base's front end | 6.6 mm at 26 mm of height / 3.5 mm | 1.2 mm / none | none / 7.3 mm at 29 mm |
 
 - **One kind at all three turns**: a side fin about as deep as its base is long, tip width at its bound (0.60), 2.0 to 2.8 % of camber, with a 140 mm centre fin (the corridor's bound). The small and the big turn's have a nearly upright leading edge (swept 10–19°); low-98 is swept 28°.
 - **The mid candidate stays low-98**: within 1 N of the best of sixteen, simulated as a set (27.5 N at 250 N, the least of six sets on that mesh), its files with Tobias already. The best of the restart (`thruster-mid-sections-3`: 100 on 104, swept 12°, 40.7 / 40.8 N) is of the small turn's kind and the next to simulate if that kind holds its numbers in round 8 (`set-sim/plan-round8.json`: small-5 and big-4, with rows at 6° and 7°).
+- **Leading edges that lean forward at the root**: with the sweep term pricing the leading edge's sweep and nothing asking where the edge stands, the small turn's side fin and the big turn's centre carry their leading edge 7 mm ahead of the base's front end at a quarter of the depth. Nothing in the lattice or the gates speaks about it (junction, weed, a leash); `print_read.py` prints it. Whether a fin may do that is the builder's call, not a result.
 - **The big turn's set gives hold away** (0.67 of an aim of 0.74) and its tabs read 0.71–0.73 with the tab gate off: the gates decision (D13) decides whether it stands as it is.
 - **The upright kind is the better fin at the working force** (1.2 N less at 0.8° less slip at the mid turn) and the worse by 7 N in the hard turn. The score takes the low one; a rider's response lever would move between them.
 - **Defects of the search found on the way and fixed** (2026-12-03): a fin thinner at the base than its tab passed with the tab gate off (now `sizing.tab_overhang_mm`, a penalty whatever the gate); a search started at a set never scored the start, and set its camber back to 0.6 of the range (3.8 % here) at every round (now `optimize.start_from`, and `set_search.py` keeps the start unless a round betters it); the centre search began at the side fin's shape and replaced the set's centre whatever it found (now it begins at the set's own centre and keeps it where nothing found is better); a quad result that kept an earlier round's rear fin was written without it.
@@ -605,7 +607,7 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 | twin, tall and thick: 150 on 113–123, 9 950–12 200 mm², 4.7–5.0 %, t/c 0.129–0.160 | 7 of 8 (+0.47 to +0.64) | 0.64–0.65 | 9.1–10.9 N | 51.1–53.4 / 51.8–53.5 N |
 
 - **A twin that reads the same on both readings exists**: the thruster's low fin at the twin's depth, a third to a half more area than the others and twice the hold the score pays for, 12 to 14 N less in the hard turn for 1 to 3 N more going straight. One seed of eight found it; the batch is searched again started from it. Its tab reads 0.46 with the tab gate off (the other seven 0.53–0.55), its washout is at its gate.
-- Its leading edge stands ahead of the base's front end by 8 mm at a third of its depth: an outline no gate asks about. Drawn before anything is made of it.
+- Its leading edge stands ahead of the base's front end by 8 mm at a quarter of its depth: an outline no gate asks about. Drawn before anything is made of it.
 
 ![quad fins on the worse reading](set-search-worse/quad-outlines.png)
 

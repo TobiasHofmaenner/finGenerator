@@ -8,7 +8,9 @@ going straight, at the working force with its slip, and at the turn's force on e
 reading of the outside fin with the slip there. Then what building asks of each fin: bending
 safety factor in roll, tab safety factor (read, not gated, in these searches), washout,
 and how far the tab stands out of the base section past what the loft allows (positive:
-the fin cannot be built).
+the fin cannot be built); last, how far the blade's edges stand outside the base's ends
+(leading edge ahead of the front end / trailing edge behind the rear end, mm): nothing in
+the model or the gates asks about that, so it is printed to be looked at.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ from pathlib import Path
 
 import fingen.optimize as O
 from fingen import sethydro
-from fingen.outline import metrics
+from fingen.outline import metrics, planform
 from fingen.params import FinConfig, FinSetParams, TabParams, TabSystem
 from fingen.sizing import tab_overhang_mm
 
@@ -29,6 +31,12 @@ sys.path.insert(0, str(HERE))
 import set_search  # noqa: E402
 
 TURN = ("speed_ms", "bank_deg", "stress_sf_min", "washout_max")
+
+
+def outside_base(fin) -> tuple[float, float]:
+    """(leading edge ahead of the base's front end, trailing edge behind its rear end), mm."""
+    _, x_le, chord = planform(fin.outline)
+    return float(max(0.0, -x_le.min())), float(max(0.0, (x_le + chord).max() - x_le[0] - chord[0]))
 
 
 def main() -> None:
@@ -78,7 +86,8 @@ def main() -> None:
             build.append(("rear", rear, d["rear"]["margins"]))
         print(" | " + "; ".join(
             f"{n}: bending {g['stress_sf_roll']:.1f}, tab {g['tab_sf']:.2f}, washout "
-            f"{g['washout_pct']:.1f} %, tab out {tab_overhang_mm(fin):+.2f} mm"
+            f"{g['washout_pct']:.1f} %, tab out {tab_overhang_mm(fin):+.2f} mm, edges outside "
+            f"the base {outside_base(fin)[0]:.1f} / {outside_base(fin)[1]:.1f} mm"
             for n, fin, g in build))
 
 
