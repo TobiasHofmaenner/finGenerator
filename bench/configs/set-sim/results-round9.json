@@ -1,0 +1,200 @@
+{
+ "plan": {
+  "speed": 7.5,
+  "angles": [
+   4,
+   6,
+   7,
+   8,
+   11
+  ],
+  "mesh_level": 5,
+  "end_time": 1500,
+  "side": "../fins/set9-thruster-gen2-side.json",
+  "center": "../fins/set9-thruster-gen2-centre.json",
+  "toe": 3.5,
+  "cant": 8.0,
+  "side_x": -195.0,
+  "side_y": 118.0,
+  "cases": [
+   {
+    "name": "gen-2"
+   },
+   {
+    "name": "small-4",
+    "side": "../fins/set9-thruster-small4-side.json",
+    "center": "../fins/set9-thruster-small4-centre.json"
+   },
+   {
+    "name": "mid-3",
+    "side": "../fins/set9-thruster-mid3-side.json",
+    "center": "../fins/set9-thruster-mid3-centre.json"
+   }
+  ]
+ },
+ "smoke": false,
+ "cases": {
+  "gen-2": {
+   "placement": {
+    "toe": 3.5,
+    "cant": 8.0,
+    "side_x": -195.0,
+    "side_y": 118.0
+   },
+   "overrides": {},
+   "rows": [
+    {
+     "angle": 4.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.14000098366666666,
+       "cd": 0.018643701933333333,
+       "cm": 0.03222896186666666,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.243854565,
+       "cd": 0.023683525433333335,
+       "cm": -0.014880236033333332,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.22004618766666667,
+       "cd": 0.07468734386666667,
+       "cm": 0.0969210064,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.20595565133333332,
+       "cd": 0.0405510261,
+       "cm": 0.44896880499999997,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 2496.8
+    },
+    {
+     "angle": 6.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.21792001,
+       "cd": 0.0277441853,
+       "cm": 0.0493768072,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.370853176,
+       "cd": 0.02733348266666667,
+       "cm": 0.017112493533333335,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.282733346,
+       "cd": 0.09914357673333334,
+       "cm": 0.0783496694,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.296014141,
+       "cd": 0.05320398656666667,
+       "cm": 0.6231803056666666,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 1995.8
+    },
+    {
+     "angle": 7.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.26141847533333334,
+       "cd": 0.034484148066666664,
+       "cm": 0.05870997286666667,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.4346024513333333,
+       "cd": 0.0311293209,
+       "cm": 0.03259442663333333,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.29583845966666666,
+       "cd": 0.11005749433333332,
+       "cm": 0.07198992366666666,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.3358751153333333,
+       "cd": 0.06038503503333333,
+       "cm": 0.693855071,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 1980.7
+    },
+    {
+     "angle": 8.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.30573714999999996,
+       "cd": 0.043406102966666665,
+       "cm": 0.06837497416666667,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.4974930183333333,
+       "cd": 0.0360323415,
+       "cm": 0.047555273,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.308531492,
+       "cd": 0.12130943633333334,
+       "cm": 0.0667862232,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.37551220566666665,
+       "cd": 0.06870127383333333,
+       "cm": 0.7632182940000001,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 1977.7
+    },
+    {
+     "angle": 11.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.43076796866666667,
+       "cd": 0.08241070756666667,
+       "cm": 0.09269040073333334,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.6759231566666667,
+       "cd": 0.05693830396666667,
+       "cm": 0.09052025906666666,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.307043741,
+       "cd": 0.14728922233333333,
+       "cm": 0.0512263308,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.4743193893333334,
+       "cd": 0.09654367153333333,
+       "cm": 0.9207811073333333,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 1950.4
+    }
+   ]
+  }
+ },
+ "note": "gen-2 ran on the EPYC (8 processes, 2.6 GiB, 12-04 09:54Z to 12:48Z; 1 224 389 cells, no faces flagged); small-4 follows in the same container and is added when in. mid-3 was taken out before it ran (README). The plan above is plan-round9.json as it stands."
+}
