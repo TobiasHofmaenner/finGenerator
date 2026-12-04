@@ -1673,3 +1673,26 @@ What would change the plan: an outside fin at 6 deg no cheaper than small-5's (t
 not what keeps low-98's outside fin on in the simulation, and what else sets low-98 apart is
 looked for: 2.0 % of camber, its thickness, its centre fin). If it holds: the swept low fin
 is the kind put forward at every turn, and the unswept ones wait for a measured wing.
+
+-- as found (2026-12-04T09:56Z): the twin from its large fin and the quad again (EPYC run 8); the forecast of 12-03 20:18Z scored --
+EPYC 12-03 20:18Z to 22:38Z, peak 3.0 GiB (the tunnel was down from the laptop's suspend until
+09:50Z today). Results in set-search-worse-run8/.
+Twin from twin-worse-3: every seed ends at the start (+0.101). What each seed's own search
+ended at before the start was put back: +0.102 (seed 3, the fin again), +0.218, +0.457,
++0.465, +0.489, +0.531, +0.560, +2.355. So the large 2.4 % fin is a narrow basin: started in
+it at the search's width (0.25 of the box), seven of eight leave for the thick kind or
+worse. The same at the thruster's mid turn (six of sixteen stayed low). A search started at a
+set should refine near it, at a width of its own.
+Quad, two rounds on the fixed tool: every file has its set and reads back at its stored
+score on set_search_read.py. Best seed 3, +0.282: front 7 784 mm2, 104 on 104, swept 8 deg,
+tip 0.47, 2.0 %, t/c 0.101; rear 7 443 mm2, 135 deep, swept 22 deg, tip 0.26, 3.0 %, t/c 0.121;
+hold 0.67, 12.2 N straight, 16.7 N at 4.2 deg, 43.8 / 44.6 N at 7.8 deg; bending 6.1 / 5.6,
+tab 1.30 / 1.08. Then three upright ones at +0.39 to +0.51 (132-135 deep, 3.7-4.8 %; 48.8-52.2
+N), seed 0's low front of 17 deg sweep at +0.557 (50.8 / 52.4 N, hold 1.09), two at +1.06 and
++1.15. Second rounds above their first: two of eight (seeds 1 and 7).
+Scored: twin 1 came. Twin 2 came (nothing bettered the start). Twin 3 has nothing to score
+(no winner moved). Quad 1 came. Quad 2 came. Quad 3: the score came (+0.282), its drag is
+under the band (44.6 N, not 47-50), the front is of the low kind as forecast. Neither item
+of the "what would change the plan" list.
+The quad's best front fin is the low kind with a nearly upright leading edge (8 deg), the
+kind whose outside fin the thruster's simulation has letting go early (round 8).

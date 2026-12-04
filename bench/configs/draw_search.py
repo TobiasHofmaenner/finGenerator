@@ -125,6 +125,17 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
      (("front", "quad-worse-3", B), ("rear", "quad-worse-3:rear_fin", O_))),
     ("fronts of seeds 7 and 6\n(seed 7's rear fin was not written)",
      (("seed 7", "quad-worse-7", B), ("seed 6", "quad-worse-6", O_))),
+), "quad-worse-run8": (
+    ("the best: low front, tall rear:\nfront and rear of seed 3",
+     (("front", "quad-worse-3", B), ("rear", "quad-worse-3:rear_fin", O_))),
+    ("low front of 17° sweep:\nfront and rear of seed 0",
+     (("front", "quad-worse-0", B), ("rear", "quad-worse-0:rear_fin", O_))),
+    ("6 of 8 seeds upright, 3.7 to 4.8 %:\nfront and rear of seed 7",
+     (("front", "quad-worse-7", B), ("rear", "quad-worse-7:rear_fin", O_))),
+    ("front and rear of seed 4",
+     (("front", "quad-worse-4", B), ("rear", "quad-worse-4:rear_fin", O_))),
+    ("front and rear of seed 6",
+     (("front", "quad-worse-6", B), ("rear", "quad-worse-6:rear_fin", O_))),
 ), "quad-sweepterm": (   # "file:rear_fin" draws a result's rear fin
     ("measured sections, 8 of 8:\nfront and rear of seed 0",
      (("front", "quad-sections-0", B), ("rear", "quad-sections-0:rear_fin", O_))),
@@ -141,7 +152,8 @@ DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-sea
         "single-sweepterm": "set-search-sweepterm", "quad-sweepterm": "set-search-sweepterm",
         "camber2": "set-search-camber2", "print-sections": "set-search-print-sections",
         "print-worse": "set-search-print-worse", "print-worse2": "set-search-print-worse2",
-        "twin-worse": "set-search-worse", "quad-worse": "set-search-worse"}
+        "twin-worse": "set-search-worse", "quad-worse": "set-search-worse",
+        "quad-worse-run8": "set-search-worse-run8"}
 
 
 def main() -> None:
@@ -176,12 +188,13 @@ def main() -> None:
             ax.text(0.12, y + 0.09, f"{who}: {text}", transform=ax.transAxes, fontsize=9,
                     color=draw.INK2, va="top", linespacing=1.3)
     what = (" A what-if: sweep held to 40°." if which.endswith("sweep40")
-            else " With the sweep term." if which.endswith(("sweepterm", "-worse")) else "")
+            else " With the sweep term." if which.endswith(("sweepterm", "-worse", "-run8"))
+            else "")
     setup = ("Twin" if which.startswith("twin") else "Single" if which.startswith("single")
              else "Quad" if which.startswith("quad") else "Thruster side")
     head = (f"{setup} fins the search ends in:" if which.startswith("single") else
             f"{setup} fins the search ends in, each good at the worse of the two readings of "
-            "the outside fin (camber from 2 %):" if which.endswith("-worse") else
+            "the outside fin (camber from 2 %):" if which.endswith(("-worse", "-run8")) else
             f"{setup} fins the search ends in, by how the outside fin is read:"
             if which != "camber2" else
             "Side fins the search ends in with camber held to 2 % and up (a what-if; measured "

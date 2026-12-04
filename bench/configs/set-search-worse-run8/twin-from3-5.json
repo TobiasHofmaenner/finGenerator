@@ -1,0 +1,195 @@
+{
+ "rider": {
+  "weight_kg": 60.0,
+  "skill": "INTERMEDIATE",
+  "speed_ms": 7.5,
+  "bank_deg": 48.0,
+  "config": "twin",
+  "material": "ppa-cf",
+  "tabs": "click_tab",
+  "stress_sf_min": 1.5,
+  "washout_max": 0.015,
+  "tab_sf_min": null,
+  "tip_deflection_max_frac": 0.15,
+  "area_max_factor": null,
+  "peak_margin_min_deg": null,
+  "hold_min": null,
+  "spider_targets": {
+   "speed": 0.5224,
+   "drive": 0.5624000000000001,
+   "hold": 0.5344,
+   "pivot": 0.47759999999999997,
+   "release": 0.5072,
+   "forgiveness": 0.5136000000000001,
+   "stability": 0.49723076923076925
+  },
+  "practical_corridor": true,
+  "hydro_model": "lattice-set",
+  "side_foil": "cambered",
+  "scoring": "frontier",
+  "aspirations": null,
+  "taste_bands": null,
+  "hold_surplus": null,
+  "edge_offsets": null,
+  "set_context": null
+ },
+ "fin": {
+  "outline": {
+   "depth": 149.0002340174372,
+   "base": 117.22118756319546,
+   "sweep": 10.402902683866742,
+   "tip_width_ratio": 0.59647079935711,
+   "le_fullness": 0.9965056598880507,
+   "te_shape": 0.9998585237326556,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.1144675271428699,
+   "camber_ratio": 0.023597708357785394,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0891005695480889,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": 0.10099038098191024,
+ "distance": 0.10099038098191024,
+ "penalty": 0.0,
+ "feasible": true,
+ "spider_predicted": {
+  "speed": 100.0,
+  "drive": 40.64377859897342,
+  "hold": 58.35239833709437,
+  "pivot": 11.450758249139515,
+  "release": 0.0,
+  "forgiveness": 88.28547873107735,
+  "stability": 83.1392771926609
+ },
+ "spider_target": {
+  "speed": 52.239999999999995,
+  "drive": 56.24000000000001,
+  "hold": 53.44,
+  "pivot": 47.76,
+  "release": 50.72,
+  "forgiveness": 51.36000000000001,
+  "stability": 49.723076923076924
+ },
+ "margins": {
+  "trim_drag_n": 11.961315863400365,
+  "work_drag_n": 15.52328018818411,
+  "hold_ratio": 1.5115585672050185,
+  "yaw_stiffness_nm_rad": 274.0636893773324,
+  "shortfall_trim_drag": 0.33539405261886374,
+  "shortfall_work_drag": -1.088264293289305,
+  "shortfall_hold": 0.0,
+  "shortfall_turn_drag": -1.5911664756990938,
+  "set_knee_leeway_deg": 19.112634432008548,
+  "set_first_is_designed": 1.0,
+  "set_own_knee_leeway_deg": 19.112634432008548,
+  "set_share_at_knee": 0.6292184941695359,
+  "set_share_at_work": 0.35106328376264645,
+  "set_leeway_work_deg": 3.6390000000000002,
+  "set_leeway_turn_deg": 9.721,
+  "turn_drag_n": 39.6085138302369,
+  "set_drag_outside_n": 9.017964891390696,
+  "set_solve_residual": 0.001506009776302497,
+  "set_turn_force_n": 411.83511152393174,
+  "turn_drag_sections_n": 39.57744706944982,
+  "turn_drag_blade_n": 39.6085138302369,
+  "stress_sf": 5.074981046256609,
+  "stress_sf_roll": 3.877458850039944,
+  "tab_sf": "inf",
+  "tab_overhang_mm": "nan",
+  "f_wet_hz": 91.49759458448302,
+  "divergence_ms": 69.31812066693735,
+  "area_mm2": 15724.013226344472,
+  "area_min_mm2": 5520.398048780488,
+  "area_max_mm2": "inf",
+  "capacity_n": 386.39531339381193,
+  "capacity_req_n": 103.44277125,
+  "base_max_mm": 123.5,
+  "alpha_work_deg": 1.6521246587921619,
+  "alpha_peak_deg": 11.32216180063141,
+  "margin_peak_deg": 3.4708553342475614,
+  "washout_pct": 1.4595292041914703,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 1.3551415287231645,
+  "roll_damping_nm_s": 0.7603519510841473,
+  "roll_inertia_kgm2": 0.00682823272794675,
+  "roll_tau_ms": 8.980358001594812,
+  "roll_agility": 1.3151804221376044,
+  "roll_set_damping_nm_s": 2.1445043129297803
+ },
+ "penalties": {},
+ "issues": [],
+ "planform": {
+  "area_mm2": 15724.013226344472,
+  "aspect_ratio": 1.4119213344373642
+ },
+ "generation": {
+  "model": 3,
+  "fingen": "0.13.2",
+  "git": null,
+  "dirty": null
+ },
+ "search": {
+  "n_evals": 1,
+  "seed": 5,
+  "stage_boundary": 0,
+  "grooves_enabled": false,
+  "history": []
+ },
+ "set_search": {
+  "rider": "60 kg, 7.5 m/s, 48 deg, PPA-CF",
+  "gates": "bending 1.5, washout 1.5 %, no tab gate",
+  "rounds": [
+   {
+    "seed": "start",
+    "objective": 0.10099038098191024,
+    "feasible": true
+   },
+   {
+    "seed": 5,
+    "objective": 0.48887542182862004,
+    "feasible": true
+   }
+  ],
+  "outside_fin_rule": "worse",
+  "sweep_term": true,
+  "hold_surplus": false,
+  "budget": 6000,
+  "seed": 5,
+  "wall_s": 1531.8,
+  "sweep_max_deg": 60.0,
+  "camber_min": 0.02,
+  "start": "twin-worse-3.json",
+  "slip_deg": {
+   "set_leeway_work_deg": 3.6390000000000002,
+   "set_leeway_turn_deg": 9.721
+  }
+ }
+}
