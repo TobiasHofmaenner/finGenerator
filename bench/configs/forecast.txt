@@ -1852,3 +1852,33 @@ tab's longest base), 8 373 mm2, tip 0.23, t/c 0.139, hold 0.64 (the floor), tab 
 click tabs a twin for this rider's hard turn cannot be built at a tab safety factor of 1.0
 on the tab model as it stands (K_t 2.5, the print's allowable): the gate is cheap for the
 single on its box tab and not payable for the twin. The thruster's run is still going.
+
+-- as found (2026-12-04T13:16Z): low-98 at 10 deg; the tab gate on the thruster --
+low-98 at 10 deg (set-sim/results-round10.json; at the cap): 298 N for 49.2 N (centre /
+inside / outside: force 120 / 95 / 83, drag 17.3 / 9.0 / 23.0); the outside fin 0.390, 0.350,
+0.353 over three windows, its drag coefficient 0.097: gone. The set's five rows: 133 N for
+13.0 N at 4 deg, 265 for 29.4 at 8, 290 for 41.0 at 9, 298 for 49.2 at 10, 315 for 57.2 at 11.
+At 300 N: 10.1 deg, 50 N (it was 48.7 N across the gap). Scored (forecast of 10:15Z): 2 came.
+The tab gate on the thruster (set-search-tabgate/thruster-tabgate-0.json: refined from low-98,
+both fins at once, width 0.08, the worse reading): feasible at -0.246 (low-98 -0.249 with its
+centre's tab at 0.89, which the gate does not pass). Side 8 744 mm2, 101 on 113, swept 26 deg,
+tip 0.57, 2.8 %, t/c 0.117; centre 7 996 mm2, 134 on 112, swept 29 deg, tip 0.48, t/c 0.088;
+hold 0.74, 9.7 N straight, 14.9 N at 4.7 deg, 41.8 N on both readings at 9.3 deg; bending
+8.1 / 2.6, tabs 1.00 / 1.00, no forward lean (0.2 mm). Scored (forecast of 11:14Z): 1 came for
+feasible, the centre is 134 deep (not 120-132), the gate costs 0.1 N (not 0.5-2). The gate
+on the thruster is free; on the single 0.3-0.5 N; on the twin not payable.
+
+-- forecast (2026-12-04T13:16Z): the tab-gated thruster set simulated as a set (round 11) --
+plan-round11.json: "tab-1" (the set above; fins/set11-thruster-tab1-*.json) at 4, 6, 7, 8 and 9
+deg, the recipe, level and kit of the others. Laptop, 12 processes, 12 GB without swap
+(2.8-3.0 GiB on this step), about five hours. Its leading edge is swept 18 deg at 50-75 % of
+the depth and 27 deg at 75-95 % (22 deg over the outer half): between round four (17, lets
+go) and small-4 / low-98 (24 and 28). The model on the simulation's wall: 143 N for 13.6 N at
+4 deg, 214 for 18.7 at 6, 285 for 26.0 at 8.
+  1. the recipe holds its outside fin at 8 deg (lift 0.39 or more on its own area for a drag
+     of 0.065 or less; 1 in 2).
+  2. at 250 N: 26 to 30 N (1 in 2), else 31 to 35 N.
+What would change the plan: nothing in the candidate's standing (the recipe's reading is an
+upper one either way); if 1 comes, tab-1 takes low-98's place as the set put forward, with
+both tabs at 1.0 and the same bracket; if not, low-98 stays for its narrower bracket and the
+tab's 0.89 on its centre goes to the gates decision.

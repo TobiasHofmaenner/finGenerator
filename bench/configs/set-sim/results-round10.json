@@ -1,0 +1,97 @@
+{
+ "plan": {
+  "speed": 7.5,
+  "angles": [
+   9,
+   10
+  ],
+  "mesh_level": 5,
+  "end_time": 1500,
+  "side": "../fins/set7-thruster-low98-side.json",
+  "center": "../fins/set7-thruster-low98-centre.json",
+  "toe": 3.5,
+  "cant": 8.0,
+  "side_x": -195.0,
+  "side_y": 118.0,
+  "cases": [
+   {
+    "name": "low-98"
+   }
+  ]
+ },
+ "smoke": false,
+ "cases": {
+  "low-98": {
+   "placement": {
+    "toe": 3.5,
+    "cant": 8.0,
+    "side_x": -195.0,
+    "side_y": 118.0
+   },
+   "overrides": {},
+   "rows": [
+    {
+     "angle": 9.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.4572437496666667,
+       "cd": 0.05568009916666667,
+       "cm": 0.07502096006666667,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.3487149276666667,
+       "cd": 0.03183215496666667,
+       "cm": 0.0500097069,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.41510533233333335,
+       "cd": 0.0851240914,
+       "cm": 0.11380824863333333,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.4073401763333333,
+       "cd": 0.05753354746666666,
+       "cm": 0.6803017563333333,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 3543.9
+    },
+    {
+     "angle": 10.0,
+     "coeffs": {
+      "center": {
+       "cl": 0.49788496699999996,
+       "cd": 0.07184849243333333,
+       "cm": 0.0779658936,
+       "iterations": 1500.0
+      },
+      "right": {
+       "cl": 0.40162616966666664,
+       "cd": 0.0379887887,
+       "cm": 0.06342388156666666,
+       "iterations": 1500.0
+      },
+      "left": {
+       "cl": 0.3516319093333333,
+       "cd": 0.09737372500000001,
+       "cm": 0.08063821646666666,
+       "iterations": 1500.0
+      },
+      "total": {
+       "cl": 0.417561078,
+       "cd": 0.0690879353,
+       "cm": 0.652978128,
+       "iterations": 1500.0
+      }
+     },
+     "wall_s": 3782.3
+    }
+   ]
+  }
+ },
+ "note": "low-98 at 9 and 10 deg (laptop, 12 processes, 2.9 GiB; the mesh of round 7 made again: one recipe, level 5). With results-round7.json's rows at 4, 8 and 11 deg these are the set's five rows."
+}

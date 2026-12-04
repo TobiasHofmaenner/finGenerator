@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 134.22540001529796,
+   "base": 111.9155961665861,
+   "sweep": 29.345206479452493,
+   "tip_width_ratio": 0.4804178414152638,
+   "le_fullness": 0.12159784190106644,
+   "te_shape": -0.17899150490392357,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.08802878288947807,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.0393697482972613,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/set-search-tabgate/thruster-tabgate-0.json",
+ "note": "its centre fin"
+}
