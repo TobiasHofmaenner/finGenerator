@@ -221,6 +221,8 @@ _SINGLE_TAB_DEPTH = 17.5
 _DUAL_TAB_THICK = 6.35
 _CLICK_TAB_THICK = 6.35
 _SINGLE_TAB_THICK = 7.19
+# The box tab (US-box-compatible): one tab as long as the base, in a 9 mm slot.
+_BOX_TAB_THICK = 9.0
 
 
 # What `fingen.tabs` lets a tab stand out of the base section on either side before it
@@ -243,7 +245,8 @@ def tab_overhang_mm(fin: FinParams, n_points: int = 100) -> float | None:
     if system is TabSystem.NONE:
         return None
     thick = {TabSystem.DUAL_TAB: _DUAL_TAB_THICK, TabSystem.CLICK_TAB: _CLICK_TAB_THICK,
-             TabSystem.SINGLE_TAB: _SINGLE_TAB_THICK}[system] + fin.tabs.fit_offset
+             TabSystem.SINGLE_TAB: _SINGLE_TAB_THICK,
+             TabSystem.BOX_TAB: _BOX_TAB_THICK}[system] + fin.tabs.fit_offset
     upper, lower = section_points(fin.foil, fin.outline.base, n_points=n_points)
     y_max, y_min = float(upper[:, 1].max()), float(lower[:, 1].min())
     centre = (thick / 2.0 if fin.foil.family is FoilFamily.FLAT_INSIDE
@@ -293,9 +296,14 @@ def tab_neck_stress_mpa(fin: FinParams, moment_nm: float, shear_n: float
         TabSystem.DUAL_TAB: _DUAL_TAB_THICK,
         TabSystem.CLICK_TAB: _CLICK_TAB_THICK,
         TabSystem.SINGLE_TAB: _SINGLE_TAB_THICK,
+        TabSystem.BOX_TAB: _BOX_TAB_THICK,
     }[system] + fin.tabs.fit_offset
     if system is TabSystem.SINGLE_TAB:
         lengths_mm = (min(fin.outline.base - 12.0, 110.0),)
+    elif system is TabSystem.BOX_TAB:
+        # the tab IS the base, end to end (the screw ear ahead of the leading edge is not
+        # under the blade and carries none of the root moment)
+        lengths_mm = (fin.outline.base,)
     else:
         _depth_mm, lengths_mm = _TAB_NECK_GEOM[system]
     # Bending through the tabs' own section at z = 0.
@@ -377,7 +385,8 @@ def anchor(rider_mass_kg: float, skill: Skill = Skill.INTERMEDIATE,
     area_max = factor * area_min
 
     base_min = {TabSystem.NONE: 0.0, TabSystem.DUAL_TAB: 80.0,
-                TabSystem.SINGLE_TAB: 62.0, TabSystem.CLICK_TAB: 104.0}[tabs]
+                TabSystem.SINGLE_TAB: 62.0, TabSystem.CLICK_TAB: 104.0,
+                TabSystem.BOX_TAB: 80.0}[tabs]
     from fingen.tabs import base_max_for_tail  # deferred: tabs imports loft
     base_max = base_max_for_tail(tabs, TAIL_MAX_MM)
     return AnchorSheet(
@@ -517,7 +526,10 @@ def check_anchor(fin: FinParams, sheet: AnchorSheet,
     if fin.outline.base < sheet.base_min_mm:
         issues.append(f"base {fin.outline.base:.0f} mm below the mounting "
                       f"system minimum {sheet.base_min_mm:.0f} mm")
-    if fin.outline.base > sheet.base_max_mm:
+    if fin.outline.base > sheet.base_max_mm and fin.tabs.system is TabSystem.BOX_TAB:
+        issues.append(f"base {fin.outline.base:.0f} mm is longer than a 10.5 in centre box "
+                      f"takes with its screw ear ({sheet.base_max_mm:.0f} mm)")
+    elif fin.outline.base > sheet.base_max_mm:
         issues.append(f"base {fin.outline.base:.0f} mm leaves "
                       f"{fin.outline.base - (sheet.base_max_mm - TAIL_MAX_MM):.0f} mm of fin "
                       f"behind the tab set (max {TAIL_MAX_MM:.0f} mm) — sticks out past "

@@ -31,6 +31,7 @@ class TabSystem(Enum):
     DUAL_TAB = "dual_tab"  # FCS-compatible twin tabs
     SINGLE_TAB = "single_tab"  # Futures-compatible full-base tab
     CLICK_TAB = "click_tab"  # FCS II-compatible tool-less tabs
+    BOX_TAB = "box_tab"  # US-box-compatible (longboard centre box): full-base tab, pin, screw
 
 
 class FinConfig(Enum):
@@ -163,6 +164,11 @@ class TabParams:
     click_indent_depth: per-side depth of the click-tab retention indents;
         0 disables them (printed indents deform after some cycles — the
         box's grub screws are the standard fallback).
+    box_pin_depth, box_ear_height: the box tab's pin centre and the underside
+        of its screw ear, mm below the base plane (None = the defaults of
+        `fingen.tabs`). Both are properties of the BOX's pin track, differ
+        between makes and rest on thin sources (docs/TAB-SYSTEMS.md): measure
+        a fin that fits the board before a full print.
     x_offset: slides the whole tab set along the base chord, mm (+ = toward
         the trailing edge). Tabs may overhang the base ends — commercial
         click fins align the rear indent with the fin's aft end, and small
@@ -198,6 +204,8 @@ class TabParams:
     fit_offset: float = -0.2
     tab_depth: float | None = None
     click_indent_depth: float = 0.9
+    box_pin_depth: float | None = None
+    box_ear_height: float | None = None
     root_fillet: float = 0.0
     tip_fillet: float = 0.0
     x_offset: float = 0.0
@@ -206,8 +214,12 @@ class TabParams:
     def __post_init__(self) -> None:
         _require(-0.6 <= self.fit_offset <= 0.4,
                  f"fit_offset {self.fit_offset} mm outside −0.6–0.4 mm")
-        _require(self.tab_depth is None or 8.0 <= self.tab_depth <= 20.0,
-                 f"tab_depth {self.tab_depth} mm outside 8–20 mm")
+        _require(self.tab_depth is None or 8.0 <= self.tab_depth <= 27.0,
+                 f"tab_depth {self.tab_depth} mm outside 8–27 mm")
+        _require(self.box_pin_depth is None or 6.0 <= self.box_pin_depth <= 22.0,
+                 f"box_pin_depth {self.box_pin_depth} mm outside 6–22 mm")
+        _require(self.box_ear_height is None or 5.0 <= self.box_ear_height <= 18.0,
+                 f"box_ear_height {self.box_ear_height} mm outside 5–18 mm")
         _require(0.0 <= self.click_indent_depth <= 1.5,
                  f"click_indent_depth {self.click_indent_depth} mm outside 0–1.5 mm")
         _require(0.0 <= self.root_fillet <= 2.0,

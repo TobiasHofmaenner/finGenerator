@@ -7,6 +7,9 @@ patent/trademark situation — generic names are deliberate):
 - DUAL_TAB   (FCS-compatible): two 20×14 mm rectangular tabs, 53 mm apart.
 - SINGLE_TAB (Futures-compatible): one blade-length tab, angled front face.
 - CLICK_TAB  (FCS II-compatible): 45+33 mm tabs, hook notch, side indents.
+- BOX_TAB    (US-box-compatible, the longboard centre box): one tab as long
+  as the base in a 9 mm slot, a cross pin at the rear that rides the box's
+  track, a screw ear ahead of the leading edge for the screw and plate.
 
 Tabs extend below the base plane (z < 0) and are fused onto the blade.
 Thickness anchor: FLAT_INSIDE fins carry the tab's inner face flush with the
@@ -26,7 +29,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from build123d import Axis, Box, Part, Plane, Polygon, Pos, extrude
+from build123d import Axis, Box, Cylinder, Part, Plane, Polygon, Pos, Rot, extrude
 
 from fingen.foil import section_points
 from fingen.params import (
@@ -65,6 +68,25 @@ _NOTCH_TOP, _NOTCH_BOTTOM, _NOTCH_DEEP = 4.0, 8.0, 4.5
 _INDENT_LEN, _INDENT_TALL, _INDENT_TOP, _INDENT_SETBACK = 15.0, 6.0, 3.0, 0.7
 
 
+# The box tab (US-box-compatible; docs/TAB-SYSTEMS.md for sources and confidence).
+# Thickness and length are well agreed. Depth, pin height and ear height describe the
+# BOX's pin track, differ between makes (US-made, Australian-made, the deeper windsurf
+# standard) and rest on thin sources: TabParams.tab_depth / box_pin_depth /
+# box_ear_height override them, and a fin that fits the board is the ground truth.
+_BOX_THICK = 9.0            # surf boxes: 9 mm slot; the windsurf standard's base is 9.2
+_BOX_DEPTH = 23.0           # measured surf bases 22.5-24; the channel is 1 in outside
+_BOX_PIN_DIA = 4.8          # 3/16 in dowel pin, 5/8 in long: printed as a hole to ream
+_BOX_PIN_DEPTH = 12.5       # pin centre below the base plane: 10.5 mm above the bottom
+_BOX_PIN_FROM_REAR = 9.0    # pin centre ahead of the tab's rear end
+_BOX_EAR_LEN = 19.2         # screw ear ahead of the leading edge
+_BOX_EAR_HEIGHT = 10.0      # its underside below the base plane: the plate sits under it
+_BOX_SCREW_DIA = 4.5        # clearance for the 10-32 (or M4) plate screw
+_BOX_SCREW_FROM_FRONT = 9.6
+_BOX_CORNER = 8.0           # rear bottom corner, rounded to rotate in pin first
+# Fins Unlimited's 10.5 in channel takes bases up to 9.75 in, screw ear included.
+_BOX_MAX_TAB_LEN = 9.75 * 25.4
+
+
 def system_depth(tabs: TabParams) -> float:
     """How far the tabs extend below the base plane (0 for NONE)."""
     if tabs.system is TabSystem.NONE:
@@ -73,7 +95,8 @@ def system_depth(tabs: TabParams) -> float:
         return tabs.tab_depth
     return {TabSystem.DUAL_TAB: _DUAL_DEPTH,
             TabSystem.SINGLE_TAB: _SINGLE_DEPTH_SIDE,
-            TabSystem.CLICK_TAB: _CLICK_DEPTH}[tabs.system]
+            TabSystem.CLICK_TAB: _CLICK_DEPTH,
+            TabSystem.BOX_TAB: _BOX_DEPTH}[tabs.system]
 
 
 def _click_x0(fin: FinParams) -> float:
@@ -113,6 +136,10 @@ def base_max_for_tail(system: TabSystem, tail_max_mm: float) -> float:
     """
     if system is TabSystem.NONE:
         return math.inf
+    if system is TabSystem.BOX_TAB:
+        # The tab runs to the base's end, so nothing hangs behind it; what bounds the
+        # base is the box: tab and screw ear together inside a 10.5 in channel.
+        return _BOX_MAX_TAB_LEN - _BOX_EAR_LEN
     if system is TabSystem.CLICK_TAB:            # front-anchored: aft end is fixed
         return (-_NOTCH_DEEP + _CLICK_SPAN) + tail_max_mm
     if system is TabSystem.DUAL_TAB:             # centred: tail = (base - span)/2
@@ -131,6 +158,8 @@ def tab_span_x(fin: FinParams) -> tuple[float, float] | None:
     if tabs.system is TabSystem.NONE:
         return None
     base = fin.outline.base
+    if tabs.system is TabSystem.BOX_TAB:         # the tab is the base; the ear leads it
+        return -_BOX_EAR_LEN, base
     if tabs.system is TabSystem.SINGLE_TAB:
         length = min(base - 12.0, _SINGLE_MAXLEN)
         x0 = (base - length) / 2.0 + tabs.x_offset
@@ -149,7 +178,8 @@ def system_thickness(tabs: TabParams) -> float:
         return 0.0
     nominal = {TabSystem.DUAL_TAB: _DUAL_THICK,
                TabSystem.SINGLE_TAB: _SINGLE_THICK,
-               TabSystem.CLICK_TAB: _CLICK_THICK}[tabs.system]
+               TabSystem.CLICK_TAB: _CLICK_THICK,
+               TabSystem.BOX_TAB: _BOX_THICK}[tabs.system]
     return nominal + tabs.fit_offset
 
 
@@ -258,6 +288,9 @@ def build_tabs(fin: FinParams, settings: GenSettings) -> Part | None:
         tab -= _raked_cut(x0 + depth * 0.06, _SINGLE_FRONT_ANGLE, "front")
         return Part() + tab
 
+    if tabs.system is TabSystem.BOX_TAB:
+        return _box_tab(fin, settings, depth)
+
     # CLICK_TAB
     thick = _CLICK_THICK + tabs.fit_offset
     y_c = _tab_center_y(fin, settings, thick)
@@ -287,11 +320,46 @@ def build_tabs(fin: FinParams, settings: GenSettings) -> Part | None:
     return Part() + front + rear
 
 
+def _box_tab(fin: FinParams, settings: GenSettings, depth: float) -> Part:
+    """The box tab: a slab as long as the base and `depth` deep, a screw ear ahead of
+    the leading edge (shallower: the plate rides the box's track under it), the rear
+    bottom corner rounded, a cross hole for the pin near the rear end and a vertical
+    hole for the plate screw through the ear. It mounts pin first: the pin drops into
+    the track, the fin slides back and rotates down, the screw draws the plate up."""
+    tabs, base = fin.tabs, fin.outline.base
+    thick = _BOX_THICK + tabs.fit_offset
+    y_c = _tab_center_y(fin, settings, thick)
+    ear = _BOX_EAR_HEIGHT if tabs.box_ear_height is None else tabs.box_ear_height
+    pin = _BOX_PIN_DEPTH if tabs.box_pin_depth is None else tabs.box_pin_depth
+    if base < _BOX_PIN_FROM_REAR + 3.0 * _BOX_PIN_DIA:
+        raise ValueError(f"box tab needs a base of at least 24 mm (got {base:.0f} mm)")
+    if not ear + 2.0 <= depth:
+        raise ValueError(f"box tab: the screw ear ({ear:.1f} mm) must be shallower than "
+                         f"the tab ({depth:.1f} mm)")
+    if not _BOX_PIN_DIA <= pin <= depth - _BOX_PIN_DIA:
+        raise ValueError(f"box tab: pin depth {pin:.1f} mm leaves no material round the "
+                         f"pin in a tab {depth:.1f} mm deep")
+    r = min(_BOX_CORNER, depth / 2.0)
+    arc = [(base - r + r * math.sin(a), -depth + r - r * math.cos(a))
+           for a in np.linspace(0.0, math.pi / 2.0, 13)]      # rear bottom corner
+    profile = [(-_BOX_EAR_LEN, 0.0), (-_BOX_EAR_LEN, -ear), (0.0, -ear), (0.0, -depth),
+               *arc, (base, 0.0)]
+    solid = Part() + extrude(Plane.XZ * Polygon(*profile, align=None),
+                             amount=thick / 2.0, both=True)
+    solid = Pos(0.0, y_c, 0.0) * solid
+    # pin hole across the thickness; plate-screw hole down through the ear
+    solid -= (Pos(base - _BOX_PIN_FROM_REAR, y_c, -pin) * Rot(90.0, 0.0, 0.0)
+              * Cylinder(_BOX_PIN_DIA / 2.0, thick + 2.0))
+    solid -= (Pos(-_BOX_EAR_LEN + _BOX_SCREW_FROM_FRONT, y_c, -ear / 2.0)
+              * Cylinder(_BOX_SCREW_DIA / 2.0, ear + 2.0))
+    return Part() + solid
+
+
 def coupon_solid(tabs: TabParams, settings: GenSettings = DEFAULT_SETTINGS) -> Part:
     """Test-fit coupon: a small plate carrying just the tabs — minutes to
     print, so the fit_offset gets dialed against real boxes before a full fin."""
     if tabs.system is TabSystem.NONE:
-        raise ValueError("coupon needs a tab system (dual/single/click)")
+        raise ValueError("coupon needs a tab system (dual/single/click/box)")
     from dataclasses import replace
 
     from fingen.params import FinParams, FoilParams
@@ -300,9 +368,13 @@ def coupon_solid(tabs: TabParams, settings: GenSettings = DEFAULT_SETTINGS) -> P
     tabs = replace(tabs, x_offset=0.0, y_offset=0.0)
 
     span = {TabSystem.DUAL_TAB: 79.0, TabSystem.SINGLE_TAB: 92.0,
-            TabSystem.CLICK_TAB: 104.0}[tabs.system]
-    stub = FinParams(outline=type(FinParams().outline)(base=max(span + 8.0, 80.0)),
-                     foil=FoilParams(), tabs=tabs)
+            TabSystem.CLICK_TAB: 104.0, TabSystem.BOX_TAB: 72.0}[tabs.system]
+    base = max(span + 8.0, 80.0)
+    # a section the tab fits in (the box tab is thicker than the default stub's)
+    foil = FoilParams()
+    foil = replace(foil, thickness_ratio=max(foil.thickness_ratio,
+                                             (system_thickness(tabs) + 0.5) / base))
+    stub = FinParams(outline=type(FinParams().outline)(base=base), foil=foil, tabs=tabs)
     tab_part = build_tabs(stub, settings)
     y_mid = _base_mid_y(stub, settings)
     plate = (Pos(stub.outline.base / 2.0, y_mid, 2.5)

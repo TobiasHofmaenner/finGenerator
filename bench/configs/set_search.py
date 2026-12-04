@@ -5,7 +5,8 @@
         [--rounds 2] [--start RESULT.json] [--joint]
         [--speed 7.5 --bank 48 --stress-sf 1.5 --washout 0.015]
 
-The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs; bending
+The 60 kg test rider of this directory (7.5 m/s, 48 deg of lean, PPA-CF, click tabs, a single
+on the box tab of a centre box since 2026-12-04 and on the long single tab before; bending
 1.5, washout 1.5 %, no tab gate), scored on the set by the frontier score, cambered side
 fins. How the fin on the outside of the turn is read is the environment's
 (FINGEN_OUTSIDE_FIN_RULE, default "sections"; "worse" scores every good at the worse of the
@@ -58,7 +59,7 @@ def rider_for(config: FinConfig, hold_surplus: bool | None = None, **kw) -> O.Ri
     single = config is FinConfig.SINGLE
     return O.RiderSpec(**{
         "weight_kg": WEIGHT, "config": config, "material": "ppa-cf",
-        "tabs": TabSystem("single_tab" if single else "click_tab"), "bank_deg": BANK,
+        "tabs": TabSystem("box_tab" if single else "click_tab"), "bank_deg": BANK,
         "speed_ms": SPEED, "scoring": "frontier", "hydro_model": "lattice-set",
         "hold_surplus": hold_surplus, **({} if single else {"side_foil": "cambered"}),
         **GATES, **kw})

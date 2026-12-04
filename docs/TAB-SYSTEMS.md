@@ -5,7 +5,8 @@ re-fetched or re-measured). **No official dimensional drawing exists for any sys
 three are proprietary; geometry below comes from convergent community measurement, patents,
 and official installation manuals. Confidence is stated per item. Names: we use the generic
 terms **dual-tab** (FCS-compatible), **click-tab** (FCS II-compatible), **single-tab**
-(Futures-compatible) — descriptive compatibility statements only, no brand styling
+(Futures-compatible), **box-tab** (US-box-compatible) — descriptive compatibility
+statements only, no brand styling
 (nominative use; "FCS" is a registered trademark of Fin Control Systems Pty Ltd / SHI).
 
 ## Dual-tab (original FCS) — HIGH confidence, off-patent
@@ -74,6 +75,53 @@ installation manual (PDF), and Swaylocks caliper threads.
 Print practice (community consensus): start tabs ~0.2 mm undersize, trial-fit per
 printer/filament; CF-reinforced filament over PLA.
 
+## Box tab (US box, the longboard centre box) — HIGH thickness and length / LOW pin track, added 2026-12-04
+
+One tab as long as the fin's base in a 9 mm slot, a 3/16″ cross pin near the rear end
+that rides a track in the slot's walls, and a screw through an ear ahead of the leading
+edge into a plate that rides the same track. It mounts pin first: the pin drops in
+through the channel's opening, the fin slides back and rotates down, the screw draws the
+plate up. Used by single fins and by the centre fin of a 2 + 1.
+
+There are **two standards with nearly the same name**, and a fin of one does not seat in
+a box of the other: the surfboard channel (Bahne, Fins Unlimited; this section) and the
+windsurf "US" base, which is deeper with its pin further from the surface (Black
+Project's base guide tells them apart: 9.0 mm against 9.2 mm thick). Australian-made
+surf boxes carry their pin track 1.5 mm higher than US-made ones (Soar Fin).
+
+Sources: the manufacturer's channel page (Fins Unlimited: 10.5″ × 1.0″ × 1.0″, bases up
+to 9.75″); two fin makers' base guides (Black Project, Soar Fin); patent US5176553
+(25 mm deep, 9 mm slot as the channel standard); Swaylocks caliper measurements of two
+fins; the `hrobeers/finbases` OpenSCAD generator (`us.scad`, `aus.scad`: its 9.2 mm
+"US" base is the windsurf one); retailers' parts (pins, screw and plate).
+
+| Feature | Value built | What the sources have | Confidence |
+|---|---|---|---|
+| Tab thickness | 9.0 mm (printed 8.8 with the default fit) | slot 9 mm (two retailers, patent), "9.1 mm nominal, do not rely on it" (Soar Fin), 3/8″ nominal (Swaylocks), a measured slot 8.6 mm; fins 9.0 (surf, Black Project), 9.2 (windsurf), measured 9.2 and 9.45 | HIGH (print undersize, trial-fit) |
+| Tab length | the fin's base, end to end | every source | HIGH |
+| Longest base | 228 mm blade base (9.75″ less the ear) in a 10.5″ channel | Fins Unlimited: "accepts … up to 9.75″ base length" | HIGH for that box; 8.5″ boxes exist |
+| Tab depth | 23.0 mm | measured surf bases 22.5 and 23.5 mm, 23 and 24 mm in two printable models; windsurf 25 mm; channel 1.0″ outside | MEDIUM |
+| Pin | 3/16″ (4.8 mm) × 5/8″, printed as a 4.8 mm hole to ream | retailer's replacement pins; two measurements | HIGH |
+| **Pin centre** | **12.5 mm below the base plane** (10.5 mm above the tab's bottom) | Soar Fin: pin 10.5 mm on US-made boxes, 12 mm on Australian-made (their fins carry feet under the base for the latter); finbases: 16.4 mm below the top of a 25 mm base (windsurf), 14.7 of 22 ("aus") | **LOW**: one source for the surf channel, and it is given from the tab's bottom |
+| Pin from the rear end | 9.0 mm | finbases only | LOW |
+| **Screw ear** | 19.2 mm long ahead of the leading edge, **its underside 10.0 mm below the base plane** | finbases: 19.2 long, 13.0 tall (windsurf) and 10.25 ("aus"); a second model: 20 mm | LOW for the height (it follows the pin track) |
+| Plate screw | 4.5 mm clearance hole, 9.6 mm from the ear's front end | finbases, a second model; 10-32 × 3/4″ screw, 14 × 14 × 4 mm plate (retail kit) | MEDIUM |
+
+`TabParams.tab_depth`, `box_pin_depth` and `box_ear_height` override the three numbers
+that describe the box's track. **Before a fin is printed for a board: five caliper
+readings from a fin that fits it** (tab thickness and depth, pin centre from the tab's
+bottom and from its rear end, the ear's height), or the coupon (`fingen coupon --tabs
+box`), which carries the pin hole and the ear.
+
+What the tab carries: cut at the base plane, the whole root moment crosses the tab's own
+section, as for every system (`sizing.tab_neck_stress_mpa`), here base × 9.0² / 6. On a
+115 mm base that is 1.75 times the single (Futures-compatible) tab's section and three
+times the click tabs'; a deep single fin in print still wants a long base for it.
+
+Legal status: not researched to the depth of the three systems above. The channel is
+decades old and fins for it are sold by many makers under "US box"; a patent search
+is owed before box-tab fins are sold.
+
 ## Legal status (facts with sources — NOT legal advice)
 
 - **Original FCS: expired.** US5464359A (priority 1992) expired 2013 ("Expired -
@@ -101,7 +149,9 @@ printer/filament; CF-reinforced filament over PLA.
    HIGH-confidence dims. Unknowns (Futures screw offset + front angle) become parameters.
 2. `click-tab` (FCS II) second: shared base datum with dual-tab; indent depth
    parameterized; grub-screw fallback documented.
-3. Every system ships with a **test-fit coupon** (tab-only, minutes to print) with a
+3. `box-tab` (US box) fourth, 2026-12-04: the tab is the base; the pin track's height is
+   the unknown, so its two heights and the depth are parameters.
+4. Every system ships with a **test-fit coupon** (tab-only, minutes to print) with a
    `fit_offset` parameter — the user's boxes are the ground truth, not internet numbers.
 
 

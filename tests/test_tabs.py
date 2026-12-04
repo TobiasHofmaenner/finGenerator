@@ -6,6 +6,7 @@ from build123d import Box, Pos
 from fingen.check import check_solid
 from fingen.loft import fin_solid
 from fingen.params import (
+    FinConfig,
     FinParams,
     FoilFamily,
     FoilParams,
@@ -92,8 +93,78 @@ def test_small_base_rejected_cleanly():
         fin_solid(tiny, COARSE)
 
 
+def _box_fin(**tab_kw):
+    # a centre-box fin: long base, a section thick enough for the 9 mm tab
+    return FinParams(outline=OutlineParams(depth=200.0, base=160.0, sweep=30.0),
+                     foil=FoilParams(family=FoilFamily.SYMMETRIC, thickness_ratio=0.08),
+                     tabs=TabParams(system=TabSystem.BOX_TAB, **tab_kw))
+
+
+def test_box_tab_is_the_base_with_a_pin_and_a_screw_ear():
+    # US-box-compatible (docs/TAB-SYSTEMS.md): one tab as long as the base in a 9 mm slot,
+    # a screw ear ahead of the leading edge, a cross pin near the rear end
+    fin = _box_fin()
+    assert system_depth(fin.tabs) == 23.0
+    tabs = build_tabs(fin, COARSE)
+    bb = tabs.bounding_box()
+    assert pytest.approx(-19.2, abs=0.05) == bb.min.X and pytest.approx(160.0, abs=0.05) == bb.max.X
+    assert pytest.approx(-23.0, abs=0.05) == bb.min.Z
+    assert pytest.approx(9.0 - 0.2, abs=0.05) == bb.max.Y - bb.min.Y     # fit_offset -0.2
+    y_c = (bb.max.Y + bb.min.Y) / 2.0
+    # under the ear's 10 mm there is nothing ahead of the leading edge: the plate's room
+    deep = tabs & (Pos(70, y_c, -15) * Box(400, 100, 1))
+    assert pytest.approx(0.0, abs=0.05) == deep.bounding_box().min.X
+    # the pin hole (12.5 mm down, 9 mm from the rear end) and the plate screw's hole
+    assert (tabs & (Pos(151.0, y_c, -12.5) * Box(1, 1, 1))).volume < 1e-6
+    assert (tabs & (Pos(-9.6, y_c, -5.0) * Box(1, 1, 1))).volume < 1e-6
+    assert (tabs & (Pos(140.0, y_c, -12.5) * Box(1, 1, 1))).volume == pytest.approx(1.0, abs=1e-3)
+    # the rear bottom corner is rounded: the fin rotates in pin first
+    assert (tabs & (Pos(159.5, y_c, -22.5) * Box(0.5, 1, 0.5))).volume < 1e-6
+    # the pin track's height is the box's: both heights are parameters
+    moved = build_tabs(_box_fin(box_pin_depth=16.4, box_ear_height=13.0, tab_depth=25.0), COARSE)
+    assert pytest.approx(-25.0, abs=0.05) == moved.bounding_box().min.Z
+    assert (moved & (Pos(151.0, y_c, -16.4) * Box(1, 1, 1))).volume < 1e-6
+    with pytest.raises(ValueError):
+        build_tabs(_box_fin(box_pin_depth=21.0), COARSE)        # no material under the pin
+    # too thin a base section for the tab: a clean rejection, as for the other systems
+    thin = FinParams(outline=OutlineParams(depth=200.0, base=160.0),
+                     foil=FoilParams(family=FoilFamily.SYMMETRIC, thickness_ratio=0.04),
+                     tabs=TabParams(system=TabSystem.BOX_TAB))
+    with pytest.raises(ValueError):
+        build_tabs(thin, COARSE)
+
+
+def test_box_tab_fin_is_one_checked_solid():
+    fin = _box_fin()
+    part = fin_solid(fin, COARSE)
+    report = check_solid(part, fin, COARSE)
+    assert report.ok, report.issues
+    assert pytest.approx(-23.0, abs=0.05) == part.bounding_box().min.Z
+
+
+def test_box_tab_carries_the_root_moment_on_the_whole_base():
+    import dataclasses
+
+    from fingen.sizing import anchor, tab_neck_stress_mpa, tab_overhang_mm
+    from fingen.tabs import base_max_for_tail
+    fin = _box_fin()
+    # sigma = Kt M / S with S = base * t^2 / 6, t the tab as printed (9.0 - 0.2)
+    s_mm3 = 160.0 * 8.8**2 / 6.0
+    assert tab_neck_stress_mpa(fin, 50.0, 0.0) == pytest.approx(2.5 * 50.0e3 / s_mm3, rel=1e-6)
+    # the same blade on the long single tab (7.19 mm, at most 110 mm): 2.2 times the stress
+    other = dataclasses.replace(fin, tabs=TabParams(system=TabSystem.SINGLE_TAB))
+    assert tab_neck_stress_mpa(other, 50.0, 0.0) / tab_neck_stress_mpa(fin, 50.0, 0.0) == (
+        pytest.approx(s_mm3 / (110.0 * 6.99**2 / 6.0), rel=1e-6))
+    assert tab_overhang_mm(fin) < 0.0                       # a 12.8 mm section takes it
+    # a 10.5 in channel takes 9.75 in of base, screw ear included
+    assert base_max_for_tail(TabSystem.BOX_TAB, 30.0) == pytest.approx(9.75 * 25.4 - 19.2)
+    sheet = anchor(75.0, config=FinConfig.SINGLE, tabs=TabSystem.BOX_TAB)
+    assert sheet.base_min_mm == 80.0 and sheet.base_max_mm == pytest.approx(228.45)
+
+
 def test_coupons_build():
-    for system in (TabSystem.DUAL_TAB, TabSystem.SINGLE_TAB, TabSystem.CLICK_TAB):
+    for system in (TabSystem.DUAL_TAB, TabSystem.SINGLE_TAB, TabSystem.CLICK_TAB,
+                   TabSystem.BOX_TAB):
         part = coupon_solid(TabParams(system=system))
         assert len(part.solids()) == 1
         assert part.volume > 4000
