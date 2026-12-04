@@ -1189,6 +1189,18 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   dominant fin, the sides the small ones (`family_for_config`,
   `sizing.anchor`). (b) Set CFD of a 2 + 1 over leeway, per-fin forces: the
   split. (c) The centre itself comes from 2b.4.
+  *2026-12-04, groundwork:* the centre box exists as a tab system now
+  (`TabSystem.BOX_TAB`, docs/TAB-SYSTEMS.md), and `optimize.optimize_joint`
+  searches two blades of a set at once, which is the shape of this problem
+  (centre and side bite). Still to do under the set model: a tab system and
+  a depth corridor per member (the rider's tabs for the sides, the box tab
+  for the centre), the sizing shares swapped (`sizing.anchor` treats the
+  side as the dominant fin), and a placement for a longboard tail in place
+  of the thruster's. What is sold, for the corridors: side bites 64–116 mm
+  deep (a common one 91 mm on a 99 mm base, 6 950 mm²), centres of 152–203
+  mm beside them and to 229 mm on performance longboards (retail spec
+  sheets and two fitting guides, read 2026-12-04; not yet in SOURCES.md).
+  Placement on the board is not in what I found and is Tobias's to give.
 - `[ ]` **2b.6 Lever audit per configuration.** `bench/levers/` repeated for
   one rider of each setup before the quiz offers it: the trades, and the
   ranges of the two tastes, are not the thruster's.
