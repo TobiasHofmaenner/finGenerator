@@ -1803,3 +1803,18 @@ Scored: 1 came for small-5 (big-4 not run). 2 did not for small-5 (33.0 N at 7.1
 at 6.6-7.2). 3 did not (its outside fin is 12 % under its line at 8 deg and has cost three
 times its 4 deg drag by 7). 4 did not for small-5 (5.5 N over low-98, under the upright set's
 38.4 N). Read as an upper reading (correction of 11:00Z).
+
+-- forecast (2026-12-04T11:12Z): what the tab gate costs the thruster and the twin (for D13) --
+The single showed the tab gate at 1.0 costing 0.3-0.5 N on the box tab. The same question for
+the two sets on click tabs, each refined from its best set on file (set_search.py --start,
+--sigma 0.08, --tab-sf 1.0, the worse reading, camber from 2 %; the thruster with --joint),
+one seed each on the laptop's two spare cores, an hour to an hour and a half.
+Thruster from low-98 (tabs 1.03 side, 0.89 centre; a click tab's section is fixed, so the
+centre's root moment has to come down by an eighth: a shallower centre):
+  1. feasible; the centre 120 to 132 mm deep (2 in 3); the turn's drag on the worse reading
+     0.5 to 2 N over low-98's 41.7 N (2 in 3).
+Twin from twin-worse-3 (tab 0.46: the root moment has to halve):
+  2. no feasible fin, or one over 48 N at the turn's force (2 in 3): a fin of 15 700 mm2 and
+     149 mm cannot halve its root moment and keep its hold.
+What would change the plan: the thruster's gate costing over 3 N; the twin feasible within
+3 N of its 39.6 N (then the gate is cheap on every setup and D13 is an easy yes).
