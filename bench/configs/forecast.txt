@@ -1982,3 +1982,22 @@ band. All four end at one place: response 34.2-34.6 N per degree (the start 32.8
 centre 136-138 on 123; hold 0.73, 10.1-10.3 N straight (+0.5), 15.1-15.3 N at 4.5 deg, 40.9-41.5
 N at the turn's force, tabs 1.00 / 1.00. So a low fin gives 5 % more response for half a newton
 going straight, and no more: base and depth are at their bounds. The cold runs are still going.
+
+-- forecast (2026-12-04T17:01Z): a thruster found without a file to start from (for the quiz's pipeline) --
+Tobias, 12-04: a fin to print is one made by the optimizer from a quiz result, the whole
+pipeline, thruster first; not a set started from a file I chose. The cold search ends tall
+on every seed. A recipe the library can carry: starting SETS built from its own templates
+(cold_start_sets.py: the template side fin at 100 and 135 mm of depth and 2.2 and 4.2 % of
+camber, each with the template centre at 140 mm), each searched side-then-centre from its
+start. Test rider (60 kg, 7.5 m/s, 48 deg), the worse reading, the tab gate at 1.0, camber
+from 2 %, one round, 6 000 evaluations; the four starts at a width of 0.12 and again at the
+library's 0.25. Laptop, eight processes on CPUs 2-17, about an hour and a quarter.
+Known: from sets on file the low basin is -0.24 to -0.27 (41-42 N at the turn's force) and
+the tall one -0.16 to -0.17 (48 N); with the tab gate the low one is -0.246.
+  1. at 0.12 the two low starts end low (side 112 deep or less) at -0.20 or better (2 in 3);
+     the low start with 2.2 % at -0.23 or better (1 in 2).
+  2. at 0.25 at most one of the two low starts ends low (2 in 3).
+  3. the tall starts end tall at -0.12 to -0.18 at either width (3 in 4).
+What would change the plan: no low start ending low at 0.12 (then a template start is not
+enough and the recipe needs something else: a search over the depth gene held low, or a
+scan); a tall start ending low (then the basins are not what I take them for).
