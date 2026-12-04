@@ -1748,3 +1748,9 @@ is past its break and is not read as a force; big-4 moves behind this run, then 
      to 310 N for 42 to 52 N (2 in 3).
 What would change the plan: gone at 9 deg with the set over 42 N there (then low-98 holds
 less than a degree past a hard turn's 250 N, and a low fin with more sweep is looked for).
+
+-- note (2026-12-04T10:30Z): where each set simulation runs --
+The EPYC makes 46 iterations a minute on these meshes with 8 processes (the laptop 21 with 12
+beside its other work): a row at the cap in 33 min against 70. EPYC, one container after the
+other: gen-2 and small-4 (round 9; started 09:54Z, 2.4 GiB), then mid-3 (queued). Laptop:
+small-5 to its 8 deg row (round 8), then low-98 at 9 and 10 deg (round 10), then big-4.
