@@ -45,7 +45,8 @@ def main() -> None:
                                 ("plan-round5.json", "results-round5.json"),
                                 ("plan-round7.json", "results-round7.json"),
                                 ("plan-round8.json", "results-round8.json"),
-                                ("plan-round9.json", "results-round9.json")):
+                                ("plan-round9.json", "results-round9.json"),
+                                ("plan-round11.json", "results-round11.json")):
         pp = HERE / "set-sim" / plan_name
         plan = json.loads(pp.read_text())
         res = json.loads((pp.parent / res_name).read_text())["cases"]

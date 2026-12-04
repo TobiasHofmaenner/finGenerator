@@ -1967,3 +1967,18 @@ two hours and a quarter (the cold runs are two rounds).
      41.8 N at 36 and 5 to 8 N over at 40 and 42 (1 in 2).
 What would change the plan: the near runs ending at their start again (then width is not
 the whole of it, and the joint search is set aside for the lever work).
+
+-- as found (2026-12-04T16:59Z): round 11 complete (tab-1 as a set); the "near" half of the response sweep --
+set-sim/results-round11.json, tab-1: 132 N for 13.1 N at 4 deg, 198 for 21.8 at 6, 228 for 28.5
+at 7, 259 for 34.6 at 8 (centre / inside / outside: force 89 / 85 / 85, drag 9.8 / 7.6 / 17.2),
+286 for 43.1 at 9 (100 / 97 / 90; 12.0 / 9.0 / 22.1). Its outside fin 0.183 / 0.019, 0.274 /
+0.039, 0.304 / 0.056, 0.338 / 0.068, 0.355 / 0.088. At equal force: 155 N at 4.7 deg for
+16.2 N; 250 N at 7.7 deg for 32.8 N. Scored (forecast of 13:17Z): 1 did not come. 2: the
+second band (32.8 N). As forecast for that case, low-98 stays.
+Response sweep, the four "near" runs (set-search-response2/*-near.json: both fins at once
+from the tab-gated set at a width of 0.08): each betters its start and none reaches its
+band. All four end at one place: response 34.2-34.6 N per degree (the start 32.8), side
+8 850-9 250 mm2, 102-103 deep on 115-121 (the click tab's longest base is 123.5), 2.4-2.9 %,
+centre 136-138 on 123; hold 0.73, 10.1-10.3 N straight (+0.5), 15.1-15.3 N at 4.5 deg, 40.9-41.5
+N at the turn's force, tabs 1.00 / 1.00. So a low fin gives 5 % more response for half a newton
+going straight, and no more: base and depth are at their bounds. The cold runs are still going.
