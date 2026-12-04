@@ -2001,3 +2001,35 @@ the tall one -0.16 to -0.17 (48 N); with the tab gate the low one is -0.246.
 What would change the plan: no low start ending low at 0.12 (then a template start is not
 enough and the recipe needs something else: a search over the depth gene held low, or a
 scan); a tall start ending low (then the basins are not what I take them for).
+
+-- as found (2026-12-04T17:13Z): the response sweep's second run (EPYC run 10, 16:02Z to 17:12Z, 2.9 GiB); the forecast of 15:58Z scored --
+set-search-response2/. Near (both fins at once from the tab-gated set, width 0.08): all four
+end at response 34.2-34.6 (above). Cold (side, centre, side, centre from the library's start):
+  36: -0.073  response 34.8, side 8 966 mm2, 104 on 121, 2.5 %, centre 136 on 123; 10.2 N, 15.2 N at 4.46 deg, 40.8 / 40.7 N
+  38: +0.146  response 34.9, side 103 on 116; 41.1 N
+  40: +0.261  response 34.4, side 103 on 123; 41.0 N
+  42: +0.543  response 36.2, side 8 409 mm2, 115 on 123, tip 0.20, 4.5 %, t/c 0.133, centre 133 on 123; hold 0.71, 10.7 N, 15.1 N at 4.3 deg, 48.5 / 50.4 N
+No level is reached: with the tab gate on the response stops at about 35 N per degree (a low
+fin with base and depth at their bounds), and the one fin that goes further (36.2) pays 8 to
+10 N at the turn's force and gives hold away. The tall kind that has 37-40 is not there: its
+side tab reads 0.72-0.74. So on this tab model the response lever has no room on a thruster;
+what gen 2 has (about 41) lies behind the tab gate. The weekend's break load decides this too.
+Scored: 1 did not come (36 and 38 are not reached; the cold runs do not end tall). 2: the
+near run at 36 is not better than the cold one (-0.017 against -0.073) and none reaches its
+level. 3 has nothing to score. Not on the "what would change the plan" list (the near runs
+moved off their start).
+And a finding the sweep was not run for: THE COLD RUNS END AT THE LOW FIN. From the library's
+own start, with the tab gate at 1.0, three of four second rounds are low sets of 103-104 mm
+at 40.7-41.1 N. Every cold search before this ran without the tab gate and ended tall. The
+tall fin's tab (0.72-0.74) is what the gate removes.
+
+-- forecast (2026-12-04T17:13Z): the plain search under the worker's policy (EPYC run 11) --
+Thruster, the test rider, side then centre from the library's start, two rounds, eight seeds,
+the worker's policy for a quiz job: the worse reading, the tab gate at 1.0, camber from 2 %,
+bending 1.3, washout 3 %. No band, no start from a file or a template set. Eight processes,
+3 GiB, about an hour and a quarter.
+  1. five or more of eight end low (side 112 deep or less) at -0.20 or better (2 in 3).
+  2. the best -0.23 to -0.26 (1 in 2).
+What would change the plan: six or more at -0.23 or better (then the pipeline's recipe is
+the plain search a few times over, and design_set's template starts are not needed); fewer
+than three low (then the band did the work in run 10 and the starts stay).
