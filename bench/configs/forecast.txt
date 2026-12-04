@@ -1777,3 +1777,12 @@ and of a swept one later. What it leaves: small-5 between 22 N (model, measured 
 33 N (recipe) at 250 N, low-98 between 22 and 27.5 N. low-98 is put forward for its narrower
 bracket. I read a simulation past a known limit of its recipe as if it were a referee; the
 rule in my own notes (read the CFD bench record first) covers it and I did not apply it.
+
+-- note (2026-12-04T11:05Z): two queued set simulations taken out --
+big-4 (laptop) and mid-3 (EPYC) are not run: both have upright leading edges, and the recipe's
+reading of such an outside fin is an upper reading that the measured wing contradicts, so the
+runs would repeat small-5's rows and referee nothing. Their forecasts (12-03 18:00Z item 3 for
+big-4, 12-04 08:06Z item 3 for mid-3) stay unscored. Kept: gen-2 (the reference; a flat inside
+face, where the recipe stands), small-4 behind it in the same container (the forecast of
+09:40Z: does the recipe hold a swept blade at the small turn too), and low-98 at 9 and 10 deg
+(the upper reading of the candidate's drag between 250 and 300 N).
