@@ -1914,7 +1914,14 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     `start`: (first, second) blades to begin at, in place of the library's templates;
     the start is scored itself and kept where nothing found betters it. `sigma`: the
     search's starting width as in `optimize`. Set models only (`spider.SET_MODELS`);
-    no edge offsets, no grooves. Deterministic under `seed`."""
+    no edge offsets, no grooves. Deterministic under `seed`.
+
+    What it is good for, as measured (bench/configs/forecast.txt, 2026-12-04): refining
+    near a set at a narrow width (`sigma` about 0.08), where it bettered its start with
+    the tab gate on. At the library's width it is seventeen genes against five or six
+    gates and does not find its way back to a good start in 6 000 evaluations (eight of
+    eight runs with a taste band ended at their start), and from the library's templates
+    it ends in the same basin as `optimize`. It is not a way out of a basin."""
     quad = rider.config is FinConfig.QUAD
     if rider.hydro_model not in spider.SET_MODELS or not (
             quad or rider.config in _CENTER_DESIGN_CONFIGS):
