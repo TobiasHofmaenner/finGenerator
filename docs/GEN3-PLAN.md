@@ -1405,6 +1405,24 @@ the ends of a section's range or past the knee: it separates early
   side fin's toe angle (the lattice: 32 %); and the sweep term has the
   measured cost of sweep up to the knee.
 
+  *2026-12-04, the thruster to print (`bench/configs/README.md`):* three
+  design turns for the 60 kg rider (6.5 m/s at 40°, 7.5 m/s at 48°, 8.5 m/s
+  at 55°; the outer two stand in for a small-wave and a big-wave set),
+  searched on the worse reading. One kind comes out at all three: a side
+  fin about as deep as its base is long (98 to 108 mm on 104), tip width at
+  its bound, 2.0 to 2.8 % of camber, with a 140 mm centre fin; 30, 41.5 and
+  49 N at the turn's force, the same on both readings. Those three sets are
+  put forward to print. The big turn's gives hold away (0.67 of the aim's
+  0.74) and its tabs read 0.71 to 0.73 with the tab gate off, which D13
+  decides. At the mid turn the search from the library's start found no
+  low fin at all (the side fin is searched in a template centre first, and
+  there the low fin loses): found only when started at a set on file. The
+  search tool had three defects on the way (a start was never scored and
+  lost its camber, the centre search discarded the set's centre, a quad
+  file lost its rear fin), all fixed, and `optimize.optimize_joint` now
+  searches both designed fins of a set at once; whether that finds the low
+  fin from a cold start is being measured.
+
 - **D1** Lever survivors (after 0.2). `release`: keep the *concept* (it is the
   snap's release/re-grip physics) but offer it only once 0.1b gives a measured
   post-break quantity; until then the sweep/elliptic proxy is not shown.
