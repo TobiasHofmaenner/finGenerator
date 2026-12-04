@@ -1754,3 +1754,14 @@ The EPYC makes 46 iterations a minute on these meshes with 8 processes (the lapt
 beside its other work): a row at the cap in 33 min against 70. EPYC, one container after the
 other: gen-2 and small-4 (round 9; started 09:54Z, 2.4 GiB), then mid-3 (queued). Laptop:
 small-5 to its 8 deg row (round 8), then low-98 at 9 and 10 deg (round 10), then big-4.
+
+-- as found (2026-12-04T10:47Z): the single on the box tab, four seeds each; gen-2's first row --
+set-search-single-box/ (laptop, the two spare cores, 21 to 28 min a seed). Gate off: -0.610 to
+-0.613; 231-235 deep on 130-148, 20 476-21 201 mm2, swept 18-23 deg, tip 0.51-0.59, t/c
+0.075-0.093; 7.0-7.3 N, 10.1-10.2 N at 3.8-3.9 deg, 26.3-26.7 N; tab 0.65-0.76. Gate on at
+1.0: -0.595 to -0.601; 234-241 deep on 185-189, 20 991-22 391 mm2, swept 18-21 deg, tip
+0.39-0.48, t/c 0.081-0.111; 7.5-7.7 N, 10.4-10.6 N, 26.3-26.9 N; tab 1.00. The first seed's
+reading stands on four: the gate costs 0.3-0.5 N going straight and nothing in the turn.
+Round 9 on the EPYC, gen-2 at 4 deg (at the cap): 161 N for 31.7 N (centre / inside /
+outside: force 31 / 68 / 62, drag 4.1 / 6.6 / 21.0); the model 167 N for 30.6 N (33 / 72 / 62;
+3.4 / 6.8 / 20.4). 1 224 389 cells.

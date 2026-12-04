@@ -125,6 +125,11 @@ PANELS = {"set-search": (   # title, then (label, result file, colour)
      (("front", "quad-worse-3", B), ("rear", "quad-worse-3:rear_fin", O_))),
     ("fronts of seeds 7 and 6\n(seed 7's rear fin was not written)",
      (("seed 7", "quad-worse-7", B), ("seed 6", "quad-worse-6", O_))),
+), "single-box": (
+    ("tab gate off, 4 of 4 seeds:\nseeds 0 and 3", (("seed 0", "single-gateoff-0", B),
+                                                  ("seed 3", "single-gateoff-3", O_))),
+    ("tab gate on at 1.0, 4 of 4 seeds:\nseeds 0 and 1", (("seed 0", "single-gateon-0", B),
+                                                        ("seed 1", "single-gateon-1", O_))),
 ), "quad-worse-run8": (
     ("the best: low front, tall rear:\nfront and rear of seed 3",
      (("front", "quad-worse-3", B), ("rear", "quad-worse-3:rear_fin", O_))),
@@ -153,7 +158,7 @@ DIRS = {"twin-sweepterm": "set-search-sweepterm", "thruster-sweepterm": "set-sea
         "camber2": "set-search-camber2", "print-sections": "set-search-print-sections",
         "print-worse": "set-search-print-worse", "print-worse2": "set-search-print-worse2",
         "twin-worse": "set-search-worse", "quad-worse": "set-search-worse",
-        "quad-worse-run8": "set-search-worse-run8"}
+        "quad-worse-run8": "set-search-worse-run8", "single-box": "set-search-single-box"}
 
 
 def main() -> None:
@@ -192,7 +197,9 @@ def main() -> None:
             else "")
     setup = ("Twin" if which.startswith("twin") else "Single" if which.startswith("single")
              else "Quad" if which.startswith("quad") else "Thruster side")
-    head = (f"{setup} fins the search ends in:" if which.startswith("single") else
+    head = ("Single fins on the box tab of a centre box, the tab gate off and on:"
+            if which == "single-box" else
+            f"{setup} fins the search ends in:" if which.startswith("single") else
             f"{setup} fins the search ends in, each good at the worse of the two readings of "
             "the outside fin (camber from 2 %):" if which.endswith(("-worse", "-run8")) else
             f"{setup} fins the search ends in, by how the outside fin is read:"

@@ -472,6 +472,22 @@ Drag at the turn's force, N (hold is 0.74 on every thruster winner; slip at the 
 - **All eight seeds end at one fin, within 0.004 of score**: 229–241 deep on a base of 115–153, swept 19–23°, tip width 0.44–0.60, t/c 0.074–0.111, 20 100–22 400 mm². Hold 0.74, 7.1–7.6 N going straight, 10.2–10.4 N at the working force at 3.6–3.9° of slip, 25.9–26.7 N at the turn's force at 7.1–7.8°. Base and thickness trade against each other along a flat optimum (a base of 153 with t/c 0.074, or 115 with 0.111).
 - What sets it: the bending gate in roll (safety factor 1.50, the gate's value) and the hold at its aim. **Its tab reads a safety factor of 0.35** with the tab gate off as in every search here: on the tab model as it is, a single fin of this depth does not hold the turn's 412 N in its box. That is the single's open structural case (D13), not a result of the search.
 
+**On the box tab (2026-12-04).** The 0.35 was the wrong tab: those searches ran on the long single tab, a Futures-type tab that no centre box takes. The library now has the box tab of a US centre box (`TabSystem.BOX_TAB`, `docs/TAB-SYSTEMS.md`: one tab as long as the base, 9 mm thick; a 10.5″ channel takes bases to 228 mm), and the single is searched on it with the tab gate off and on at 1.0 (`set-search-single-box/`, four seeds each, `set_search.py --tab-sf`):
+
+![single fins on the box tab](set-search-single-box/outlines.png)
+
+| | tab gate off | tab gate on at 1.0 |
+|---|---|---|
+| fin | 231–235 deep on a base of 130–148, 20 500–21 200 mm², tip width 0.51–0.59, t/c 0.075–0.093 | 234–241 deep on a base of 185–189, 21 000–22 400 mm², tip width 0.39–0.48, t/c 0.081–0.111 |
+| tab safety factor | 0.65–0.76 | 1.00 |
+| going straight | 7.0–7.3 N | 7.5–7.7 N |
+| at the working force | 10.1–10.2 N | 10.4–10.6 N |
+| at the turn's force | 26.3–26.7 N | 26.3–26.9 N |
+| score | −0.610 to −0.613 | −0.595 to −0.601 |
+
+- **The tab asks for a long base and the long base costs 0.3 to 0.5 N going straight, nothing in the turn.** The fin it makes is the familiar one: a base flared to 185–189 mm under a narrower tip. So the tab gate can be on for a single whatever is decided for the other setups (D13).
+- The box tab's thickness and length are well sourced; the heights of its pin and screw ear are not (one maker's figure, and US-made and Australian-made boxes differ). A fin for a board waits for five caliper readings from a fin that fits it.
+
 ### Quad: a defect found, searched again
 
 The first quad searches (EPYC, both readings) came back with scores of −3 to −157: a drag at the turn's force of −25 to −9 670 N, every solve closed. At the leeway that lines a quad's front fin up with its rear fin (about 11° with the default boxes) the front fin's wake runs through the rear fin, and the lattice read a bare vortex line at whatever distance it happened to pass a point: −7 782 N of induced drag on one fin, and a rear fin whose force went 30, 8, 43 N within three degrees. The search took every seed there. None of those sixteen results is read; one is kept as the record of the defect (`set-search-sweepterm/quad-singular-wake-seed7.json`).
@@ -653,4 +669,4 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 | twin | searched with the sweep term on "sections" and on the worse of the two readings (2026-12-03); one seed of eight on the worse reading found a large fin of 2.4 % camber (15 724 mm², 149 deep) that reads 39.6 N on both, the other seven are tall and thick at 51–53 N | the batch searched again from that fin; its outline (leading edge ahead of the base) and its tab (0.46 with the gate off); whether the fins under 2 % of camber are as good as the drawn line has them (3–4 N); a set simulation |
 | quad | front and rear blades searched in turn (`FinSetParams.rear`) on both readings and on the worse of the two (2026-12-03, two rounds, again on the fixed tool); a low front fin of 8° sweep with a tall narrow rear reads 43.8 / 44.6 N | whether a low front fin with a nearly upright leading edge keeps its outside fin (the thruster's simulation says not); both fins searched at once (`optimize_joint` takes a quad); a set simulation (the kit does not place a rear fin of its own yet); rear toe is the board's |
 | 2 + 1 | read with a template centre | the roles put right (the centre is the main fin) and a tab system per fin; then as a thruster |
-| single | searched with the sweep term: eight seeds at one fin, 229–241 deep, 20 100–22 400 mm², 26 N at the turn's force | its structural case in a US box: the tab reads a safety factor of 0.35 at the turn's force with the tab gate off (D13) |
+| single | searched with the sweep term: one fin on every seed, 26 N at the turn's force; on the box tab of a centre box since 2026-12-04, and with the tab gate on at 1.0 the base grows to 185–189 mm for 0.3–0.5 N going straight | the box's pin-track heights measured on a fin that fits (the tab's thickness and length are sourced); a 3-D polar of the searched fin (the stand-in single read 20–38 % over the lattice in drag from 6°); its hold anchor on commercial singles |
