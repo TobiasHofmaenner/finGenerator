@@ -697,6 +697,42 @@ The three sets put forward (`print_read.py`; model output; side / centre):
 - The best quad is 5 N under the first batch's in the hard turn. Its front fin is the low kind with a nearly upright leading edge, the kind whose outside fin the thruster's set simulation has letting go early (round 8): it is not put forward before that is settled.
 - **The twin searched again from its one large fin** (`twin-from3-*.json`): all eight seeds end at the start. Their own searches, before the start was put back, ended at the same fin once and at +0.22 to +2.36 seven times: the fin sits in a narrow basin that the search leaves at its usual width. The same shows at the thruster's mid turn. Refining near a set on file needs a narrower search than starting cold.
 
+## From a quiz file to print files: the thruster's pipeline (2026-12-05)
+
+Tobias's bar for a fin to print: made by the optimizer from a quiz result, the whole chain, with no set of mine to start from. Every thruster above was started from a result file or picked by hand and does not meet it. The chain as it stands on the three development branches:
+
+1. **Quiz** (T-FINS-web `quiz-wizard`, `fins/quiz.py`): the saved answers are validated and become a job: the rider's facts, the design turn (speed and lean), the model (`lattice-set`), and the grip aim on the set's scale (the quiz's number less 0.06). Only a thruster with both feel settings in the middle is queued for now.
+2. **Worker** (finGenerator-cfd `gen3`, `service/worker/optimizer.py`): for a job on a set model it adds the policy a built fin is searched with (bending 1.3, washout 3 %, the tab gate at 1.0, camber from 2 %, each good at the worse of the two readings of the outside fin: `RiderSpec.camber_min`, `outside_fin_rule`) and calls the library.
+3. **Library** (`optimize.design_set`): starting sets built from its own template (`cold_starts`), each searched side then centre, the best refined with both fins at once; the ledger of what every start ended at goes into the result.
+4. **Files**: the web app's own `/api/fin.step` and `/api/fin.stl`, as the generator page calls them (`scripts/design_files.py` there does it without a browser).
+
+`design_job.py` here runs step 3 as the worker would, timed; finGenerator-cfd `scripts/quiz_job.py` runs steps 1 to 3 on a saved quiz file without the queue.
+
+### What makes a cold search find the low fin
+
+Called cold, the search used to end at the tall fin on every seed, and the low one was found only from a file. Three things were measured for the test rider under the worker's policy (`set-search-policy/`, `forecast.txt`):
+
+| the search | low fin found |
+|---|---|
+| side then centre from the library's start, two rounds, the tab gate at 1.0 | 2 of 8 seeds (−0.23, −0.25); five end at the tall fin cut down to what its tab carries (113–115 mm, 5 %, 48–50 N) |
+| the same side start, one round, with **the template centre at 140 mm in the starting set** | 6 of 8 seeds (−0.17 to −0.18, 40.9–42.2 N) |
+| `design_set` (five such starts, each with the deep centre, then the refinement) | every run so far |
+
+The first search of a set fixes its basin, and it is made in a set that still has a template centre: with the template's own 115 mm centre the low side fin looks bad there, with a centre as deep as the corridor allows it does not. That one ingredient is what the recipe carries.
+
+### What the evaluations buy
+
+`design-jobs/test-rider-*.json` (the fixed code; "before-fix" files are the first runs, in which a centre handed to a search was kept without counting its own tab gate, so every start ended "not feasible"):
+
+| evaluations a start | the design | at the turn's force | wall time |
+|---|---|---|---|
+| 1 500 | −0.146 | 42.1 / 42.5 N | 972 s, 6 workers |
+| 3 000 | −0.220 | 42.6 / 42.9 N | 783 s, 12 workers (each start 155 s) |
+| 6 000, starts at a width of 0.12 | −0.180 | 41.4 N | 3 025 s, 4 workers |
+| 6 000, starts at 0.25 | −0.195 | 41.2 N | 3 021 s, 4 workers |
+
+Every row is the low fin at 41–43 N; the scores differ by under a tenth of a felt step and in no order. What a rider would feel is the 6–8 N between the low fin and the cut-down tall one, and that is decided by the starts, not by the budget. So the recipe is 3 000 evaluations a start: about 2.5 core-hours a job with five starts and the refinement.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |
