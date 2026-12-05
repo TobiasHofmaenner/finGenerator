@@ -2195,3 +2195,19 @@ What would change the plan: r01 without the gate better than with it by more tha
 a felt step (then the gate is not free at 60 kg); a rider of 75 kg or more whose ungated fin
 reads a tab of 0.9 or more (then the gated search failed him, not the tab); a heavy rider
 stopped by bending or washout (then the range has a second bound and D13 a second item).
+
+-- forecast (2026-12-05T14:09Z): is the recipe's refinement converged? (design_job.py --refine-from) --
+Seen in the range's ledgers: for the riders the tab bounds (r06, r13) every start ends far
+outside its gates (+15 to +17, +7 to +14) and the refinement alone brings the set inside
+(+2.42, +2.04): there it travels, it does not polish. So the refinement run a second time,
+3 000 evaluations at its own width from the filed design, on the fixed return (a design
+inside every gate first):
+  1. r06 (60 kg, 9.5 m/s, 55 deg; +2.421 on file): gains 0.1 to 0.6 (1 in 2 that it is more
+     than a tenth of a felt step).
+  2. r01 (60 kg, 7.5 m/s, 48 deg; -0.164 on file): gains under 0.05 (3 in 4); the recipe's
+     runs for this rider spread from -0.146 to -0.220.
+  3. r03 (75 kg; +2.841 on file, a hair outside): ends inside every gate at +2.85 to +3.0
+     (500 evaluations at a width of 0.03 gave +3.22, hold 0.644, tabs 1.02 / 1.03).
+What would change the plan: more than a tenth of a felt step on r06 or r03: the recipe then
+repeats its refinement until it stops gaining; more than a tenth on r01: "above 3 000
+evaluations buy nothing" does not hold for the refinement and the budget is open again.
