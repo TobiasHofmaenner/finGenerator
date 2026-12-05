@@ -2397,3 +2397,15 @@ nothing structural decides between them. Seed 0, the one the chain's files are f
 thickest and the only one off the tab limit (1.06 / 1.07, 44.8 N); the other three sit on
 it (1.00) at 41.6 to 42.4 N. In seeds 1 to 3 the refinement gained nothing over the best
 start.
+
+-- as found (2026-12-05T17:04Z): passes three and four of the refinement (design-jobs/passes/) --
+  1. r07: nothing on pass three (0.03 to 0.10 forecast: missed), nothing on pass four. The
+     design the recipe stopped at after two passes (-0.425, 32.4 N) is settled.
+  2. r01: nothing on pass three, 0.012 on pass four (-0.222, 42.8 N). As forecast.
+Neither pass gains a tenth, so the refinement is not looked at further. Gains pass by pass,
+all riders measured: r07 0.12, 0.098, 0, 0; r01 0.024, 0.046, 0, 0.012; r13 (from far outside
+its gates), 0.126, 0.057; r03 0.015; r06 0; the two heavy gate-off riders 0, 0. The second
+pass is where anything is left, and what the rule leaves behind when it stops after the
+first is 0.05 or less (r01: 1.4 N of 44.8 at the turn's force). The rule stays: under a tenth
+is the score's own word for not felt, and four seeds of the test rider differ by 0.04. A
+second pass for every job would cost a sixth more compute for that 0.05.
