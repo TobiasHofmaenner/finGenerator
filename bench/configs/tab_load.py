@@ -6,8 +6,11 @@ Per file: the allowable and how it is made; then per designed fin the load the t
 takes (the one-blade share of the turn's force, with the roll transient: shear, root moment
 and its arm), the stress at the tab's shoulder and the reading that follows, with the
 moment at which the model has a dry tab break; then what the set's own solve has each fin
-carrying at its knee, and the root moment that would be at the same arm. The rider is the
-file's (weight, turn, material, tabs; the tab gate as the file's policy has it).
+carrying at its knee, and the root moment that would be at the same arm; last the whole of
+the turn's force shared as at the knee (the rider's own hardest turn on each fin), with how
+many times that load the model's dry and wet as-printed strength is (no safety factor in
+it; the stress concentration is). The rider is the file's (weight, turn, material, tabs; the
+tab gate as the file's policy has it).
 """
 
 from __future__ import annotations
@@ -69,10 +72,21 @@ def main() -> None:
         knee = sethydro.knee(fin_set, rider.speed_ms, table)
         pt = sethydro.point(fin_set, rider.speed_ms, knee.leeway_deg, table)
         arm_of = {"center": arms["centre"], "right": arms["side"], "left": arms["side"]}
+        fin_of = {"center": centre, "right": side, "left": side}
         print(f"  the set's own solve at its knee ({knee.leeway_deg:.1f} deg, "
               f"{pt.total_force_n:.0f} N of the turn's {f_turn:.0f}): "
               + ", ".join(f"{k} {v:.0f} N ({v / pt.total_force_n:.2f}; {v * arm_of[k]:.1f} N m)"
                           for k, v in pt.force_n.items()))
+        # the rider's own hardest turn on each fin: the whole of the turn's force, shared as
+        # the set shares it at its knee; against the strength the model gives the tab
+        wet = dry * card.wet_retention
+        rows = []
+        for k, v in pt.force_n.items():
+            load = f_turn * v / pt.total_force_n
+            stress = sizing.tab_neck_stress_mpa(fin_of[k], load * arm_of[k], load)
+            rows.append(f"{k} {load:.0f} N, {load * arm_of[k]:.1f} N m, {stress:.0f} MPa: "
+                        f"the strength is {dry / stress:.2f} times that dry, {wet / stress:.2f} wet")
+        print("  the turn's whole force by those shares: " + "; ".join(rows))
 
 
 if __name__ == "__main__":
