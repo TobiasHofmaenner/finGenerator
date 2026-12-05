@@ -1,1 +1,1 @@
-{"schema": "fit2flow.quiz", "version": 1, "answers": {"weight_kg": 60, "config": "thruster", "tabs": "click_tab", "material": "ppa-cf", "bank_deg": 48, "speed_ms": 7.5, "hold": 0.8, "tail": 0, "roll": 0}}
+{"schema": "fit2flow.quiz", "version": 2, "answers": {"weight_kg": 60, "config": "thruster", "tabs": "click_tab", "material": "ppa-cf", "bank_deg": 48, "speed_ms": 7.5, "hold": 0.8, "tail": 0, "roll": 0}}
