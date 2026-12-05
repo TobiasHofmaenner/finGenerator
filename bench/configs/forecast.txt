@@ -2077,3 +2077,43 @@ design_job.py for the same rider at 3 000 and at 1 500 evaluations a start (run 
   2. the start that wins is the same at all three budgets (2 in 3).
 What would change the plan: 1 500 as good as 6 000 within 0.01 (then a job is a quarter of
 what I quoted); 3 000 worse by 0.05 or more (then the budget stays).
+
+-- as found (2026-12-05T11:19Z): design_set timed (EPYC run 12, before the fix; laptop, both sides of it) --
+bench/configs/design-jobs/. The test rider, the worker's policy.
+  6 000 a start, starts at 0.12 (EPYC, 4 workers, 3 018 s; BEFORE the fix): starts -0.207,
+    -0.218, -0.089, +0.256, every one with a centre that fails its own tab gate; refinement
+    -0.059 (99 on 121, 44.3 N, hold 0.72).
+  6 000 a start, starts at 0.25 (same): -0.230, +0.213, -0.230, -0.226, the same flaw;
+    refinement -0.252 (101 on 115, 2.4 %, t/c 0.109; 41.6 N, hold 0.74).
+  3 000 and 1 500 a start at 0.12 before the fix (laptop, 6 workers): -0.253 (41.6 N) and
+    +0.413 (51.9 N).
+The flaw: optimize() kept the centre it was handed unless the set scored better with the
+one it found, and did not count the handed centre's own gates; the template centre at 140
+mm has a tab of 0.9, so every start ended with it and "not feasible". Fixed (894d4dd: the
+comparison carries each centre's own penalties), with a test.
+After the fix (laptop):
+  3 000 a start: starts -0.106, -0.172, -0.063, +0.352, all feasible; refinement -0.220
+    (8 151 mm2, 99 on 104, swept 19 deg, 2.2 %, t/c 0.144; centre 131 on 108; hold 0.74,
+    9.9 N, 15.2 N at 4.7 deg, 42.6 / 42.9 N; tabs 1.02 / 1.00). 1 100 s with 6 workers beside
+    another job, 783 s alone with 12 (each start 3 000 evaluations in 155 s, the refinement
+    3 001 in 161 s); the same numbers with 6 and with 12 workers.
+  1 500 a start: starts -0.130, -0.146, -0.051, +0.392; refinement gains nothing: -0.146
+    (102 on 118, 2.8 %; 42.1 / 42.5 N, hold 0.73). 972 s with 6 workers.
+Scored (forecast of 10:21Z, on runs that had the flaw): 1: the 100 mm, 2.2 % start ends low
+(-0.207) but is not the best of the four. 2 did not come (-0.059 at 0.12; 0.25 is the
+better). 3 came (50 min). Not on the "what would change the plan" list: starts end low.
+The budget forecast (10:24Z) is scored when the fixed 6 000 runs are in (EPYC run 13).
+Two things to follow: at 0.25 three of four starts end at -0.23, the tall ones too, and
+what they share is the deep centre; and from 1 500 to 6 000 evaluations the design moves by
+a tenth of a felt step, where the two kinds of fin are a third of a step and 6-8 N apart.
+
+-- forecast (2026-12-05T11:19Z): the deep centre alone --
+The library's own side start (template outline, camber where the gene starts) searched in
+a set whose centre is the template at 140 mm, nothing else changed: cold-starts/
+thruster-plain.json, eight seeds, one round, the library's width, the worker's policy.
+Laptop, eight processes, about half an hour. The plain search with the template's own
+115 mm centre found the low fin on two of eight seeds (run 11, two rounds).
+  1. five or more of eight end low (side 112 deep or less) at -0.15 or better (1 in 2).
+What would change the plan: six or more low (then the recipe is the plain search with a
+deep centre in the starting set, and the four starts are not needed); two or fewer (then
+the side's start does matter, and the starts stay).

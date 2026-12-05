@@ -10,8 +10,9 @@ print"). A quiz job has no such file. These are the starts a recipe can carry in
 library's template side fin at two depths and two cambers, each with the template centre
 fin at the depth corridor's bound. Nothing in them comes from a search result.
 
-Writes thruster-{low,tall}-{c2,c4}.json, each with "fin" and "center_fin" as
-`set_search.py --start` reads them.
+Writes thruster-{low,tall}-{c2,c4}.json and thruster-plain.json (the library's own side
+start with the deep centre), each with "fin" and "center_fin" as `set_search.py --start`
+reads them.
 """
 
 from __future__ import annotations
@@ -35,7 +36,11 @@ def start_sets(config: FinConfig = FinConfig.THRUSTER) -> dict[str, tuple[FinPar
     centre = FinParams(
         outline=dataclasses.replace(template, depth=O._DEPTH_CORRIDOR_MM[config][1]),
         foil=FoilParams(family=FoilFamily.SYMMETRIC))
-    out = {}
+    # the library's own side start (the template as it is, camber where the gene starts
+    # on a range from 2 %), with nothing changed but the centre's depth: what the deep
+    # centre does alone
+    out = {"plain": (FinParams(outline=template, foil=FoilParams(
+        family=FoilFamily.CAMBERED, camber_ratio=0.02 + O._CAMBER_X0 * 0.03)), centre)}
     for d_name, depth in DEPTHS.items():
         for c_name, camber in CAMBERS.items():
             side = FinParams(outline=dataclasses.replace(template, depth=depth),
