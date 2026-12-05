@@ -2369,3 +2369,17 @@ where the first run held 0.81, 32.4 N where it had 38.1 N). Peak 3.1 GiB. The re
 worth most where I did not look for it: r07 is not bound by its tabs (1.28 / 1.30), its
 first refinement gained 0.12 and so a second one ran. The set simulation of the chain's
 set (round 12) started at 16:05Z.
+
+-- forecast (2026-12-05T16:06Z): how long does the refinement keep moving a design? (passes 3 and 4, laptop after the seeds) --
+r07's second pass gained 0.098, a hair under REFINE_GAIN, after 0.12 on the first: the rule
+stopped a design that was still moving. So two more passes each (design_job.py
+--refine-from, seeds 2 and 3, as the recipe would run them) from r07 on the new recipe
+(-0.425) and from the test rider's second pass (r01-again, -0.210):
+  1. r07: pass three gains 0.03 to 0.10, pass four under 0.05 (1 in 2 each).
+  2. r01: pass three under 0.05, pass four under 0.03 (2 in 3).
+What would change the plan: a pass three or four that still gains a tenth: then more passes
+are the wrong cure and the refinement itself is looked at (its width, its population)
+before the rule is touched. If the gains die off as forecast, the rule's threshold is the
+question: at REFINE_GAIN 0.1 a rider can be left 0.1 to 0.2 short (r07: 5.7 N in the hard
+turn for the second pass), and a lower threshold costs at most three more passes, half a
+job; that trade goes to Tobias with the numbers.
