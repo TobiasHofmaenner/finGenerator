@@ -1537,6 +1537,22 @@ the ends of a section's range or past the knee: it separates early
   already says gate tolerances become global constants; this is which.
   Until decided, every search result states its gates, and no worker is
   built on the quiz's job as it is.
+  *2026-12-05, on the set model through the quiz's own chain
+  (`bench/configs/README.md`, "The recipe across the quiz's range"):* the
+  worker's development branch adds a policy to a quiz job (bending 1.3,
+  washout 3 %, the tab gate at 1.0), so this decision is now that policy's.
+  Thirteen thruster riders through it: the tab gate bounds the FORCE of the
+  design turn. To 412 N it does not bind (60 kg at 7.5 m/s and 48°: 41 to
+  45 N in the hard turn with it, 40.3 N without); at 510 to 530 N both tabs
+  sit at 1.00, the hold at its floor and the turn costs 63 to 81 N (51.4 N
+  and hold at its aim without the gate, tabs 0.65 / 0.74); from 547 N there
+  is no design (without the gate: 65 to 100 N, tabs 0.42 to 0.52). A second
+  bound shows without the gate: the largest fin the corridor and the box
+  allow leaves the 110 kg rider and the 75 kg rider at 6 m/s on the hold
+  floor. The tab reading scales with the dry break torque of a tab over the
+  model's 29.7 N m, which is what Tobias's break test measures; option (c)'s
+  threshold of 0.5 would pass every rider of the range but the 90 and 110 kg
+  ones (0.42, 0.46).
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two
