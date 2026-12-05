@@ -1517,7 +1517,8 @@ the ends of a section's range or past the knee: it separates early
   whether a rider feels the difference: below the gen-2 level only the water
   has evidence (gen 1 slid, gen 2 holds), so a step below it goes out as a
   pair or as the ladder above.
-- **D13** *(open, 2026-11-22)* Which gates a rider from the quiz gets. The
+- **D13** *(the tab: decided 2026-12-05; bending and washout stand at the worker's
+  1.3 and 3 %)* Which gates a rider from the quiz gets. The
   quiz's job carries the facts, the design turn, the hold target and the two
   tastes, and no gate, so `RiderSpec`'s defaults apply: tab gate at a safety
   factor of 1.0, bending at 1.0, no washout limit. The test rider's files,
@@ -1560,6 +1561,25 @@ the ends of a section's range or past the knee: it separates early
   same model, about what the fin can carry at all at the design speed: a
   snap's load, not the turn's. Which load a tab is checked at is part of
   this decision.
+  *Decided 2026-12-05 (Tobias), the tab:* FCS has its moulded fins "designed
+  to break at the tabs" in a hard impact, to save the plugs and the board.
+  His words: "this would be an argument to drop the gate altogether and just
+  inform the user under what circumstances the tabs can break ... what we do
+  have to make sure tho is that under normal conditions they will survive";
+  and to the three points put to him: "agreed, we might even want to make the
+  gate a slider XD and in the end we can show the tab safety factor". So:
+  (1) the tab gate at the peak-event load is out of the search policy
+  (`tab_sf_min` None in the worker's `_SET_POLICY`; the library's default is
+  untouched); (2) a floor on the tab in the rider's own hardest turn
+  (`RiderSpec.tab_turn_sf_min`, 1.5 in the worker's policy: the whole of the
+  turn's force at the designed fin's share in the set's own solve, the print's
+  wet as-printed strength with no factor inside it; the model's strength
+  until a tab has been broken on his bench, his measured one after); (3) the
+  result carries the factor per fin and the side load at which a tab is
+  expected to let go, and the quiz shows both. A job may ask for a reserve
+  of 1.0 to 3.0; the quiz step for a slider is not built (asked). On the
+  gate-off sets of the range every tab holds its rider's hardest turn: 2.9
+  times at 60 kg down to 1.4 at 90 to 95 kg (wet, stress concentration 2.5).
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two

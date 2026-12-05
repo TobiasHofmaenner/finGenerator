@@ -812,6 +812,19 @@ The tab's reading is the print's allowable over the stress the model has at the 
 
 At 1.0 the root moment is 12.2 N m against a predicted dry break of 29.7 N m. The load is the row to look at: the structural gates still take the one-blade shares, and the set's own solve has this set's fins at 113, 105 and 88 N at its knee (0.37, 0.34 and 0.29 of what it makes there), where gen 2's loaded side fin carries about half (140 of 294 N at 8° in its set simulation). So the tab of a gen-3 side fin is checked at 2.4 times what the steady turn puts on it by the same model. That is not wrong by itself: 267 N is about what this fin can carry at 7.5 m/s at a lift coefficient of 1 (dynamic pressure times area is 248 N), the load of a snap or a slide and not of the turn. But it is a second, unwritten factor, and which load a tab is checked at belongs to the gates decision (D13) beside the break test.
 
+**Decided 2026-12-05 (D13, the tab).** Tobias: drop the gate at the peak-event load, make sure the tabs survive normal riding, show the rider the tab's safety factor. The worker now holds a quiz job to `RiderSpec.tab_turn_sf_min` = 1.5: the tab's wet as-printed strength over the stress in the rider's own hardest turn (the whole of the turn's force at the designed fin's share in the set's own solve; `tab_load.py` prints it for a set on file). On the gate-off sets above, most loaded fin first:
+
+| rider | load on the fin in his hardest turn | the tab holds, dry / wet | a tab breaks at (side fin, dry) |
+|---|---|---|---|
+| 60 kg, 7.5 m/s, 48° | 148 N | 3.5 / 2.9 | 640 N |
+| 75 kg, 7.5 m/s, 48° | 207 N | 2.6 / 2.2 | 540 N |
+| 75 kg, 6 m/s, 50° | 228 N | 2.1 / 1.7 | 480 N |
+| 110 kg, 7 m/s, 45° | 243 N | 2.0 / 1.7 | 490 N |
+| 95 kg, 7.5 m/s, 48° (`design-jobs/r95/`) | 274 N | 1.7 / 1.4 | 475 N |
+| 90 kg, 7.5 m/s, 50° | 281 N | 1.7 / 1.4 | 470 N |
+
+The range on this policy is in `design-jobs/range2/` (below, when it is in).
+
 The effective stress concentration of 1.5 to 2.1 that the solid model found (`docs/FEM-BENCH.md`) would be 35 to 50 N m. The test does not touch the other half of the reading, where on the fin the water's force acts (taken at 0.45 of the depth; the solid model has 0.375, which would raise every reading by a fifth).
 
 #### A quiz file through the whole chain

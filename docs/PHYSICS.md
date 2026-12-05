@@ -640,9 +640,23 @@ A taste (`SET_TASTES`: the set's side force per degree of slip at the working fo
 held to a band; it costs nothing inside the band.
 
 **Gates** are slopes in the score, not walls (`PENALTY_WEIGHT`): the hold floor, bending and
-washout, the tab's safety factor, the corridor of practical sizes, the section table's range
-of thickness. Which of them a rider from the quiz gets is a policy the worker adds
-(finGenerator-cfd `_SET_POLICY`; decision D13 in `docs/GEN3-PLAN.md`).
+washout, the tab, the corridor of practical sizes, the section table's range of thickness.
+Which of them a rider from the quiz gets is a policy the worker adds (finGenerator-cfd
+`_SET_POLICY`; decision D13 in `docs/GEN3-PLAN.md`).
+
+**The tab** is read twice (`sizing.tab_neck_stress_mpa`: the whole root moment through the
+tabs' own section at the base plane, a stress concentration of 2.5 at the shoulder).
+`tab_sf` is the allowable (the data sheet's bending strength, wet, as printed, over a factor
+of 2) over the stress at a peak-event load: the one-blade share of the turn's force (0.60 on
+a thruster's side fin, 0.45 on its centre) with a roll transient, about what the fin can
+carry at all at the design speed. `tab_turn_sf` is the print's wet as-printed strength, with
+no factor inside it, over the stress in the rider's own hardest turn: the whole of the
+turn's force at the designed fin's share in the set's own solve (0.29 to 0.43 on the sets
+of generation 3), at the flex model's load arm. A quiz job is held to the second
+(`RiderSpec.tab_turn_sf_min`, 1.5), not to the first: a tab is the fuse that saves the board
+in an impact, and what it has to carry is the riding. `tab_break_load_n` is the side load
+on the fin at which the tab is expected to let go. All of it is a model until a tab has
+been broken on a bench.
 
 **A set from the rider alone** (`optimize.design_set`, a thruster for now): five starting sets
 built from the library's own template, every one with a centre fin at the deep end of the
