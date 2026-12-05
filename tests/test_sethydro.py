@@ -549,6 +549,58 @@ def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
             O.optimize_joint(_rider(config), budget_evals=5)
 
 
+def test_a_design_inside_its_gates_goes_before_a_better_score_a_hair_outside(monkeypatch):
+    # a gate is a slope in the score, so a search that ends on one ends a hair outside it as
+    # readily as inside (the 75 kg rider of the range check: hold 0.639996 under a floor of
+    # 0.64, "no feasible fin"). The stage a design is returned from hands back the best
+    # candidate inside every gate where it scored one.
+    from fingen import optimize as O
+
+    def scored(payload):       # best score at 0.2, the gate at 0.5, a shallow slope outside
+        x = float(np.asarray(payload[0])[0])
+        return (x - 0.2) ** 2 + 1e-3 * max(0.5 - x, 0.0), x >= 0.5
+
+    monkeypatch.setattr(O, "_scored_joint", scored)
+    kw = dict(use_offsets=False, use_grooves=False, budget=400, seed=0, workers=1,
+              joint_first=1)
+    x_any, f_any, _, _ = O._run_cma(None, [0.6, 0.5], 0.2, **kw)
+    x_in, f_in, hist, _ = O._run_cma(None, [0.6, 0.5], 0.2, feasible_first=True, **kw)
+    assert x_any[0] == pytest.approx(0.2, abs=0.02) and f_any < 1e-3
+    assert 0.5 <= x_in[0] < 0.6 and f_in == pytest.approx((x_in[0] - 0.2) ** 2)
+    assert hist[-1] == pytest.approx(f_any)          # the curve is still the best score
+    # no candidate inside: the best score, as before
+    monkeypatch.setattr(O, "_scored_joint", lambda p: (scored(p)[0], False))
+    x_none, _, _, _ = O._run_cma(None, [0.6, 0.5], 0.2, feasible_first=True, **kw)
+    assert x_none[0] == pytest.approx(0.2, abs=0.02)
+
+
+def test_the_joint_search_ranks_its_start_and_its_find_gates_first(monkeypatch):
+    from fingen import optimize as O
+    side, centre = _side(camber=0.025), _centre()
+    deeper = dataclasses.replace(side, outline=dataclasses.replace(
+        side.outline, depth=side.outline.depth + 6.0))
+    rider = _rider(FinConfig.THRUSTER)
+    x_start = [*O.start_from(side, rider), *O._fin_to_sliders(centre)]
+    x_found = [*O.start_from(deeper, rider), *O._fin_to_sliders(centre)]
+
+    def run(start_inside, found_inside):
+        def scored(payload):   # the start scores better than what the search finds
+            at_start = np.allclose(payload[0], x_start)
+            return (0.10, start_inside) if at_start else (0.11, found_inside)
+
+        monkeypatch.setattr(O, "_scored_joint", scored)
+        monkeypatch.setattr(O, "_run_cma", lambda rider, x0, sigma0, **kw: (
+            np.asarray(x_found), 0.11, [0.10], 1))
+        return O.optimize_joint(rider, budget_evals=5, workers=1, start=(side, centre))
+
+    kept = run(start_inside=True, found_inside=True).fin.outline.depth
+    assert kept == pytest.approx(side.outline.depth, abs=0.01)
+    swapped = run(start_inside=False, found_inside=True).fin.outline.depth
+    assert swapped == pytest.approx(deeper.outline.depth, abs=0.01)
+    neither = run(start_inside=False, found_inside=False).fin.outline.depth
+    assert neither == pytest.approx(side.outline.depth, abs=0.01)
+
+
 def test_a_quad_result_goes_on_file_with_the_rear_pair_it_was_scored_with():
     # the second round of a quad search may find no rear blade better than the first
     # round's: the result then has no rear of its own, and the file still has to say

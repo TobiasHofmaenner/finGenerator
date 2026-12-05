@@ -1515,23 +1515,30 @@ _SIGMA_A = 0.25  # broad in the normalized box: level-1 sliders explore widely
 _SIGMA_B = 0.08  # tight: refine near the stage-A optimum, gently open offsets
 
 
-def _score_candidate(payload: tuple) -> float:
-    """Decode + score ONE candidate. Module-level (hence picklable) so a whole
-    CMA generation can be farmed out to a process pool — every candidate in a
-    generation is independent, which is the only parallelism this search needs."""
+def _scored_candidate(payload: tuple) -> tuple[float, bool]:
+    """Decode + score ONE candidate: (objective, inside every gate). Module-level
+    (hence picklable) so a whole CMA generation can be farmed out to a process pool
+    — every candidate in a generation is independent, which is the only parallelism
+    this search needs."""
     x, rider, use_offsets, use_grooves, family, rear_member = payload
     try:
         fin = _decode(np.asarray(x), rider.config, use_offsets=use_offsets,
                       use_grooves=use_grooves, family=family, tabs=rider.tabs,
                       camber=camber_range(rider, family))
-        return evaluate(fin, rider, rear_member=rear_member).objective
+        res = evaluate(fin, rider, rear_member=rear_member)
+        return res.objective, res.feasible
     except (ValueError, ArithmeticError, np.linalg.LinAlgError):
         # Production contract: rejection paths live beyond _decode too
         # (chord_schedule's needle-tip/waist guards fire inside flex_report
         # for outlines planform() accepts). A degenerate candidate that breaks
         # the arithmetic of a solve (a set making no force, a singular lattice)
         # is one bad candidate, not a reason to lose the search.
-        return DECODE_PENALTY
+        return DECODE_PENALTY, False
+
+
+def _score_candidate(payload: tuple) -> float:
+    """`_scored_candidate`'s objective alone."""
+    return _scored_candidate(payload)[0]
 
 
 def resolve_workers(workers: int | None, popsize: int) -> int:
@@ -1620,10 +1627,18 @@ def _run_cma(rider: RiderSpec, x0: list[float], sigma0: float, *, use_offsets: b
              family: FoilFamily | None = None, rear_member: bool = False,
              workers: int | None = None,
              progress: Callable[[int, float, np.ndarray], None] | None = None,
-             joint_first: int | None = None,
+             joint_first: int | None = None, feasible_first: bool = False,
              ) -> tuple[np.ndarray, float, list[float], int]:
     """One CMA-ES stage in the [0,1]^n box. Returns (best_x, best_f, best-so-far
     history per generation, evals spent).
+
+    `feasible_first`: return the best candidate inside every gate where the search
+    scored one, and the best score only where it scored none. A gate is a slope in
+    the score (`PENALTY_WEIGHT`), so a search that ends on a gate ends a hair outside
+    it as readily as inside: a rider on the corner of two gates was handed "no
+    feasible fin" for a hold four parts in a million under its floor (bench/configs
+    forecast.txt, 2026-12-05). For the stage a design is returned from; a stage whose
+    result the next one starts at keeps the best score, as the recipe was measured.
 
     `family`/`rear_member` select what is being designed: the default is the
     dominant blade; the center search passes SYMMETRIC + rear_member=True. They
@@ -1641,28 +1656,41 @@ def _run_cma(rider: RiderSpec, x0: list[float], sigma0: float, *, use_offsets: b
     })
     best_x = np.asarray(x0, dtype=float)
     best_f = float("inf")
+    inside_x: np.ndarray | None = None
+    inside_f = float("inf")
     history: list[float] = []
     n_evals = 0
     with _generation_mapper(resolve_workers(workers, es.popsize)) as run_generation:
         while not es.stop() and n_evals < budget:
             xs = es.ask()
             if joint_first is None:
-                fs = run_generation(_score_candidate,
-                                    [(x, rider, use_offsets, use_grooves, family,
-                                      rear_member) for x in xs])
+                scored = run_generation(_scored_candidate,
+                                        [(x, rider, use_offsets, use_grooves, family,
+                                          rear_member) for x in xs])
             else:
-                fs = run_generation(_score_joint, [(x, rider, joint_first) for x in xs])
+                scored = run_generation(_scored_joint,
+                                        [(x, rider, joint_first) for x in xs])
+            fs = [f for f, _ in scored]
             es.tell(xs, fs)
             n_evals += len(xs)
             i = int(np.argmin(fs))
             if fs[i] < best_f:
                 best_f = float(fs[i])
                 best_x = np.asarray(xs[i], dtype=float)
+            if feasible_first:
+                for x, (f, inside) in zip(xs, scored, strict=True):
+                    if inside and f < inside_f:
+                        inside_f, inside_x = float(f), np.asarray(x, dtype=float)
             history.append(best_f)
             if progress is not None:
                 # A broken observer must never kill a half-spent search.
                 with contextlib.suppress(Exception):
-                    progress(n_evals, best_f, best_x)
+                    if inside_x is not None:
+                        progress(n_evals, inside_f, inside_x)
+                    else:
+                        progress(n_evals, best_f, best_x)
+    if inside_x is not None:
+        return inside_x, inside_f, history, n_evals
     return best_x, best_f, history, n_evals
 
 
@@ -1924,14 +1952,21 @@ def joint_results(first: FinParams, second: FinParams, rider: RiderSpec,
     return a.objective + _own_penalty(b), a, b, fin_set
 
 
-def _score_joint(payload: tuple) -> float:
-    """Decode + score ONE candidate of a joint search (`_score_candidate`'s twin)."""
+def _scored_joint(payload: tuple) -> tuple[float, bool]:
+    """Decode + score ONE candidate of a joint search (`_scored_candidate`'s twin):
+    (the joint score, both blades inside every gate)."""
     x, rider, n_first = payload
     try:
         first, second = _decode_joint(np.asarray(x), rider, n_first)
-        return joint_results(first, second, rider)[0]
+        score, a, b, _ = joint_results(first, second, rider)
+        return score, bool(a.feasible and b.feasible)
     except (ValueError, ArithmeticError, np.linalg.LinAlgError):
-        return DECODE_PENALTY
+        return DECODE_PENALTY, False
+
+
+def _score_joint(payload: tuple) -> float:
+    """`_scored_joint`'s score alone."""
+    return _scored_joint(payload)[0]
 
 
 def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
@@ -1951,7 +1986,9 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     set it will not be in.
 
     `start`: (first, second) blades to begin at, in place of the library's templates;
-    the start is scored itself and kept where nothing found betters it. `sigma`: the
+    the start is scored itself and kept where nothing found betters it; a design
+    inside every gate goes before one that is not, whatever the scores (`_run_cma`'s
+    `feasible_first`). `sigma`: the
     search's starting width as in `optimize`. Set models only (`spider.SET_MODELS`);
     no edge offsets, no grooves. Deterministic under `seed`.
 
@@ -1977,12 +2014,14 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     else:
         x_first, x_second = start_from(start[0], rider), start_from(start[1], rider)
     x0 = [*x_first[:n_first], *x_second[:n_second]]
-    f0 = _score_joint((x0, rider, n_first))
+    f0, inside0 = _scored_joint((x0, rider, n_first))
     xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A if sigma is None else float(sigma),
                                use_offsets=False, use_grooves=False,
                                budget=max(budget_evals - 1, 1), seed=seed, workers=workers,
-                               joint_first=n_first)
-    if f0 <= fb:
+                               joint_first=n_first, feasible_first=True)
+    # a design inside every gate before one that is not, then the score (`_set_rank`)
+    fb, inside_b = _scored_joint((xb, rider, n_first))
+    if (not inside0, f0) <= (not inside_b, fb):
         xb = np.asarray(x0, dtype=float)
     first, second = _decode_joint(np.asarray(xb), rider, n_first)
     _, a, b, fin_set = joint_results(first, second, rider)
