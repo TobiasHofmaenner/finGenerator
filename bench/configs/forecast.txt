@@ -2487,3 +2487,15 @@ degree is in reach for a tenth of a felt step either way. So the set's feel sett
 for the tab test with the range. Two things for their design, whatever the tab says: the
 way up is a switch between two kinds of set (nothing lands between 35 and 40), not a dial;
 and tail and roll are one lever on the set, as the quiz's own text says of them.
+
+-- forecast (2026-12-05T20:00Z): a 95 kg rider with the tab gate off, and what his tabs carry (Tobias's question) --
+design_job.py --no-tab-gate for 95 kg at the test turn (7.5 m/s, 48 deg: he named no turn),
+laptop, twelve workers. The turn asks 641 N of the fins, next to r04's 652 N (90 kg, 50 deg:
+side 137 on 113, centre 140 on 107, hold 0.74, 68.7 N, tabs 0.42 / 0.62).
+  1. side fin 130 to 140 mm deep, centre 140, hold 0.72 to 0.74, 64 to 70 N at the turn's
+     force, tabs 0.42 to 0.48 and 0.58 to 0.66 (3 in 4).
+  2. the tab's load as the gate has it: 384 N on the side fin (0.60 of the turn's), about
+     415 N with the roll transient, a root moment of 25 to 29 N m: at the model's own dry
+     breaking moment (29.7 N m). The set's own solve: 150 to 190 N on its most loaded fin
+     at the knee.
+What would change the plan: nothing in the plan; it is a number for his bench.
