@@ -2068,3 +2068,12 @@ processes; a set search process is 0.4-0.6 GiB).
 What would change the plan: no start ending low at 0.12 (the template starts are not enough
 either, and the recipe needs a different idea); a job over two hours (then the cost is not
 what I told Tobias).
+
+-- forecast (2026-12-05T10:24Z): what the evaluations per start buy (laptop, beside EPYC run 12) --
+design_job.py for the same rider at 3 000 and at 1 500 evaluations a start (run 12 has
+6 000), the starts at a width of 0.12, six workers each on CPUs 2-19; about 5 GiB.
+  1. at 3 000 the design is within 0.02 of the 6 000 one (2 in 3); at 1 500 within 0.05
+     (1 in 2).
+  2. the start that wins is the same at all three budgets (2 in 3).
+What would change the plan: 1 500 as good as 6 000 within 0.01 (then a job is a quarter of
+what I quoted); 3 000 worse by 0.05 or more (then the budget stays).
