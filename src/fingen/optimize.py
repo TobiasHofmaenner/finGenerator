@@ -43,6 +43,7 @@ import functools
 import json
 import math
 import os
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -2077,19 +2078,23 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
             between()
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
+        t0 = time.perf_counter()
         res = optimize(in_set, budget_evals=budget_evals, seed=seed, workers=workers,
                        x0=start_from(side, rider), sigma=COLD_START_SIGMA,
                        progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
         ledger.append({"start": name, "objective": res.result.objective,
-                       "feasible": _set_rank(res)[0]})
+                       "feasible": _set_rank(res)[0], "n_evals": res.n_evals,
+                       "wall_s": round(time.perf_counter() - t0, 1)})
         if best is None or _set_rank(res) > _set_rank(best):
             best = res
     if between is not None:
         between()
+    t0 = time.perf_counter()
     refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed, workers=workers,
                              start=(best.fin, best.center), sigma=REFINE_SIGMA)
     ledger.append({"start": "the best, both fins at once",
-                   "objective": refined.result.objective, "feasible": _set_rank(refined)[0]})
+                   "objective": refined.result.objective, "feasible": _set_rank(refined)[0],
+                   "n_evals": refined.n_evals, "wall_s": round(time.perf_counter() - t0, 1)})
     if _set_rank(refined) > _set_rank(best):
         best = refined
     return SetDesign(best=best, ledger=ledger)

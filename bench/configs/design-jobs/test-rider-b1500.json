@@ -1,0 +1,630 @@
+{
+ "rider": {
+  "weight_kg": 60.0,
+  "skill": "INTERMEDIATE",
+  "speed_ms": 7.5,
+  "bank_deg": 48.0,
+  "config": "thruster",
+  "material": "ppa-cf",
+  "tabs": "click_tab",
+  "stress_sf_min": 1.3,
+  "washout_max": 0.03,
+  "tab_sf_min": 1.0,
+  "tip_deflection_max_frac": 0.15,
+  "area_max_factor": null,
+  "peak_margin_min_deg": null,
+  "hold_min": null,
+  "spider_targets": {
+   "speed": 0.5224,
+   "drive": 0.5624000000000001,
+   "hold": 0.5344,
+   "pivot": 0.47759999999999997,
+   "release": 0.5072,
+   "forgiveness": 0.5136000000000001,
+   "stability": 0.49723076923076925
+  },
+  "practical_corridor": true,
+  "hydro_model": "lattice-set",
+  "side_foil": "cambered",
+  "scoring": "frontier",
+  "aspirations": null,
+  "taste_bands": null,
+  "hold_surplus": null,
+  "camber_min": 0.02,
+  "outside_fin_rule": "worse",
+  "edge_offsets": null,
+  "set_context": {
+   "config": "thruster",
+   "center": {
+    "outline": {
+     "depth": 140.0,
+     "base": 110.0,
+     "sweep": 33.0,
+     "tip_width_ratio": 0.4,
+     "le_fullness": 0.65,
+     "te_shape": -0.3,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "symmetric",
+     "thickness_ratio": 0.09,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 0.85,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "side": {
+    "outline": {
+     "depth": 115.0,
+     "base": 110.0,
+     "sweep": 33.0,
+     "tip_width_ratio": 0.4,
+     "le_fullness": 0.65,
+     "te_shape": -0.3,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "flat_inside",
+     "thickness_ratio": 0.09,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 0.85,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "toe": 3.5,
+   "cant": 8.0,
+   "side_x": -195.0,
+   "side_y": 118.0,
+   "rear_x": -60.0,
+   "rear_y": 95.0,
+   "rear_toe": 2.0,
+   "rear_cant": 4.0,
+   "rear": null
+  }
+ },
+ "fin": {
+  "outline": {
+   "depth": 102.0573997611592,
+   "base": 118.13203053602562,
+   "sweep": 29.68451868541053,
+   "tip_width_ratio": 0.5756516854257456,
+   "le_fullness": 0.46250234381188904,
+   "te_shape": 0.284332628247121,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.14735669017209171,
+   "camber_ratio": 0.02773096872692745,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.7226629539071983,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "objective": -0.14571805088647827,
+ "distance": -0.14571805088647827,
+ "penalty": 0.0,
+ "feasible": true,
+ "spider_predicted": {
+  "speed": 100.0,
+  "drive": 32.401219477818415,
+  "hold": 47.137825398336695,
+  "pivot": 66.77794951657157,
+  "release": 13.03342862945758,
+  "forgiveness": 63.317545109326446,
+  "stability": 27.626357176714762
+ },
+ "spider_target": {
+  "speed": 52.239999999999995,
+  "drive": 56.24000000000001,
+  "hold": 53.44,
+  "pivot": 47.76,
+  "release": 50.72,
+  "forgiveness": 51.36000000000001,
+  "stability": 49.723076923076924
+ },
+ "margins": {
+  "trim_drag_n": 10.273760654961137,
+  "work_drag_n": 15.401152266312733,
+  "hold_ratio": 0.7269135981042284,
+  "yaw_stiffness_nm_rad": 140.95906222776495,
+  "shortfall_trim_drag": 0.06234012183245728,
+  "shortfall_work_drag": -1.1080251336807707,
+  "shortfall_hold": 0.06543200947885797,
+  "shortfall_turn_drag": -1.1312476012839068,
+  "response_n_per_deg": 33.848261258127,
+  "set_knee_leeway_deg": 8.836688895893117,
+  "set_first_is_designed": 0.0,
+  "set_own_knee_leeway_deg": 18.80655722783944,
+  "set_share_at_knee": 0.3043638758217205,
+  "set_share_at_work": 0.2805822748877565,
+  "set_leeway_work_deg": 4.582,
+  "set_leeway_turn_deg": 8.837,
+  "turn_drag_n": 42.45095044978508,
+  "set_drag_outside_n": 5.796623371730707,
+  "set_solve_residual": 0.0019012365641839502,
+  "set_turn_force_n": 411.83511152393174,
+  "turn_drag_sections_n": 42.07517987415764,
+  "turn_drag_blade_n": 42.45095044978508,
+  "stress_sf": 16.116564491658817,
+  "stress_sf_roll": 14.249396277296484,
+  "tab_sf": 1.0003970023378321,
+  "tab_overhang_mm": -6.113133223090219,
+  "f_wet_hz": 218.2240432925542,
+  "divergence_ms": 136.306392704023,
+  "area_mm2": 8600.49729758894,
+  "area_min_mm2": 4416.3184390243905,
+  "area_max_mm2": "inf",
+  "capacity_n": 196.73319366531518,
+  "capacity_req_n": 82.75421700000001,
+  "base_max_mm": 123.5,
+  "alpha_work_deg": 5.543951841938549,
+  "alpha_peak_deg": 19.57034276443158,
+  "margin_peak_deg": -4.5816431348819915,
+  "washout_pct": 0.127785708704692,
+  "env_factor": 1.0,
+  "tip_deflection_mm": 0.49342729585782863,
+  "roll_damping_nm_s": 0.17045254520097353,
+  "roll_inertia_kgm2": 0.0012874553405001516,
+  "roll_tau_ms": 7.55315996591407,
+  "roll_agility": 5.866735511757489,
+  "roll_set_damping_nm_s": 0.7612656124698524
+ },
+ "penalties": {},
+ "issues": [],
+ "planform": {
+  "area_mm2": 8600.49729758894,
+  "aspect_ratio": 1.211059370826033
+ },
+ "generation": {
+  "model": 3,
+  "fingen": "0.13.2",
+  "git": "894d4ddb649a",
+  "dirty": false
+ },
+ "search": {
+  "n_evals": 1500,
+  "seed": 0,
+  "stage_boundary": 100,
+  "grooves_enabled": false,
+  "history": [
+   11.799933924093377,
+   11.799933924093377,
+   8.07765842871994,
+   4.6179765801585075,
+   4.6179765801585075,
+   4.6179765801585075,
+   4.6179765801585075,
+   2.3474502569533815,
+   1.9400263584605566,
+   1.9400263584605566,
+   1.9400263584605566,
+   1.6491555803156677,
+   1.0591427589489264,
+   1.0591427589489264,
+   0.3733769773461455,
+   0.3733769773461455,
+   0.10265767840675422,
+   0.10265767840675422,
+   0.07276242344876996,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1016635121057273,
+   -0.1034128980912285,
+   -0.1034128980912285,
+   -0.1034128980912285,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.11411454513697694,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.13425191672361558,
+   -0.138224937014578,
+   -0.1419470016722333,
+   -0.14933604408399853,
+   -0.14933604408399853,
+   -0.14933604408399853,
+   -0.14933604408399853,
+   -0.1534861991511164,
+   -0.15693043915859325,
+   -0.15693043915859325,
+   -0.1603642189939882,
+   -0.1603642189939882,
+   -0.16751327172583586,
+   -0.16751327172583586,
+   -0.16751327172583586,
+   -0.16751327172583586,
+   -0.16751327172583586,
+   -0.1735917243614606,
+   -0.1735917243614606,
+   -0.17581010469884809,
+   -0.17581010469884809,
+   -0.17581010469884809,
+   -0.17581010469884809,
+   -0.17581010469884809,
+   -0.17581010469884809,
+   -0.176795171315069,
+   -0.176795171315069,
+   -0.176795171315069,
+   -0.176795171315069,
+   -0.176795171315069,
+   -0.176795171315069,
+   -0.1805057587932863,
+   -0.18356176103524072,
+   -0.18356176103524072,
+   -0.18751127331007367,
+   -0.18751127331007367,
+   -0.18751127331007367,
+   -0.18751127331007367,
+   -0.18751127331007367,
+   -0.18916281021248776,
+   -0.19091434158745718,
+   -0.19091434158745718,
+   -0.19091434158745718,
+   -0.19187735411048035,
+   -0.19187735411048035,
+   -0.19187735411048035,
+   -0.19187735411048035
+  ]
+ },
+ "center_fin": {
+  "outline": {
+   "depth": 131.77001434919885,
+   "base": 116.22543297239265,
+   "sweep": 28.71963621727433,
+   "tip_width_ratio": 0.245488623322912,
+   "le_fullness": 0.5267292385460949,
+   "te_shape": 0.027126139171119945,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.10259169615082625,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.9546188788801119,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "center": {
+  "objective": -0.14571805088647827,
+  "distance": -0.14571805088647827,
+  "penalty": 0.0,
+  "feasible": true,
+  "spider_predicted": {
+   "speed": 100.0,
+   "drive": 86.68139804288111,
+   "hold": 32.95609522014391,
+   "pivot": 18.80964367006593,
+   "release": 19.716442292876586,
+   "forgiveness": 30.72834045374575,
+   "stability": 80.32097188768685
+  },
+  "margins": {
+   "trim_drag_n": 10.273760654961137,
+   "work_drag_n": 15.401152266312733,
+   "hold_ratio": 0.7269135981042284,
+   "yaw_stiffness_nm_rad": 200.53735590100214,
+   "shortfall_trim_drag": 0.06234012183245728,
+   "shortfall_work_drag": -1.1080251336807707,
+   "shortfall_hold": 0.06543200947885797,
+   "shortfall_turn_drag": -1.1312476012839068,
+   "response_n_per_deg": 33.848261258127,
+   "set_knee_leeway_deg": 8.836688895893117,
+   "set_first_is_designed": 1.0,
+   "set_own_knee_leeway_deg": 8.836688895893117,
+   "set_share_at_knee": 0.35062017185390276,
+   "set_share_at_work": 0.35563456390012826,
+   "set_leeway_work_deg": 4.582,
+   "set_leeway_turn_deg": 8.837,
+   "turn_drag_n": 42.45095044978508,
+   "set_drag_outside_n": 5.796623371730707,
+   "set_solve_residual": 0.0019012365641839502,
+   "set_turn_force_n": 411.83511152393174,
+   "turn_drag_sections_n": 42.07517987415764,
+   "turn_drag_blade_n": 42.45095044978508,
+   "stress_sf": 9.080485346326034,
+   "stress_sf_roll": 7.01457293463978,
+   "tab_sf": 1.0136271579278147,
+   "tab_overhang_mm": -3.2484426695801516,
+   "f_wet_hz": 122.00988485498605,
+   "divergence_ms": 64.88865187501631,
+   "area_mm2": 9640.217419441331,
+   "area_min_mm2": 3312.2388292682926,
+   "area_max_mm2": "inf",
+   "capacity_n": 83.08970769165899,
+   "capacity_req_n": 62.06566275,
+   "base_max_mm": 123.5,
+   "alpha_work_deg": 6.025673547339467,
+   "alpha_peak_deg": 12.050875385775452,
+   "margin_peak_deg": -4.67276887683182,
+   "washout_pct": 0.21142334344808378,
+   "env_factor": 0.71569267843967,
+   "tip_deflection_mm": 1.8359776679848918,
+   "roll_damping_nm_s": 0.3308720883283333,
+   "roll_inertia_kgm2": 0.0016095006268719316,
+   "roll_tau_ms": 4.86441946494677,
+   "roll_agility": 3.0223159803303594,
+   "roll_set_damping_nm_s": 1.2147814782855857
+  },
+  "planform": {
+   "area_mm2": 9640.217419441331,
+   "aspect_ratio": 1.8011353817157276
+  }
+ },
+ "set": {
+  "config": "thruster",
+  "fin_set": {
+   "config": "thruster",
+   "center": {
+    "outline": {
+     "depth": 131.77001434919885,
+     "base": 116.22543297239265,
+     "sweep": 28.71963621727433,
+     "tip_width_ratio": 0.245488623322912,
+     "le_fullness": 0.5267292385460949,
+     "te_shape": 0.027126139171119945,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "symmetric",
+     "thickness_ratio": 0.10259169615082625,
+     "camber_ratio": 0.0,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 0.9546188788801119,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "side": {
+    "outline": {
+     "depth": 102.0573997611592,
+     "base": 118.13203053602562,
+     "sweep": 29.68451868541053,
+     "tip_width_ratio": 0.5756516854257456,
+     "le_fullness": 0.46250234381188904,
+     "te_shape": 0.284332628247121,
+     "le_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "te_dx": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "foil": {
+     "family": "cambered",
+     "thickness_ratio": 0.14735669017209171,
+     "camber_ratio": 0.02773096872692745,
+     "camber_position": 0.4,
+     "te_thickness": 0.7
+    },
+    "thickness_tip_factor": 0.7226629539071983,
+    "grooves": {
+     "count": 0,
+     "length": 60.0,
+     "pitch": 6.0,
+     "width": 3.0,
+     "depth_ratio": 0.35,
+     "span_start": 0.45,
+     "surface": "outer"
+    }
+   },
+   "toe": 3.5,
+   "cant": 8.0,
+   "side_x": -195.0,
+   "side_y": 118.0,
+   "rear_x": -60.0,
+   "rear_y": 95.0,
+   "rear_toe": 2.0,
+   "rear_cant": 4.0,
+   "rear": null
+  },
+  "objective_weight_center": 0.35,
+  "objective": -0.14571805088647827,
+  "distance": -0.14571805088647827,
+  "feasible": true
+ },
+ "design_job": {
+  "rider": "60 kg, 7.5 m/s, 48 deg, PPA-CF, click tabs",
+  "policy": {
+   "stress_sf_min": 1.3,
+   "washout_max": 0.03,
+   "tab_sf_min": 1.0,
+   "camber_min": 0.02,
+   "outside_fin_rule": "worse"
+  },
+  "budget_evals": 1500,
+  "workers": 6,
+  "seed": 0,
+  "start_width": 0.12,
+  "refine_width": 0.08,
+  "ledger": [
+   {
+    "start": "100 mm, 2.2 %",
+    "objective": -0.12970843624378003,
+    "feasible": true
+   },
+   {
+    "start": "100 mm, 4.2 %",
+    "objective": -0.14571805088647827,
+    "feasible": true
+   },
+   {
+    "start": "135 mm, 2.2 %",
+    "objective": -0.050508420857193564,
+    "feasible": true
+   },
+   {
+    "start": "135 mm, 4.2 %",
+    "objective": 0.3920019122110186,
+    "feasible": true
+   },
+   {
+    "start": "the best, both fins at once",
+    "objective": -0.14571805088647827,
+    "feasible": true
+   }
+  ],
+  "wall_s": 971.8,
+  "starts_began_s": [
+   7.7,
+   189.1,
+   379.4,
+   578.1
+  ]
+ }
+}

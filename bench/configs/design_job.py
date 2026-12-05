@@ -76,7 +76,8 @@ def main() -> None:
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(d, indent=1))
     for row in design.ledger:
-        print(f"  {row['start']:32s} {row['objective']:+.3f}  feasible {row['feasible']}")
+        print(f"  {row['start']:32s} {row['objective']:+.3f}  feasible {row['feasible']}  "
+              f"{row['n_evals']} evaluations, {row['wall_s']:.0f} s")
     o = design.best.fin
     print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
           f"{o.outline.base:.0f}, {100 * o.foil.camber_ratio:.1f} %, t/c "

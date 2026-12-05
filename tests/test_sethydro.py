@@ -442,6 +442,7 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     assert calls[4][2] == pytest.approx(0.042, abs=1e-3)
     assert out.best.result.objective == -0.25
     assert [round(row["objective"], 2) for row in out.ledger] == [0.5, -0.2, 0.1, 0.3, -0.25]
+    assert all(row["n_evals"] == 1 and row["wall_s"] >= 0.0 for row in out.ledger)
     for config in (FinConfig.TWIN, FinConfig.QUAD, FinConfig.SINGLE):
         with pytest.raises(ValueError):
             O.design_set(_rider(config), budget_evals=10)
