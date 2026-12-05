@@ -70,18 +70,26 @@ def main() -> None:
             ax.spines[edge].set_color(draw.GRID)
         ax.tick_params(colors=draw.INK2, labelsize=8)
         inside = d["feasible"] and (d.get("center") or {}).get("feasible", True)
-        gate = "" if job["policy"].get("tab_sf_min") else ", tab gate off"
+        pol = job["policy"]
+        gate = (", peak tab gate" if pol.get("tab_sf_min") else
+                f", tab {pol['tab_turn_sf_min']:g} in the turn" if pol.get("tab_turn_sf_min")
+                else ", tab gate off")
         who = textwrap.fill(f"{path.stem}: {job['rider'].replace(' deg', '°')}{gate}", 46)
         ax.set_title(f"{who}\n{job['turn_force_n']:.0f} N in the turn", fontsize=8.5,
                      color=draw.INK, loc="left", pad=6)
         o, f, co = side.outline, side.foil, centre.outline
+        tabs_line = (f"tabs hold {num(m.get('tab_turn_sf')):.1f} / "
+                     f"{num(cm.get('tab_turn_sf')):.1f} times the turn's load"
+                     if "tab_turn_sf" in m else
+                     f"tabs {num(m.get('tab_sf')):.2f} / {num(cm.get('tab_sf')):.2f} "
+                     "at the peak load")
         text = (f"side {o.depth:.0f} on {o.base:.0f}, swept {o.sweep:.0f}°, "
                 f"{100 * f.camber_ratio:.1f} %, t/c {f.thickness_ratio:.3f}\n"
                 f"centre {co.depth:.0f} on {co.base:.0f}, t/c "
                 f"{centre.foil.thickness_ratio:.3f}\n"
                 f"grip {num(m.get('hold_ratio')):.2f}, {num(m.get('turn_drag_n')):.1f} N at the "
-                f"turn's force\ntabs {num(m.get('tab_sf')):.2f} / {num(cm.get('tab_sf')):.2f}, "
-                f"score {d['objective']:+.2f}\n"
+                f"turn's force\n"
+                + tabs_line + f", score {d['objective']:+.2f}\n"
                 + ("inside every gate" if inside else "NOT inside every gate"))
         ax.text(0.0, -0.13, text, transform=ax.transAxes, fontsize=8, color=draw.INK2, va="top",
                 linespacing=1.35)

@@ -2499,3 +2499,26 @@ side 137 on 113, centre 140 on 107, hold 0.74, 68.7 N, tabs 0.42 / 0.62).
      breaking moment (29.7 N m). The set's own solve: 150 to 190 N on its most loaded fin
      at the knee.
 What would change the plan: nothing in the plan; it is a number for his bench.
+
+-- as found (2026-12-05T20:27Z): a 95 kg rider with the tab gate off (design-jobs/r95/r95-off.json) --
+  1. As forecast: -0.216, side 135 on 112 at 2.0 %, centre 140 on 115, hold 0.74,
+     14.6 / 23.7 / 67.9 N, the tabs' old reading 0.45 / 0.63.
+  2. The gate's load 384 N on the side fin, 437 N with the roll transient (415 forecast) at
+     62 mm: 27.2 N m, 92 % of the model's dry break (29.6 N m; 475 N at that arm). The set's
+     own solve has 201 N on its most loaded fin at the knee (150-190 forecast).
+In his own hardest turn (the whole 641 N at the set's shares): 274 N on the more loaded side
+fin, 17.1 N m: the tab's strength is 1.73 times that dry, 1.42 wet; the centre 156 N, 2.71 wet.
+
+-- decided (2026-12-05T20:27Z): the tab gate (D13), Tobias --
+On FCS's "designed to break at the tabs": "this would be an argument to drop the gate
+altogether and just inform the user under what circumstances the tabs can break ... what we
+do have to make sure tho is that under normal conditions they will survive"; to the three
+points put to him (the gate out of the search policy; a floor on the tab in the rider's own
+hardest turn, 1.5 proposed; the breaking load shown): "agreed, we might even want to make
+the gate a slider XD and in the end we can show the tab safety factor". Built the same
+evening: RiderSpec.tab_turn_sf_min (the whole of the turn's force at the designed fin's
+share in the set's own solve, the flex model's load arm, the print's wet as-printed
+strength with no factor inside), margins tab_turn_sf / tab_turn_load_n / tab_break_load_n;
+the worker's policy tab_sf_min None, tab_turn_sf_min 1.5, a job may ask for 1.0 to 3.0; the
+quiz's result shows the factor per fin and the load at which a tab is expected to break.
+The quiz step for a slider is NOT built: asked him whether he wants it now.

@@ -76,6 +76,7 @@ from fingen.params import (
 from fingen.roll import roll_report, roll_set_report
 from fingen.safety import safety_penalties
 from fingen.sizing import (
+    STRUCTURAL_SF,
     AnchorSheet,
     Skill,
     anchor,
@@ -293,6 +294,21 @@ class RiderSpec:
     # fixed at the BOX interface, which resolves the tab junction directly
     # instead of guessing K_t. That is task #24's stated plan.
     tab_sf_min: float | None = 1.0
+    # The tab in the rider's OWN hardest turn (decision D13, 2026-12-05). The gate
+    # above takes a peak-event load: the one-blade share of the turn's force (0.60 on
+    # a thruster's side fin) with a roll transient, about what the fin can carry at
+    # all, against an allowable that already holds a factor of 2. On the placed set
+    # that is 2.4 times what the steady turn puts on a fin, and across the quiz's
+    # range it refused every turn of 550 N and more and bent the fins of the 510 N
+    # ones (bench/configs/README.md). A tab is the fuse that saves the board in an
+    # impact; what it has to carry is the riding. So: the whole of the turn's force,
+    # shared between the fins as the set's own solve shares it at the turn (the
+    # one-blade share where no set is solved), at the load arm of the flex model;
+    # the print's wet as-printed strength over the stress that gives at the tab's
+    # shoulder is `margins["tab_turn_sf"]`, with no safety factor inside it. This is
+    # the floor on that number; None reports it without gating. The side load at
+    # which the tab is expected to let go is `margins["tab_break_load_n"]`.
+    tab_turn_sf_min: float | None = None
     # Tip deflection as a fraction of span, above which the LINEAR flex model
     # that produced every structural number is out of validity. Not a comfort
     # preference — see the gate in evaluate(). None disables it, which should be
@@ -402,6 +418,8 @@ class RiderSpec:
         if self.camber_min is not None and not 0.0 <= self.camber_min < _CAMBER_BOUNDS[1]:
             raise ValueError(f"camber_min {self.camber_min!r} outside 0-{_CAMBER_BOUNDS[1]:g}")
         rules = (*sethydro.OUTSIDE_FIN_RULES, sethydro.WORSE_OF_BOTH)
+        if self.tab_turn_sf_min is not None and not self.tab_turn_sf_min > 0.0:
+            raise ValueError(f"tab_turn_sf_min {self.tab_turn_sf_min!r} must be positive")
         if self.outside_fin_rule is not None and self.outside_fin_rule not in rules:
             raise ValueError(f"outside_fin_rule {self.outside_fin_rule!r} not in {rules}")
         for name, band in (self.taste_bands or {}).items():
@@ -519,6 +537,13 @@ def designed_slot(config: FinConfig, rear_member: bool = False) -> str:
     if config is FinConfig.SINGLE or rear_member:
         return "center"
     return "right"
+
+
+def _both_hands(slot: str) -> tuple[str, ...]:
+    """A slot and its mirror: a side fin is built as a pair, a centre fin stands alone."""
+    if slot.endswith("right"):
+        return slot, slot[:-len("right")] + "left"
+    return (slot,)
 
 
 # --- multi-fin interference environment (bench/falk) -------------------------
@@ -1144,6 +1169,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     tastes = {"yaw_stiffness_nm_rad": 1.0 / raw["pivot"],
               "roll_damping_nm_s": raw["stability"]}
     set_margins: dict[str, float] = {}
+    f_turn_all = turn_force_n(rider.weight_kg, rider.bank)
+    turn_share = sheet.force_peak_n / max(f_turn_all, 1e-9)   # the one-blade share
     if rider.hydro_model in spider.SET_MODELS:
         # The three goods read on the placed set, every fin in the others' wash
         # (sethydro): the shares are results, the fin on the outside of the turn
@@ -1166,6 +1193,12 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
                  for k in next(iter(read.values()))[0]}
         governing = max(read, key=lambda r: read[r][0]["turn_drag_n"])
         _, s_knee, s_work, s_turn, _ = read[governing]
+        # the designed blade's part of the turn's force: the more loaded of its two
+        # hands (a side fin is built as a pair; on a cambered set the fin on the
+        # outside of the turn can carry the most)
+        at_turn = s_turn.share()
+        turn_share = max(abs(at_turn[n]) for n in _both_hands(designed_slot(rider.config,
+                                                                           rear_member)))
         residual = max(r[4] for r in read.values())
         if residual > SET_SOLVE_RESIDUAL_MAX:
             penalties["set_solve"] = residual
@@ -1191,6 +1224,21 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         if len(read) > 1:
             set_margins.update({f"turn_drag_{rule}_n": r[0]["turn_drag_n"]
                                 for rule, r in read.items()})
+    # The tab in the rider's own hardest turn (`RiderSpec.tab_turn_sf_min`): the whole
+    # of the turn's force at the designed blade's share, at the flex model's load arm,
+    # against the print's wet as-printed strength with no factor in it. The stress is
+    # linear in the load, so the load at which the tab lets go is the turn's times the
+    # factor.
+    tab_turn_load = turn_share * f_turn_all
+    scale = tab_turn_load / max(flex.root_shear_roll_n, 1e-9)
+    turn_stress = tab_neck_stress_mpa(fin, flex.root_moment_roll_nm * scale, tab_turn_load)
+    tab_turn_sf = (math.inf if turn_stress is None
+                   else sheet.allow_mpa * STRUCTURAL_SF / max(turn_stress, 1e-12))
+    if rider.tab_turn_sf_min is not None and tab_turn_sf < rider.tab_turn_sf_min:
+        penalties["tab_turn_sf"] = ((rider.tab_turn_sf_min - tab_turn_sf)
+                                    / rider.tab_turn_sf_min)
+        penalty_sum = float(sum(penalties.values()))
+        feasible = False
     shortfalls: dict[str, float] = {}
     if rider.scoring == "frontier":
         distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member)
@@ -1212,6 +1260,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         "stress_sf": stress_sf,
         "stress_sf_roll": stress_sf_roll,
         "tab_sf": tab_sf,
+        "tab_turn_sf": tab_turn_sf,
+        "tab_turn_load_n": tab_turn_load,
+        "tab_break_load_n": tab_turn_load * tab_turn_sf,
         "tab_overhang_mm": float("nan") if tab_overhang is None else tab_overhang,
         "f_wet_hz": flex.f_wet_hz,
         "divergence_ms": flex.divergence_speed_ms,
@@ -1268,6 +1319,10 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     if rider.tab_sf_min is not None and tab_sf < rider.tab_sf_min:
         issues.append(f"tab SF {tab_sf:.2f} < {rider.tab_sf_min:.2f} at the "
                       f"combined load ({fin.tabs.system.value})")
+    if "tab_turn_sf" in penalties:
+        issues.append(f"the tab holds {tab_turn_sf:.2f} times the load of the rider's own "
+                      f"hardest turn ({tab_turn_load:.0f} N on this fin), under "
+                      f"{rider.tab_turn_sf_min:.2f} ({fin.tabs.system.value})")
     if flex.f_wet_hz < F_WET_MIN_HZ:
         issues.append(f"wet fundamental {flex.f_wet_hz:.1f} Hz < {F_WET_MIN_HZ:.0f} Hz")
     if flex.divergence_speed_ms < div_req:

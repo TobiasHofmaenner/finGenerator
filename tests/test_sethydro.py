@@ -641,6 +641,66 @@ def test_the_joint_search_ranks_its_start_and_its_find_gates_first(monkeypatch):
     assert neither == pytest.approx(side.outline.depth, abs=0.01)
 
 
+def test_the_tab_is_read_in_the_rider_s_own_hardest_turn():
+    # D13, 2026-12-05: the tab gate takes a peak-event load (the one-blade share with a roll
+    # transient, against an allowable holding a factor of 2). What a tab has to carry is the
+    # riding: the whole of the turn's force at the designed fin's share in the set's own
+    # solve, against the print's wet strength with no factor in it. Reported always, a
+    # floor where the rider asks for one.
+    from fingen import optimize as O
+    from fingen import sizing
+    from fingen.params import TabParams, TabSystem
+    tabs = TabParams(system=TabSystem.CLICK_TAB)
+    side = dataclasses.replace(_side(camber=0.025), tabs=tabs, outline=OutlineParams(
+        depth=100.0, base=112.0, sweep=22.0, tip_width_ratio=0.5))
+    centre = dataclasses.replace(_centre(), tabs=tabs, outline=OutlineParams(
+        depth=130.0, base=110.0, sweep=24.0, tip_width_ratio=0.4))
+    rider = dataclasses.replace(_rider(FinConfig.THRUSTER), tabs=TabSystem.CLICK_TAB,
+                                tab_sf_min=None)
+    _, a, b, fin_set = O.joint_results(side, centre, rider)
+    f_turn = sizing.turn_force_n(60.0, 48.0)
+    from fingen import spider
+    table = spider.SECTION_TABLE["lattice-set"]
+    at_turn = sethydro.at_force(fin_set, SPEED, f_turn,
+                                sethydro.knee(fin_set, SPEED, table).leeway_deg, table).share()
+    for res, fin, slots in ((a, side, ("right", "left")), (b, centre, ("center",))):
+        m = res.margins
+        # the load: the turn's whole force at the more loaded hand's share, under the
+        # one-blade share the gate takes (0.60 and 0.45 of the same force)
+        assert m["tab_turn_load_n"] == pytest.approx(
+            f_turn * max(abs(at_turn[n]) for n in slots), rel=1e-6)
+        assert 0.2 * f_turn < m["tab_turn_load_n"] < 0.5 * f_turn
+        fl = res.flex
+        k = m["tab_turn_load_n"] / fl.root_shear_roll_n
+        stress = sizing.tab_neck_stress_mpa(fin, fl.root_moment_roll_nm * k,
+                                            m["tab_turn_load_n"])
+        wet = sizing._MATERIAL_ALLOW_MPA["ppa-cf"] * sizing.STRUCTURAL_SF
+        assert m["tab_turn_sf"] == pytest.approx(wet / stress)
+        assert m["tab_break_load_n"] == pytest.approx(m["tab_turn_load_n"] * m["tab_turn_sf"])
+        # more in hand than the gate's reading: no factor of 2, and a smaller load
+        assert m["tab_turn_sf"] > 2.0 * m["tab_sf"]
+        assert "tab_turn_sf" not in res.penalties
+    assert O._both_hands("right") == ("right", "left")
+    assert O._both_hands("front_right") == ("front_right", "front_left")
+    assert O._both_hands("center") == ("center",)
+    # a floor above what the tab holds is a graded gate of the blade's own, with a line
+    # a rider can read; the centre's is its own
+    ask = a.margins["tab_turn_sf"] * 1.25
+    held = dataclasses.replace(rider, tab_turn_sf_min=ask)
+    _, a2, b2, _ = O.joint_results(side, centre, held)
+    assert a2.penalties["tab_turn_sf"] == pytest.approx(0.2) and not a2.feasible
+    assert any("hardest turn" in line for line in a2.issues)
+    assert a2.objective == pytest.approx(a.objective + O.PENALTY_WEIGHT * 0.2)
+    assert ("tab_turn_sf" in b2.penalties) == (b.margins["tab_turn_sf"] < ask)
+    assert "tab_turn_sf" not in O._SET_PENALTIES
+    with pytest.raises(ValueError):
+        dataclasses.replace(rider, tab_turn_sf_min=0.0)
+    # no tabs, nothing to read
+    bare = O.evaluate(_side(camber=0.025), dataclasses.replace(
+        _rider(FinConfig.THRUSTER), tab_turn_sf_min=1.5))
+    assert bare.margins["tab_turn_sf"] == float("inf") and "tab_turn_sf" not in bare.penalties
+
+
 def test_a_quad_result_goes_on_file_with_the_rear_pair_it_was_scored_with():
     # the second round of a quad search may find no rear blade better than the first
     # round's: the result then has no rear of its own, and the file still has to say
