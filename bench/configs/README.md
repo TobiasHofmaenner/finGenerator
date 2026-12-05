@@ -808,6 +808,28 @@ The effective stress concentration of 1.5 to 2.1 that the solid model found (`do
 - STEP and STL for the right and left side fin, the centre fin and its two halves; the three STL files are closed surfaces (every edge shared by exactly two triangles), 121 × 16 × 109 mm and 114 × 14 × 139 mm with their 12 mm of tab.
 - It is at the upper end of this rider's runs: the budget study ended at 41 to 43 N, the same design refined once more at 43.4 N (−0.210). Found on the way: the result's generation stamp named the worker repository's commit as the library's (fixed, `generation._git`).
 
+#### The chain's set on the generation's mesh (round 12)
+
+`set-sim/plan-round12.json`, `results-round12.json` ("pipe-1": the set above; EPYC, 8 processes, 2.6 GiB; 1 147 696 cells, no faces flagged; the recipe, level, speed and kit of gen 2's reference). All five rows at the iteration cap; from 7° the outside fin swings and the set's drag means stay within 3 %.
+
+| leeway | side force, drag N | centre / inside / outside fin: force | drag | the model |
+|---|---|---|---|---|
+| 4° | 124, 13.1 | 45 / 27 / 53 | 4.6 / 3.2 / 5.3 | 137, 13.8 |
+| 6° | 186, 19.8 | 66 / 47 / 73 | 6.6 / 4.3 / 8.8 | 205, 18.7 |
+| 7° | 217, 25.0 | 76 / 58 / 84 | 8.0 / 5.2 / 11.9 | 238, 22.0 |
+| 8° | 243, 34.2 | 86 / 69 / 89 | 9.5 / 6.2 / 18.4 | 272, 25.7 |
+| 9° | 271, 40.8 | 94 / 80 / 97 | 11.7 / 7.4 / 21.7 | 305, 29.9 |
+
+| at equal side force | gen 2 | pipe-1 (an upper reading from 8°) | the other low sets on this mesh |
+|---|---|---|---|
+| 155 N | 3.8°, 31.0 N | 5.0°, 16.4 N | 15.4 to 16.2 N |
+| 250 N | 6.6°, 44.9 N | 8.2°, 35.7 N | 26.4 to 33.0 N |
+
+- **Under gen 2 at both forces, by 14.6 N and 9.2 N**, for 1.2° and 1.6° more slip. As forecast.
+- **The recipe lets its outside fin go between 7° and 8°**, as it does every low fin whose leading edge is swept under about 23° over its outer half (19.5° here). That is the recipe's own reading and an upper one (`js37-wing`): the measured sections have 23 N at 250 N.
+- **The set makes 9 to 11 % less force per degree than the model has**, from the first row, where everything is settled and attached (its outside fin 53 N against 62). tab-1 read 8 % under, low-98 about 6 %, gen 2 2 to 4 %: one direction, most for the thickest side fin (t/c 0.138 here). Which is right is not known; level 5 is the mesh on which friction reads a third low, and there is no measured set.
+- It is the weakest of the six low sets on this mesh at 250 N. The chain's other three seeds for this rider (thinner side fins, on the tab limit, 3 N less at the turn's force on the model) are not simulated.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

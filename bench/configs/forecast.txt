@@ -2435,3 +2435,29 @@ then the lever has room whatever D13 says, and the set's tastes can be built now
 with a band from the balanced set, the worker, the quiz's ranges). If 1.1 costs half a step
 or more with the gate on and is free without it, the lever waits for the tab test like the
 range does. Whether a tenth in response is FELT is not in any of this: a ridden pair says.
+
+-- as found (2026-12-05T18:43Z): the set the chain made, as a set (round 12, EPYC, set-sim/results-round12.json) --
+1 147 696 cells, no faces flagged in the mesher's final check; 16:05Z to 18:39Z, peak
+2.6 GiB. All five rows at the iteration cap; window means (hist_set.py): 4 and 6 deg settled,
+from 7 deg the outside fin swings and the set's drag means stay within 3 % of one another.
+pipe-1: 124 N for 13.1 N at 4 deg, 186 for 19.8 at 6, 217 for 25.0 at 7, 243 for 34.2 at 8
+(centre / inside / outside: force 86 / 69 / 89, drag 9.5 / 6.2 / 18.4), 271 for 40.8 at 9.
+Its outside fin 0.213 / 0.021, 0.294 / 0.036, 0.337 / 0.048, 0.357 / 0.074, 0.390 / 0.088:
+against the line through its first two rows 1.01 at 7 deg, 0.95 at 8, 0.94 at 9.
+At equal force: 155 N at 5.0 deg for 16.4 N; 250 N at 8.2 deg for 35.7 N.
+  1. As forecast: the recipe lets the outside fin go between 7 and 8 deg, and 250 N costs
+     35.7 N, the top of the band (tab-1 32.8, small-5 33.0, low-98 27.5).
+  2. As forecast: 16.4 N at 155 N.
+  3. As forecast: under gen 2 at both forces, by 14.6 N (31.0) and 9.2 N (44.9), for 1.2 and
+     1.6 deg more slip.
+Neither item of "what would change the plan". Beside the model on the simulation's wall
+(set_check.py): the set makes 9 to 11 % less force per degree than the model has (124 against
+137 N at 4 deg, where every row is settled and nothing has let go; its outside fin 53
+against 62 N), and its drag at 4 and 6 deg is the model's within 6 %. tab-1 read 8 % under
+its model in force, low-98 about 6 %, gen 2 2 to 4 %: the low sets with thick cambered side
+fins all make less force on this mesh than the model has, in one direction, most for the
+thickest (t/c 0.138 here). So at 250 N this set is further along (8.2 deg) than the model
+has it (7.4), past the recipe's let-go. Which of the two is right at 4 deg is not known: no
+measured set, and level 5 is the mesh on which friction reads a third low. It is the weakest
+of the six low sets on this mesh at 250 N and the recipe's upper reading there; the model's
+reading at 250 N is 23 N.
