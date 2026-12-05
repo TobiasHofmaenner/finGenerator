@@ -808,6 +808,26 @@ The effective stress concentration of 1.5 to 2.1 that the solid model found (`do
 - STEP and STL for the right and left side fin, the centre fin and its two halves; the three STL files are closed surfaces (every edge shared by exactly two triangles), 121 × 16 × 109 mm and 114 × 14 × 139 mm with their 12 mm of tab.
 - It is at the upper end of this rider's runs: the budget study ended at 41 to 43 N, the same design refined once more at 43.4 N (−0.210). Found on the way: the result's generation stamp named the worker repository's commit as the library's (fixed, `generation._git`).
 
+#### The response lever through the recipe
+
+`design_job.py --response` (`design-jobs/response/`, `outlines.png` there): the test rider held to 0.8, 0.9, 1.1 and 1.2 of his balanced sets' 34 N of side force per degree of slip at the working force, with the tab gate at 1.0 and without it. The quiz's two feel settings are not searched on the set yet; this is their audit.
+
+| band | tab gate at 1.0 | tab gate off |
+|---|---|---|
+| to 27.2 (0.8) | reached, +0.38: hold 0.66, 8.6 / 18.1 / 51.9 N | reached, −0.14: 9.2 / 15.7 / 47.8 N |
+| to 30.6 (0.9) | reached, −0.23: 9.5 / 14.9 / 42.9 N | reached, −0.25: 9.1 / 14.6 / 42.3 N |
+| balanced, 34 | −0.16 to −0.20: 10.0 to 10.3 / 15.1 to 15.6 / 41.6 to 44.8 N | −0.27: 9.9 / 14.7 / 40.3 N |
+| from 37.4 (1.1) | not reached: 34.4, +0.08 | reached at 40.3, −0.17: 9.8 / 13.5 / 47.8 N, tabs 0.75 / 0.89 |
+| from 40.8 (1.2) | not reached: 34.4, +0.35 | reached at 40.8, −0.14: 10.1 / 13.6 / 46.9 N, tabs 0.73 / 0.84 |
+
+(drag going straight / at the working force / at the turn's force)
+
+- **With the tab gate on the lever goes down only.** 34.4 N per degree is the ceiling: base and depth are at what the tab carries. A tenth less is free; two tenths less cost half a felt step and the hold.
+- **Without the gate 27 to 41 N per degree is in reach for a tenth of a felt step either way**, but the way up is a switch, not a dial: the set jumps from the low side fin to a tall one (140 on 104 with 3.2 to 3.6 % of camber), lands at 40 and nothing ends between 35 and 40. The tall set slips less at the working force (3.8° against 4.5°) for 1.2 N less drag there and 7 N more in the hard turn.
+- **Roll damping goes with it**: 0.52 to 0.61 N m s at 0.8, 0.77 balanced, 1.29 to 1.32 on the tall set. Tail and roll are one lever on the set.
+- **A balanced job does not pin the feel**: four seeds of one score read 31.3 to 34.1 N per degree. A setting of a tenth is the size of that scatter, so the balanced set itself will need a band once the lever is offered.
+- Whether a rider feels a fifth in response is not in any of this: a ridden pair says.
+
 #### The chain's set on the generation's mesh (round 12)
 
 `set-sim/plan-round12.json`, `results-round12.json` ("pipe-1": the set above; EPYC, 8 processes, 2.6 GiB; 1 147 696 cells, no faces flagged; the recipe, level, speed and kit of gen 2's reference). All five rows at the iteration cap; from 7° the outside fin swings and the set's drag means stay within 3 %.

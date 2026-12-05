@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -70,9 +71,9 @@ def main() -> None:
         ax.tick_params(colors=draw.INK2, labelsize=8)
         inside = d["feasible"] and (d.get("center") or {}).get("feasible", True)
         gate = "" if job["policy"].get("tab_sf_min") else ", tab gate off"
-        ax.set_title(f"{path.stem}: {job['rider'].replace(' deg', '°')}{gate}\n"
-                     f"{job['turn_force_n']:.0f} N in the turn", fontsize=8.5, color=draw.INK,
-                     loc="left", pad=6)
+        who = textwrap.fill(f"{path.stem}: {job['rider'].replace(' deg', '°')}{gate}", 46)
+        ax.set_title(f"{who}\n{job['turn_force_n']:.0f} N in the turn", fontsize=8.5,
+                     color=draw.INK, loc="left", pad=6)
         o, f, co = side.outline, side.foil, centre.outline
         text = (f"side {o.depth:.0f} on {o.base:.0f}, swept {o.sweep:.0f}°, "
                 f"{100 * f.camber_ratio:.1f} %, t/c {f.thickness_ratio:.3f}\n"
