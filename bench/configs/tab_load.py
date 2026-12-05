@@ -84,8 +84,8 @@ def main() -> None:
         for k, v in pt.force_n.items():
             load = f_turn * v / pt.total_force_n
             stress = sizing.tab_neck_stress_mpa(fin_of[k], load * arm_of[k], load)
-            rows.append(f"{k} {load:.0f} N, {load * arm_of[k]:.1f} N m, {stress:.0f} MPa: "
-                        f"the strength is {dry / stress:.2f} times that dry, {wet / stress:.2f} wet")
+            rows.append(f"{k} {load:.0f} N, {load * arm_of[k]:.1f} N m, {stress:.0f} MPa: the "
+                        f"strength is {dry / stress:.2f} times that dry, {wet / stress:.2f} wet")
         print("  the turn's whole force by those shares: " + "; ".join(rows))
 
 
