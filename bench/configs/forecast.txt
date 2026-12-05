@@ -2274,3 +2274,27 @@ endpoints. Laptop, twelve processes, after the gate-off runs.
 What would change the plan: starts that differ from r01's (then design_job.py is not the
 worker's rider and the range check has to be redone through the worker); a failure in the
 file step.
+
+-- as found (2026-12-05T15:28Z): the riders the tab gate bounds, with the gate off (design-jobs/range-nogate/) --
+All six inside their remaining gates (bending, washout), drawn (range-nogate/outlines.png).
+  1. r01 (60 kg): -0.269, side 105 on 104 with an upright leading edge, 40.3 N, hold 0.74,
+     tabs 0.96 / 0.93. Drag, hold and tabs as forecast; the score is 0.105 under the gated
+     -0.164, a hair over my "within 0.1", and 0.05 to 0.12 under the recipe's gated runs for
+     this rider (-0.146 to -0.220): the gate costs him 1 to 4.5 N, at the edge of what is felt.
+  2. r03 (75 kg): hold 0.74 as forecast, 51.4 N (53-60 forecast), tabs 0.65 / 0.74 (0.70-0.85
+     forecast: the fin is deeper than I scaled, 120 mm).
+  3. r04 (90 kg): hold 0.74, 68.7 N, tabs 0.42 / 0.62 (0.45-0.60 forecast).
+  4. r05 (110 kg): depth 140 as forecast, but hold at its FLOOR (0.64; 0.68-0.74 forecast)
+     and 100.2 N (75-95 forecast), tabs 0.46 / 0.59. MISSED on hold and drag.
+  5. r08 (75 kg at 6 m/s): as forecast: 133 mm deep, hold at its floor, 65.0 N, tabs
+     0.52 / 0.68.
+  6. r12 (dual tabs): tabs 0.47 / 0.44 as forecast; the fin is not r01's (107 on 93, a
+     centre of 140 on 80).
+"What would change the plan": the gate is not quite free at 60 kg (item 1, at the edge); no
+rider of 75 kg or more reads a tab of 0.9 ungated, so the gated searches did not fail them;
+none is stopped by bending or washout. Not on my list and found: r05 and r08 sit at the hold
+floor WITHOUT the tab gate, on the size of fin the corridor allows (side fins 133-140 mm
+deep on bases of 121-122, every centre at 140 mm): the range has a second bound, the fin's
+size, for turns of about 550 N at low speed and 665 N up. Every ungated centre fin is at the
+corridor's 140 mm. r05 and r08 ran on the recipe before the repeated refinement and their
+one refinement travelled (+2.2 to +1.04, +10.4 to +0.47): refined again below.
