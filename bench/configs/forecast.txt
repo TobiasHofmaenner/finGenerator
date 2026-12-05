@@ -2522,3 +2522,21 @@ strength with no factor inside), margins tab_turn_sf / tab_turn_load_n / tab_bre
 the worker's policy tab_sf_min None, tab_turn_sf_min 1.5, a job may ask for 1.0 to 3.0; the
 quiz's result shows the factor per fin and the load at which a tab is expected to break.
 The quiz step for a slider is NOT built: asked him whether he wants it now.
+
+-- forecast (2026-12-05T20:28Z): the quiz's range on the agreed policy (the tab at 1.5 times the rider's own hardest turn) --
+design_job.py on 52105a7 for r01-r13 and the 95 kg rider (r95), 3 000 evaluations a search;
+the laptop after the test rider's quiz file through the chain again (r01-r07, twelve
+workers), the EPYC r08-r13 and r95 (eight workers, about 3.1 GiB under a 12 GB cap). The
+tabs of the gate-off sets on file read, wet, in their own turn: r01 2.9, r03 2.2, r08 1.7,
+r05 1.7, r95 1.4, r04 1.4.
+  1. r01, r02, r03, r06, r07, r09, r10, r13: the floor does not bind; the sets are the
+     gate-off kind at their hold aim: r01 -0.22 to -0.30 and 40 to 42 N, r03 -0.20 to -0.30
+     and 50 to 53 N, r06 and r13 off the hold floor (0.74; r13 as r01, r06 40 to 48 N), r09
+     hold 0.84 to 0.94 (3 in 4 for the eight together).
+  2. r04, r95, r12 (dual tabs): the floor binds a little: inside every gate with the tab at
+     1.50, within 0.3 of the gate-off score (-0.16, -0.22, -0.28) (2 in 3).
+  3. r05, r08: as without the gate, on the hold floor by the fin's size (+1.0, +0.5).
+  4. r11 (150 kg): no design (4 in 5).
+What would change the plan: a rider of item 1 more than a tenth worse than his gate-off set
+(the floor binding where it should not); r04, r95 or r12 without a design: then 1.5 on the
+model's strength is too high a floor and that goes to Tobias before the break test.
