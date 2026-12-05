@@ -2361,3 +2361,11 @@ What would change the plan: a seed that ends at the tall fin cut down to its tab
 a score of +0.1 or more): then the recipe is not reliable for its own test rider and needs
 more starts before any job is offered; a spread over two tenths: then the job should run
 more than one seed and keep the best, and that cost goes to Tobias with what it buys.
+
+-- as found (2026-12-05T16:05Z): three range riders on the recipe with the repeated refinement (EPYC run 16, design-jobs/range-recipe2/) --
+r03 +2.845 then +2.830 (two passes; 81.0 N, hold 0.64, inside every gate); r13 +2.043,
++1.917, +1.860 (three; 60.0 N); r07 -0.327 after one pass as before, then -0.43 (hold 0.74
+where the first run held 0.81, 32.4 N where it had 38.1 N). Peak 3.1 GiB. The repeat is
+worth most where I did not look for it: r07 is not bound by its tabs (1.28 / 1.30), its
+first refinement gained 0.12 and so a second one ran. The set simulation of the chain's
+set (round 12) started at 16:05Z.

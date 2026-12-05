@@ -741,7 +741,7 @@ Thirteen riders the quiz can produce, each through `design_job.py` as the worker
 |---|---|---|---|---|---|---|---|
 | r10 | 30 kg, 5 m/s, 30° | 112 N | inside every gate | 90 on 104, 2.3 % | 0.82 | 10.5 N | 4.38 / 3.38 |
 | r02 | 45 kg, 6.5 m/s, 42° | 254 N | inside | 93 on 111, 2.4 % | 0.74 | 24.1 N | 1.86 / 1.46 |
-| r07 | 60 kg, 5.5 m/s, 38° | 290 N | inside | 109 on 114, 2.9 % | 0.81 | 38.1 N | 1.31 / 1.36 |
+| r07 | 60 kg, 5.5 m/s, 38° | 290 N | inside | 111 on 108, 2.4 % | 0.74 | 32.4 N | 1.28 / 1.30 |
 | r01 | 60 kg, 7.5 m/s, 48° | 412 N | inside | 97 on 115, 2.0 % | 0.75 | 44.8 N | 1.06 / 1.07 |
 | r09 | the same, grip aim 0.94 (the quiz's 1.00) | 412 N | inside, short of its aim | 104 on 123, 2.5 % | 0.78 | 44.1 N | 1.00 / 1.00 |
 | r13 | the same in PET-CF | 412 N | inside, at the hold floor | 92 on 122, 2.9 % | 0.64 | 60.0 N | 1.00 / 1.00 |
@@ -753,10 +753,10 @@ Thirteen riders the quiz can produce, each through `design_job.py` as the worker
 | r05 | 110 kg, 7 m/s, 45° | 665 N | none | | | | 0.68 / 0.92 |
 | r11 | 150 kg, 6 m/s, 50° | 1 073 N | none | | | | 0.27 / 0.38 |
 
-(r03 and r13 as the recipe now ends, `design-jobs/range-recipe2/`; the first runs are in `range/`. "None": the search ends outside its gates with the tabs as listed, and the worker answers "no feasible design found for this profile".)
+(r03, r07 and r13 as the recipe now ends, `design-jobs/range-recipe2/`; the first runs are in `range/`. "None": the search ends outside its gates with the tabs as listed, and the worker answers "no feasible design found for this profile".)
 
 - **The tab gate bounds the force of the turn, not the rider's weight or speed.** The tab carries the root moment, and that follows the force: 60 kg at 9.5 m/s and 55° (530 N) lands where 75 kg at 7.5 m/s and 48° does (510 N). My forecast sized the tab's reach by the loading (the force at one speed) and missed r06 for it.
-- **To 412 N the tab does not bind** and the set holds its aim: low side fins of 90 to 109 mm with 2.0 to 2.9 % of camber, a centre of 127 to 140 mm. The 30 kg rider's side fin sits on the corridor's smallest depth (90 mm) and holds more than its aim for it.
+- **To 412 N the tab does not bind** and the set holds its aim: low side fins of 90 to 111 mm with 2.0 to 2.4 % of camber, a centre of 127 to 140 mm. The 30 kg rider's side fin sits on the corridor's smallest depth (90 mm) and holds more than its aim for it.
 - **At 510 to 530 N both tabs sit at 1.00 and the hold at its floor.** The side fin turns into a low triangle with its area near the board (tip 0.16 to 0.22 of the base, 3.8 to 4.5 % of camber, t/c 0.15) and the hard turn costs 63 to 81 N. This is the gate shaping the fin: what carries the force with the least moment at the root.
 - **From 547 N there is no design** on click tabs with the gate at 1.0; on dual tabs or with a grip aim over 0.78 there is none at 412 N, and in PET-CF the 60 kg rider is on the hold floor.
 - Where both the tab and the hold floor bind, runs of the recipe differ by 0.2 of a felt step: the 75 kg rider's set has been reached at +2.64, +2.83 and +2.85 (79.7 to 81.0 N).
@@ -764,7 +764,7 @@ Thirteen riders the quiz can produce, each through `design_job.py` as the worker
 **Two defects of the search found here and fixed** (`forecast.txt`, 2026-12-05):
 
 1. *A design a hair outside its gates.* A gate is a slope in the score, so a search that ends on a gate ends just outside it as readily as inside: the 75 kg rider was first filed as "no feasible fin" with a tab of 1.00002 and a hold of 0.639996 against a floor of 0.64. `optimize_joint` now hands back the best candidate inside every gate where it scored one (`_run_cma(feasible_first=True)`), and ranks its start against its find gates first. On the same run that is +2.845 inside against +2.841 outside.
-2. *One refinement is not always enough.* Where the tabs bind, every start ends far outside its gates (+15 to +17 for r06) and the refinement travels instead of polishing. Run a second time from three filed designs (`design-jobs/refine-again/`) it gained nothing for a settled rider (r06), 0.05 for the test rider and 0.2 for the 75 kg rider. `design_set` repeats it while it moves the design (`REFINE_GAIN` 0.1, `REFINE_MOST` 4): one pass for the test rider as before, two for r03 (+0.015), three for r13 (+0.18).
+2. *One refinement is not always enough.* Where the tabs bind, every start ends far outside its gates (+15 to +17 for r06) and the refinement travels instead of polishing. Run a second time from three filed designs (`design-jobs/refine-again/`) it gained nothing for a settled rider (r06), 0.05 for the test rider and 0.2 for the 75 kg rider. `design_set` repeats it while it moves the design (`REFINE_GAIN` 0.1, `REFINE_MOST` 4): one pass for the test rider as before, two for r03 (0.015 gained), three for r13 (0.18) and two for r07, a rider the tab does not bind (0.10 and 5.7 N in the hard turn: its first run held 0.81 where 0.74 is asked, and paid for it).
 
 #### The same riders with the tab gate off
 
