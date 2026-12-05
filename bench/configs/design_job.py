@@ -1,0 +1,88 @@
+"""One job as the quiz's pipeline runs it, timed: `optimize.design_set` for a rider under the
+worker's policy for a fin to be built.
+
+    uv run python bench/configs/design_job.py OUT.json [--weight 60 --speed 7.5 --bank 48]
+        [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
+
+The rider is built as the worker builds it from a quiz job (finGenerator-cfd
+`service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
+placed-set model, frontier scoring, cambered side fins, click tabs, PPA-CF; bending 1.3,
+washout 3 %, the tab gate at 1.0, camber from 2 %, each good at the worse of the two
+readings of the outside fin. Nothing else goes in: no file to start from.
+
+Writes the set as `result_to_dict` has it, the ledger (what every start ended at, and the
+refinement), the wall time and the evaluations spent. `--start-width` overrides the width
+the starts are searched at (`optimize.COLD_START_SIGMA`) for the study of what the recipe's
+parts buy.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import fingen.optimize as O
+from fingen.params import FinConfig, TabSystem
+
+POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": 1.0,
+          "camber_min": 0.02, "outside_fin_rule": "worse"}
+
+
+def rider_for(weight: float, speed: float, bank: float, hold: float | None,
+              config: FinConfig = FinConfig.THRUSTER) -> O.RiderSpec:
+    return O.RiderSpec(
+        weight_kg=weight, config=config, material="ppa-cf", tabs=TabSystem.CLICK_TAB,
+        bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
+        side_foil="cambered", aspirations=None if hold is None else {"hold": hold}, **POLICY)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--weight", type=float, default=60.0)
+    ap.add_argument("--speed", type=float, default=7.5)
+    ap.add_argument("--bank", type=float, default=48.0)
+    ap.add_argument("--hold", type=float, default=None)
+    ap.add_argument("--budget", type=int, default=6000)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--start-width", type=float, default=None)
+    a = ap.parse_args()
+    if a.start_width is not None:
+        O.COLD_START_SIGMA = a.start_width          # read in this process only
+    rider = rider_for(a.weight, a.speed, a.bank, a.hold)
+    marks: list[tuple[float, str]] = []
+
+    def progress(p: O.OptimizeProgress) -> None:
+        name = p.stage.split(":")[0]
+        if not marks or marks[-1][1] != name:
+            marks.append((time.time(), name))
+
+    t0 = time.time()
+    design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
+                          progress=progress)
+    wall = time.time() - t0
+    d = O.result_to_dict(design.best)
+    m = design.best.result.margins
+    d["design_job"] = {
+        "rider": f"{a.weight:g} kg, {a.speed:g} m/s, {a.bank:g} deg, PPA-CF, click tabs",
+        "policy": POLICY, "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
+        "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
+        "ledger": design.ledger, "wall_s": round(wall, 1),
+        "starts_began_s": [round(t - t0, 1) for t, _ in marks],
+    }
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(d, indent=1))
+    for row in design.ledger:
+        print(f"  {row['start']:32s} {row['objective']:+.3f}  feasible {row['feasible']}")
+    o = design.best.fin
+    print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
+          f"{o.outline.base:.0f}, {100 * o.foil.camber_ratio:.1f} %, t/c "
+          f"{o.foil.thickness_ratio:.3f}; turn {m['turn_drag_n']:.1f} N, hold "
+          f"{m['hold_ratio']:.2f}; {wall:.0f} s with {a.workers} workers")
+
+
+if __name__ == "__main__":
+    main()

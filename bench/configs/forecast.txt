@@ -2033,3 +2033,38 @@ bending 1.3, washout 3 %. No band, no start from a file or a template set. Eight
 What would change the plan: six or more at -0.23 or better (then the pipeline's recipe is
 the plain search a few times over, and design_set's template starts are not needed); fewer
 than three low (then the band did the work in run 10 and the starts stay).
+
+-- as found (2026-12-05T10:22Z): the plain search under the worker's policy (EPYC run 11); the forecast of 12-04 17:13Z scored --
+set-search-policy/ (12-04 17:13Z to 18:23Z, 2.9 GiB). Eight seeds, two rounds, from the
+library's start, the tab gate at 1.0, the worse reading, camber from 2 %, bending 1.3,
+washout 3 %:
+  two low: seed 5 -0.247 (7 904 mm2, 99 on 108, swept 14 deg, tip 0.60, 2.0 %, t/c 0.109;
+    centre 135 on 106; hold 0.74, 9.5 N, 14.8 N at 4.9 deg, 41.9 / 42.0 N; tabs 1.03 / 1.00) and
+    seed 3 -0.233 (98 on 112; 42.5 N);
+  one between: seed 4 -0.140 (91 on 119, 3.1 %; 44.9 / 46.6 N);
+  five of another kind: +0.05 to +0.11: 113-115 deep on 122-123 (the click tab's longest
+    base), tip 0.25-0.30, 4.9-5.0 % of camber, t/c 0.133-0.145; hold 0.71, 10.6-10.9 N,
+    15.0-15.4 N at 4.3 deg, 47.8-50.5 N; response 35-36. The tall fin cut down to what its
+    tab carries.
+Scored: 1 did not come (two of eight low, not five). 2 came (-0.247). On the "what would
+change the plan" list, the second: fewer than three low. A plain search finds the low fin
+one time in four under this policy; the starts stay in the recipe.
+The laptop's run of the template starts (forecast of 12-04 16:59Z) was lost three minutes
+short of its end when the machine went down at 17:58Z; it is not scored. The scratch folder
+went with the reboot; the two reading tools that lived there are in the repository now
+(stored_read.py, set-sim/round_read.py).
+
+-- forecast (2026-12-05T10:22Z): design_set itself, timed (EPYC run 12) --
+bench/configs/design_job.py: one job as the pipeline runs it (the test rider, the worker's
+policy, nothing to start from), 6 000 evaluations a start, four workers. Twice side by side
+in one container: the starts searched at a width of 0.12 (the recipe as written) and at the
+library's 0.25. Eight CPUs, 12 GB without swap; about 5 GiB expected (two jobs of five
+processes; a set search process is 0.4-0.6 GiB).
+  1. at 0.12 the start "100 mm, 2.2 %" ends low at -0.20 or better (2 in 3) and is the best
+     of the four (2 in 3).
+  2. the design after the refinement: -0.23 to -0.26 at 0.12 (1 in 2); at 0.25 worse than at
+     0.12 by 0.03 or more (1 in 2).
+  3. wall time 45 to 80 minutes a job with four workers (2 in 3).
+What would change the plan: no start ending low at 0.12 (the template starts are not enough
+either, and the recipe needs a different idea); a job over two hours (then the cost is not
+what I told Tobias).
