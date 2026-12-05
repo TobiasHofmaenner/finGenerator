@@ -1829,9 +1829,13 @@ def optimize(rider: RiderSpec, budget_evals: int = 4000, seed: int = 0,
                        FinSetParams(config=rider.config, side=best_fin, center=center))
             if set_model:      # the side fin's numbers in the set as it ends up
                 found = evaluate(best_fin, dataclasses.replace(rider, set_context=fin_set))
-                if given_center is not None and result.objective <= found.objective:
-                    center = given_center      # `result` is the side fin with this centre
-                    center_result = evaluate(center, rider_c, rear_member=True)
+                kept = (evaluate(given_center, rider_c, rear_member=True)
+                        if given_center is not None else None)
+                # the set with each centre, the centre's own gates counted: a given
+                # centre that breaks one (its tab, say) is not kept for a better score
+                if kept is not None and (result.objective + _own_penalty(kept)
+                                         <= found.objective + _own_penalty(center_result)):
+                    center, center_result = given_center, kept   # `result` is with it
                     fin_set = set_with(center, rider_c, rear_member=True)
                 else:
                     result = found
@@ -1897,6 +1901,13 @@ def _decode_joint(x: np.ndarray, rider: RiderSpec, n_first: int) -> tuple[FinPar
     return first, second
 
 
+def _own_penalty(second: EvalResult) -> float:
+    """What a second blade's own gates add to a set's score: its penalties but for the
+    set's (`_SET_PENALTIES`), at the objective's weight."""
+    return PENALTY_WEIGHT * sum(v for k, v in second.penalties.items()
+                                if k not in _SET_PENALTIES)
+
+
 def joint_results(first: FinParams, second: FinParams, rider: RiderSpec,
                   ) -> tuple[float, EvalResult, EvalResult, FinSetParams]:
     """Two blades scored as one set: (the joint score, the first blade's result in the
@@ -1909,8 +1920,7 @@ def joint_results(first: FinParams, second: FinParams, rider: RiderSpec,
     in_set = dataclasses.replace(rider, set_context=fin_set)
     a = evaluate(first, in_set)
     b = evaluate(second, in_set, rear_member=True)
-    own = sum(v for k, v in b.penalties.items() if k not in _SET_PENALTIES)
-    return a.objective + PENALTY_WEIGHT * own, a, b, fin_set
+    return a.objective + _own_penalty(b), a, b, fin_set
 
 
 def _score_joint(payload: tuple) -> float:

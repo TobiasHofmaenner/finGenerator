@@ -474,6 +474,37 @@ def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
         dataclasses.replace(rider, taste_bands={"snap": (1.0, 2.0)})
 
 
+def test_a_given_centre_that_breaks_its_own_gate_is_not_kept(monkeypatch):
+    # the centre handed in is kept where nothing found serves the set better, but its own
+    # gates count: a tall centre whose tab does not carry it gives way to one that does
+    from fingen import optimize as O
+    from fingen.params import TabParams, TabSystem
+    tabs = TabParams(system=TabSystem.CLICK_TAB)
+    tall = dataclasses.replace(_centre(), tabs=tabs, outline=OutlineParams(
+        depth=140.0, base=105.0, sweep=24.0, tip_width_ratio=0.59))
+    short = dataclasses.replace(_centre(), tabs=tabs, outline=OutlineParams(
+        depth=105.0, base=115.0, sweep=24.0, tip_width_ratio=0.45))
+    rider = dataclasses.replace(
+        _rider(FinConfig.THRUSTER), tabs=TabSystem.CLICK_TAB, tab_sf_min=1.0,
+        set_context=FinSetParams(config=FinConfig.THRUSTER, center=tall))
+    side = dataclasses.replace(_side(camber=0.025), tabs=tabs, outline=OutlineParams(
+        depth=100.0, base=110.0, sweep=25.0, tip_width_ratio=0.6))
+    in_set = dataclasses.replace(rider, set_context=O.set_with(side, rider))
+    gate = {name: O.evaluate(c, in_set, rear_member=True) for name, c in
+            (("tall", tall), ("short", short))}
+    assert "tab_sf" in gate["tall"].penalties and "tab_sf" not in gate["short"].penalties
+    assert O._own_penalty(gate["tall"]) > 1.0 and O._own_penalty(gate["short"]) == 0.0
+
+    def stub(rider, x0, sigma0, **kw):
+        x = np.asarray(O._fin_to_sliders(short) if kw.get("rear_member") else x0, dtype=float)
+        return x, 0.0, [0.0], 1
+
+    monkeypatch.setattr(O, "_run_cma", stub)
+    out = O.optimize(rider, budget_evals=9, seed=0, workers=1, x0=O.start_from(side, rider))
+    assert out.center.outline.depth == pytest.approx(105.0, abs=0.5)
+    assert out.center_result.feasible or "tab_sf" not in out.center_result.penalties
+
+
 def test_both_fins_of_a_set_can_be_searched_at_once(monkeypatch):
     # optimize() searches the side fin in a set that still has a template centre; where the
     # score has two basins that order decides (bench/configs/README.md, the mid turn on the
