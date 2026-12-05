@@ -448,6 +448,46 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
         with pytest.raises(ValueError):
             O.design_set(_rider(config), budget_evals=10)
 
+    # the refinement is run again while it still moves the design: by more than a tenth of
+    # a felt step, or from outside the gates to inside them; never more than REFINE_MOST
+    def run(passes, start_inside=True):
+        scores2, n = iter([0.6, 0.5, 0.4, 0.1, 0.3]), {"k": 0}
+
+        def start(r, budget_evals, seed, workers, x0, sigma, progress):
+            out = fake_optimize(r, budget_evals, seed, workers, x0, sigma, progress)
+            res = dataclasses.replace(out.result, objective=next(scores2),
+                                      feasible=start_inside)
+            return dataclasses.replace(out, result=res, center_result=res)
+
+        def joint(r, budget_evals, seed, workers, start, sigma):
+            out = fake_joint(r, budget_evals, seed, workers, start, sigma)
+            score, inside = passes[min(n["k"], len(passes) - 1)]
+            n["k"] += 1
+            res = dataclasses.replace(out.result, objective=score, feasible=inside)
+            return dataclasses.replace(out, result=res, center_result=res)
+
+        monkeypatch.setattr(O, "optimize", start)
+        monkeypatch.setattr(O, "optimize_joint", joint)
+        d = O.design_set(rider, budget_evals=10, seed=0, workers=1)
+        return n["k"], d.best.result.objective, [row["start"] for row in d.ledger[5:]]
+
+    scores = iter(lambda: 0.6, None)       # fake_optimize's own scores, replaced in `start`
+    # a gain under a tenth: one refinement
+    assert run([(0.05, True)])[:2] == (1, 0.05)
+    # 0.3 gained, then 0.2, then 0.03: three, and the last one's design is kept
+    assert run([(-0.2, True), (-0.4, True), (-0.43, True)])[:2] == (3, -0.43)
+    assert run([(-0.2, True), (-0.4, True), (-0.43, True)])[2] == [
+        "the best, both fins at once", "the best, both fins at once, again",
+        "the best, both fins at once, again"]
+    # from outside the gates to inside them counts as moving, whatever the score; a small
+    # gain that stays outside does not
+    assert run([(0.3, True), (0.28, True)], start_inside=False)[:2] == (2, 0.28)
+    assert run([(0.05, False)], start_inside=False)[:2] == (1, 0.05)
+    # a design that keeps moving is stopped
+    assert run([(-k, True) for k in range(1, 9)])[0] == O.REFINE_MOST
+    # a refinement that ends worse is not kept and ends the run
+    assert run([(0.3, True)])[:2] == (1, 0.1)
+
 
 def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
     # side force per degree of slip at the working force: read on the placed set, banded

@@ -2048,6 +2048,14 @@ COLD_START_DEPTHS_MM = (100.0, 135.0)
 COLD_START_CAMBERS = (0.022, 0.042)
 COLD_START_SIGMA = 0.12
 REFINE_SIGMA = 0.08
+# The refinement is run again from its own result while it still moves the design: by more
+# than a tenth of a felt step, or from outside the gates to inside them. Where a rider's
+# tabs bind, the starts end far outside their gates and the refinement travels instead of
+# polishing: run a second time from the filed design it gained 0.2 for the 75 kg rider of
+# the range check, nothing for a rider already settled, 0.05 for the test rider
+# (bench/configs/forecast.txt, 2026-12-05). `REFINE_MOST` bounds what a job can cost.
+REFINE_GAIN = 0.1
+REFINE_MOST = 4
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
@@ -2096,11 +2104,12 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                between: Callable[[], None] | None = None) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` searched side then centre (`budget_evals` each), the best of them
-    refined with both fins at once (`budget_evals` again). Set models and the configs of
-    DESIGN_CONFIGS only: the recipe is measured where it is offered. `progress` gets
-    whole-run counts, its stage naming the start; `between` is called before every
-    search and may raise to stop the run (a worker that lost its lease). Deterministic
-    under `seed`."""
+    refined with both fins at once (`budget_evals` again, and again from its own result
+    while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times). Set
+    models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
+    offered. `progress` gets whole-run counts, its stage naming the start; `between` is
+    called before every search and may raise to stop the run (a worker that lost its
+    lease). Deterministic under `seed`."""
     if rider.hydro_model not in spider.SET_MODELS or rider.config not in DESIGN_CONFIGS:
         raise ValueError("design_set takes a set model and one of "
                          f"{sorted(c.value for c in DESIGN_CONFIGS)}")
@@ -2132,16 +2141,22 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                        "wall_s": round(time.perf_counter() - t0, 1)})
         if best is None or _set_rank(res) > _set_rank(best):
             best = res
-    if between is not None:
-        between()
-    t0 = time.perf_counter()
-    refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed, workers=workers,
-                             start=(best.fin, best.center), sigma=REFINE_SIGMA)
-    ledger.append({"start": "the best, both fins at once",
-                   "objective": refined.result.objective, "feasible": _set_rank(refined)[0],
-                   "n_evals": refined.n_evals, "wall_s": round(time.perf_counter() - t0, 1)})
-    if _set_rank(refined) > _set_rank(best):
-        best = refined
+    for k in range(REFINE_MOST):
+        if between is not None:
+            between()
+        t0 = time.perf_counter()
+        refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
+                                 workers=workers, start=(best.fin, best.center),
+                                 sigma=REFINE_SIGMA)
+        ledger.append({"start": "the best, both fins at once" + (", again" if k else ""),
+                       "objective": refined.result.objective,
+                       "feasible": _set_rank(refined)[0], "n_evals": refined.n_evals,
+                       "wall_s": round(time.perf_counter() - t0, 1)})
+        (was_inside, was), (inside, now) = _set_rank(best), _set_rank(refined)
+        if (inside, now) > (was_inside, was):
+            best = refined
+        if not (inside and not was_inside) and now - was <= REFINE_GAIN:
+            break
     return SetDesign(best=best, ledger=ledger)
 
 

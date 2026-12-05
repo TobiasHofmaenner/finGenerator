@@ -2236,3 +2236,18 @@ but by my wrong variable, not by the recipe; no rider over 75 kg is feasible at 
 as forecast: the quiz as it stands refuses turns of about 550 N and more, and that goes to
 Tobias with the tab test. Seen on the way: where the tab binds, every start ends far outside
 its gates and the refinement alone brings the set inside (r06: +15 to +17, then +2.42).
+
+-- as found (2026-12-05T14:37Z): the refinement run a second time (EPYC run 15, out15/*-again) --
+  1. r06: +2.421 -> +2.421, nothing gained (forecast 0.1 to 0.6, 1 in 2 over a tenth): the
+     design is settled where the first refinement left it.
+  2. r01: -0.164 -> -0.210 (43.4 N), 0.046 gained: as forecast, under 0.05, inside the
+     spread of the recipe's own runs.
+  3. r03: +2.841 a hair outside -> +2.640 INSIDE every gate (79.7 N, hold 0.64): 0.2 better
+     than filed and better than my +2.85 to +3.0; the narrow 500-evaluation probe (+3.22)
+     had not travelled.
+"What would change the plan" is met on r03 (more than a tenth): design_set now runs its
+refinement again from its own result while that moves the design by more than a tenth of a
+felt step or brings it from outside the gates to inside (REFINE_GAIN, at most REFINE_MOST =
+4 times, each one in the ledger). For a settled rider that is one refinement as before
+(r01's first one gained 0.02); where the tab binds, one or two more. Not met on r01: the
+budget stays at 3 000 evaluations a search.
