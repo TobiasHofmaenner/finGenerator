@@ -2383,3 +2383,17 @@ before the rule is touched. If the gains die off as forecast, the rule's thresho
 question: at REFINE_GAIN 0.1 a rider can be left 0.1 to 0.2 short (r07: 5.7 N in the hard
 turn for the second pass), and a lower threshold costs at most three more passes, half a
 job; that trade goes to Tobias with the numbers.
+
+-- as found (2026-12-05T16:51Z): the recipe's own spread for the test rider, four seeds (design-jobs/seeds/, outlines.png) --
+  1. As forecast: every seed ends at the low side fin (97 to 103 mm deep, 2.0 to 2.9 %) with
+     a tall centre (127 to 138 mm), 41.6 to 44.8 N at the turn's force, hold 0.73 to 0.75,
+     scores -0.164, -0.167, -0.202, -0.172.
+  2. As forecast: 0.04 of a felt step between the best and the worst of four.
+Neither item of "what would change the plan": one job is what a rider gets, to a twentieth of
+a felt step. What the score does NOT pin, read off the four: the side fin's thickness (t/c
+0.102 to 0.138), its base (112 to 123 mm), its camber (2.0 to 2.9 %) and the centre's
+thickness (0.083 to 0.131); bending safety factors 5 to 12 against the policy's 1.3, so
+nothing structural decides between them. Seed 0, the one the chain's files are from, is the
+thickest and the only one off the tab limit (1.06 / 1.07, 44.8 N); the other three sit on
+it (1.00) at 41.6 to 42.4 N. In seeds 1 to 3 the refinement gained nothing over the best
+start.
