@@ -55,7 +55,25 @@ GENERATIONS: dict[int, str] = {
         "compliance a channel adds is scaled by 1 + 0.60 * depth/width and the "
         "band stress by 1.20 (flex.GROOVE_NOTCH_K, GROOVE_STRESS_KT); only "
         "grooved blades change, and they read softer and closer to the "
-        "allowable than before."),
+        "allowable than before. "
+        "(v) the placed set (2026-11-30 on; opt-in, RiderSpec.hydro_model = "
+        "'lattice-set' with scoring = 'frontier'): every fin of the set in the "
+        "water at its placement (fingen.sethydro: a vortex lattice with section "
+        "data from a table of simulated sections), scored on four goods at the "
+        "rider's own design turn (lean angle and speed): drag going straight, at "
+        "the working force and at the turn's force, and the hold the set keeps "
+        "(floor 0.64, aim 0.74 on the set's scale), in place of the spider axes. "
+        "The fin on the outside of the turn is read as measured sections or as a "
+        "whole blade (RiderSpec.outside_fin_rule; a fin to be built is searched "
+        "at the worse of the two, good by good), and leading-edge sweep pays in "
+        "suction lost, fitted to measured swept wings (lattice.sweep_suction_lost). "
+        "(vi) a set for a quiz job is made by optimize.design_set from the rider "
+        "alone (the library's own starting sets, each searched side fin then "
+        "centre fin, the best refined with both at once until it stops moving; a "
+        "design inside every gate goes before a better score outside one). "
+        "Results under (v) carry rider.hydro_model, rider.scoring and "
+        "rider.outside_fin_rule; their scores are not comparable with a spider "
+        "result of any generation."),
 }
 
 
