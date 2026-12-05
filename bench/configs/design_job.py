@@ -31,9 +31,10 @@ POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": 1.0,
 
 
 def rider_for(weight: float, speed: float, bank: float, hold: float | None,
-              config: FinConfig = FinConfig.THRUSTER) -> O.RiderSpec:
+              config: FinConfig = FinConfig.THRUSTER, tabs: str = "click_tab",
+              material: str = "ppa-cf") -> O.RiderSpec:
     return O.RiderSpec(
-        weight_kg=weight, config=config, material="ppa-cf", tabs=TabSystem.CLICK_TAB,
+        weight_kg=weight, config=config, material=material, tabs=TabSystem(tabs),
         bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
         side_foil="cambered", aspirations=None if hold is None else {"hold": hold}, **POLICY)
 
@@ -49,10 +50,12 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--start-width", type=float, default=None)
+    ap.add_argument("--tabs", default="click_tab")
+    ap.add_argument("--material", default="ppa-cf")
     a = ap.parse_args()
     if a.start_width is not None:
         O.COLD_START_SIGMA = a.start_width          # read in this process only
-    rider = rider_for(a.weight, a.speed, a.bank, a.hold)
+    rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material)
     marks: list[tuple[float, str]] = []
 
     def progress(p: O.OptimizeProgress) -> None:
@@ -67,7 +70,11 @@ def main() -> None:
     d = O.result_to_dict(design.best)
     m = design.best.result.margins
     d["design_job"] = {
-        "rider": f"{a.weight:g} kg, {a.speed:g} m/s, {a.bank:g} deg, PPA-CF, click tabs",
+        "rider": f"{a.weight:g} kg, {a.speed:g} m/s, {a.bank:g} deg, {a.material}, {a.tabs}"
+                 + ("" if a.hold is None else f", hold {a.hold:g}"),
+        "turn_force_n": m.get("set_turn_force_n"),
+        "turn_force_at_7p5_ms_n": (None if m.get("set_turn_force_n") is None
+                                   else m["set_turn_force_n"] * (7.5 / a.speed) ** 2),
         "policy": POLICY, "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
         "ledger": design.ledger, "wall_s": round(wall, 1),
@@ -82,7 +89,8 @@ def main() -> None:
     print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
           f"{o.outline.base:.0f}, {100 * o.foil.camber_ratio:.1f} %, t/c "
           f"{o.foil.thickness_ratio:.3f}; turn {m['turn_drag_n']:.1f} N, hold "
-          f"{m['hold_ratio']:.2f}; {wall:.0f} s with {a.workers} workers")
+          f"{m['hold_ratio']:.2f}; feasible {design.best.result.feasible}; {wall:.0f} s "
+          f"with {a.workers} workers")
 
 
 if __name__ == "__main__":

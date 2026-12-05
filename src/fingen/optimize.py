@@ -1999,10 +1999,12 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
 # camber), because its first search has a template centre in the set; the low side fin
 # that scores better on the placed set was found only from a start in its own basin
 # (bench/configs/README.md, "The thruster to print"). So the recipe carries its starts:
-# sets built from the library's own template, the side fin at two depths and two cambers,
-# the centre at the deep end of the depth corridor. Each is searched side then centre
-# from where it starts, at a width that does not throw the start away; the best is then
-# refined with both fins at once.
+# sets built from the library's own template, the centre at the deep end of the depth
+# corridor, the side fin as the template has it and at two depths and two cambers. The
+# deep centre is what matters most: with it the template side fin alone ends at the low
+# fin on six seeds of eight (two of eight with the template's own centre; forecast.txt,
+# 2026-12-05). Each start is searched side then centre from where it starts, at a width
+# that does not throw the start away; the best is then refined with both fins at once.
 COLD_START_DEPTHS_MM = (100.0, 135.0)
 COLD_START_CAMBERS = (0.022, 0.042)
 COLD_START_SIGMA = 0.12
@@ -2018,7 +2020,11 @@ def cold_starts(rider: RiderSpec) -> list[tuple[str, FinParams, FinParams]]:
     centre = FinParams(
         outline=dataclasses.replace(template, depth=_DEPTH_CORRIDOR_MM[rider.config][1]),
         foil=FoilParams(family=FoilFamily.SYMMETRIC), tabs=tabs)
-    out = []
+    lo, hi = camber_range(rider) or _CAMBER_BOUNDS
+    out = [("the template", FinParams(
+        outline=template, tabs=tabs,
+        foil=FoilParams(family=FoilFamily.CAMBERED,
+                        camber_ratio=lo + _CAMBER_X0 * (hi - lo))), centre)]
     for depth in COLD_START_DEPTHS_MM:
         for camber in COLD_START_CAMBERS:
             side = FinParams(outline=dataclasses.replace(template, depth=depth),
@@ -2079,7 +2085,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
         t0 = time.perf_counter()
-        res = optimize(in_set, budget_evals=budget_evals, seed=seed, workers=workers,
+        res = optimize(in_set, budget_evals=budget_evals, seed=seed + k, workers=workers,
                        x0=start_from(side, rider), sigma=COLD_START_SIGMA,
                        progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
         ledger.append({"start": name, "objective": res.result.objective,

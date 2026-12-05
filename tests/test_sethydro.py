@@ -404,12 +404,12 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     from fingen import optimize as O
     rider = _rider(FinConfig.THRUSTER)
     starts = O.cold_starts(rider)
-    assert [(s.outline.depth, s.foil.camber_ratio) for _, s, _ in starts] == [
-        (100.0, 0.022), (100.0, 0.042), (135.0, 0.022), (135.0, 0.042)]
+    assert [(s.outline.depth, round(s.foil.camber_ratio, 3)) for _, s, _ in starts] == [
+        (115.0, 0.03), (100.0, 0.022), (100.0, 0.042), (135.0, 0.022), (135.0, 0.042)]
     assert all(c.outline.depth == 140.0 and c.foil.family is FoilFamily.SYMMETRIC
                for _, _, c in starts)
     calls: list = []
-    scores = iter([0.5, -0.2, 0.1, 0.3])
+    scores = iter([0.6, 0.5, -0.2, 0.1, 0.3])
 
     def fake_optimize(r, budget_evals, seed, workers, x0, sigma, progress):
         calls.append(("start", r.set_context.center.outline.depth, x0[-1], sigma, budget_evals))
@@ -435,13 +435,14 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     monkeypatch.setattr(O, "optimize_joint", fake_joint)
     seen: list = []
     out = O.design_set(rider, budget_evals=10, seed=0, workers=1, progress=seen.append)
-    assert [c[0] for c in calls] == ["start"] * 4 + ["refine"]
-    assert all(c[1] == 140.0 and c[3] == O.COLD_START_SIGMA and c[4] == 10 for c in calls[:4])
-    # the second start scored best (-0.2): it is the one refined, at the narrow width
-    assert calls[4][1] == pytest.approx(100.0, abs=0.5) and calls[4][3] == O.REFINE_SIGMA
-    assert calls[4][2] == pytest.approx(0.042, abs=1e-3)
+    assert [c[0] for c in calls] == ["start"] * 5 + ["refine"]
+    assert all(c[1] == 140.0 and c[3] == O.COLD_START_SIGMA and c[4] == 10 for c in calls[:5])
+    # the third start scored best (-0.2): it is the one refined, at the narrow width
+    assert calls[5][1] == pytest.approx(100.0, abs=0.5) and calls[5][3] == O.REFINE_SIGMA
+    assert calls[5][2] == pytest.approx(0.042, abs=1e-3)
     assert out.best.result.objective == -0.25
-    assert [round(row["objective"], 2) for row in out.ledger] == [0.5, -0.2, 0.1, 0.3, -0.25]
+    assert [round(row["objective"], 2) for row in out.ledger] == [
+        0.6, 0.5, -0.2, 0.1, 0.3, -0.25]
     assert all(row["n_evals"] == 1 and row["wall_s"] >= 0.0 for row in out.ledger)
     for config in (FinConfig.TWIN, FinConfig.QUAD, FinConfig.SINGLE):
         with pytest.raises(ValueError):
