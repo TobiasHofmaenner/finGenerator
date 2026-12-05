@@ -2337,3 +2337,27 @@ put forward to print before that is understood. If 1 comes as "lets go", the cha
 are of the kind with the wide bracket (22 N on the model, 33 N on the recipe at 250 N); only a
 let-go rule that knows sweep would make the search prefer low-98's kind, and such a rule
 would copy the recipe, not a measurement: that is said to Tobias, not built.
+
+-- as found (2026-12-05T15:59Z): the two heavy gate-off riders refined again, twice each (range-nogate/r05-again*, r08-again*) --
+Nothing gained on either pass (+1.041 and +0.473 kept to the digit): at the width of the
+refinement the designs are settled where their one refinement left them. EPYC run 16 so
+far, the recipe with the repeated refinement: r03 +2.845 inside, again +2.830 (0.015, stops;
+81.0 N), r13 +2.043, +1.917, +1.860 (stops; 60.0 N). The 75 kg rider's design has now been
+reached at +2.640 (the second refinement from the old hair-outside design), +2.830 and
++2.845: where the tab and the hold floor both bind, runs differ by 0.2 of a felt step
+(79.7 to 81.0 N).
+
+-- forecast (2026-12-05T15:59Z): the recipe's own spread for the test rider (three more seeds, laptop) --
+design_job.py for r01's rider (60 kg, 7.5 m/s, 48 deg, the worker's policy) at seeds 1, 2, 3
+on the recipe as the worker now runs it (dc15b65 and later: a design inside its gates first,
+the refinement repeated while it moves the design), twelve workers, about 18 min each. The
+question: is one job's result what a rider gets, or one draw? On file for this rider: -0.164
+(44.8 N; the chain's run, seed 0), and from the budget study -0.146 to -0.220 (41 to 43 N).
+  1. all three end at the low side fin (95 to 105 mm deep, 2.0 to 2.8 %), 41 to 45 N at the
+     turn's force, scores -0.14 to -0.25 (3 in 4).
+  2. the spread across the four seeds stays under a tenth of a felt step either side of
+     its middle (2 in 3).
+What would change the plan: a seed that ends at the tall fin cut down to its tab (48 to 50 N,
+a score of +0.1 or more): then the recipe is not reliable for its own test rider and needs
+more starts before any job is offered; a spread over two tenths: then the job should run
+more than one seed and keep the best, and that cost goes to Tobias with what it buys.
