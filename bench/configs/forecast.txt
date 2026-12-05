@@ -2298,3 +2298,20 @@ deep on bases of 121-122, every centre at 140 mm): the range has a second bound,
 size, for turns of about 550 N at low speed and 665 N up. Every ungated centre fin is at the
 corridor's 140 mm. r05 and r08 ran on the recipe before the repeated refinement and their
 one refinement travelled (+2.2 to +1.04, +10.4 to +0.47): refined again below.
+
+-- as found (2026-12-05T15:49Z): a saved quiz file through the whole chain (design-jobs/pipeline/test-rider.json) --
+  1. As forecast to the digit: the starts +0.105, -0.132, +0.373, -0.140, +0.347, one
+     refinement to -0.164; the side and the centre fin are r01's bit for bit (97 on 115 at
+     2.0 %, 127 on 107). design_job.py IS the worker's rider: the range check stands for
+     the worker. Read again term by term (print_read.py): hold 0.75, 10.0 N straight,
+     15.6 N at the working force (4.9 deg), 44.5 / 44.8 N at the turn's force on the two
+     readings (9.9 deg); bending 12.2 / 9.3, tabs 1.06 / 1.07, washout 0.4 / 1.1 %; the
+     leading edge of both fins stands 6.6 mm ahead of the base's front end.
+  2. 1 056 s with twelve processes (13 to 15 min forecast: 17.6). STEP and STL for both
+     side fins, the centre fin and its halves written without an error; the three STL
+     files are closed surfaces (every edge shared by exactly two triangles), boxes 121 x
+     16 x 109 mm (side, with its 12 mm of tab) and 114 x 14 x 139 mm (centre).
+Neither item of "what would change the plan". Found on the way: the result's generation
+stamp carried the WORKER repository's commit as the library's (fingen installed in its
+environment; fixed in generation._git). The design is at the upper end of the recipe's own
+spread for this rider (41 to 45 N, -0.146 to -0.220; refined again from the file: 43.4 N).

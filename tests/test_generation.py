@@ -36,3 +36,18 @@ def test_git_probe_never_raises(monkeypatch):
                         lambda *a, **k: (_ for _ in ()).throw(OSError("no git")))
     assert generation._git() == (None, None)
     generation._git.cache_clear()
+
+
+def test_the_stamp_names_only_this_library_s_own_checkout(monkeypatch, tmp_path):
+    """Installed into another project's environment the package sits inside that
+    project's repository: its commit is not this library's and must not be stamped."""
+    site = tmp_path / "consumer" / ".venv" / "lib" / "python3" / "site-packages" / "fingen"
+    site.mkdir(parents=True)
+    (tmp_path / "consumer" / ".git").mkdir()
+    called = []
+    monkeypatch.setattr(generation.subprocess, "run", lambda *a, **k: called.append(a))
+    monkeypatch.setattr(generation, "__file__", str(site / "generation.py"))
+    generation._git.cache_clear()
+    assert generation._git() == (None, None) and not called
+    generation._git.cache_clear()
+

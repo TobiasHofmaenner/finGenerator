@@ -2,6 +2,9 @@
 
     uv run python bench/configs/print_read.py set-search-print-worse/thruster-mid-*.json
 
+A result of `design_job.py`, or the `result` block a worker returns, is read the same way
+(the rider's weight, material and turn are the file's).
+
 Per result, two lines. The fins: side (area, depth on base, sweep, tip width, camber,
 thickness and its tip factor) and centre, or a quad's rear. The set: score, hold, drag
 going straight, at the working force with its slip, and at the turn's force on each
@@ -30,7 +33,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import set_search  # noqa: E402
 
-TURN = ("speed_ms", "bank_deg", "stress_sf_min", "washout_max")
+TURN = ("weight_kg", "material", "speed_ms", "bank_deg", "stress_sf_min", "washout_max")
 
 
 def outside_base(fin) -> tuple[float, float]:
@@ -74,8 +77,9 @@ def main() -> None:
                      f"{100 * rear.foil.camber_ratio:.1f} %, t/c "
                      f"{rear.foil.thickness_ratio:.3f}")
         drags = ", ".join(f"{read[r].margins['turn_drag_n']:.1f} on {r}" for r in read)
-        print(f"{path.name}: score {d['objective']:+.3f} on "
-              f"\"{d['set_search']['outside_fin_rule']}\" | {fins}")
+        searched_on = ((d.get("set_search") or {}).get("outside_fin_rule")
+                       or d["rider"].get("outside_fin_rule"))
+        print(f"{path.name}: score {d['objective']:+.3f} on \"{searched_on}\" | {fins}")
         print(f"    hold {m['hold_ratio']:.2f}, {m['trim_drag_n']:.1f} N straight, "
               f"{m['work_drag_n']:.1f} N at {m['set_leeway_work_deg']:.1f}°, turn {drags} N at "
               f"{m['set_leeway_turn_deg']:.1f}°", end="")

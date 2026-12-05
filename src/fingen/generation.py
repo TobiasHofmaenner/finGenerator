@@ -80,8 +80,16 @@ GENERATIONS: dict[int, str] = {
 @functools.lru_cache(maxsize=1)
 def _git() -> tuple[str | None, bool | None]:
     """(short SHA, dirty) of the checkout this package runs from, or (None,
-    None) when it is an installed wheel / container image with no .git."""
+    None) when it is an installed wheel / container image with no .git.
+
+    The checkout must be this package's own: installed into another project's
+    environment, `git -C` from here finds THAT project's repository, and a result
+    made by its worker was stamped with the worker repository's commit as if it
+    were this library's (found 2026-12-05). The consumer's lock file is what names
+    the library's revision there."""
     root = Path(__file__).resolve().parents[2]
+    if not (root / ".git").exists() or not (root / "src" / "fingen").is_dir():
+        return None, None
     try:
         sha = subprocess.run(["git", "-C", str(root), "rev-parse", "--short=12", "HEAD"],
                              capture_output=True, text=True, timeout=5)
