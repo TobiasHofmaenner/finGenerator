@@ -4,6 +4,7 @@ worker's policy for a fin to be built.
     uv run python bench/configs/design_job.py OUT.json [--weight 60 --speed 7.5 --bank 48]
         [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
         [--tabs click_tab] [--material ppa-cf] [--no-tab-gate] [--refine-from FILE.json]
+        [--response LOW HIGH]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
@@ -18,7 +19,9 @@ parts buy; `--no-tab-gate` runs the same rider with the tab's safety factor read
 gated (what a rider the gate refuses would get, and what the tab then reads);
 `--refine-from` runs the recipe's last step alone (`optimize_joint` at the refinement's
 width) from the set in a result file, for the same rider flags: whether a design still
-moves when it is refined again.
+moves when it is refined again. `--response` holds the set's side force per degree of slip
+at the working force to a band (`optimize.SET_TASTES`), for the lever's audit: the worker
+does not take a taste on the set yet.
 """
 
 from __future__ import annotations
@@ -38,12 +41,14 @@ POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": 1.0,
 
 def rider_for(weight: float, speed: float, bank: float, hold: float | None,
               config: FinConfig = FinConfig.THRUSTER, tabs: str = "click_tab",
-              material: str = "ppa-cf", tab_gate: bool = True) -> O.RiderSpec:
+              material: str = "ppa-cf", tab_gate: bool = True,
+              response: tuple[float, float] | None = None) -> O.RiderSpec:
     policy = dict(POLICY) if tab_gate else {**POLICY, "tab_sf_min": None}
     return O.RiderSpec(
         weight_kg=weight, config=config, material=material, tabs=TabSystem(tabs),
         bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
-        side_foil="cambered", aspirations=None if hold is None else {"hold": hold}, **policy)
+        side_foil="cambered", aspirations=None if hold is None else {"hold": hold},
+        taste_bands=None if response is None else {"response_n_per_deg": response}, **policy)
 
 
 def main() -> None:
@@ -61,11 +66,13 @@ def main() -> None:
     ap.add_argument("--material", default="ppa-cf")
     ap.add_argument("--no-tab-gate", action="store_true")
     ap.add_argument("--refine-from", type=Path, default=None)
+    ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
     a = ap.parse_args()
     if a.start_width is not None:
         O.COLD_START_SIGMA = a.start_width          # read in this process only
     rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
-                      tab_gate=not a.no_tab_gate)
+                      tab_gate=not a.no_tab_gate,
+                      response=None if a.response is None else tuple(a.response))
     marks: list[tuple[float, str]] = []
 
     def progress(p: O.OptimizeProgress) -> None:
@@ -96,7 +103,9 @@ def main() -> None:
     m = design.best.result.margins
     d["design_job"] = {
         "rider": f"{a.weight:g} kg, {a.speed:g} m/s, {a.bank:g} deg, {a.material}, {a.tabs}"
-                 + ("" if a.hold is None else f", hold {a.hold:g}"),
+                 + ("" if a.hold is None else f", hold {a.hold:g}")
+                 + ("" if a.response is None
+                    else f", response {a.response[0]:g} to {a.response[1]:g} N per deg"),
         "turn_force_n": m.get("set_turn_force_n"),
         "turn_force_at_7p5_ms_n": (None if m.get("set_turn_force_n") is None
                                    else m["set_turn_force_n"] * (7.5 / a.speed) ** 2),

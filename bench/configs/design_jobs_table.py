@@ -3,8 +3,9 @@
     python3 bench/configs/design_jobs_table.py FILE.json...
 
 One row per file: the rider, the force of the design turn, whether the design is inside
-every gate, its score, the two fins, the grip the set holds, the drag at the turn's force,
-the tabs' and the bending safety factors (side / centre), the wall time.
+every gate, its score, the two fins, the grip the set holds, its three drags (going straight,
+at the working force, at the turn's force), its side force per degree of slip at the working
+force, the tabs' and the bending safety factors (side / centre), the wall time.
 """
 
 from __future__ import annotations
@@ -23,8 +24,8 @@ def num(v) -> float:
 
 def main() -> None:
     print("| job | rider | turn force | inside every gate | score | side fin | centre fin | "
-          "grip | drag at the turn's force | tabs | bending | wall time |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "grip | drag straight / working / turn | response | tabs | bending | wall time |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for a in sys.argv[1:]:
         d = json.loads(Path(a).read_text())
         job, m = d["design_job"], d["margins"]
@@ -39,7 +40,9 @@ def main() -> None:
               f"{100 * f.get('camber_ratio', 0):.1f} %, t/c {f['thickness_ratio']:.3f} | "
               f"{co['depth']:.0f} on {co['base']:.0f}, t/c "
               f"{d['center_fin']['foil']['thickness_ratio']:.3f} | "
-              f"{num(m.get('hold_ratio')):.2f} | {num(m.get('turn_drag_n')):.1f} N | "
+              f"{num(m.get('hold_ratio')):.2f} | {num(m.get('trim_drag_n')):.1f} / "
+              f"{num(m.get('work_drag_n')):.1f} / {num(m.get('turn_drag_n')):.1f} N | "
+              f"{num(m.get('response_n_per_deg')):.1f} N/° | "
               f"{num(m.get('tab_sf')):.2f} / {num(cm.get('tab_sf')):.2f} | "
               f"{num(m.get('stress_sf_roll')):.1f} / {num(cm.get('stress_sf_roll')):.1f} | "
               f"{job['wall_s']:.0f} s, {job['workers']} workers |")
