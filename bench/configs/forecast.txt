@@ -2315,3 +2315,25 @@ Neither item of "what would change the plan". Found on the way: the result's gen
 stamp carried the WORKER repository's commit as the library's (fingen installed in its
 environment; fixed in generation._git). The design is at the upper end of the recipe's own
 spread for this rider (41 to 45 N, -0.146 to -0.220; refined again from the file: 43.4 N).
+
+-- forecast (2026-12-05T15:51Z): the set the chain made, simulated as a set (round 12) --
+plan-round12.json: "pipe-1" (design-jobs/pipeline/test-rider.json; fins/set12-thruster-pipe1-*.json)
+at 4, 6, 7, 8 and 9 deg, the recipe, level and kit of gen 2 and of the sets before it (the
+kit's files compared by checksum with round 11's). EPYC after the search run, 8 processes,
+12 GB without swap (2.6 GiB measured there on this step), about 2 h 45 min. Read first, from
+the record: the recipe lets an upright low fin's outside fin go at a lift the measured 2412
+wing holds, so rows past that are an upper reading of drag, not a verdict; compare at equal
+force and on this mesh only. The side fin's leading edge is swept 14 deg at 50-75 % of its
+depth and 26 deg at 75-95 % (19.5 deg over the outer half): between round four's (17, lets
+go) and tab-1's (22.6, let go between 7 and 8 deg). The model on the simulation's wall: 137 N
+for 13.8 N at 4 deg, 205 for 18.7 at 6, 238 for 22.0 at 7, 272 for 25.7 at 8, 305 for 29.9 at 9.
+  1. the recipe lets the outside fin go by 7 to 8 deg (2 in 3): then 31 to 36 N at 250 N
+     (tab-1: 32.8, small-5: 33.0); if it holds, 26 to 30 N (low-98: 27.5).
+  2. at 155 N: 15.5 to 17 N (4 in 5; the low sets so far 15.4 to 16.2).
+  3. under gen 2 at both forces (31.0 and 44.9 N on this mesh): 9 in 10.
+What would change the plan: not under gen 2 at 250 N, or over 18 N at 155 N: then a set from
+the chain is not shown better than gen 2 even on the simulation's upper reading, and none is
+put forward to print before that is understood. If 1 comes as "lets go", the chain's sets
+are of the kind with the wide bracket (22 N on the model, 33 N on the recipe at 250 N); only a
+let-go rule that knows sweep would make the search prefer low-98's kind, and such a rule
+would copy the recipe, not a measurement: that is said to Tobias, not built.

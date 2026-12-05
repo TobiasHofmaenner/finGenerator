@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 126.79798724483727,
+   "base": 106.95776096412042,
+   "sweep": 13.39060653011133,
+   "tip_width_ratio": 0.3494824693212892,
+   "le_fullness": 0.9485475549844741,
+   "te_shape": -0.003908278216261718,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.13074021876151637,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.7375533279907464,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/design-jobs/pipeline/test-rider.json",
+ "note": "the set the quiz's chain made for the test rider (2026-12-05, the worker's policy, tab gate 1.0): centre fin"
+}

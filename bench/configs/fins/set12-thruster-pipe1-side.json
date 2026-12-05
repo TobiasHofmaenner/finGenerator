@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 97.00403860985159,
+   "base": 114.58484528136992,
+   "sweep": 17.37122318797782,
+   "tip_width_ratio": 0.4900566152812911,
+   "le_fullness": 0.9250456768056862,
+   "te_shape": 0.4285251191615196,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.13810462558979875,
+   "camber_ratio": 0.02027769598470518,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.6725826969506626,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/design-jobs/pipeline/test-rider.json",
+ "note": "the set the quiz's chain made for the test rider (2026-12-05, the worker's policy, tab gate 1.0): side fin"
+}
