@@ -3,6 +3,7 @@ worker's policy for a fin to be built.
 
     uv run python bench/configs/design_job.py OUT.json [--weight 60 --speed 7.5 --bank 48]
         [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
+        [--tabs click_tab] [--material ppa-cf] [--no-tab-gate]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
@@ -13,7 +14,8 @@ readings of the outside fin. Nothing else goes in: no file to start from.
 Writes the set as `result_to_dict` has it, the ledger (what every start ended at, and the
 refinement), the wall time and the evaluations spent. `--start-width` overrides the width
 the starts are searched at (`optimize.COLD_START_SIGMA`) for the study of what the recipe's
-parts buy.
+parts buy; `--no-tab-gate` runs the same rider with the tab's safety factor read and not
+gated (what a rider the gate refuses would get, and what the tab then reads).
 """
 
 from __future__ import annotations
@@ -32,11 +34,12 @@ POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": 1.0,
 
 def rider_for(weight: float, speed: float, bank: float, hold: float | None,
               config: FinConfig = FinConfig.THRUSTER, tabs: str = "click_tab",
-              material: str = "ppa-cf") -> O.RiderSpec:
+              material: str = "ppa-cf", tab_gate: bool = True) -> O.RiderSpec:
+    policy = dict(POLICY) if tab_gate else {**POLICY, "tab_sf_min": None}
     return O.RiderSpec(
         weight_kg=weight, config=config, material=material, tabs=TabSystem(tabs),
         bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
-        side_foil="cambered", aspirations=None if hold is None else {"hold": hold}, **POLICY)
+        side_foil="cambered", aspirations=None if hold is None else {"hold": hold}, **policy)
 
 
 def main() -> None:
@@ -52,10 +55,12 @@ def main() -> None:
     ap.add_argument("--start-width", type=float, default=None)
     ap.add_argument("--tabs", default="click_tab")
     ap.add_argument("--material", default="ppa-cf")
+    ap.add_argument("--no-tab-gate", action="store_true")
     a = ap.parse_args()
     if a.start_width is not None:
         O.COLD_START_SIGMA = a.start_width          # read in this process only
-    rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material)
+    rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
+                      tab_gate=not a.no_tab_gate)
     marks: list[tuple[float, str]] = []
 
     def progress(p: O.OptimizeProgress) -> None:
@@ -75,7 +80,8 @@ def main() -> None:
         "turn_force_n": m.get("set_turn_force_n"),
         "turn_force_at_7p5_ms_n": (None if m.get("set_turn_force_n") is None
                                    else m["set_turn_force_n"] * (7.5 / a.speed) ** 2),
-        "policy": POLICY, "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
+        "policy": {**POLICY, **({"tab_sf_min": None} if a.no_tab_gate else {})},
+        "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
