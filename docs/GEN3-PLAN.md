@@ -1552,7 +1552,14 @@ the ends of a section's range or past the knee: it separates early
   floor. The tab reading scales with the dry break torque of a tab over the
   model's 29.7 N m, which is what Tobias's break test measures; option (c)'s
   threshold of 0.5 would pass every rider of the range but the 90 and 110 kg
-  ones (0.42, 0.46).
+  ones (0.42, 0.46). A second item for this decision, found the same day:
+  the structural gates take the one-blade load shares on the set model too
+  (0.60 of the turn's force on a side fin, 0.45 on the centre, plus a roll
+  transient), where the set's own solve has a gen-3 set's fins at 0.29 to
+  0.37 each. The tab is checked at 2.4 times the steady turn's load by the
+  same model, about what the fin can carry at all at the design speed: a
+  snap's load, not the turn's. Which load a tab is checked at is part of
+  this decision.
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two
