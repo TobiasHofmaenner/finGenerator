@@ -2211,3 +2211,28 @@ inside every gate first):
 What would change the plan: more than a tenth of a felt step on r06 or r03: the recipe then
 repeats its refinement until it stops gaining; more than a tenth on r01: "above 3 000
 evaluations buy nothing" does not hold for the refinement and the budget is open again.
+
+-- as found (2026-12-05T14:19Z): the recipe across the quiz's range, the tab gate at 1.0 (design-jobs/range/) --
+All thirteen in, drawn (range/outlines.png) and read (design_jobs_table.py).
+  1. r01 (hold 0.75, 44.8 N), r02 (0.74, 24.1 N), r10 (0.82, 10.5 N): inside every gate, low
+     side fins (90-97 mm). r06 MISSED: inside every gate but at the hold floor (0.64, 62.8 N,
+     both tabs 1.00). I sized the tab's reach by the loading (force at one speed); the tab
+     carries the FORCE (530 N for r06), whatever the speed. r10's hold is over its aim because
+     its side fin sits on the corridor's smallest depth (90 mm).
+  2. r03: the corner of the tab gate and the hold floor (tab 1.00002, hold 0.639996), filed
+     "not feasible" by four parts in a million; as forecast in substance. The return is fixed
+     (05a08fc) and the rider is rerun on it.
+  3. r04, r05, r08, r11: no design inside the gates, as forecast (tabs 0.74, 0.68, 0.79,
+     0.27). r07 (290 N): inside, hold 0.81, tabs 1.31 / 1.36.
+  4. r09 (hold aim 0.94): inside, hold 0.78, both tabs at 1.00, as forecast.
+  5. r12 (dual tabs): no design (tab 0.68); r13 (PET-CF): inside at the hold floor, 61 N, both
+     tabs 1.00. As forecast.
+Read together, by the force of the design turn: to 412 N the tab does not bind and the set
+holds its aim (112, 254, 290, 412 N); at 510-530 N both tabs sit at 1.00, the hold at its
+floor, and the side fin turns into a low triangle of 4-4.5 % camber and t/c 0.15 (63-81 N);
+from 547 N no design. With PET-CF or a hold aim above 0.78 the 60 kg rider is on the tab too.
+"What would change the plan": r06 is a rider under r01's loading without a fin at its aim,
+but by my wrong variable, not by the recipe; no rider over 75 kg is feasible at 0.74. Item 3
+as forecast: the quiz as it stands refuses turns of about 550 N and more, and that goes to
+Tobias with the tab test. Seen on the way: where the tab binds, every start ends far outside
+its gates and the refinement alone brings the set inside (r06: +15 to +17, then +2.42).
