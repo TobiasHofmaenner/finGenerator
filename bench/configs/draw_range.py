@@ -45,8 +45,8 @@ def main() -> None:
     out, files = Path(args[0]), [Path(a) for a in args[1:]]
     rows = -(-len(files) // COLS)
     cols = min(COLS, len(files))
-    fig, axes = plt.subplots(rows, cols, figsize=(3.5 * cols, 4.9 * rows), sharex=True,
-                             sharey=True, squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(max(3.5 * cols, 7.0), 4.9 * rows),
+                             sharex=True, sharey=True, squeeze=False)
     for ax in axes.flat[len(files):]:
         ax.set_visible(False)
     for ax, path in zip(axes.flat, files, strict=False):
@@ -86,8 +86,8 @@ def main() -> None:
                 linespacing=1.35)
     handles = [plt.Line2D([], [], color=draw.BLUE, lw=2, ls=draw.STYLE[draw.BLUE]),
                plt.Line2D([], [], color=draw.ORANGE, lw=2, ls=draw.STYLE[draw.ORANGE])]
-    fig.legend(handles, ["side fin", "centre fin"], loc="upper right", frameon=False,
-               fontsize=9, ncols=2)
+    fig.legend(handles, ["side fin", "centre fin"], frameon=False, fontsize=9, ncols=2,
+               loc="upper right" if cols > 2 else "lower right")   # clear of a long title
     fig.suptitle(title or "Thruster sets from design_job.py, one per rider", x=0.01, ha="left",
                  fontsize=11, color=draw.INK)
     fig.tight_layout(rect=(0, 0, 1, 0.96), h_pad=7.5)
