@@ -573,6 +573,91 @@ and forgiveness's `α_work` then follow per rider: a 45 kg rider is read at a li
 than a 95 kg rider, and the fleet is re-ranked at the same weight so the comparison stays
 apples-to-apples.
 
+## 9c. The placed set and its score (generation 3: `sethydro.py`, `optimize.py`)
+
+Opt-in (`RiderSpec.hydro_model = "lattice-set"`, `scoring = "frontier"`), and what a job from
+the quiz is searched with. The axes of §9b are not used; nothing here is normalised against a
+fleet. The record of how each piece was arrived at and checked is `bench/configs/README.md`
+and `docs/GEN3-PLAN.md`; this section is what the code does.
+
+**The set in the water.** Every fin at its placement (toe, cant, position on the tail), in the
+wash of the others and on the board's mirror: a vortex lattice whose strips take lift and drag
+from a table of simulated sections (`lattice.solve_viscous`, section table v1). Every fin is
+taken as fully under water. Four readings are made of it (`sethydro`): the loads of every fin
+at one leeway; the set's drag going straight; the leeway and the drag at which the set makes a
+given side force; and the knee, the leeway at which the first fin loaded on its working side
+has its most loaded strip at 0.606 of what its section carries attached
+(`bladehydro.KNEE_FRACTION`).
+
+**The design turn.** The rider gives a lean angle and a speed; there is no skill, wave or
+preset input. Two forces follow, both for the fins together:
+
+    F_turn = (m_rider + 3 kg) · g · tan(lean) · 0.6        (sizing.turn_force_n)
+    F_work = 120 N · m_rider / 77.5 kg / 0.6               (spider.work_force_n, SET_WORK_SHARE)
+
+0.6 is the fins' part of the lateral force (`sizing.FIN_FORCE_SHARE`); the working force is
+the load of an ordinary turn. For 60 kg at 48° that is 412 N and 155 N. The turn's force does
+not depend on the speed; the speed sets the dynamic pressure the set has to make it with.
+
+**Four goods** (`optimize._set_goods`), all for the whole set:
+
+| good | read as |
+|---|---|
+| drag going straight | the set's drag at zero leeway |
+| drag at the working force | the set's drag where it makes F_work |
+| drag at the turn's force | the set's drag where it makes F_turn |
+| hold | the side force the set makes at its knee, over F_turn |
+
+For hold every fin counts up to its own mark and no further; force past a break is left out,
+its drag is counted in full. Hold is a convention anchored on fins of known behaviour, not a
+physical ratio with 1.0 as its meaning: the ridden generation-2 set reads 0.64 for its rider
+(`HOLD_FLOOR_SET`, the floor nothing goes below), a set that slid 0.51, a commercial medium
+set 0.63 to 0.84 over its size band; a search aims at 0.74 when nothing is said
+(`HOLD_ASPIRATION_SET`). The quiz's grip number is this one plus 0.06.
+
+**The fin on the outside of the turn** is driven the other way round, at minus (leeway + toe),
+and carries most of a hard turn's drag. It is read in two ways (`RiderSpec.outside_fin_rule`):
+as measured sections, strip by strip (`lattice.suction_lost_below`), or as a whole blade that
+lets go at once, as the simulation recipe has it. A fin to be built is searched at the worse
+of the two, good by good, until a measured blade settles which is right.
+
+**Sweep** pays in leading-edge suction lost (`lattice.sweep_suction_lost`): the onset is that
+of the section square to the leading edge, the loss fitted to measured swept wings. Nothing
+to about 30° of sweep, about 8 N of a hard turn's drag at 40°, 15 N at 60°.
+
+**The score** is the reference-point method (`optimize.frontier_achievement`). Each good's
+shortfall against the rider's aspiration is divided by the step a rider would notice, and
+
+    score = max_i d_i + 0.10 · Σ_i d_i,        d_i = shortfall_i / step_i
+
+so 1.0 is about one felt step, and negative is better than the aspiration. The steps: 5 % of
+the rider's whole drag for a drag (the yardstick is rider and board over a planing
+lift-to-drag ratio of 5, a scale and not a model), 0.20 of the turn's force for hold. The
+aspirations when nothing is said: 0.08, 0.18 and 0.40 of that yardstick for the three drags,
+0.74 for hold. Drag saved is paid at any level; hold is paid up to its aspiration and no
+further (force held past what the design turn asks comes at a leeway the turn never reaches).
+A taste (`SET_TASTES`: the set's side force per degree of slip at the working force) can be
+held to a band; it costs nothing inside the band.
+
+**Gates** are slopes in the score, not walls (`PENALTY_WEIGHT`): the hold floor, bending and
+washout, the tab's safety factor, the corridor of practical sizes, the section table's range
+of thickness. Which of them a rider from the quiz gets is a policy the worker adds
+(finGenerator-cfd `_SET_POLICY`; decision D13 in `docs/GEN3-PLAN.md`).
+
+**A set from the rider alone** (`optimize.design_set`, a thruster for now): five starting sets
+built from the library's own template, every one with a centre fin at the deep end of the
+size corridor, each searched side fin then centre fin; the best is refined with both fins at
+once, and again from its own result while that moves the design by more than a tenth of a
+felt step or brings it from outside the gates to inside (at most four times). A design inside
+every gate goes before a better score outside one. 3 000 evaluations a search; four seeds for
+one rider end within 0.04 of a felt step of each other.
+
+**What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
+force and drag in yaw, flex under load (the coupled beam model is separate and not scored),
+and anything a rider would call feel beyond the four goods and the one taste. Break angles
+from the simulation recipe are lower or upper readings depending on the kind of section
+(`docs/CFD-BENCH.md`); the tab's strength is a model until a tab has been broken on a bench.
+
 ## 10. CFD & optimization stage
 
 - **Solver setup:** RANS with SST k-ω for attached/pre-stall polars; URANS for post-stall and
