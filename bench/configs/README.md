@@ -703,7 +703,7 @@ Tobias's bar for a fin to print: made by the optimizer from a quiz result, the w
 
 1. **Quiz** (T-FINS-web `quiz-wizard`, `fins/quiz.py`): the saved answers are validated and become a job: the rider's facts, the design turn (speed and lean), the model (`lattice-set`), and the grip aim on the set's scale (the quiz's number less 0.06). Only a thruster with both feel settings in the middle is queued for now.
 2. **Worker** (finGenerator-cfd `gen3`, `service/worker/optimizer.py`): for a job on a set model it adds the policy a built fin is searched with (bending 1.3, washout 3 %, the tab gate at 1.0, camber from 2 %, each good at the worse of the two readings of the outside fin: `RiderSpec.camber_min`, `outside_fin_rule`) and calls the library.
-3. **Library** (`optimize.design_set`): starting sets built from its own template (`cold_starts`), each searched side then centre, the best refined with both fins at once; the ledger of what every start ended at goes into the result.
+3. **Library** (`optimize.design_set`): starting sets built from its own template (`cold_starts`), each searched side then centre, the best refined with both fins at once, and again from its own result while that still moves the design (by more than a tenth of a felt step, or from outside the gates to inside; at most four times); the ledger of what every start and every refinement ended at goes into the result.
 4. **Files**: the web app's own `/api/fin.step` and `/api/fin.stl`, as the generator page calls them (`scripts/design_files.py` there does it without a browser).
 
 `design_job.py` here runs step 3 as the worker would, timed; finGenerator-cfd `scripts/quiz_job.py` runs steps 1 to 3 on a saved quiz file without the queue.
@@ -732,6 +732,79 @@ The first search of a set fixes its basin, and it is made in a set that still ha
 | 6 000, starts at 0.25 | −0.195 | 41.2 N | 3 021 s, 4 workers |
 
 Every row is the low fin at 41–43 N; the scores differ by under a tenth of a felt step and in no order. What a rider would feel is the 6–8 N between the low fin and the cut-down tall one, and that is decided by the starts, not by the budget. So the recipe is 3 000 evaluations a start: about 2.5 core-hours a job with five starts and the refinement.
+
+### The recipe across the quiz's range (2026-12-05)
+
+Thirteen riders the quiz can produce, each through `design_job.py` as the worker runs a job (its policy, the tab gate at 1.0, 3 000 evaluations a search): `design-jobs/range/`, every set drawn in `range/outlines.png` (`draw_range.py`), tabulated by `design_jobs_table.py`; forecasts and what was found in `forecast.txt`. By the force of the design turn:
+
+| | rider | force of the turn | the design | side fin | grip | drag at the turn's force | tabs, side / centre |
+|---|---|---|---|---|---|---|---|
+| r10 | 30 kg, 5 m/s, 30° | 112 N | inside every gate | 90 on 104, 2.3 % | 0.82 | 10.5 N | 4.38 / 3.38 |
+| r02 | 45 kg, 6.5 m/s, 42° | 254 N | inside | 93 on 111, 2.4 % | 0.74 | 24.1 N | 1.86 / 1.46 |
+| r07 | 60 kg, 5.5 m/s, 38° | 290 N | inside | 109 on 114, 2.9 % | 0.81 | 38.1 N | 1.31 / 1.36 |
+| r01 | 60 kg, 7.5 m/s, 48° | 412 N | inside | 97 on 115, 2.0 % | 0.75 | 44.8 N | 1.06 / 1.07 |
+| r09 | the same, grip aim 0.94 (the quiz's 1.00) | 412 N | inside, short of its aim | 104 on 123, 2.5 % | 0.78 | 44.1 N | 1.00 / 1.00 |
+| r13 | the same in PET-CF | 412 N | inside, at the hold floor | 92 on 122, 2.9 % | 0.64 | 60.0 N | 1.00 / 1.00 |
+| r12 | the same on dual tabs | 412 N | none | | | | 0.68 / 1.00 |
+| r03 | 75 kg, 7.5 m/s, 48° | 510 N | inside, at the hold floor | 94 on 123, 3.8 %, t/c 0.151 | 0.64 | 81.0 N | 1.00 / 1.00 |
+| r06 | 60 kg, 9.5 m/s, 55° | 530 N | inside, at the hold floor | 99 on 123, 4.2 %, t/c 0.148 | 0.64 | 62.8 N | 1.00 / 1.00 |
+| r08 | 75 kg, 6 m/s, 50° | 547 N | none | | | | 0.79 / 1.00 |
+| r04 | 90 kg, 7.5 m/s, 50° | 652 N | none | | | | 0.74 / 1.00 |
+| r05 | 110 kg, 7 m/s, 45° | 665 N | none | | | | 0.68 / 0.92 |
+| r11 | 150 kg, 6 m/s, 50° | 1 073 N | none | | | | 0.27 / 0.38 |
+
+(r03 and r13 as the recipe now ends, `design-jobs/range-recipe2/`; the first runs are in `range/`. "None": the search ends outside its gates with the tabs as listed, and the worker answers "no feasible design found for this profile".)
+
+- **The tab gate bounds the force of the turn, not the rider's weight or speed.** The tab carries the root moment, and that follows the force: 60 kg at 9.5 m/s and 55° (530 N) lands where 75 kg at 7.5 m/s and 48° does (510 N). My forecast sized the tab's reach by the loading (the force at one speed) and missed r06 for it.
+- **To 412 N the tab does not bind** and the set holds its aim: low side fins of 90 to 109 mm with 2.0 to 2.9 % of camber, a centre of 127 to 140 mm. The 30 kg rider's side fin sits on the corridor's smallest depth (90 mm) and holds more than its aim for it.
+- **At 510 to 530 N both tabs sit at 1.00 and the hold at its floor.** The side fin turns into a low triangle with its area near the board (tip 0.16 to 0.22 of the base, 3.8 to 4.5 % of camber, t/c 0.15) and the hard turn costs 63 to 81 N. This is the gate shaping the fin: what carries the force with the least moment at the root.
+- **From 547 N there is no design** on click tabs with the gate at 1.0; on dual tabs or with a grip aim over 0.78 there is none at 412 N, and in PET-CF the 60 kg rider is on the hold floor.
+- Where both the tab and the hold floor bind, runs of the recipe differ by 0.2 of a felt step: the 75 kg rider's set has been reached at +2.64, +2.83 and +2.85 (79.7 to 81.0 N).
+
+**Two defects of the search found here and fixed** (`forecast.txt`, 2026-12-05):
+
+1. *A design a hair outside its gates.* A gate is a slope in the score, so a search that ends on a gate ends just outside it as readily as inside: the 75 kg rider was first filed as "no feasible fin" with a tab of 1.00002 and a hold of 0.639996 against a floor of 0.64. `optimize_joint` now hands back the best candidate inside every gate where it scored one (`_run_cma(feasible_first=True)`), and ranks its start against its find gates first. On the same run that is +2.845 inside against +2.841 outside.
+2. *One refinement is not always enough.* Where the tabs bind, every start ends far outside its gates (+15 to +17 for r06) and the refinement travels instead of polishing. Run a second time from three filed designs (`design-jobs/refine-again/`) it gained nothing for a settled rider (r06), 0.05 for the test rider and 0.2 for the 75 kg rider. `design_set` repeats it while it moves the design (`REFINE_GAIN` 0.1, `REFINE_MOST` 4): one pass for the test rider as before, two for r03 (+0.015), three for r13 (+0.18).
+
+#### The same riders with the tab gate off
+
+`design_job.py --no-tab-gate`, the tab read and not gated (`design-jobs/range-nogate/`, `outlines.png` there):
+
+| | rider | force of the turn | side fin | centre fin | grip | drag at the turn's force | tabs, side / centre | with the gate at 1.0 |
+|---|---|---|---|---|---|---|---|---|
+| r01 | 60 kg, 7.5 m/s, 48° | 412 N | 105 on 104, 2.2 % | 140 on 118 | 0.74 | 40.3 N | 0.96 / 0.93 | 0.75, 44.8 N |
+| r12 | the same on dual tabs | 412 N | 107 on 93, 2.6 % | 140 on 80 | 0.74 | 39.6 N | 0.47 / 0.44 | none |
+| r03 | 75 kg, 7.5 m/s, 48° | 510 N | 120 on 105, 2.0 % | 140 on 109 | 0.74 | 51.4 N | 0.65 / 0.74 | 0.64, 81.0 N |
+| r08 | 75 kg, 6 m/s, 50° | 547 N | 133 on 122, 2.0 % | 140 on 116 | 0.64 | 65.0 N | 0.52 / 0.68 | none |
+| r04 | 90 kg, 7.5 m/s, 50° | 652 N | 137 on 113, 2.1 % | 140 on 107 | 0.74 | 68.7 N | 0.42 / 0.62 | none |
+| r05 | 110 kg, 7 m/s, 45° | 665 N | 140 on 121, 2.9 % | 140 on 122 | 0.64 | 100.2 N | 0.46 / 0.59 | none |
+
+- **At 60 kg the gate is nearly free**: 40.3 N against 41 to 45 N with it (0.05 to 0.1 of a felt step). **At 75 kg it costs 30 N in the hard turn and a tenth of hold**; from 90 kg it is the difference between a set at its aim and no set.
+- **Without the gate the search goes deep**: side fins of 105 to 140 mm and every centre fin at 140 mm, the deep end of the corridor. The centre's depth is set by that bound and by nothing in the model.
+- **The range has a second bound, the fin's size.** The 110 kg rider and the 75 kg rider at 6 m/s sit at the hold floor without the tab gate, on the largest fin the corridor and the box allow (133 to 140 mm deep on a base of 121 to 122 mm). Refined again twice, neither moves (`range-nogate/again/`).
+- Bending and washout stop nobody: the lowest bending safety factor is 1.5 (a centre fin, dual tabs) against the policy's 1.3, the largest washout 2.5 % against 3 %.
+
+#### What the tab break test decides
+
+The tab's reading is the print's allowable over the stress the model has at the tab's shoulder, and of that only the stress concentration (`sizing.KT_TAB` = 2.5, a handbook value for a filleted shoulder) and the print's strength are open to a bench test. A fin clamped by its tabs and folded over sideways until the tabs break gives both at once. With the model's numbers the dry tab lets go at 29.7 N m (74 N m with no stress concentration at all), and every tab reading above scales with the measured torque over 29.7. For the gated search to give a rider the set of the table above, the dry break torque has to reach:
+
+| rider | lowest tab without the gate | dry break torque for it to read 1.0 |
+|---|---|---|
+| 60 kg, 7.5 m/s, 48° | 0.93 | 32 N m |
+| 75 kg, 7.5 m/s, 48° | 0.65 | 46 N m |
+| 75 kg, 6 m/s, 50° | 0.52 | 57 N m |
+| 110 kg, 7 m/s, 45° | 0.46 | 65 N m |
+| 90 kg, 7.5 m/s, 50° | 0.42 | 70 N m |
+
+The effective stress concentration of 1.5 to 2.1 that the solid model found (`docs/FEM-BENCH.md`) would be 35 to 50 N m. The test does not touch the other half of the reading, where on the fin the water's force acts (taken at 0.45 of the depth; the solid model has 0.375, which would raise every reading by a fifth).
+
+#### A quiz file through the whole chain
+
+`design-jobs/pipeline/test-rider.json` (the quiz's answers, the job the quiz builds from them, the worker's result) and `test-rider.png`: the test rider's answers (60 kg, thruster, click tabs, PPA-CF, 7.5 m/s, 48°, grip 0.80, both feel settings in the middle) through finGenerator-cfd `scripts/quiz_job.py` and T-FINS-web `scripts/design_files.py` on the development branches (worker 69a6038, fingen dc15b65). 1 056 s with twelve processes; the set is r01's bit for bit, so `design_job.py` is the worker's rider and the table above stands for the worker.
+
+- Side fin 8 610 mm², 97 on 115, swept 17°, 2.0 % (the policy's lower bound), t/c 0.138; centre 8 595 mm², 127 on 107, t/c 0.131. Hold 0.75, 10.0 N going straight, 15.6 N at the working force (4.9°), 44.5 / 44.8 N at the turn's force on the two readings of the outside fin (9.9°). Bending 12.2 / 9.3, tabs 1.06 / 1.07, washout 0.4 / 1.1 %. The leading edge of both fins stands 6.6 mm ahead of the front end of the base.
+- STEP and STL for the right and left side fin, the centre fin and its two halves; the three STL files are closed surfaces (every edge shared by exactly two triangles), 121 × 16 × 109 mm and 114 × 14 × 139 mm with their 12 mm of tab.
+- It is at the upper end of this rider's runs: the budget study ended at 41 to 43 N, the same design refined once more at 43.4 N (−0.210). Found on the way: the result's generation stamp named the worker repository's commit as the library's (fixed, `generation._git`).
 
 ## Per setup: what is still missing
 
