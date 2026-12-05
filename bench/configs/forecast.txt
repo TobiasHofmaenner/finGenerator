@@ -2251,3 +2251,26 @@ felt step or brings it from outside the gates to inside (REFINE_GAIN, at most RE
 4 times, each one in the ledger). For a settled rider that is one refinement as before
 (r01's first one gained 0.02); where the tab binds, one or two more. Not met on r01: the
 budget stays at 3 000 evaluations a search.
+
+-- as found (2026-12-05T14:51Z): the 75 kg rider through the recipe on the fixed return (design-jobs/refine-again/r03-fixed.json) --
++2.845 INSIDE every gate (hold 0.64, 81.0 N, both tabs 1.00), against +2.841 a hair outside
+on file: the fix hands back the design right beside the old one, 0.004 worse. EPYC run 15:
+peak 3.1 GiB for one job of eight workers.
+
+-- forecast (2026-12-05T14:51Z): a saved quiz file through the whole chain (piece 3 of the pipeline) --
+The test rider's quiz file (60 kg, thruster, click tabs, PPA-CF, 48 deg, 7.5 m/s, grip 0.80,
+both feel settings in the middle) -> the quiz's job -> the worker's dispatch (finGenerator-cfd
+gen3 69a6038, fingen dc15b65, 3 000 evaluations a search) -> T-FINS-web quiz-wizard's file
+endpoints. Laptop, twelve processes, after the gate-off runs.
+  1. The worker's rider is r01's (the same policy, grip 0.80 less 0.06 = the default aim),
+     and the search is deterministic under its seed whatever the worker count: the same
+     starts as r01 (+0.105, -0.132, +0.373, -0.140, +0.347) and one refinement (-0.164, a
+     gain of 0.024, under REFINE_GAIN): side 97 on 115 at 2.0 %, centre 127 on 107, 44.8 N,
+     tabs 1.06 / 1.07 (2 in 3; a field of the worker's rider that design_job.py does not set
+     would show as different starts).
+  2. About 13 to 15 minutes; STEP and STL for the right and left side fin and the centre
+     fin (whole and halves) written without an error (3 in 4: the file step has run on a
+     filed result, not yet on a worker's).
+What would change the plan: starts that differ from r01's (then design_job.py is not the
+worker's rider and the range check has to be redone through the worker); a failure in the
+file step.
