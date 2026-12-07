@@ -2807,3 +2807,41 @@ design_job.py on be38391: the test rider at seeds 1 and 2, r95, r13, r12, r09, r
 What would change the plan: a seed of the test rider ending at another kind of set or more
 than 0.3 away: then the corrected score has basins of its own and they are mapped before
 the pins move.
+
+-- as found (2026-12-07T14:40Z): the corrected score, more of the range (design-jobs/fixed/; EPYC run 21 peak 3.1 GiB; the tunnel was down 12:25Z to about 14:30Z) --
+ONE rider, four runs (the hydrodynamic problem of 60 kg at 7.5 m/s and 48 deg; PET-CF and
+dual tabs change the structure's gates only, which bind little), drawn in
+fixed/test-rider-kinds.png:
+    r13 (PET-CF)        LOW   side 101 on 106, 2.1 %, t/c 0.128   +0.04   hold 0.74   10.6 / 15.6 / 50.1 N   34.5 N/deg   roll 0.79
+    r12 (dual tabs)     LOW   side 100 on 108, 2.0 %, t/c 0.116   +0.06   hold 0.74   10.7 / 15.8 / 50.3 N   34.4 N/deg   roll 0.77
+    the rider, seed 1   TALL  side 140 on 110, 4.8 %, t/c 0.160   +0.09   hold 0.74   11.0 / 14.9 / 50.5 N   41.2 N/deg   roll 1.26
+    the rider, seed 0   TALL  side 140 on 109, 3.6 %, t/c 0.138   +0.14   hold 0.71   10.9 / 17.9 / 50.4 N   42.5 N/deg   roll 1.28
+Forecast item 1 (seeds): the tall kind at +0.09, 50.5 N: as forecast. What I did not
+forecast: the same rider ends at a LOW set on the two runs whose structure differs, at the
+same drag in the hard turn to half a newton and a score 0.05 to 0.10 better. In the low
+sets the outside fin stays attached up to the turn's own leeway (12.0 deg for a turn at
+12.1); in the tall ones it lets go at 2 to 4 deg and the set makes the turn at 10 to 12.5.
+On the corrected score the two kinds are level in every good; they differ by a fifth in
+side force per degree and by 60 % in roll damping. That is the feel lever, not a ranking.
+Others: r95 +2.65 (side 134 on 123 at 2.0 %, hold 1.23, 17.9 / 28.9 / 100.3 N, tab 1.59);
+r09 +0.29 (hold 0.88 of 0.94 asked, 51.3 N); r04 +4.39 (hold 0.81, 110.4 N, tab 1.57); r06
++1.12 (hold 0.76, 55.6 N, bending 1.4 / 1.3 on the gate); r08 +7.99 (hold 0.85, 117.7 N).
+Item 3: r13 within 0.2 of the test rider's (as forecast); r12 +0.06 where I had +0.3 to
++1.0 (the low set's tabs carry 1.84 / 1.50 on dual tabs: the floor binds on the centre
+only). Item 4: r09 as forecast.
+
+-- forecast (2026-12-07T14:40Z): the corrected score's low set as a set simulation (round 14, "fix-low") --
+plan-round14.json: r13's set (fins/set14-thruster-fixlow-*.json) at 4, 6, 8, 10 and 12 deg,
+behind round 13 on the EPYC (2.6 GiB, about 2 h 45 min). Its leading edge is the most
+upright of any set simulated (7 deg at 50-75 % of the depth, 14 at 75-95 %, 10.5 over the
+outer half), and the recipe has let every upright low fin's outside fin go by 6 to 8 deg
+where the model (and the measured 2412 wing) keeps it: an upper reading. The model on the
+wall: 150 N for 14.8 N at 4 deg, 224 for 20.3 at 6, 299 for 28.0 at 8, 372 for 37.9 at 10,
+444 for 54.9 at 12; at equal force 15.2 N at 155 N, 22.9 at 250, 28.1 at 300.
+  1. the recipe lets the outside fin go by 6 to 8 deg (3 in 4): 32 to 38 N at 250 N.
+  2. at 155 N: 15.5 to 17 N (4 in 5).
+  3. at 300 N: 45 to 55 N (2 in 3).
+What would change the plan: nothing in the model's standing. The pair (rounds 13 and 14)
+is what Tobias gets for the two kinds on one mesh: if the tall set reads under the low one
+by more than 5 N at 250 to 300 N there while the model has them level, that is said as the
+simulation's lean, with what its early let-go on low fins is worth.

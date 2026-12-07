@@ -1,0 +1,23 @@
+{
+ "speed": 7.5,
+ "angles": [
+  4,
+  6,
+  8,
+  10,
+  12
+ ],
+ "mesh_level": 5,
+ "end_time": 1500,
+ "side": "../fins/set14-thruster-fixlow-side.json",
+ "center": "../fins/set14-thruster-fixlow-centre.json",
+ "toe": 3.5,
+ "cant": 8.0,
+ "side_x": -195.0,
+ "side_y": 118.0,
+ "cases": [
+  {
+   "name": "fix-low"
+  }
+ ]
+}

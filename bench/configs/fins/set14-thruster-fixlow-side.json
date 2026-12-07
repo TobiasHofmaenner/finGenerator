@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 101.14170152276272,
+   "base": 105.54334885937116,
+   "sweep": 11.598199506431008,
+   "tip_width_ratio": 0.5988521831543081,
+   "le_fullness": 0.9991659047098771,
+   "te_shape": 0.9400642513557258,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.12793198474408418,
+   "camber_ratio": 0.02066979743826902,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.8703304534881183,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/design-jobs/fixed/r13.json",
+ "note": "the low set the corrected score finds for the 60 kg rider at 7.5 m/s and 48 deg (2026-12-07; the run on PET-CF, the geometry is the rider's on any material): side fin"
+}
