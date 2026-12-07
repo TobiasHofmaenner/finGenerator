@@ -2157,10 +2157,12 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                workers: int | None = None,
                progress: Callable[[OptimizeProgress], None] | None = None,
                between: Callable[[], None] | None = None,
-               starts: list[tuple[str, FinParams, FinParams]] | None = None) -> SetDesign:
+               starts: list[tuple[str, FinParams, FinParams]] | None = None,
+               start_search: str = "side then centre") -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` (or of `starts`, for a study of the recipe: a job gives none)
-    searched side then centre (`budget_evals` each), the best of them
+    searched side then centre (`budget_evals` each; `start_search="both at once"`, also
+    for study, searches a start's two fins together from where they begin), the best of them
     refined with both fins at once (`budget_evals` again, and again from its own result
     while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times). Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
@@ -2190,9 +2192,16 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
         t0 = time.perf_counter()
-        res = optimize(in_set, budget_evals=budget_evals, seed=seed + k, workers=workers,
-                       x0=start_from(side, rider), sigma=COLD_START_SIGMA,
-                       progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
+        if start_search == "both at once":
+            res = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
+                                 workers=workers, start=(side, centre),
+                                 sigma=COLD_START_SIGMA)
+        elif start_search == "side then centre":
+            res = optimize(in_set, budget_evals=budget_evals, seed=seed + k, workers=workers,
+                           x0=start_from(side, rider), sigma=COLD_START_SIGMA,
+                           progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
+        else:
+            raise ValueError(f"start_search {start_search!r}")
         ledger.append({"start": name, "objective": res.result.objective,
                        "feasible": _set_rank(res)[0], "n_evals": res.n_evals,
                        "wall_s": round(time.perf_counter() - t0, 1)})

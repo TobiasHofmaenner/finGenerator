@@ -2590,3 +2590,30 @@ What would change the plan: item 1 in the swept basin: then the start is not the
 the refinement of a set that begins outside its gates is looked at instead (its width, more
 than one start refined). If 1 and 3 come as hoped the start joins cold_starts, for a sixth
 more compute a job.
+
+-- as found (2026-12-07T08:14Z): r07 on the agreed policy; the recipe misses the low fin for him --
+r07 (60 kg, 5.5 m/s, 38 deg): -0.215, side 140 on 110 at 3.3 %, hold 1.02 where 0.74 is
+asked, 46.5 N at the turn's force. His set of the old-gate run (side 111 on 108, twice
+refined) scores -0.425 under this policy, inside every gate (hold 0.74, 32.4 N, tabs
+4.7 / 4.0). Every one of the five starts ended at the tall fin (-0.19 to -0.21) and the
+refinement gained 0.005. With the old gate the starts ended tall as well and the refinement
+happened to cross (-0.327, -0.425). So two riders of thirteen, both slow turns (5.5 and
+6 m/s), end in the wrong basin on the recipe as it stands: 0.21 and 3.5 felt steps, 14 and
+24 N in the hard turn. The first search of a start is made side fin first in a set with the
+deep template centre, and for a slow turn that drifts to the tall side fin from every start;
+whether the refinement crosses back is luck.
+
+-- forecast (2026-12-07T08:14Z): every start searched with both fins at once (design_job.py --start-search both-at-once) --
+In place of side fin then centre fin: optimize_joint from the start's own two fins, at the
+starts' width (0.12), then the best refined as now. A start at 100 mm then stays a low set
+and one at 135 mm a tall one, so both basins are scored by construction. EPYC after the
+seeds: r07 and r08; laptop after the largest-start study: the test rider and r03 (75 kg).
+  1. r07: -0.35 or better (2 in 3; -0.425 is known).
+  2. r08: +1.0 or better (1 in 2; +0.473 is known).
+  3. the test rider within 0.05 of -0.269, r03 within 0.1 of -0.284 (2 in 3 each).
+What would change the plan: 1 to 3 as hoped: the recipe's starts are searched this way, at
+the same cost. 3 fails by more than a tenth while 1 and 2 hold: both kinds of start search
+are run and the best taken, at about twice the starts' cost; that trade goes to Tobias.
+None of it: the starts themselves are looked at (the largest-start study is one).
+The set simulation of the chain's new set waits until the recipe is settled: a change of
+recipe changes the set.

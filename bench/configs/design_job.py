@@ -5,7 +5,7 @@ worker's policy for a fin to be built.
         [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
         [--tabs click_tab] [--material ppa-cf] [--refine-from FILE.json]
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
-        [--largest-start added | only]
+        [--largest-start added | only] [--start-search both-at-once]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
@@ -28,7 +28,9 @@ at the working force to a band (`optimize.SET_TASTES`), for the lever's audit: t
 does not take a taste on the set yet. `--largest-start` is a study of the recipe's starts:
 one more starting set, the low-camber side fin at the deep end of the depth corridor on the
 longest base the tabs take with the widest tip (a rider on the size bound has every other
-start outside its gates), added to the five or searched alone.
+start outside its gates), added to the five or searched alone. `--start-search
+both-at-once` searches every start with its two fins together from where they begin
+(`optimize_joint` at the starts' width) in place of side fin then centre fin.
 """
 
 from __future__ import annotations
@@ -88,6 +90,8 @@ def main() -> None:
     ap.add_argument("--tab-turn-sf", type=float, default=None)
     ap.add_argument("--refine-from", type=Path, default=None)
     ap.add_argument("--largest-start", choices=("no", "added", "only"), default="no")
+    ap.add_argument("--start-search", choices=("side-then-centre", "both-at-once"),
+                    default="side-then-centre")
     ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
     a = ap.parse_args()
     if a.start_width is not None:
@@ -117,7 +121,8 @@ def main() -> None:
                     base=sheet.base_max_mm, tip_width_ratio=0.6)), centre0)
             starts = [largest] if a.largest_start == "only" else [*first, largest]
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
-                              progress=progress, starts=starts)
+                              progress=progress, starts=starts,
+                              start_search=a.start_search.replace("-", " "))
     else:
         d0 = json.loads(a.refine_from.read_text())
         tabs = TabParams(system=rider.tabs)
@@ -146,7 +151,7 @@ def main() -> None:
         "policy": {k: getattr(rider, k) for k in POLICY},
         "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
-        "largest_start": a.largest_start,
+        "largest_start": a.largest_start, "start_search": a.start_search,
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }
