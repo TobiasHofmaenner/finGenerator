@@ -2617,3 +2617,24 @@ are run and the best taken, at about twice the starts' cost; that trade goes to 
 None of it: the starts themselves are looked at (the largest-start study is one).
 The set simulation of the chain's new set waits until the recipe is settled: a change of
 recipe changes the set.
+
+-- as found (2026-12-07T09:23Z): the size-bound rider at three more seeds (design-jobs/seeds-r08/; EPYC run 18, peak 3.1 GiB) --
++3.73, +3.73, +3.84 (seed 0: +3.94): 87.7 to 89.3 N at the turn's force on every seed, side
+fins of 140 on 117 to 123 swept 11 to 33 deg. MISSED: I gave two in three to at least one
+seed under +1.0. The recipe does not scatter between two basins for this rider: it ends in
+the worse one every time, and the +0.473 of the gate-off run was the exception. "What would
+change the plan": met (every seed over +2).
+
+-- as found (2026-12-07T09:23Z): the largest-fin start, three of four jobs (design-jobs/largest/) --
+  1. r08, the largest start alone: the start itself ends at +13.3 outside its gates, the
+     refinement from it at +1.69 (73.3 N; side 133 on 123 at 2.1 %, t/c 0.160). Between my
+     two cases: better than the five starts' +3.9, short of the +0.47 that exists.
+  2. r08 with all six: +3.94 again. The sixth start is not the one refined: the recipe
+     refines the start with the best score, and with every start outside its gates that
+     score (+8.9 for "135 mm, 4.2 %", +13.3 for the largest) says nothing about where a
+     refinement from it ends.
+  3. r05 with all six: +1.084, unchanged, as forecast.
+Read with the seeds: where every start ends outside its gates, WHICH start is refined
+decides the result and the start's own score is the wrong guide. Searching every start
+with both fins at once (running) is the same as refining every start; if that holds on the
+four riders it replaces "refine the best one".
