@@ -2540,3 +2540,37 @@ r05 1.7, r95 1.4, r04 1.4.
 What would change the plan: a rider of item 1 more than a tenth worse than his gate-off set
 (the floor binding where it should not); r04, r95 or r12 without a design: then 1.5 on the
 model's strength is too high a floor and that goes to Tobias before the break test.
+
+-- as found (2026-12-07T07:57Z): the quiz's range on the agreed tab policy (design-jobs/range2/; r07 still running) --
+The laptop was closed from 22:07Z on 12-05 to 07:50Z on 12-07 (r02's wall time is the lid);
+the EPYC half ended 23:04Z on 12-05, peak 3.1 GiB. The test rider's quiz file through the
+chain on the policy: -0.269, side 105 on 104, centre 140 on 118, 992 s, files written
+(gen3-prints/pipeline-test-rider-2); the same set as r01 here and as r01 with no gate.
+  1. r01 -0.27 (40.3 N), r02 -0.44, r03 -0.28 (49.0 N), r09 +0.09 with hold 0.90 of 0.94
+     asked (0.78 with the old gate), r10 -0.65, r13 -0.24 (40.5 N; 60 N with the old gate):
+     as forecast, the tab floor nowhere near (2.0 to 17 on the side fins). r06 MISSED: +0.46,
+     hold 0.65, 52.1 N. Not the tab (3.3 / 1.6): the side fin's BENDING in the roll transient
+     sits on the policy's 1.3 (1.31; 5.0 % of camber, t/c 0.139). At 55 deg and 9.5 m/s the
+     blade's own bending gate binds, at the same one-blade peak load the tab gate took.
+  2. r04 -0.14 with the tab at 1.51 (no gate: -0.16), r95 -0.23 at 1.54, r12 (dual tabs)
+     -0.28 with its centre at 1.50: as forecast, the floor binds a little and costs 0.02.
+  3. r05 +1.08 (no gate +1.04): as forecast. r08 MISSED: +3.94, 89.3 N at the turn's force,
+     where his set of the gate-off run scores +0.473 under this same policy (65.0 N, inside
+     every gate, tabs 1.73 / 2.85). The floor does not bind in either; the recipe ended in
+     another basin (side 140 on 122 swept 29 deg with a tip of 0.44, against 133 on 122
+     swept 13 deg with a tip of 0.60). Every start ended outside its gates (+8.9 to +15.5),
+     the refinement travelled to +4.2 and its repeats gained 0.26.
+  4. r11: no design, as forecast.
+"What would change the plan" as written: not met. Not on my list and found: for a rider on
+the size bound the recipe can miss by 3.5 felt steps, same seed, on a change of policy that
+binds nowhere. That is looked at next (seeds, and a start at the largest set).
+
+-- forecast (2026-12-07T07:57Z): the size-bound rider at three more seeds (r08 on the agreed policy, EPYC) --
+design_job.py for 75 kg, 6 m/s, 50 deg at seeds 1, 2, 3, eight workers, about 3.1 GiB under
+a 12 GB cap, about 25 min each.
+  1. the three spread between the two basins: at least one under +1.0 (2 in 3), at least
+     one over +2.0 (1 in 2).
+What would change the plan: all three at +0.6 or under: seed 0 was the odd one and the
+recipe stays; one over +2: the recipe gets a start in the basin a size-bound rider needs
+(the largest set the corridor and the box allow), measured on r08, r05 and the test rider
+before it is kept.
