@@ -904,6 +904,40 @@ The recipe had both slow-turn riders right. The sets it "missed" were the exploi
 
 **The test rider on the corrected score** (`design-jobs/fixed/r01.json`, `r01.png`): +0.14, a tall side fin (9 015 mm², 140 on 109, leading edge swept 11°, tip 0.24, 3.6 %, t/c 0.138) with a centre of 140 on 104. Hold 0.71; 10.9 N going straight, 17.9 N at the working force on the worse reading (14.8 on sections: the outside fin has let go from 2.3° of leeway), 50.4 N at the turn's force; 42.5 N of side force per degree, as direct as gen 2; tabs 2.8 / 3.1 in the turn. The low set of the same morning scores +2.72 on the same score. This is the kind of fin the cold searches of 12-03 ended at and that was set aside for the low one. Its set simulation is round 13.
 
+**One rider, two kinds of set, level** (`design-jobs/fixed/`, `test-rider-kinds.png`). Five runs of the hydrodynamic problem of 60 kg at 7.5 m/s and 48° (three seeds; the PET-CF and the dual-tab rider, whose gates differ in structure only):
+
+| run | side fin | score | hold | drag straight / working / turn | side force per degree | roll damping |
+|---|---|---|---|---|---|---|
+| PET-CF | LOW: 101 on 106, 2.1 %, t/c 0.128 | +0.04 | 0.74 | 10.6 / 15.6 / 50.1 N | 34.5 N | 0.79 N m s |
+| dual tabs | LOW: 100 on 108, 2.0 %, t/c 0.116 | +0.06 | 0.74 | 10.7 / 15.8 / 50.3 N | 34.4 N | 0.77 |
+| seed 2 | TALL: 140 on 107, 4.7 %, t/c 0.160 | +0.08 | 0.76 | 11.0 / 14.5 / 50.5 N | 41.1 N | |
+| seed 1 | TALL: 140 on 110, 4.8 %, t/c 0.160 | +0.09 | 0.74 | 11.0 / 14.9 / 50.5 N | 41.2 N | 1.26 |
+| seed 0 | TALL: 140 on 109, 3.6 %, t/c 0.138 | +0.14 | 0.71 | 10.9 / 17.9 / 50.4 N | 42.5 N | 1.28 |
+
+The hard turn costs 50.1 to 50.5 N on all five (gen 2: 97.9 N), and the scores are a tenth of a felt step apart. In the low sets the fin on the outside of the turn stays attached up to the turn's own leeway (12.0° for a turn at 12.1°); in the tall ones it lets go at 2 to 4° and the set makes the turn at 10 to 12.5°. They differ by a fifth in side force per degree and by 60 % in roll damping: the two ends of the feel lever, at one price. Which end a job with both feel settings in the middle returns is the luck of the run and needs a rule. The low sets here are not the low sets of 12-05 and 12-07 (those score +2.7 and +3.9: their outside fin lets go at 9 to 10°, before the turn).
+
+**The range on the corrected score** (the agreed tab policy; `design-jobs/fixed/`):
+
+| | rider | force of the turn | side fin | hold | drag straight / working / turn | score | tabs in the turn |
+|---|---|---|---|---|---|---|---|
+| r10 | 30 kg, 5 m/s, 30° | 112 N | 128 on 109, 4.3 % | 0.84 | 4.1 / 7.6 / 11.6 N | −0.60 | 12.9 / 9.3 |
+| r02 | 45 kg, 6.5 m/s, 42° | 254 N | 134 on 104, 4.6 % | 0.76 | 7.4 / 10.2 / 30.3 N | −0.30 | 4.2 / 4.2 |
+| r07 | 60 kg, 5.5 m/s, 38° | 290 N | 140 on 119, 3.3 % | 1.02 | 7.7 / 14.4 / 45.2 N | −0.23 | 3.0 / 3.8 |
+| r01 | 60 kg, 7.5 m/s, 48° | 412 N | (above) | 0.71 to 0.76 | 10.6 to 11.0 / 14.5 to 17.9 / 50.1 to 50.5 N | +0.04 to +0.14 | 1.8 to 2.8 / 1.5 to 3.1 |
+| r09 | the same, grip aim 0.94 | 412 N | 137 on 104, 4.9 % | 0.88 | 11.8 / 15.4 / 51.3 N | +0.29 | 2.1 / 2.4 |
+| r03 | 75 kg, 7.5 m/s, 48° | 510 N | 139 on 123, 4.0 % | 0.68 | 14.1 / 23.8 / 69.9 N | +1.26 | 1.6 / 1.8 |
+| r06 | 60 kg, 9.5 m/s, 55° | 530 N | 140 on 123, 5.0 % | 0.76 | 15.8 / 17.8 / 55.6 N | +1.12 | 2.0 / 2.1 |
+| r08 | 75 kg, 6 m/s, 50° | 547 N | 140 on 118, 3.2 % | 0.85 | 10.4 / 19.1 / 117.7 N | +7.99 | 1.6 / 2.3 |
+| r95 | 95 kg, 7.5 m/s, 48° | 641 N | 134 on 123, 2.0 % | 1.23 | 17.9 / 28.9 / 100.3 N | +2.65 | 1.6 / 2.0 |
+| r04 | 90 kg, 7.5 m/s, 50° | 652 N | 140 on 123, 2.7 % | 0.81 | 14.2 / 22.1 / 110.4 N | +4.39 | 1.6 / 2.1 |
+| r05 | 110 kg, 7 m/s, 45° | 665 N | 140 on 123, 2.5 % | 1.04 | 14.2 / 28.1 / 132.3 N | +4.19 | 1.5 / 2.1 |
+
+- **Every start of a rider ends near the others again** for the riders up to 530 N (the test rider's starts +0.19 to +0.46, r03's +1.26 to +1.80, r07's −0.20 to −0.22): the step that split the starts is no longer behind the pricing point.
+- **The heavy riders are not settled.** r95's set scores +3.68 for r04's rider, 0.7 better than the set r04's own job found (+4.39): two answers (hold 0.81 and hold 1.2) for one loading. Where the tab floor and the fin's size both bind the recipe still scatters, by less than before.
+- **Depth is at the corridor's end almost everywhere** (side fins of 128 to 140 mm even for 30 and 45 kg, every centre at 140 mm). Span is cheap in every good the score has, and nothing in it knows a small board or a small rider.
+- **Hold goes past its aim for slow and heavy turns** (1.02 to 1.23): with the turn priced where it is made, more fin puts the turn's force before the strips and the outside fin cost most.
+- r06 is on the blade's bending gate (1.4 / 1.3 with the roll transient), at the one-blade peak load.
+
 **What stands and what does not.** Stands: drag going straight and at the working force, hold, the tab readings, every set simulation and the comparison with gen 2 on the mesh, the two search fixes of 12-05 and the tab decision. Does not: any drag at the turn's force or score of a set that holds under 1 filed before this section; the low side fin as this generation's thruster; the starting-set work of 12-05 that made cold searches find it (the deep template centre is still in the starts, and the corrected score ends at the tall fin from every start); the range tables above (rerun in `design-jobs/fixed/`); the response lever's table (its "tall kind" was priced at the knee as well).
 
 ## Per setup: what is still missing
