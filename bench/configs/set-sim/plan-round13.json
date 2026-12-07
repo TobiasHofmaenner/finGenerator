@@ -1,0 +1,23 @@
+{
+ "speed": 7.5,
+ "angles": [
+  3,
+  4,
+  6,
+  8,
+  10
+ ],
+ "mesh_level": 5,
+ "end_time": 1500,
+ "side": "../fins/set13-thruster-fix1-side.json",
+ "center": "../fins/set13-thruster-fix1-centre.json",
+ "toe": 3.5,
+ "cant": 8.0,
+ "side_x": -195.0,
+ "side_y": 118.0,
+ "cases": [
+  {
+   "name": "fix-1"
+  }
+ ]
+}

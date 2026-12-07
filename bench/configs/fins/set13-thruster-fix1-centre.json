@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 139.97930342157815,
+   "base": 104.20268669516534,
+   "sweep": 17.850347879068888,
+   "tip_width_ratio": 0.5118866051380663,
+   "le_fullness": 0.8889048451780188,
+   "te_shape": -0.0047857959434156605,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "symmetric",
+   "thickness_ratio": 0.08018573591854555,
+   "camber_ratio": 0.0,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.1996357694213042,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "bench/configs/design-jobs/fixed/r01.json",
+ "note": "the test rider's set from the recipe on the corrected fourth good (2026-12-07, the agreed tab policy): centre fin"
+}
