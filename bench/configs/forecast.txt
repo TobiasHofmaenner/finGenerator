@@ -2845,3 +2845,20 @@ What would change the plan: nothing in the model's standing. The pair (rounds 13
 is what Tobias gets for the two kinds on one mesh: if the tall set reads under the low one
 by more than 5 N at 250 to 300 N there while the model has them level, that is said as the
 simulation's lean, with what its early let-go on low fins is worth.
+
+-- as found (2026-12-07T16:06Z): the rest of the laptop's range on the corrected score (design-jobs/fixed/) --
+  1. the test rider at seed 2: +0.084, tall (140 on 107 at 4.7 %, t/c 0.160), hold 0.76,
+     11.0 / 14.5 / 50.5 N. As forecast. Five runs of this rider now: +0.04 and +0.06 (low),
+     +0.08, +0.09 and +0.14 (tall): 0.10 between the best and the worst, 50.1 to 50.5 N at
+     the turn's force on all five.
+  2. r95 (above): +2.65 with hold 1.23 where I had 0.64 to 0.70, 100.3 N as forecast, the
+     tab on its floor's side (1.59). r05: +4.19, hold 1.04 (NOT at its floor, as I had it),
+     14.2 / 28.1 / 132.3 N, tab 1.51.
+  4. r02 -0.30 (a TALL side fin, 134 on 104 at 4.6 %, hold 0.76, 7.4 / 10.2 / 30.3 N); r10
+     -0.60 (128 on 109 at 4.3 %, hold 0.84, 4.1 / 7.6 / 11.6 N): inside, hold over their
+     aims, as forecast; that a 30 kg rider gets a side fin of 128 mm and a centre of 140 is
+     the score's (span is cheap in every good it has), and nothing in it knows a small
+     board.
+Heavy riders now hold MORE than asked (1.04 to 1.23) and pay 100 to 132 N in the turn: with
+the turn priced where it is made, hold past the aim is bought because the turn's force then
+comes before the outside fin and the strips cost most.
