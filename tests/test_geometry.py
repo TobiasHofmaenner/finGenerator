@@ -173,3 +173,54 @@ def test_split_halves_is_a_mirror_pair():
     assert half_b.bounding_box().max.Y < 1e-6
     # Symmetric section: the halves mirror each other in volume too.
     assert abs(half_a.volume - half_b.volume) < 1e-3 * part.volume
+
+
+def _stl_bytes(points, triangles) -> bytes:
+    import numpy as np
+    rec = np.zeros(len(triangles), dtype=[("normal", "<f4", 3), ("v", "<f4", (3, 3)),
+                                          ("attr", "<u2")])
+    rec["v"] = np.asarray(points, dtype=np.float32)[np.asarray(triangles)]
+    return bytes(80) + np.uint32(len(triangles)).tobytes() + rec.tobytes()
+
+
+def test_an_stl_is_sealed_of_collapsed_triangles_and_pinholes():
+    # where a blade's tip is very thin the mesher leaves triangles whose corners coincide
+    # in single precision and, beside them, openings a micrometre across (a centre fin of
+    # t/c 0.079 from the quiz's chain, 2026-12-07). The export drops the first and closes
+    # the second; an opening a slicer could see is left to be seen.
+    import numpy as np
+
+    from fingen.export import seal_stl, stl_open_edges
+
+    a, b, c, d = (0, 0, 0), (10, 0, 0), (0, 10, 0), (0, 0, 10)
+    tetra = [(0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3)]
+    closed = _stl_bytes([a, b, c, d], tetra)
+    assert stl_open_edges(closed) == 0 and seal_stl(closed) is closed
+    # a triangle with two corners at one point is dropped
+    with_collapsed = _stl_bytes([a, b, c, d], [*tetra, (0, 0, 1)])
+    out = seal_stl(with_collapsed)
+    assert int(np.frombuffer(out[80:84], "<u4")[0]) == 4 and stl_open_edges(out) == 0
+
+    def base_with_hole(size, filled):
+        # the tetrahedron's base (a, c, b) with a small triangle (p, r, q) at its middle,
+        # joined by six triangles; without `filled` the small one is an opening
+        p, q, r = (3, 3, 0), (3 + size, 3, 0), (3, 3 + size, 0)
+        pts = [a, b, c, d, p, q, r]
+        ring = [(0, 2, 6), (0, 6, 4), (2, 1, 5), (2, 5, 6), (1, 0, 4), (1, 4, 5)]
+        return _stl_bytes(pts, [*tetra[1:], *ring, *([(4, 6, 5)] if filled else [])])
+
+    assert stl_open_edges(base_with_hole(0.001, filled=True)) == 0
+    pinhole = base_with_hole(0.001, filled=False)
+    assert stl_open_edges(pinhole) == 3
+    sealed = seal_stl(pinhole)
+    assert stl_open_edges(sealed) == 0
+    assert int(np.frombuffer(sealed[80:84], "<u4")[0]) == 10
+    # the fill is wound like its neighbours: the volume is the tetrahedron's
+    rec = np.frombuffer(sealed[84:], dtype=[("normal", "<f4", 3), ("v", "<f4", (3, 3)),
+                                           ("attr", "<u2")])
+    v = rec["v"].astype(float)
+    volume = np.einsum("ij,ij->i", v[:, 0], np.cross(v[:, 1], v[:, 2])).sum() / 6.0
+    assert volume == pytest.approx(1000.0 / 6.0, rel=1e-6)
+    # an opening of a millimetre is a defect to see
+    hole = base_with_hole(1.0, filled=False)
+    assert stl_open_edges(seal_stl(hole)) == 3
