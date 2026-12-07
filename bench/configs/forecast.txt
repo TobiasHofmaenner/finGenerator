@@ -2671,3 +2671,24 @@ end, and the benchmark compares "refine every start" at its cost.
 With items 1 and 2: this way of searching the starts fixes neither missed rider and loses a
 third of a felt step on a rider the recipe had right. It is dropped. The plan's last case
 ("the starts themselves are looked at") is what the thick starts are.
+
+-- as found (2026-12-07T11:08Z): two thick starts added (design-jobs/thick/; EPYC run 20 and the laptop) --
+  1. r07: -0.215, unchanged. MISSED. The thick starts end at -0.192 like the thin ones: the
+     side-fin-first search with the template centre takes them to the tall fin too.
+  2. r08: +4.00 (89.8 N). MISSED. The thick 135 mm start scored best of seven (+8.4, outside
+     its gates) and was the one refined: +4.94, then +4.00.
+  3. the test rider -0.269 and r03 -0.284: unchanged, as forecast (the thick starts score
+     -0.14 to -0.24 there and are not picked).
+A start on the right side of the step is not enough: the first search of a start, side fin
+alone in a set with the thin deep template centre, carries it back across. Not tried yet:
+a thick start searched with both fins at once at a narrow width, which keeps a start in its
+basin (that is what it did to the thin ones).
+
+-- forecast (2026-12-07T11:08Z): the two thick starts alone, both fins at once (laptop: r07, r08; widths 0.12 and 0.08) --
+design_job.py --thick-starts only --start-search both-at-once.
+  1. r07: -0.35 or better at one of the two widths (1 in 2).
+  2. r08: +1.0 or better at one of the two widths (1 in 2).
+What would change the plan: both as hoped: the recipe becomes the five starts as now and the
+two thick ones searched this way, then the seven riders' benchmark before it is kept. One or
+none: the benchmark compares wider searches (more than one start refined; a larger
+population), and I stop adding starts.
