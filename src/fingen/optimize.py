@@ -2156,9 +2156,11 @@ def _set_rank(res: OptimizationResult) -> tuple[bool, float]:
 def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                workers: int | None = None,
                progress: Callable[[OptimizeProgress], None] | None = None,
-               between: Callable[[], None] | None = None) -> SetDesign:
+               between: Callable[[], None] | None = None,
+               starts: list[tuple[str, FinParams, FinParams]] | None = None) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
-    `cold_starts` searched side then centre (`budget_evals` each), the best of them
+    `cold_starts` (or of `starts`, for a study of the recipe: a job gives none)
+    searched side then centre (`budget_evals` each), the best of them
     refined with both fins at once (`budget_evals` again, and again from its own result
     while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times). Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
@@ -2168,7 +2170,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     if rider.hydro_model not in spider.SET_MODELS or rider.config not in DESIGN_CONFIGS:
         raise ValueError("design_set takes a set model and one of "
                          f"{sorted(c.value for c in DESIGN_CONFIGS)}")
-    starts = cold_starts(rider)
+    starts = cold_starts(rider) if starts is None else list(starts)
     total = (len(starts) + 1) * budget_evals
 
     def stage_cb(k: int, name: str):

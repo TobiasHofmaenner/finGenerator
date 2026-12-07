@@ -2574,3 +2574,19 @@ What would change the plan: all three at +0.6 or under: seed 0 was the odd one a
 recipe stays; one over +2: the recipe gets a start in the basin a size-bound rider needs
 (the largest set the corridor and the box allow), measured on r08, r05 and the test rider
 before it is kept.
+
+-- forecast (2026-12-07T07:59Z): a start at the largest side fin, for the size-bound rider (laptop, after r07) --
+design_job.py --largest-start: one more starting set (the low-camber template side fin at the
+corridor's 140 mm on the tabs' longest base, 123.5 mm, with the widest tip, 0.6; its sweep
+the template's 33 deg; the deep template centre), searched alone and with the five, for r08
+(75 kg, 6 m/s, 50 deg: +3.94 from the five, +0.473 known to exist), then with the five for
+r05 (110 kg: +1.08) and the test rider (-0.269).
+  1. r08, the largest start alone: ends at +0.4 to +1.0 (1 in 2); else in the swept basin
+     again (+2 or more), the template's sweep deciding.
+  2. r08 with all six: the better of item 1 and +3.94.
+  3. r05: within 0.1 of +1.08 (2 in 3); the test rider: -0.269 unchanged (the largest start
+     scores worse for him and is not picked; 9 in 10).
+What would change the plan: item 1 in the swept basin: then the start is not the cure and
+the refinement of a set that begins outside its gates is looked at instead (its width, more
+than one start refined). If 1 and 3 come as hoped the start joins cold_starts, for a sixth
+more compute a job.

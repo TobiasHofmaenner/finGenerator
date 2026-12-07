@@ -5,6 +5,7 @@ worker's policy for a fin to be built.
         [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
         [--tabs click_tab] [--material ppa-cf] [--refine-from FILE.json]
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
+        [--largest-start added | only]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
@@ -24,7 +25,10 @@ rider with the tab read and not gated at all, `--peak-tab-gate` with the gate of
 width) from the set in a result file, for the same rider flags: whether a design still
 moves when it is refined again. `--response` holds the set's side force per degree of slip
 at the working force to a band (`optimize.SET_TASTES`), for the lever's audit: the worker
-does not take a taste on the set yet.
+does not take a taste on the set yet. `--largest-start` is a study of the recipe's starts:
+one more starting set, the low-camber side fin at the deep end of the depth corridor on the
+longest base the tabs take with the widest tip (a rider on the size bound has every other
+start outside its gates), added to the five or searched alone.
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ import time
 from pathlib import Path
 
 import fingen.optimize as O
+from fingen import sizing
 from fingen.params import FinConfig, TabParams, TabSystem
 
 POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": None,
@@ -82,6 +87,7 @@ def main() -> None:
     ap.add_argument("--peak-tab-gate", action="store_true")
     ap.add_argument("--tab-turn-sf", type=float, default=None)
     ap.add_argument("--refine-from", type=Path, default=None)
+    ap.add_argument("--largest-start", choices=("no", "added", "only"), default="no")
     ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
     a = ap.parse_args()
     if a.start_width is not None:
@@ -99,8 +105,19 @@ def main() -> None:
 
     t0 = time.time()
     if a.refine_from is None:
+        starts = None
+        if a.largest_start != "no":
+            sheet = sizing.anchor(rider.weight_kg, rider.config, design_speed=rider.speed_ms,
+                                  bank_deg=rider.bank_deg, tabs=rider.tabs)
+            first = O.cold_starts(rider)
+            side0, centre0 = first[1][1], first[0][2]
+            largest = ("the largest side fin", dataclasses.replace(
+                side0, outline=dataclasses.replace(
+                    side0.outline, depth=O._DEPTH_CORRIDOR_MM[rider.config][1],
+                    base=sheet.base_max_mm, tip_width_ratio=0.6)), centre0)
+            starts = [largest] if a.largest_start == "only" else [*first, largest]
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
-                              progress=progress)
+                              progress=progress, starts=starts)
     else:
         d0 = json.loads(a.refine_from.read_text())
         tabs = TabParams(system=rider.tabs)
@@ -129,6 +146,7 @@ def main() -> None:
         "policy": {k: getattr(rider, k) for k in POLICY},
         "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
+        "largest_start": a.largest_start,
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }
