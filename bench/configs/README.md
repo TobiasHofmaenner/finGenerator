@@ -1,5 +1,7 @@
 # The other setups, and scoring the set (2026-11-30 and 2026-12-01)
 
+> **Correction, 2026-12-07.** Every "drag at the turn's force" in this record for a set searched or scored on the placed set between 2026-12-02 and 2026-12-07, and every score built on it, is too low for a set that holds under 1: by 13 to 40 N for the generation-3 sets, 13 N for gen 2. The turn's force was priced at the set's knee, and the searches parked the outside fin's let-go just behind it. With it goes the preference for the low side fin over the tall one. Drag going straight and at the working force, hold, the tabs and every set simulation stand. See "The drag at the turn's force was priced at the knee" near the end; numbers before that section are as filed.
+
 Question. Generation 3 designs one blade and holds it against an assumed share of the turn's force (`sizing.CONFIG_DOMINANT_SHARE`: 0.6 of the fins' force for a thruster's side fin, 0.75 for a twin's, 0.45 for a quad's front fin, 0.65 for the side fin of a 2 + 1, 1 for a single). The quiz offers all five setups. What does each lack before it can be offered, and is the one-blade reading the right base for them?
 
 Answer in short. It is not. Read as mounted, a set's shares are not the assumed ones, the fin on the outside of the turn is most of the set's drag and is not in the one-blade score, and a centre fin reaches its mark before the side fins do. Decided (Tobias, `docs/GEN3-PLAN.md` D14): the set is scored (`fingen.sethydro`, `RiderSpec.hydro_model = "lattice-set"`), every fin taken as in the water. It is opt-in; the one-blade models and everything shipped are unchanged.
@@ -876,6 +878,33 @@ The effective stress concentration of 1.5 to 2.1 that the solid model found (`do
 - **The recipe lets its outside fin go between 7° and 8°**, as it does every low fin whose leading edge is swept under about 23° over its outer half (19.5° here). That is the recipe's own reading and an upper one (`js37-wing`): the measured sections have 23 N at 250 N.
 - **The set makes 9 to 11 % less force per degree than the model has**, from the first row, where everything is settled and attached (its outside fin 53 N against 62). tab-1 read 8 % under, low-98 about 6 %, gen 2 2 to 4 %: one direction, most for the thickest side fin (t/c 0.138 here). Which is right is not known; level 5 is the mesh on which friction reads a third low, and there is no measured set.
 - It is the weakest of the six low sets on this mesh at 250 N. The chain's other three seeds for this rider (thinner side fins, on the tab limit, 3 N less at the turn's force on the model) are not simulated.
+
+## The drag at the turn's force was priced at the knee (2026-12-07)
+
+**How it showed.** On the agreed tab policy two riders of the range, both slow turns (60 kg at 5.5 m/s and 38°; 75 kg at 6 m/s and 50°), ended 0.21 and 3.5 felt steps short of sets already on file for them, on every seed. Three cures for the search were forecast and failed (`forecast.txt`: a start at the largest fin, every start searched with both fins at once, two thick starts). Read fin by fin, the "better" sets had the outside fin's own let-go 0.2 to 0.3° behind the set's knee; so had every other set on file that holds under 1 (8.9° against 8.8° for the test rider's).
+
+**The defect.** `optimize._set_goods` asked `sethydro.at_force` for the turn's force with the set's knee as its cap ("so the strips are not asked about separated flow"). A set that holds under 1 does not make the turn's force by its knee, so it was priced at the lift over drag it has at the knee. The knee is the onset, a loaded strip at 0.606 of its section's limit; the set goes on making force by its sections' own attached data well past it, and the fin on the outside of the turn lets go where it lets go. A search had only to put that step behind the knee.
+
+**What the lattice has at the turn's force** (`turn_point.py`; each set solved where it makes the whole force, "sections" / "blade"):
+
+| set | as scored until now | solved at the turn's force |
+|---|---|---|
+| the test rider's set of 12-07 (side 105 on 104) | 40.3 N | 53.9 / 65.4 N at 12.1–13.0° |
+| the test rider's set of 12-05 (side 97 on 115; round 12's "pipe-1") | 44.8 N | 61.0 / 71.8 N |
+| 75 kg, 7.5 m/s, 48° on the agreed policy | 49.0 N | 70.1 / 89.8 N |
+| gen 2's reference set | 84.8 N | 97.9 / 97.9 N |
+| 60 kg slow turn: the low set that scored −0.43 | 32.4 N | 49.2 / 52.6 N |
+| 60 kg slow turn: the tall set the recipe finds (holds 1.02) | 46.5 N | 46.5 / 45.0 N |
+| 75 kg slow turn: the set that scored +0.47 | 65.0 N | 126.0 / 125.6 N |
+| 75 kg slow turn: the set the recipe finds | 89.3 N | 120.6 / 115.1 N |
+
+The recipe had both slow-turn riders right. The sets it "missed" were the exploit at its purest.
+
+**The cure** (`baa7cda`): the turn's force is solved where the set makes it, capped where the first loaded strip reaches the whole of its section's limit (`SetKnee.limit_leeway_deg`) and priced at the lift over drag there only where the set still cannot make it. No cap, gate or weight was added; the good is now what its name says. Hold is unchanged (the force at the knee over the turn's).
+
+**The test rider on the corrected score** (`design-jobs/fixed/r01.json`, `r01.png`): +0.14, a tall side fin (9 015 mm², 140 on 109, leading edge swept 11°, tip 0.24, 3.6 %, t/c 0.138) with a centre of 140 on 104. Hold 0.71; 10.9 N going straight, 17.9 N at the working force on the worse reading (14.8 on sections: the outside fin has let go from 2.3° of leeway), 50.4 N at the turn's force; 42.5 N of side force per degree, as direct as gen 2; tabs 2.8 / 3.1 in the turn. The low set of the same morning scores +2.72 on the same score. This is the kind of fin the cold searches of 12-03 ended at and that was set aside for the low one. Its set simulation is round 13.
+
+**What stands and what does not.** Stands: drag going straight and at the working force, hold, the tab readings, every set simulation and the comparison with gen 2 on the mesh, the two search fixes of 12-05 and the tab decision. Does not: any drag at the turn's force or score of a set that holds under 1 filed before this section; the low side fin as this generation's thruster; the starting-set work of 12-05 that made cold searches find it (the deep template centre is still in the starts, and the corrected score ends at the tall fin from every start); the range tables above (rerun in `design-jobs/fixed/`); the response lever's table (its "tall kind" was priced at the knee as well).
 
 ## Per setup: what is still missing
 
