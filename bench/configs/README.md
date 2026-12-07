@@ -938,6 +938,26 @@ The hard turn costs 50.1 to 50.5 N on all five (gen 2: 97.9 N), and the scores a
 - **Hold goes past its aim for slow and heavy turns** (1.02 to 1.23): with the turn priced where it is made, more fin puts the turn's force before the strips and the outside fin cost most.
 - r06 is on the blade's bending gate (1.4 / 1.3 with the roll transient), at the one-blade peak load.
 
+**The tall set as a set simulation** (round 13, `set-sim/results-round13.json`, "fix-1": seed 0's set; 1 398 295 cells, no faces flagged, every row's means settled):
+
+| leeway | side force, drag N | centre / inside / outside fin: force | drag | the model (sections) |
+|---|---|---|---|---|
+| 3° | 127, 14.8 | 39 / 50 / 39 | 4.4 / 4.2 / 6.2 | 137, 13.5 |
+| 4° | 167, 19.1 | 52 / 65 / 50 | 5.3 / 4.7 / 9.0 | 182, 15.8 |
+| 6° | 238, 31.2 | 79 / 96 / 63 | 7.9 / 6.4 / 16.9 | 271, 24.1 |
+| 8° | 297, 43.6 | 109 / 127 / 61 | 11.7 / 8.8 / 23.1 | 354, 36.4 |
+| 10° | 354, 58.8 | 136 / 154 / 64 | 18.2 / 11.9 / 28.7 | 429, 53.7 |
+
+| at equal side force | gen 2 | low-98 (12-03) | pipe-1 (12-05) | fix-1, the tall set |
+|---|---|---|---|---|
+| 155 N | 31.0 N | 15.7 N | 16.4 N | 17.8 N at 3.7° |
+| 250 N | 44.9 N | 27.5 N | 35.7 N | 33.7 N at 6.4° |
+| 300 N | 55.5 N | 50 N | | 44.5 N at 8.1° |
+
+- **The tall set gains a steady 11 to 13 N on gen 2 from the working force to 300 N**, slipping about as little (3.7° against 3.8° at 155 N). Against the low sets it costs 1.4 to 2 N more at the working force and less from 300 N up.
+- **Its outside fin lets go between 4° and 6° and then holds 61 to 64 N**: between the model's two readings in force ("sections" has it rising to 128 N, "blade" at 33 to 36 N) and over both in drag from 4° to 8°. The inside fin and the centre are the model's within a tenth.
+- **The model's worse reading is the simulation's at the working force** (17.9 against 17.8 N). From 250 N the simulation reads half as much again as "sections" (33.7 against 21.9 N), and the score's 50 N at the turn's force is low by it: 354 N already cost 58.8 N.
+
 **What stands and what does not.** Stands: drag going straight and at the working force, hold, the tab readings, every set simulation and the comparison with gen 2 on the mesh, the two search fixes of 12-05 and the tab decision. Does not: any drag at the turn's force or score of a set that holds under 1 filed before this section; the low side fin as this generation's thruster; the starting-set work of 12-05 that made cold searches find it (the deep template centre is still in the starts, and the corrected score ends at the tall fin from every start); the range tables above (rerun in `design-jobs/fixed/`); the response lever's table (its "tall kind" was priced at the knee as well).
 
 ## Per setup: what is still missing
