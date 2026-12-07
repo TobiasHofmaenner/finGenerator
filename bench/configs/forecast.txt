@@ -2664,3 +2664,10 @@ What would change the plan: 1 and 2 as hoped: the thick starts go to the benchma
 seven riders and, if they hold there, into cold_starts (seven starts: a third more compute
 a job, to be put to Tobias with what it buys). If not: which start is refined is the open
 end, and the benchmark compares "refine every start" at its cost.
+
+-- as found (2026-12-07T10:21Z): every start searched with both fins at once, the test rider and r03 (design-jobs/both/) --
+  3. the test rider: -0.249 (41.4 N), 0.02 short of -0.269: inside my 0.05. r03: +0.065
+     (62.6 N, hold 0.70), 0.35 worse than the -0.284 of side fin then centre fin: MISSED.
+With items 1 and 2: this way of searching the starts fixes neither missed rider and loses a
+third of a felt step on a rider the recipe had right. It is dropped. The plan's last case
+("the starts themselves are looked at") is what the thick starts are.
