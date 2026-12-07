@@ -2692,3 +2692,33 @@ What would change the plan: both as hoped: the recipe becomes the five starts as
 two thick ones searched this way, then the seven riders' benchmark before it is kept. One or
 none: the benchmark compares wider searches (more than one start refined; a larger
 population), and I stop adding starts.
+
+-- found (2026-12-07T11:12Z): the score's fourth good is not the drag at the turn's force for a set that holds under 1 --
+Looking for why no start finds the "good" sets of r07 and r08, fin by fin: in every set on
+file with hold under 1 the outside fin's own let-go sits 0.0 to 0.3 deg past the set's knee
+(8.9 against 8.8 for the test rider's set, 10.2 against 9.9-10.0, 11.4 against 11.1, 8.7
+against 8.7). The score prices the turn's force at the lift over drag the set has AT ITS
+KNEE where the set cannot make that force by then (_set_goods: "the set at its knee where
+it cannot make it"), and the search has parked the outside fin's step right behind the
+point where the score stops looking. The lattice solved at the leeway where each set makes
+the whole of the turn's force (turn_point.py; strips of the loaded fins still inside their
+sections' attached range, residuals small), on "sections" / "blade":
+    the test rider's set of 12-07 (-0.269)   priced 40.3 N   solved 53.9 / 65.4 N at 12.1-13.0 deg
+    the test rider's set of 12-05 (-0.164)   priced 44.8 N   solved 61.0 / 71.8 N
+    r03 on the agreed policy (-0.284)        priced 49.0 N   solved 70.1 / 89.8 N
+    gen 2's reference set (+6.69)            priced 84.8 N   solved 97.9 / 97.9 N
+    r07 "good" low set (-0.425)              priced 32.4 N   solved 49.2 / 52.6 N
+    r07 as the recipe finds it (-0.215)      priced 46.5 N   solved 46.5 / 45.0 N
+    r08 "good" (+0.473)                      priced 65.0 N   solved 126.0 / 125.6 N
+    r08 as the recipe finds it (+3.94)       priced 89.3 N   solved 120.6 / 115.1 N
+So the two riders the recipe "missed" were not missed: the sets it finds are the better ones
+at the turn's force, and the "good" ones were the exploit at its purest. Every drag "at the
+turn's force" filed for a generation-3 set since 12-02 is under-read by 13 to 40 N; gen 2's
+by 13 N (its outside fin lets go at 1 deg and was counted). Not touched: drag going
+straight and at the working force, hold, the tabs, and every set simulation. The starting-set
+studies of today (largest, both at once, thick) chased this and are closed; the thick starts
+searched with both fins at once, still running, are not read for a decision.
+The cure is the model's, not a cap: the fourth good becomes what its name says, the set
+solved where it makes the turn's force, up to where a loaded strip reaches its section's
+limit (the lattice's own range), and priced at the lift over drag there where it cannot.
+Round 13 (r07 low against tall as sets) was planned and is withdrawn unrun.
