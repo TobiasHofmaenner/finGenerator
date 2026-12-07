@@ -6,6 +6,7 @@ worker's policy for a fin to be built.
         [--tabs click_tab] [--material ppa-cf] [--refine-from FILE.json]
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
         [--largest-start added | only] [--start-search both-at-once]
+        [--thick-starts added | only [--thick-tc 0.15]]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
@@ -31,6 +32,8 @@ longest base the tabs take with the widest tip (a rider on the size bound has ev
 start outside its gates), added to the five or searched alone. `--start-search
 both-at-once` searches every start with its two fins together from where they begin
 (`optimize_joint` at the starts' width) in place of side fin then centre fin.
+`--thick-starts` adds the two low-camber starts again with a thick side section (t/c 0.15
+where the template has 0.09), or searches those two alone.
 """
 
 from __future__ import annotations
@@ -90,6 +93,8 @@ def main() -> None:
     ap.add_argument("--tab-turn-sf", type=float, default=None)
     ap.add_argument("--refine-from", type=Path, default=None)
     ap.add_argument("--largest-start", choices=("no", "added", "only"), default="no")
+    ap.add_argument("--thick-starts", choices=("no", "added", "only"), default="no")
+    ap.add_argument("--thick-tc", type=float, default=0.15)
     ap.add_argument("--start-search", choices=("side-then-centre", "both-at-once"),
                     default="side-then-centre")
     ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
@@ -120,6 +125,17 @@ def main() -> None:
                     side0.outline, depth=O._DEPTH_CORRIDOR_MM[rider.config][1],
                     base=sheet.base_max_mm, tip_width_ratio=0.6)), centre0)
             starts = [largest] if a.largest_start == "only" else [*first, largest]
+        if a.thick_starts != "no":
+            # the low-camber starts at both depths with a thick side section: a thick,
+            # lightly cambered fin on the outside of the turn stays attached up to the
+            # set's knee, and a search from a thin one does not cross to it
+            first = O.cold_starts(rider)
+            low = [(n, sd, c) for n, sd, c in first
+                   if abs(sd.foil.camber_ratio - O.COLD_START_CAMBERS[0]) < 1e-9]
+            thick = [(f"{n}, t/c {a.thick_tc:g}", dataclasses.replace(
+                sd, foil=dataclasses.replace(sd.foil, thickness_ratio=a.thick_tc)), c)
+                     for n, sd, c in low]
+            starts = thick if a.thick_starts == "only" else [*(starts or first), *thick]
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
                               progress=progress, starts=starts,
                               start_search=a.start_search.replace("-", " "))
@@ -152,6 +168,7 @@ def main() -> None:
         "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
         "largest_start": a.largest_start, "start_search": a.start_search,
+        "thick_starts": a.thick_starts, "thick_tc": a.thick_tc,
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }

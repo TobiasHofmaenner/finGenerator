@@ -2638,3 +2638,29 @@ Read with the seeds: where every start ends outside its gates, WHICH start is re
 decides the result and the start's own score is the wrong guide. Searching every start
 with both fins at once (running) is the same as refining every start; if that holds on the
 four riders it replaces "refine the best one".
+
+-- as found (2026-12-07T10:04Z): every start searched with both fins at once, the two riders the recipe misses (design-jobs/both/; EPYC run 19, peak 3.1 GiB) --
+  1. r07: -0.284 (side 135 on 119 at 2.9 %, hold 0.79, 41.7 N). MISSED (-0.35 or better
+     forecast; -0.425 exists). 0.07 better than side fin then centre fin.
+  2. r08: +3.151 (83.3 N). MISSED (+1.0 or better forecast; +0.473 exists).
+Why, read off the good and the found sets fin by fin at the set's knee (both readings of the
+outside fin agree on it): in the good sets the fin on the outside of the turn stays attached
+up to the set's own knee (its lower mark at 11.4 deg for a knee at 11.1; 10.2 for 10.0): a
+side section of t/c 0.147 to 0.149 with 2.0 to 2.4 % of camber. In the found sets that fin
+lets go at 6 to 7 deg and the set's knee comes at 13 to 15: sections of t/c 0.10 to 0.12
+with 2.6 to 3.3 %, and the outside fin then carries 29 to 36 N of r08's drag at the knee
+where the good set has 19 (lift over drag 6.1 against 8.4). Between the two kinds sits a
+step in the turn's drag (the outside fin letting go before or after the turn's leeway), and
+no start is on the good side of it: every starting set has a side section of t/c 0.09.
+
+-- forecast (2026-12-07T10:04Z): two thick starts (design_job.py --thick-starts added) --
+The two low-camber starts (100 and 135 mm, 2.2 %) a second time with a side section of t/c
+0.15, added to the five and searched side fin then centre fin as now; EPYC: r07, r08;
+laptop after the both-at-once pair: the test rider, r03.
+  1. r07: -0.38 or better (2 in 3). 2. r08: +0.8 or better (1 in 2).
+  3. the test rider -0.269 or better, r03 -0.284 or better (3 in 4 each; no worse by
+     construction unless a thick start scores best before the refinement and refines worse).
+What would change the plan: 1 and 2 as hoped: the thick starts go to the benchmark of all
+seven riders and, if they hold there, into cold_starts (seven starts: a third more compute
+a job, to be put to Tobias with what it buys). If not: which start is refined is the open
+end, and the benchmark compares "refine every start" at its cost.
