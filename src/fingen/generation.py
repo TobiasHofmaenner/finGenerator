@@ -71,6 +71,13 @@ GENERATIONS: dict[int, str] = {
         "alone (the library's own starting sets, each searched side fin then "
         "centre fin, the best refined with both at once until it stops moving; a "
         "design inside every gate goes before a better score outside one). "
+        "(vii) 2026-12-07: under (v) the drag at the turn's force is solved WHERE "
+        "the set makes that force, past its knee where it has to be, as far as "
+        "the loaded strips are inside their sections' attached range. Before, a "
+        "set that holds under 1 was priced at its knee's lift over drag, and the "
+        "fin on the outside of the turn letting go just behind the knee went "
+        "unpriced: margins['turn_drag_n'] of a file made before this date is 13 "
+        "to 40 N low for a generation-3 set, and its score with it. "
         "Results under (v) carry rider.hydro_model, rider.scoring and "
         "rider.outside_fin_rule; their scores are not comparable with a spider "
         "result of any generation."),

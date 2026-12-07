@@ -605,11 +605,14 @@ not depend on the speed; the speed sets the dynamic pressure the set has to make
 |---|---|
 | drag going straight | the set's drag at zero leeway |
 | drag at the working force | the set's drag where it makes F_work |
-| drag at the turn's force | the set's drag where it makes F_turn |
+| drag at the turn's force | the set's drag where it makes F_turn: solved at that leeway, past the set's knee where it has to be, as far as the loaded strips are inside their sections' attached range; a set that cannot make F_turn by then is priced at the lift over drag it has there |
 | hold | the side force the set makes at its knee, over F_turn |
 
 For hold every fin counts up to its own mark and no further; force past a break is left out,
-its drag is counted in full. Hold is a convention anchored on fins of known behaviour, not a
+its drag is counted in full. (Until 2026-12-07 the turn's force was priced at the set's knee
+for every set that holds under 1, and the searches parked the outside fin's let-go just
+behind the knee: the drag at the turn's force of every set on file was under-read by 13 to
+40 N. `bench/configs/turn_point.py` prints a set at both points.) Hold is a convention anchored on fins of known behaviour, not a
 physical ratio with 1.0 as its meaning: the ridden generation-2 set reads 0.64 for its rider
 (`HOLD_FLOOR_SET`, the floor nothing goes below), a set that slid 0.51, a commercial medium
 set 0.63 to 0.84 over its size band; a search aims at 0.74 when nothing is said
