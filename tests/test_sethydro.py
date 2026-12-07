@@ -260,12 +260,29 @@ def test_the_drag_of_the_turn_is_a_good_on_the_set():
     # more force than the working one, so more drag, and at more leeway
     assert m["turn_drag_n"] > m["work_drag_n"]
     assert m["set_leeway_turn_deg"] >= m["set_leeway_work_deg"]
-    assert m["set_leeway_turn_deg"] <= m["set_knee_leeway_deg"] + 1e-3   # points are keyed in mdeg
     assert "shortfall_turn_drag" in m
     sp = O.set_with(_side(), rider)
     p = sethydro.point(sp, SPEED, m["set_leeway_turn_deg"])
     assert m["turn_drag_n"] == pytest.approx(
         turn_force_n(60.0, 48.0) * p.total_drag_n / p.total_force_n, rel=1e-6)
+    # The turn's force is solved WHERE THE SET MAKES IT: past its knee for a set that holds
+    # under 1, as far as a loaded strip is inside its section's attached range. Until
+    # 2026-12-07 the cap was the knee: a set that held under 1 was priced at its knee's lift
+    # over drag, and every search parked the outside fin's let-go just behind it.
+    k = sethydro.knee(sp, SPEED)
+    assert k.limit_leeway_deg > k.leeway_deg
+    assert m["set_leeway_turn_deg"] <= k.limit_leeway_deg + 1e-3   # points are keyed in mdeg
+    assert m["hold_ratio"] < 1.0 and m["set_leeway_turn_deg"] > k.leeway_deg
+    # ... the force itself where the set makes it by then, else the set at that cap
+    assert (p.total_force_n == pytest.approx(turn_force_n(60.0, 48.0), rel=0.011)
+            or m["set_leeway_turn_deg"] == pytest.approx(k.limit_leeway_deg, abs=2e-3))
+    at_knee = sethydro.point(sp, SPEED, k.leeway_deg)
+    old_price = turn_force_n(60.0, 48.0) * at_knee.total_drag_n / at_knee.total_force_n
+    assert m["turn_drag_n"] > old_price
+    # the strip that sets the knee is at KNEE_FRACTION of its limit there and at the whole
+    # of it at the cap: along one line, so the two leeways are in that proportion from where
+    # the strip carries nothing
+    assert k.limit_leeway_deg < k.leeway_deg / bladehydro.KNEE_FRACTION + 6.0
     # one blade is not asked
     one = O.evaluate(_side(), dataclasses.replace(rider, hydro_model="lattice-knee"))
     assert "turn_drag_n" not in one.margins and "shortfall_turn_drag" not in one.margins
@@ -661,8 +678,9 @@ def test_the_tab_is_read_in_the_rider_s_own_hardest_turn():
     f_turn = sizing.turn_force_n(60.0, 48.0)
     from fingen import spider
     table = spider.SECTION_TABLE["lattice-set"]
-    at_turn = sethydro.at_force(fin_set, SPEED, f_turn,
-                                sethydro.knee(fin_set, SPEED, table).leeway_deg, table).share()
+    at_turn = sethydro.at_force(
+        fin_set, SPEED, f_turn, sethydro.knee(fin_set, SPEED, table).limit_leeway_deg,
+        table).share()
     for res, fin, slots in ((a, side, ("right", "left")), (b, centre, ("center",))):
         m = res.margins
         # the load: the turn's whole force at the more loaded hand's share, under the

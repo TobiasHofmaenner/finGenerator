@@ -856,9 +856,16 @@ def _set_goods(sp: FinSetParams, speed: float, table: str, f_turn: float, f_work
     # just short of its knee, as a blade is
     s_work = sethydro.at_force(sp, speed, min(f_work_set, 0.95 * s_knee.force_n),
                                s_knee.leeway_deg, table)
-    # the turn's force itself, or the set at its knee where it cannot make it, priced
-    # at the lift-to-drag ratio it has there
-    s_turn = sethydro.at_force(sp, speed, f_turn, s_knee.leeway_deg, table)
+    # The turn's force itself, solved where the set makes it: past its knee for a set
+    # that holds under 1, as far as the loaded strips are inside their sections' attached
+    # range (`SetKnee.limit_leeway_deg`); a set that cannot make it by then is priced at
+    # the lift-to-drag ratio it has there. Until 2026-12-07 the cap was the KNEE, and every
+    # set that holds under 1 was priced at its knee's lift over drag: the search parked the
+    # outside fin's own let-go 0.0 to 0.3 deg behind the knee in every set on file, where
+    # the score had stopped looking, and the drag "at the turn's force" was under-read by
+    # 13 to 40 N (bench/configs/forecast.txt). The fin on the outside of the turn lets go
+    # where it lets go; whether that is before the turn's force is what this good is for.
+    s_turn = sethydro.at_force(sp, speed, f_turn, s_knee.limit_leeway_deg, table)
     goods = {
         "trim_drag_n": sethydro.trim_drag_n(sp, speed, table),
         "work_drag_n": f_work_set * s_work.total_drag_n / max(s_work.total_force_n, 1e-9),

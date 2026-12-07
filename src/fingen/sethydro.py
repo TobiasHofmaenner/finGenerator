@@ -101,6 +101,11 @@ class SetKnee:
     credited_n: dict[str, float]      # per fin: its force on its line at the knee, or at its
     #                                   own mark on the other side where that came first
     lower_by_fin_deg: dict[str, float]  # leeway of that mark, for fins driven the other way round
+    # the leeway at which the first strip of a fin loaded on its working side reaches the
+    # WHOLE of its section's limit, along the same lines: as far as the strips are asked
+    # about attached flow. Between the knee and here the set still makes force by its
+    # sections' own data (`at_force` for the turn's force is capped here, not at the knee).
+    limit_leeway_deg: float = math.inf
 
 
 def fin_of(sp: FinSetParams, name: str) -> FinParams:
@@ -286,6 +291,7 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     a, b = line_points(sp)
     lo, hi = point(sp, speed, a, table), point(sp, speed, b, table)
     by_fin: dict[str, float] = {}
+    whole = math.inf
     for name in lo.loads:
         rate = (hi.loads[name].cl_local - lo.loads[name].cl_local) / (b - a)
         rising = rate > 1e-6
@@ -293,6 +299,9 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
         reach[rising] = a + ((bladehydro.KNEE_FRACTION * limit[name][rising]
                               - lo.loads[name].cl_local[rising]) / rate[rising])
         by_fin[name] = float(reach.min())
+        if rising.any():
+            whole = min(whole, float((a + (limit[name][rising] - lo.loads[name].cl_local[rising])
+                                      / rate[rising]).min()))
     first = min(by_fin, key=by_fin.get)
     leeway = by_fin[first]
     if not math.isfinite(leeway):
@@ -309,7 +318,7 @@ def knee(sp: FinSetParams, speed: float, table: str = "v1") -> SetKnee:
     total = sum(credited.values())
     return SetKnee(leeway_deg=leeway, force_n=total, first=first, by_fin_deg=by_fin,
                    share={n: f / total for n, f in credited.items()}, credited_n=credited,
-                   lower_by_fin_deg=dict(let_go))
+                   lower_by_fin_deg=dict(let_go), limit_leeway_deg=max(whole, leeway))
 
 
 def trim_drag_n(sp: FinSetParams, speed: float, table: str = "v1") -> float:
@@ -321,7 +330,9 @@ def trim_drag_n(sp: FinSetParams, speed: float, table: str = "v1") -> float:
 def at_force(sp: FinSetParams, speed: float, force_n: float, leeway_max_deg: float,
              table: str = "v1") -> SetPoint:
     """The set making the side force `force_n`, its leeway capped at `leeway_max_deg`
-    (the caller's knee, so the strips are not asked about separated flow).
+    (the caller's knee for a force that should come before it; `SetKnee.limit_leeway_deg`
+    for the turn's force, which a set that holds under 1 makes past its knee: either way
+    the strips are not asked about separated flow).
 
     The set's force is not a line from zero, and need not even rise all the way: the
     outside fin passes the lower end of its attached range on the way, and a set whose
