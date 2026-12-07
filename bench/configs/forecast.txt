@@ -2722,3 +2722,29 @@ The cure is the model's, not a cap: the fourth good becomes what its name says, 
 solved where it makes the turn's force, up to where a loaded strip reaches its section's
 limit (the lattice's own range), and priced at the lift over drag there where it cannot.
 Round 13 (r07 low against tall as sets) was planned and is withdrawn unrun.
+
+-- as found (2026-12-07T11:18Z): the sets on file re-scored with the fourth good solved at the turn's force (baa7cda) --
+the test rider's set of 12-07: -0.27 -> +2.72 (65.4 N on the worse reading; 53.9 sections);
+of 12-05: -0.16 -> +3.93 (72.1 N); r03: -0.28 -> +4.00 (89.9 N); r07 low -0.43 -> +0.44
+(52.8 N), r07 tall -0.22 -> -0.22 (46.6 N, it holds 1.02 and was priced honestly before);
+r08 "good" +0.47 -> +9.04 (124.6 N), r08 as found +3.94 -> +8.45 (120.7 N). The order of
+each pair turns round, as the solve said.
+
+-- forecast (2026-12-07T11:18Z): the recipe on the corrected score (test rider, r03, r07 on the laptop; r04, r06, r08 on the EPYC) --
+design_job.py on baa7cda, the agreed policy, 3 000 evaluations a search. The score now pays
+for the outside fin's let-go wherever it comes before the turn's force, so a set that
+holds 0.74 no longer gets the turn at its knee's price.
+  1. the test rider: the search goes to MORE hold (0.9 to 1.05) on a taller side fin (120 to
+     140 mm, 3 to 4 % of camber), the kind the cold searches of 12-03 ended at and I set
+     aside: 46 to 52 N at the turn's force, 13 to 14.5 N at the working force, a score of
+     -0.25 to +0.3 (2 in 3). Else a low set whose outside fin holds to the turn's leeway
+     (thick, 2 %), at 50 to 58 N.
+  2. r03 (75 kg): the same kind, 58 to 68 N, hold 0.85 to 1.0 (1 in 2).
+  3. r07: -0.22 or better (the tall set on file; 3 in 4).
+  4. r08, r04, r06: inside every gate; r08 +8.5 or better, r04 at 80 to 100 N (1 in 2 each).
+What would change the plan: nothing found better than the re-scored sets on file (+2.7 for
+the test rider): then the starts or the aspirations are in the way and are looked at before
+anything else. If 1 comes: the generation's thruster is a different kind of set than the
+one simulated and sent, and Tobias hears that first, with the set drawn and a set
+simulation queued. The aspiration for the turn's drag (0.40 of board drag, 49 N for 60 kg)
+was set on the old price and is re-anchored on what these runs reach.
