@@ -958,6 +958,16 @@ The hard turn costs 50.1 to 50.5 N on all five (gen 2: 97.9 N), and the scores a
 - **Its outside fin lets go between 4° and 6° and then holds 61 to 64 N**: between the model's two readings in force ("sections" has it rising to 128 N, "blade" at 33 to 36 N) and over both in drag from 4° to 8°. The inside fin and the centre are the model's within a tenth.
 - **The model's worse reading is the simulation's at the working force** (17.9 against 17.8 N). From 250 N the simulation reads half as much again as "sections" (33.7 against 21.9 N), and the score's 50 N at the turn's force is low by it: 354 N already cost 58.8 N.
 
+**The low set as a set simulation** (round 14, `results-round14.json`, "fix-low": the PET-CF run's set; 1 425 646 cells, no faces flagged): 136 N for 14.1 N at 4°, 206 for 23.7 at 6°, 271 for 36.3 at 8°, 328 for 57.0 at 10°, 375 for 76.2 at 12°. Its outside fin lets go between 6° and 8° on this recipe (the model keeps it to 12°).
+
+| the two kinds on one mesh, at equal side force | gen 2 | the tall set | the low set |
+|---|---|---|---|
+| 155 N | 31.0 N at 3.8° | 17.8 N at 3.7° | 16.7 N at 4.5° |
+| 250 N | 44.9 N at 6.6° | 33.7 N at 6.4° | 32.2 N at 7.3° |
+| 300 N | 55.5 N at 8.2° | 44.5 N at 8.1° | 46.8 N at 9.0° |
+
+**Level, as the corrected score has them**: within 1 to 2.3 N at every force to 300 N, both 11 to 14 N under gen 2 at 155 and 250 N. The low set slips 0.8 to 0.9° more for the same force. Past 300 N the tall set pulls ahead on this recipe (354 N for 58.8 N against about 68 N), by the low set's outside fin going early here; the recipe's reading of that fin is an upper one.
+
 **What stands and what does not.** Stands: drag going straight and at the working force, hold, the tab readings, every set simulation and the comparison with gen 2 on the mesh, the two search fixes of 12-05 and the tab decision. Does not: any drag at the turn's force or score of a set that holds under 1 filed before this section; the low side fin as this generation's thruster; the starting-set work of 12-05 that made cold searches find it (the deep template centre is still in the starts, and the corrected score ends at the tall fin from every start); the range tables above (rerun in `design-jobs/fixed/`); the response lever's table (its "tall kind" was priced at the knee as well).
 
 ## Per setup: what is still missing

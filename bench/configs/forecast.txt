@@ -2890,3 +2890,23 @@ gen 2 31.0 / 44.9 / 55.5; low-98 15.7 / 27.5 / 50; pipe-1 16.4 / 35.7 / -; fix-1
 250 N and up the simulation reads half as much again as "sections" (33.7 against 21.9;
 44.5 against 28.4), so the 50 N the score has at the turn's force is low by the
 simulation's reading: 354 N already cost 58.8 N.
+
+-- as found (2026-12-08T07:54Z): the corrected score's low set as a set simulation (round 14, EPYC, set-sim/results-round14.json; ended 12-07 about 18:50Z, read the next morning) --
+1 425 646 cells, no faces flagged; peak 3.2 GiB. The rows at 4 and 6 deg converged (197 and
+538 iterations), 8 to 12 deg at the cap with the set's drag means within 3 %.
+fix-low: 136 N for 14.1 N at 4 deg, 206 for 23.7 at 6, 271 for 36.3 at 8 (centre / inside /
+outside: force 101 / 75 / 96, drag 11.2 / 6.9 / 18.2), 328 for 57.0 at 10, 375 for 76.2 at
+12. Its outside fin 0.201 / 0.020, 0.283 / 0.041, 0.344 / 0.066, 0.375 / 0.105, 0.420 /
+0.133: against its line 0.94 at 8 deg, 0.84 at 10, 0.79 at 12.
+At equal force: 155 N at 4.5 deg for 16.7 N; 250 N at 7.3 deg for 32.2 N; 300 N at 9.0 deg
+for 46.8 N.
+  1. As forecast: the recipe lets the outside fin go between 6 and 8 deg; 32.2 N at 250 N.
+  2. As forecast: 16.7 N at 155 N.   3. As forecast: 46.8 N at 300 N.
+The pair on one mesh, at 155 / 250 / 300 N: the tall set 17.8 / 33.7 / 44.5 N at 3.7 / 6.4 /
+8.1 deg; the low set 16.7 / 32.2 / 46.8 N at 4.5 / 7.3 / 9.0 deg; gen 2 31.0 / 44.9 / 55.5.
+Level within 1 to 2.3 N at every force, as the corrected score has them: "what would change
+the plan" (the tall under the low by more than 5 N) is not met to 300 N. Past it the tall
+set pulls ahead on this recipe (354 N: 58.8 N against about 68 for the low, read between
+its 10 and 12 deg rows), which is the low set's outside fin gone from 6 to 8 deg where the
+model keeps it to 12: the recipe's upper reading again. Both are 11 to 14 N under gen 2 at
+155 and 250 N and 9 to 11 N under at 300.
