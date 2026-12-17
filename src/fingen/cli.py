@@ -140,9 +140,12 @@ def _build_parser() -> argparse.ArgumentParser:
                            "toward the board) — 'both' writes <stem>-R and "
                            "<stem>-L files for a full set")
     make.add_argument("--halves", action="store_true",
-                      help="symmetric fins only: export the blade as two "
-                           "flat-faced halves (<stem>-half-A/-B, a mirror "
-                           "pair) to print flat and glue at the midplane")
+                      help="export the blade as two flat-faced pieces to print "
+                           "flat and glue: a symmetric fin's mirror pair "
+                           "(<stem>-half-A/-B), or a cambered side fin's outer and "
+                           "inner piece (<stem>-outer/-inner, cut through its "
+                           "leading and trailing edges, tabs moved onto the cut; "
+                           "one --hand at a time)")
 
     preview = sub.add_parser("preview", help="render a PNG preview of a fin blade")
     preview.add_argument("output", type=Path, nargs="?", default=Path("out/fin.png"))
@@ -274,30 +277,26 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     from fingen.check import check_solid
-    from fingen.export import mirror_hand, split_halves, to_step, to_stl
+    from fingen.export import mirror_hand, split_fin, split_pieces, to_step, to_stl
     from fingen.loft import fin_solid
-    from fingen.params import FoilFamily, GrooveSurface
+    from fingen.params import FoilFamily
 
     if args.halves:
-        if fin.foil.family is not FoilFamily.SYMMETRIC:
-            print("--halves needs a symmetric section: flat-inside fins already "
-                  "print flat whole, and a cambered midplane is not a flat face")
+        # A symmetric fin: a flat-faced MIRROR PAIR cut at its middle (tabs in the
+        # middle, grooves on both faces or none). A cambered fin: an outer and an
+        # inner piece cut at its chord plane, its tabs moved onto the cut.
+        try:
+            fin = split_fin(fin)
+        except ValueError as exc:
+            print(f"--halves: {exc}")
             return 1
-        # The halves promise (a flat-faced MIRROR PAIR) requires y-symmetry
-        # of the whole blade: y-shifted tabs leave sub-print-layer sliver
-        # flaps on one half, and outer-face grooves put all the grooves in
-        # one half — both break the pair.
-        if fin.tabs.y_offset != 0.0:
-            print("--halves needs tab y_offset 0: a y-shifted tab leaves "
-                  "paper-thin slivers on one half at the midplane cut")
-            return 1
-        if fin.grooves.count and fin.grooves.surface is not GrooveSurface.BOTH:
-            print("--halves with grooves needs --groove-surface both: outer-"
-                  "face grooves make the halves asymmetric, not a mirror pair")
-            return 1
-        if args.hand != "right":
+        cambered = fin.foil.family is FoilFamily.CAMBERED and fin.foil.camber_ratio > 0.0
+        if not cambered and args.hand != "right":
             print("--halves is hand-independent (the blade is y-symmetric); "
                   "drop --hand")
+            return 1
+        if cambered and args.hand == "both":
+            print("--halves of a cambered fin: one hand at a time (--hand right | left)")
             return 1
 
     part = fin_solid(fin)
@@ -314,9 +313,10 @@ def main(argv: list[str] | None = None) -> int:
     writer = to_stl if args.output.suffix.lower() == ".stl" else to_step
     if args.halves:
         # A mirror PAIR: a physical flip is a rotation and cannot turn one
-        # half into its mate — print one of each, glue at the midplane.
-        half_a, half_b = split_halves(part)
-        outputs = [(half_a, "-half-A"), (half_b, "-half-B")]
+        # half into its mate — print one of each, glue at the midplane. A cambered
+        # fin's two pieces are not a pair, and are mirrored for the left hand.
+        outputs = [(mirror_hand(piece) if args.hand == "left" else piece, f"-{name}")
+                   for name, piece in split_pieces(part, fin)]
     elif args.hand == "both":
         outputs = [(part, "-R"), (mirror_hand(part), "-L")]
     elif args.hand == "left":
