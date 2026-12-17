@@ -217,3 +217,176 @@ def test_click_tab_depth_is_the_fit_tested_12mm():
     assert system_depth(TabParams(system=TabSystem.CLICK_TAB)) == pytest.approx(12.0)
     # FCS1 is a different box and has not been fit-tested; it must NOT follow.
     assert system_depth(TabParams(system=TabSystem.DUAL_TAB)) == pytest.approx(14.0)
+
+
+def _across(part, x: float, z: float, side: float = 0.0, y_c: float = 0.0) -> float:
+    """How thick the part is across y at (x, z), mm (a 0.2 mm probe); with `side` +1 or
+    -1 only what lies on that side of y_c."""
+    probe = (Pos(x, 0.0, z) * Box(0.2, 40.0, 0.2) if side == 0.0
+             else Pos(x, y_c + side * 10.0, z) * Box(0.2, 20.0, 0.2))
+    return (part & probe).volume / 0.04
+
+
+def _click_fin(family=FoilFamily.SYMMETRIC, **tab_kw):
+    foil = FoilParams(family=family, thickness_ratio=0.12,
+                      camber_ratio=0.04 if family is FoilFamily.CAMBERED else 0.0)
+    return FinParams(outline=OutlineParams(base=115.0), foil=foil,
+                     tabs=TabParams(system=TabSystem.CLICK_TAB, **tab_kw))
+
+
+def test_a_click_tab_has_a_rounded_bottom_and_a_pocket_in_its_side():
+    """2026-12-17, from the boards the fins go into: the bottom of a click tab is
+    rounded (2.5 mm on every bottom edge: close to round, not round), and each tab
+    carries a pocket half a millimetre deep that follows its outline 2 mm in, with a
+    fillet at its base, for the spring barrel some plugs have. Here on a symmetric
+    fin, which has one on either face."""
+    from fingen.tabs import _CLICK_BOTTOM_RADIUS, _NOTCH_DEEP
+
+    fin = _click_fin()
+    assert fin.tabs.click_indent_depth == 0.5
+    tabs = build_tabs(fin, COARSE)
+    assert tabs.is_valid and len(tabs.solids()) == 2
+    thick, depth, x0, p = 6.35 - 0.2, 12.0, -_NOTCH_DEEP, 0.5
+    front_mid, rear_mid = x0 + 22.0, x0 + 65.0 + 16.0
+    # the web between the two pockets of a tab, on both tabs
+    for x in (front_mid, rear_mid):
+        assert _across(tabs, x, -6.0) == pytest.approx(thick - 2.0 * p, abs=0.02)
+    # the rim: full thickness 1 mm under the base plane, 1 mm inside the rear tab's
+    # leading end and around the hook notch
+    for x, z in ((front_mid, -1.0), (rear_mid, -1.0), (x0 + 65.0 + 1.0, -6.0),
+                 (x0 + _NOTCH_DEEP + 1.0, -2.0)):
+        assert _across(tabs, x, z) == pytest.approx(thick, abs=0.02)
+    # the pocket starts one rim in: plain face 1.5 mm in, pocket 3.5 mm in (its corners
+    # are rounded, so probe at mid height)
+    assert _across(tabs, x0 + 65.0 + 1.5, -6.0) == pytest.approx(thick, abs=0.02)
+    assert _across(tabs, x0 + 65.0 + 3.5, -6.0) == pytest.approx(thick - 2.0 * p, abs=0.02)
+    # its base is filleted (0.3 mm on a pocket this deep): a tenth of a millimetre past
+    # the wall the floor is not reached yet (a square pocket would read the web here)
+    edge = _across(tabs, x0 + 65.0 + 2.0 + 0.1, -6.0)
+    assert edge > thick - 2.0 * p + 0.05
+    assert edge < thick - 0.05
+    # the rounded bottom: 0.3 mm above it the tab is far narrower than its thickness,
+    # by the circle's own number, and it still reaches its depth
+    r = _CLICK_BOTTOM_RADIUS
+    chord = thick - 2.0 * (r - (r**2 - (r - 0.3) ** 2) ** 0.5)
+    assert _across(tabs, front_mid, -depth + 0.3) == pytest.approx(chord, abs=0.05)
+    assert chord < 0.6 * thick
+    assert pytest.approx(-depth, abs=1e-6) == tabs.bounding_box().min.Z
+    # the ends are rounded too, seen from the side: the tab is shorter at its bottom
+    # than a millimetre above the rounding
+    low = tabs & (Pos(55, 0, -depth + 0.25) * Box(400, 100, 0.1))
+    mid = tabs & (Pos(55, 0, -depth + r + 0.5) * Box(400, 100, 0.1))
+    assert low.bounding_box().min.X > mid.bounding_box().min.X + 1.0
+
+    # no pocket asked: plain faces, the bottom still rounded
+    plain = build_tabs(_click_fin(click_indent_depth=0.0), COARSE)
+    for x in (front_mid, rear_mid):
+        assert _across(plain, x, -6.0) == pytest.approx(thick, abs=0.02)
+    assert _across(plain, front_mid, -depth + 0.3) == pytest.approx(chord, abs=0.05)
+    # four pockets of about 8 mm by 36.5 and 29 mm, half a millimetre deep
+    assert plain.volume - tabs.volume == pytest.approx(2 * 8.0 * (36.5 + 29.0) * p, rel=0.12)
+
+
+@pytest.mark.parametrize("family", [FoilFamily.FLAT_INSIDE, FoilFamily.CAMBERED])
+def test_a_side_fin_s_click_tab_has_its_pocket_on_the_cambered_side_only(family):
+    """Tobias, 2026-12-17: on a side fin the indentation only has to be on the side
+    that is not flat. A fin with a flat or less curved inside face keeps that face of
+    its tabs plain; the pocket is on the +y face, the cambered side's."""
+    from fingen.sizing import click_pocket_faces
+    from fingen.tabs import _NOTCH_DEEP, _tab_center_y
+
+    fin = _click_fin(family)
+    assert click_pocket_faces(fin) == 1 and click_pocket_faces(_click_fin()) == 2
+    thick = 6.35 - 0.2
+    y_c = _tab_center_y(fin, COARSE, thick)
+    tabs = build_tabs(fin, COARSE)
+    assert tabs.is_valid and len(tabs.solids()) == 2
+    for x in (-_NOTCH_DEEP + 22.0, -_NOTCH_DEEP + 65.0 + 16.0):
+        assert _across(tabs, x, -6.0, 1.0, y_c) == pytest.approx(thick / 2.0 - 0.5, abs=0.02)
+        assert _across(tabs, x, -6.0, -1.0, y_c) == pytest.approx(thick / 2.0, abs=0.02)
+    # the other hand is the mirror image: its pocket is on its own cambered side
+    from fingen.export import mirror_hand
+    other = mirror_hand(tabs)
+    x = -_NOTCH_DEEP + 22.0
+    assert _across(other, x, -6.0, -1.0, -y_c) == pytest.approx(thick / 2.0 - 0.5, abs=0.02)
+    assert _across(other, x, -6.0, 1.0, -y_c) == pytest.approx(thick / 2.0, abs=0.02)
+
+
+def test_the_hooked_tab_s_leading_end_is_rounded():
+    """Tobias, 2026-12-17, marked on the solid: the upright edges of the lip above the
+    hook notch and of the nose below it are rounded, at the bottom's radius; the rear
+    tab's leading end stays square."""
+    from fingen.tabs import _CLICK_BOTTOM_RADIUS, _NOTCH_DEEP
+
+    tabs = build_tabs(_click_fin(), COARSE)
+    thick, x0, r = 6.35 - 0.2, -_NOTCH_DEEP, _CLICK_BOTTOM_RADIUS
+    chord = thick - 2.0 * (r - (r**2 - (r - 0.3) ** 2) ** 0.5)
+    for z in (-2.0, -9.0):                                   # the lip, the nose
+        assert _across(tabs, x0 + 0.3, z) == pytest.approx(chord, abs=0.05)
+        assert _across(tabs, x0 + r + 0.2, z) == pytest.approx(thick, abs=0.02)
+    assert _across(tabs, x0 + 65.0 + 0.3, -6.0) == pytest.approx(thick, abs=0.02)
+    # the notch still reaches its depth and the nose still leads the tab
+    assert pytest.approx(x0, abs=1e-6) == tabs.bounding_box().min.X
+    assert _across(tabs, x0 + _NOTCH_DEEP - 0.3, -6.0) == pytest.approx(0.0, abs=1e-6)
+    assert _across(tabs, x0 + _NOTCH_DEEP + 0.3, -6.0) == pytest.approx(thick, abs=0.02)
+
+
+@pytest.mark.parametrize("tab_kw", [
+    {"tab_depth": 8.0}, {"tab_depth": 20.0}, {"fit_offset": -0.6, "click_indent_depth": 1.5},
+    {"fit_offset": 0.4}, {"click_indent_depth": 0.05}])
+def test_a_click_tab_builds_across_what_its_parameters_allow(tab_kw):
+    for family in (FoilFamily.SYMMETRIC, FoilFamily.FLAT_INSIDE):
+        tabs = build_tabs(_click_fin(family, **tab_kw), COARSE)
+        assert tabs.is_valid and len(tabs.solids()) == 2 and tabs.volume > 0.0
+
+
+def test_the_click_tab_s_strength_is_read_on_the_pocketed_section_too():
+    """The pockets thin the tab from 2 mm under the base plane. That section is taken
+    to carry the whole root moment like the base plane's (the box's reactions are not
+    modelled); rim and web bend about one axis; the stress is the largest of the base
+    plane's (KT_TAB), the pocket floor's at its fillet (KT_TAB_POCKET) and a plain
+    face's."""
+    from fingen import sizing
+
+    t, m_nm = 6.35 - 0.2, 10.0
+    root = sizing.KT_TAB * m_nm * 1e3 / ((45.0 + 33.0) * t**2 / 6.0)
+    assert sizing.KT_TAB_POCKET == 2.0
+
+    def stress(pocket, family=FoilFamily.SYMMETRIC):
+        return sizing.tab_neck_stress_mpa(_click_fin(family, click_indent_depth=pocket),
+                                          m_nm, 0.0)
+
+    assert stress(0.0) == pytest.approx(root, rel=1e-9)
+    # both faces (a symmetric fin). The front tab's pocket is 45 - 4.5 (the notch)
+    # - 2 x 2 mm long, the rear's 33 - 4
+    def floor_both(p):
+        inertia = ((36.5 + 29.0) * (t - 2.0 * p) ** 3 + (8.5 + 4.0) * t**3) / 12.0
+        return (sizing.KT_TAB_POCKET * m_nm * 1e3 * (t / 2.0 - p) / inertia,
+                m_nm * 1e3 * (t / 2.0) / inertia)
+
+    assert stress(0.5) == pytest.approx(floor_both(0.5)[0], rel=1e-9)
+    assert stress(0.5) / root == pytest.approx(1.025, abs=0.002)      # the default depth
+    assert stress(1.0) / root == pytest.approx(1.291, abs=0.002)
+    # deeper, the rim's plain outer fibre closes in on the floor's (0.98 of it at 1.5 mm)
+    assert stress(1.5) == pytest.approx(max(floor_both(1.5)), rel=1e-9)
+    assert floor_both(1.5)[1] / floor_both(1.5)[0] == pytest.approx(0.976, abs=0.002)
+    # one face (a side fin): the neutral axis moves toward the plain face and the base
+    # plane stays the weakest section up to a millimetre
+    for family in (FoilFamily.FLAT_INSIDE, FoilFamily.CAMBERED):
+        assert stress(0.5, family) == pytest.approx(root, rel=1e-9)
+        assert stress(1.0, family) == pytest.approx(root, rel=1e-9)
+    p = 1.5
+    bars = [(36.5 + 29.0, 0.0, t - p), (8.5 + 4.0, 0.0, t)]
+    area = sum(n * (hi - lo) for n, lo, hi in bars)
+    axis = sum(n * (hi - lo) * (hi + lo) / 2.0 for n, lo, hi in bars) / area
+    inertia = sum(n * (hi - lo) ** 3 / 12.0 + n * (hi - lo) * ((hi + lo) / 2.0 - axis) ** 2
+                  for n, lo, hi in bars)
+    assert axis < t / 2.0
+    assert stress(p, FoilFamily.FLAT_INSIDE) == pytest.approx(
+        sizing.KT_TAB_POCKET * m_nm * 1e3 * (t - p - axis) / inertia, rel=1e-9)
+    # the other systems carry no pocket
+    dual = FinParams(outline=OutlineParams(base=115.0),
+                     foil=FoilParams(family=FoilFamily.FLAT_INSIDE),
+                     tabs=TabParams(system=TabSystem.DUAL_TAB))
+    assert sizing.tab_neck_stress_mpa(dual, m_nm, 0.0) == pytest.approx(
+        sizing.KT_TAB * m_nm * 1e3 / (40.0 * t**2 / 6.0), rel=1e-9)

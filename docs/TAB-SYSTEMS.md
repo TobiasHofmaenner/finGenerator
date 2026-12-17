@@ -48,12 +48,26 @@ one base-datum module can serve both systems.
 | Depth | 13.5–14.0 mm | ±0.5 |
 | Front hook notch | ~4 mm tall (4–8 mm below surface), 4–5 mm deep, R2 root | both, ±1 |
 | Rear side indents (both faces) | ~15 long × 5–8 tall × 0.8–1.0 deep, top ~3 mm below surface | length agrees; height/depth differ (reverse-engineered) |
+| Side pockets, as built since 2026-12-17 | the tab's outline seen from the side, 2 mm in, 0.5 deep, corners R1 in the face, R0.3 where wall meets floor; on either face of a symmetric fin's tabs, on the cambered side only of a flat-inside or cambered fin's | from the boards the fins go into and the solid in CAD (Tobias); replaces the rear indents, whose place is inside the rear pocket |
+| Bottom edges, as built since 2026-12-17 | every bottom edge R2.5 (the tab is 6.15 thick as printed, so a flat strip 1.15 wide remains) | from the boards the fins go into (Tobias) |
+| Leading end of the front tab, as built since 2026-12-17 | the upright edges of the lip above the notch and of the nose below it R2.5, the bottom's radius (the nose's lower corners are parts of a sphere) | marked on the solid in CAD (Tobias) |
 | TE rake of tabs | ~20°; 1.5 mm × 45° chamfers | single source (STEP) |
 | Plug envelope (official) | 110 × 37.5 mm | official |
 
 3D-print practice: printed indents work but deform after several insert/remove cycles
 (PETG); the plug's two grub screws are the standard fallback. Expose indent depth as a
 parameter.
+
+**The pockets and the tab's strength.** A pocket thins the tab by its depth from 2 mm
+under the base plane down, inside a rim of full thickness. `sizing.tab_neck_stress_mpa`
+reads that section beside the base plane's: rim and web bending about one axis, the whole
+root moment on it, a stress concentration of 2.0 at the pocket's base fillet (an estimate
+from the stepped-bar charts, to be calibrated on the bench like the base plane's 2.5). By
+that reading the pockets as built (0.5 mm) cost a symmetric fin's tabs 2.5 % and a side
+fin's nothing; 1 mm on both faces would cost a quarter, on one face nothing. The pocket is
+taller than the indents were (2 to 10 mm below the surface against 3 to 9): a spring barrel
+has more room in it and holds the fin less exactly. `TabParams.click_indent_depth` is the
+pocket's depth (0: plain faces).
 
 ## Single-tab (Futures) — MEDIUM-HIGH box envelope, two knowns missing
 

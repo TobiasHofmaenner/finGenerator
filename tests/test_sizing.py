@@ -233,16 +233,19 @@ def test_futures_single_tab_is_stronger_than_fcs_ii():
     # 7.19 mm bar where FCS II puts two 6.35 mm ones, so S is ~1.5x larger and
     # the same fin is meaningfully better mounted. Worth knowing when a rider
     # asks which board to buy.
-    def s_for(system, base):
+    def s_for(system, base, **tab_kw):
         fin = FinParams(outline=OutlineParams(base=base),
                         foil=FoilParams(family=FoilFamily.SYMMETRIC, thickness_ratio=0.09),
-                        tabs=TabParams(system=system))
+                        tabs=TabParams(system=system, **tab_kw))
         return tab_neck_stress_mpa(fin, 10.0, 0.0)
 
-    click = s_for(TabSystem.CLICK_TAB, 110.0)
+    click = s_for(TabSystem.CLICK_TAB, 110.0, click_indent_depth=0.0)
     single = s_for(TabSystem.SINGLE_TAB, 110.0)
     assert single < click                      # lower stress = stronger mount
     assert click / single == pytest.approx(1.5, abs=0.15)
+    # with the click tab's side pockets (0.5 mm on either face of this symmetric fin,
+    # since 2026-12-17) the gap is a little wider
+    assert s_for(TabSystem.CLICK_TAB, 110.0) / single == pytest.approx(1.66, abs=0.03)
     # SINGLE_TAB's length tracks the base and clamps at 110 mm.
     assert s_for(TabSystem.SINGLE_TAB, 250.0) == pytest.approx(
         s_for(TabSystem.SINGLE_TAB, 122.0), rel=1e-9)
