@@ -2975,3 +2975,63 @@ What would change the plan: the low kind NOT being what tail 0.85 or roll 0.70 r
 "the low one is what a looser tail and a quicker roll give", as put to Tobias, is wrong and he
 is told); a stiff or calm end reached for under half a felt step (then those ends stay in
 the quiz).
+As found (2026-12-17T11:27Z; six jobs of 31 to 48 min with 9 workers; design-jobs/kind/):
+  1. r06: +1.136, the same set (side 140 on 123, 5.0 %, t/c 0.144 from 0.147; centre 140 on
+     106). MISSED by 0.016 on the high side: dropping the peak-load gate gained nothing, and
+     the design's own peak-load reading is 1.42 / 1.97, so that gate was not what held this
+     rider. Blades 4.6 / 6.6 times the turn's load, tabs 2.02 / 2.11. Tip deflection 5.3 /
+     7.4 % of span on the 15 %; washout 2.94 / 2.70 % on the 3 %: the gate nearest binding.
+  2. The test rider: tall on all three seeds (side 139 to 140 mm, 4.1 to 5.0 %), every one
+     of the fifteen starts tall, one chain of refinement each. Scores +0.172 / +0.117 /
+     +0.086: seed 0 is 0.03 over the band (the recipe's spread for this rider is 0.09, not
+     0.06). MISSED on the response: 42.0 / 37.8 / 41.1 N per degree, not 41 to 43; see
+     below.
+  3. r13 (PET-CF): as forecast. Both kinds refined, the low one +0.029 (102 on 107, 2.0 %,
+     34.3 N per degree), the tall one +0.135 (138 on 107, 4.1 %), level, the tall returned
+     and the low kept beside it.
+  4. r12 (dual tabs): the low kind, +0.049 (103 on 116, 2.0 %; centre 139 on 80), but not by
+     the route forecast: the best start was the template's (+0.447 at 119 mm, 40.8 N per
+     degree), and its refinement crossed to the low fin (two refinements, the second gained
+     nothing). Three of the five starts ended outside the tab's floor, as on 12-07.
+"What would change the plan": neither met. Two things found on reading the six term by term:
+  (a) One set's response read 37.8 or 42.0 N per degree by a difference of 0.01 N. On the
+      policy for built fins every good is read on both readings of the outside fin and
+      scored at the worse; the working point's margins came with whichever reading had the
+      larger drag at the TURN's force. The tall sets on a short base (r01-seed1, r13: side
+      138 on 106, 4.1 %) are the same set within a millimetre, their outside fin passes its
+      lower mark before the working force, the two readings are 8 to 10 % apart there
+      (sections 41.5 / 42.0, blade 37.8 / 38.8), and their two turn drags are 50.30 / 50.35
+      and 50.41 / 50.40 N: so one took the blade's working point and the other the
+      sections'. The response is a feel setting and the kind rule's key since today, so it
+      has to be one number: now the reading on which the set answers less directly, both
+      on file (`response_<reading>_n_per_deg`). Read so, the tall sets are 42.0 / 37.8 /
+      41.1 and 38.8, the low ones 34.3 and 34.9; roll damping as placed 1.48 to 1.56
+      against 0.99 to 1.02.
+  (b) The rule for two level kinds asked only the best START for a more direct neighbour.
+      r12's best start was not the low kind, its refinement was; r01-seed1's refinement took
+      a 42.5 N per degree start to 37.8. Neither was looked at again. And with (a) the low
+      and the tall kinds are 8 to 22 % apart in response, on a threshold of 8 %: too near
+      for a rule that is to end the luck of the starts. Their roll damping is 45 to 58 %
+      apart. Changed: two sets are of two kinds where one is ahead by more than 15 % (half a
+      felt step of a feel setting, `KIND_APART`) in the response or in the roll damping as
+      placed and not behind by as much in the other; the rule is read on the refined design;
+      the more direct chain is held to its kind; the start a design was refined from stands
+      as found. A feel that was asked for is searched on the score alone (the rule would
+      pull against a looser tail).
+  With (a) and (b) the six jobs' outcomes do not change on their own searches (same seeds,
+  same starts): r13 refines the same two sets and returns the tall one; r12's template
+  start is 0.40 behind its refinement, not level; the seeds' starts are within 15 % of
+  their designs except r01-seed1's "135 mm, 2.2 %" start (44.2 N per degree at +0.408).
+
+-- forecast (2026-12-17T11:38Z): the rule as changed, on the one job where it does more (laptop; design-jobs/kind/r01-seed1-again.json) --
+r01-seed1 again, same seed: the same five starts and the same refinement (+0.117, 37.8 N per
+degree); then the "135 mm, 2.2 %" start (+0.408, 140 mm at 2.6 %) is refined as the more
+direct kind, held to 43.5 N per degree or more. I expect its refinement to go for camber and
+leave its kind (not taken), the start to stand at +0.408, 0.29 behind: not level, the design
+unchanged, one chain more on the clock (about 7 min).
+What would change the plan: that chain ending inside a quarter of a felt step of +0.117 at
+43.5 N per degree or more. Then the job returns it, the balanced set for this rider is more
+direct than any of today's, and the three seeds are rerun on the changed rule before the
+audit's reference (design-jobs/kind/r01.json) is used for anything a rider sees.
+The audit's forecast of 09:35Z stands, with the response read as in (a): its reference set
+(r01) reads 42.0 on both readings and 1.56 N m s (I wrote 1.52: that was the 12-07 sets').

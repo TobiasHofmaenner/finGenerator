@@ -1214,8 +1214,14 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         f_turn = turn_force_n(rider.weight_kg, rider.bank)
         f_work_set = spider.work_force_n(rider.weight_kg) / SET_WORK_SHARE
         # one reading of the fin on the outside of the turn, or both with every good
-        # at the worse one (`sethydro.readings`); the margins are then those of the
-        # reading with the larger drag at the turn's force
+        # at the worse one (`sethydro.readings`); the margins of the knee and of the
+        # turn are then those of the reading with the larger drag at the turn's force,
+        # and the working point is that of the reading on which the set answers less
+        # directly (more slip for the working force). Until 2026-12-17 the working
+        # point came with the turn's reading, so one set's response read 37.8 or 42.0
+        # N per degree as its two turn drags differed by 0.01 N either way: where the
+        # outside fin of a cambered set passes its lower mark before the working force
+        # the two readings are 8 to 10 % apart there.
         read = {}
         for rule in sethydro.readings(rider.outside_fin_rule):
             with sethydro.outside_fin_rule(rule):
@@ -1223,7 +1229,10 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         goods = {k: (min if k == "hold" else max)(r[0][k] for r in read.values())
                  for k in next(iter(read.values()))[0]}
         governing = max(read, key=lambda r: read[r][0]["turn_drag_n"])
-        _, s_knee, s_work, s_turn, _ = read[governing]
+        _, s_knee, _, s_turn, _ = read[governing]
+        answers = {rule: r[2].total_force_n / max(r[2].leeway_deg, 1e-6)
+                   for rule, r in read.items()}
+        s_work = read[min(answers, key=answers.get)][2]
         # the designed blade's part of the turn's force: the more loaded of its two
         # hands (a side fin is built as a pair; on a cambered set the fin on the
         # outside of the turn can carry the most)
@@ -1257,6 +1266,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         if len(read) > 1:
             set_margins.update({f"turn_drag_{rule}_n": r[0]["turn_drag_n"]
                                 for rule, r in read.items()})
+            set_margins.update({f"response_{rule}_n_per_deg": v
+                                for rule, v in answers.items()})
     # The tab in the rider's own hardest turn (`RiderSpec.tab_turn_sf_min`): the whole
     # of the turn's force at the designed blade's share, at the flex model's load arm,
     # against the print's wet as-printed strength with no factor in it. The stress is
@@ -2163,21 +2174,30 @@ REFINE_SIGMA = 0.08
 REFINE_GAIN = 0.1
 REFINE_MOST = 4
 # Two kinds of set can be level. On the score as corrected on 2026-12-07 the test rider
-# has a low side fin (100 mm, 2 % of camber: the working force at 4.5 deg of slip) and a
-# tall one (140 mm, 4-5 %: at 3.7 deg) within a tenth of a felt step of each other, and
-# level in the set simulations up to 300 N (bench/configs/README.md); which of them a
-# job returned was the luck of its starts. Decided 2026-12-17: a job returns the more
-# direct kind, the one that makes the working force at the least slip (the set's
-# response, `margins["response_n_per_deg"]`); the other is what the rider's feel
-# settings ask for. So where a start ended at a set that answers more directly than the
-# best one by more than `KIND_APART` (seeds of one kind differ by 3 % in response, the
-# two kinds by 20 %) and is not far behind it, that set is refined as well, and of the
-# two refined designs the more direct one is the job's where they end within
-# `KIND_LEVEL` felt steps: a quarter of the least difference a rider notices (seeds of
-# one kind differ by 0.06, the kinds by 0.03 to 0.10). "Not far behind" is twice that
-# before refinement, which has gained 0.05 to 0.15 where no gate binds.
+# has a low side fin (100 mm, 2 % of camber: the working force at 4.5 deg of slip, roll
+# damping as placed 1.0 N m s) and a tall one (140 mm, 4-5 %: at 3.7 to 4.1 deg, 1.5
+# N m s) within a tenth of a felt step of each other, and level in the set simulations
+# up to 300 N (bench/configs/README.md); which of them a job returned was the luck of
+# its starts. Decided 2026-12-17: a job returns the more direct kind (stiffer in the
+# tail, calmer in roll); the other is what the rider's feel settings ask for.
+#
+# Two sets are of two kinds where a rider would feel one as the more direct: ahead of
+# the other by more than `KIND_APART` in one of the two feel settings (`SET_TASTES`:
+# the response, the roll damping as placed) and not behind it by as much in the other.
+# `KIND_APART` is half a felt step of a feel setting (`TASTE_STEP`). The tall sets of
+# three seeds differ by 11 % in response and 5 % in roll damping (one kind); the low
+# kind has 0.82 to 0.92 of their response and 0.63 to 0.69 of their roll damping.
+#
+# The rule is read on the design a job would return. Its best start is refined; where
+# another set the job found is of the more direct kind than that design and not far
+# behind it, that set is refined as well, held to its kind, and is the job's where the
+# two end within `KIND_LEVEL` felt steps of score: a quarter of the least difference a
+# rider notices (seeds of one kind differ by 0.09, the kinds by 0.03 to 0.11). "Not far
+# behind" is twice that before refinement, which has gained 0.05 to 0.15 where no gate
+# binds. (As first built the rule asked only the best START for a more direct
+# neighbour, so a refinement that changed kind went unseen.)
 KIND_LEVEL = 0.25
-KIND_APART = 0.08
+KIND_APART = 0.15
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
@@ -2211,9 +2231,10 @@ class SetDesign:
 
     best: OptimizationResult
     ledger: list[dict]
-    # Where two kinds of set were refined (`KIND_LEVEL`): the one not chosen, and what
-    # decided ("score", "response_n_per_deg" and "side_depth_mm" of both, "level"
-    # whether they ended level, "chosen" in words). None where one kind was refined.
+    # Where the job found two kinds of set (`KIND_LEVEL`): the one not chosen, and what
+    # decided ("score", the two feel settings and "side_depth_mm" of both, "as_found"
+    # where the more direct one is the start the best was refined from, "level" whether
+    # they ended level, "chosen" in words). None where it found one kind.
     alternative: OptimizationResult | None = None
     kinds: dict | None = None
 
@@ -2230,6 +2251,19 @@ def _response(res: OptimizationResult) -> float:
     return float(res.result.margins.get("response_n_per_deg", 0.0))
 
 
+def _feel(res: OptimizationResult) -> tuple[float, ...]:
+    """What a rider feels of a set, in `SET_TASTES`' order."""
+    return tuple(float(res.result.margins.get(name, 0.0)) for name in SET_TASTES)
+
+
+def _the_more_direct_kind(a: OptimizationResult, b: OptimizationResult) -> bool:
+    """Whether a rider would feel `a` as a more direct kind of set than `b`: ahead of it
+    by more than `KIND_APART` in one feel setting, not behind it by as much in the other."""
+    ratios = [x / y for x, y in zip(_feel(a), _feel(b), strict=True) if x > 0.0 and y > 0.0]
+    return (bool(ratios) and max(ratios) > 1.0 + KIND_APART
+            and min(ratios) > 1.0 / (1.0 + KIND_APART))
+
+
 def _more_direct(best: OptimizationResult, found: list[OptimizationResult],
                  level: float) -> OptimizationResult | None:
     """The best-scoring of the sets in `found` that are of a more direct kind than
@@ -2239,21 +2273,23 @@ def _more_direct(best: OptimizationResult, found: list[OptimizationResult],
     if not inside or level <= 0.0:
         return None
     kind = [c for c in found if _set_rank(c)[0] and score - _set_rank(c)[1] <= 2.0 * level
-            and _response(c) > (1.0 + KIND_APART) * _response(best)]
+            and _the_more_direct_kind(c, best)]
     return max(kind, key=_set_rank) if kind else None
 
 
 def _level_choice(best: OptimizationResult, direct: OptimizationResult,
                   level: float) -> tuple[OptimizationResult, bool]:
-    """(the design, whether the two were level) of two refined sets: inside the gates
-    first; then, where they are of two kinds (`KIND_APART`) and within `level` of each
-    other, the more direct; else the better score."""
+    """(the design, whether the two were level) of two sets: inside the gates first;
+    then, where they are of two kinds (`KIND_APART`) and within `level` of each other,
+    the more direct; else the better score."""
     (a_in, a), (b_in, b) = _set_rank(best), _set_rank(direct)
     if a_in != b_in:
         return (best if a_in else direct), False
-    ra, rb = _response(best), _response(direct)
-    if a_in and abs(a - b) <= level and max(ra, rb) > (1.0 + KIND_APART) * min(ra, rb):
-        return (best if ra > rb else direct), True
+    if a_in and abs(a - b) <= level:
+        if _the_more_direct_kind(direct, best):
+            return direct, True
+        if _the_more_direct_kind(best, direct):
+            return best, True
     return (best if a >= b else direct), False
 
 
@@ -2270,9 +2306,9 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     for study, searches a start's two fins together from where they begin), the best of them
     refined with both fins at once (`budget_evals` again, and again from its own result
     while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times).
-    Where a start ended at a more direct kind of set not far behind the best, that one is
-    refined too and the more direct of the two is the design if they end within
-    `level_within` felt steps (`KIND_LEVEL`; 0 for the best score alone, as before
+    Where a start ended at a more direct kind of set than that design and not far behind
+    it, that one is refined too (held to its kind) and is the design if the two end
+    within `level_within` felt steps (`KIND_LEVEL`; 0 for the best score alone, as before
     2026-12-17); the other is `SetDesign.alternative`. Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
     offered. `progress` gets whole-run counts, its stage naming the start; `between` is
@@ -2295,7 +2331,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         return cb
 
     def where(res: OptimizationResult) -> dict:
-        return {"response_n_per_deg": round(_response(res), 2),
+        return {**{name: round(v, 3) for name, v in zip(SET_TASTES, _feel(res), strict=True)},
                 "side_depth_mm": round(res.fin.outline.depth, 1),
                 "side_camber": round(res.fin.foil.camber_ratio, 4)}
 
@@ -2323,7 +2359,10 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         if best is None or _set_rank(res) > _set_rank(best):
             best = res
 
-    def refine(design: OptimizationResult, name: str) -> OptimizationResult:
+    def refine(design: OptimizationResult, name: str,
+               than: OptimizationResult | None = None) -> OptimizationResult:
+        """`design` refined; with `than`, only while it stays the more direct kind of
+        the two (a refinement that leaves the kind is in the ledger, not taken)."""
         for k in range(REFINE_MOST):
             if between is not None:
                 between()
@@ -2331,26 +2370,32 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
             refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
                                      workers=workers, start=(design.fin, design.center),
                                      sigma=REFINE_SIGMA)
+            stays = than is None or _the_more_direct_kind(refined, than)
             ledger.append({"start": f"{name}, both fins at once" + (", again" if k else ""),
                            "objective": refined.result.objective,
                            "feasible": _set_rank(refined)[0], "n_evals": refined.n_evals,
-                           "wall_s": round(time.perf_counter() - t0, 1), **where(refined)})
+                           "wall_s": round(time.perf_counter() - t0, 1), **where(refined),
+                           **({} if stays else {"left_its_kind": True})})
             (was_inside, was), (inside, now) = _set_rank(design), _set_rank(refined)
-            if (inside, now) > (was_inside, was):
+            if stays and (inside, now) > (was_inside, was):
                 design = refined
-            if not (inside and not was_inside) and now - was <= REFINE_GAIN:
+            if not stays or (not (inside and not was_inside) and now - was <= REFINE_GAIN):
                 break
         return design
 
-    other = _more_direct(best, found, level_within)
+    began = best
     best = refine(best, "the best")
+    other = _more_direct(best, found, level_within)
     if other is None:
         return SetDesign(best=best, ledger=ledger)
-    direct = refine(other, "the more direct kind")
+    # the start the best was refined from: the same search again would leave its kind
+    # the same way, so it stands as it was found
+    direct = other if other is began else refine(other, "the more direct kind", than=best)
     chosen, level = _level_choice(best, direct, level_within)
     kinds = {"best": {"score": best.result.objective, **where(best)},
-             "more_direct": {"score": direct.result.objective, **where(direct)},
-             "level": level, "level_within": level_within,
+             "more_direct": {"score": direct.result.objective, **where(direct),
+                             "as_found": other is began},
+             "level": level, "level_within": level_within, "apart": KIND_APART,
              "chosen": "the more direct kind" if chosen is direct else "the best"}
     return SetDesign(best=chosen, ledger=ledger, kinds=kinds,
                      alternative=best if chosen is direct else direct)
@@ -2524,7 +2569,10 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
     calm); 1.0, or a name left out, asks for the balanced set. The recipe (`design_set`)
     is run for the rider as given and, where a multiple is off 1, again with the rider
     held to the bands those multiples make of the first run's set: below 1 "at most",
-    above 1 "at least" (`taste_bands_from_multiples`). `progress` counts both runs."""
+    above 1 "at least" (`taste_bands_from_multiples`). The second run takes the best
+    score alone: the rule for two level kinds of set (`KIND_LEVEL`) is what a rider who
+    asked for no feel gets, and would pull against one who asked for a looser tail.
+    `progress` counts both runs."""
     if rider.taste_bands:
         raise ValueError("give tastes as multiples OR RiderSpec.taste_bands, not both")
     unknown = set(tastes) - set(SET_TASTES)
@@ -2556,7 +2604,8 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
                          reached=dict.fromkeys(SET_TASTES, True))
     tasted = design_set(dataclasses.replace(rider, taste_bands=bands),
                         budget_evals=budget_evals, seed=seed, workers=workers,
-                        progress=stage_cb(1, "the feel asked for"), between=between)
+                        progress=stage_cb(1, "the feel asked for"), between=between,
+                        level_within=0.0)
     achieved, reached = set_feel(balanced.best, tasted.best, bands)
     return TastedSet(balanced=balanced, tasted=tasted, multiples=multiples,
                      reference=reference, bands=bands, achieved=achieved, reached=reached)

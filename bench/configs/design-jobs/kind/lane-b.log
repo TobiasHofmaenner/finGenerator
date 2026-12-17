@@ -1,0 +1,27 @@
+09:29Z lane b: 599acfc the blade read in the rider's own hardest turn; of two level k
+10:01Z == r01
+  the template                             +0.193  feasible True  3000 evaluations, 283 s  (140 mm, 4.2 %, 42.7 N per deg)
+  100 mm, 2.2 %                            +0.226  feasible True  3000 evaluations, 288 s  (140 mm, 4.3 %, 42.8 N per deg)
+  100 mm, 4.2 %                            +0.172  feasible True  3000 evaluations, 308 s  (140 mm, 5.0 %, 42.0 N per deg)
+  135 mm, 2.2 %                            +0.185  feasible True  3000 evaluations, 287 s  (140 mm, 4.1 %, 42.9 N per deg)
+  135 mm, 4.2 %                            +0.194  feasible True  3000 evaluations, 347 s  (140 mm, 4.2 %, 42.8 N per deg)
+  the best, both fins at once              +0.172  feasible True  3001 evaluations, 405 s  (140 mm, 5.0 %, 42.0 N per deg)
+design: +0.172, side 140 on 120, 5.0 %, t/c 0.160; turn 50.3 N, hold 0.74; feasible True; 1917 s with 9 workers
+10:44Z == r01-seed1
+  the template                             +0.240  feasible True  3000 evaluations, 432 s  (140 mm, 5.0 %, 43.4 N per deg)
+  100 mm, 2.2 %                            +0.230  feasible True  3000 evaluations, 460 s  (140 mm, 5.0 %, 43.2 N per deg)
+  100 mm, 4.2 %                            +0.227  feasible True  3000 evaluations, 452 s  (140 mm, 4.6 %, 42.8 N per deg)
+  135 mm, 2.2 %                            +0.408  feasible True  3000 evaluations, 355 s  (140 mm, 2.6 %, 44.2 N per deg)
+  135 mm, 4.2 %                            +0.179  feasible True  3000 evaluations, 390 s  (140 mm, 4.2 %, 42.5 N per deg)
+  the best, both fins at once              +0.117  feasible True  3001 evaluations, 442 s  (139 mm, 4.1 %, 37.8 N per deg)
+design: +0.117, side 139 on 106, 4.1 %, t/c 0.155; turn 50.3 N, hold 0.71; feasible True; 2530 s with 9 workers
+11:26Z == r01-seed2
+  the template                             +0.249  feasible True  3000 evaluations, 463 s  (140 mm, 4.6 %, 42.8 N per deg)
+  100 mm, 2.2 %                            +0.225  feasible True  3000 evaluations, 376 s  (140 mm, 5.0 %, 43.1 N per deg)
+  100 mm, 4.2 %                            +0.204  feasible True  3000 evaluations, 376 s  (140 mm, 5.0 %, 42.7 N per deg)
+  135 mm, 2.2 %                            +0.526  feasible True  3000 evaluations, 348 s  (140 mm, 2.9 %, 45.9 N per deg)
+  135 mm, 4.2 %                            +0.226  feasible True  3000 evaluations, 352 s  (140 mm, 4.6 %, 43.6 N per deg)
+  the best, both fins at once              +0.086  feasible True  3001 evaluations, 309 s  (140 mm, 4.8 %, 41.0 N per deg)
+  the best, both fins at once, again       +0.086  feasible True  3001 evaluations, 339 s  (140 mm, 4.8 %, 41.0 N per deg)
+design: +0.086, side 140 on 114, 4.8 %, t/c 0.159; turn 50.5 N, hold 0.74; feasible True; 2563 s with 9 workers
+11:26Z lane b done

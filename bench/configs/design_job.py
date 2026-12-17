@@ -143,6 +143,8 @@ def main() -> None:
         multiples = {"response_n_per_deg": a.tail, "set_roll_damping_nm_s": a.roll}
         feel = {"from": a.feel_from.name, "reference": reference, "multiples": multiples,
                 "bands": O.taste_bands_from_multiples(reference, multiples)}
+        # as `design_set_with_tastes` runs its second pass: the best score alone
+        a.level_within = 0.0
     rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
                       tab_gate=gate, tab_turn_sf=a.tab_turn_sf,
                       peak_stress_gate=a.peak_stress_gate,
@@ -228,14 +230,21 @@ def main() -> None:
         print(f"  {row['start']:40s} {row['objective']:+.3f}  feasible {row['feasible']}  "
               f"{row['n_evals']} evaluations, {row['wall_s']:.0f} s"
               + (f"  ({row['side_depth_mm']:.0f} mm, {100 * row['side_camber']:.1f} %, "
-                 f"{row['response_n_per_deg']:.1f} N per deg)"
-                 if "response_n_per_deg" in row else ""))
+                 f"{row['response_n_per_deg']:.1f} N per deg"
+                 + (f", roll {row['set_roll_damping_nm_s']:.2f} N m s"
+                    if "set_roll_damping_nm_s" in row else "") + ")"
+                 if "response_n_per_deg" in row else "")
+              + ("  left its kind, not taken" if row.get("left_its_kind") else ""))
     if design.kinds is not None:
         k = design.kinds
-        print(f"two kinds refined: the best {k['best']['score']:+.3f} at "
-              f"{k['best']['response_n_per_deg']:.1f} N per deg, the more direct "
-              f"{k['more_direct']['score']:+.3f} at {k['more_direct']['response_n_per_deg']:.1f}; "
-              f"{'level' if k['level'] else 'not level'} within {k['level_within']:g}: "
+
+        def feel_of(w: dict) -> str:
+            return (f"{w['score']:+.3f} at {w['response_n_per_deg']:.1f} N per deg, roll "
+                    f"{w['set_roll_damping_nm_s']:.2f} N m s")
+        print(f"two kinds: the best {feel_of(k['best'])}; the more direct "
+              f"{feel_of(k['more_direct'])}"
+              + (" (as its start found it)" if k["more_direct"].get("as_found") else "")
+              + f"; {'level' if k['level'] else 'not level'} within {k['level_within']:g}: "
               f"{k['chosen']}")
     if feel is not None:
         print("feel: " + ", ".join(

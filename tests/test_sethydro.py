@@ -510,19 +510,22 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
 
 def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
     # decided 2026-12-17: a low and a tall side fin end within a tenth of a felt step for
-    # the test rider, and which a job returned was the luck of its starts. A start that
-    # ended at a more direct kind (more side force per degree of slip, by more than
-    # KIND_APART) not far behind the best is refined too; of the two the more direct is
-    # the design where they end within KIND_LEVEL, and the other is kept beside it
+    # the test rider, and which a job returned was the luck of its starts. Two sets are of
+    # two kinds where a rider would feel one as the more direct: ahead by more than
+    # KIND_APART in the response or in the roll damping as placed, not behind by as much
+    # in the other. Where the job found a set of the more direct kind than the design it
+    # would return, not far behind it, that set is refined too, held to its kind; it is
+    # the design where the two end within KIND_LEVEL, and the other is kept beside it
     from fingen import optimize as O
     rider = _rider(FinConfig.THRUSTER)
+    low, tall = (34.0, 1.0), (42.0, 1.5)
 
     def run(starts, refined, **kw):
         ends, calls = iter(starts), []
 
-        def with_(out, score, response, inside=True):
+        def with_(out, score, feel, inside=True):
             res = dataclasses.replace(out.result, objective=score, feasible=inside, margins={
-                **out.result.margins, "response_n_per_deg": response})
+                **out.result.margins, **dict(zip(O.SET_TASTES, feel, strict=True))})
             return dataclasses.replace(out, result=res, center_result=res)
 
         def start(r, budget_evals, seed, workers, x0, sigma, progress):
@@ -548,56 +551,126 @@ def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
         return O.design_set(rider, budget_evals=10, seed=0, workers=1, **kw), calls
 
     # the starts: the template (115 mm), 100 mm twice, 135 mm twice. The low fin scores
-    # best (0.04, 34 N per degree); three tall ones are more direct and not far behind
-    starts = [(0.30, 41.0), (0.04, 34.0), (0.25, 35.0), (0.18, 42.0), (0.22, 41.5)]
-    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.10, 42.0)})
+    # best (0.04); three tall ones are more direct and not far behind. Refined, the tall
+    # one answers less directly than its start did and is still the tall kind (its roll)
+    starts = [(0.30, (41.0, 1.5)), (0.04, low), (0.25, (35.0, 1.0)), (0.18, tall),
+              (0.22, (41.5, 1.5))]
+    d, calls = run(starts, {100: (0.04, low), 135: (0.10, (38.0, 1.5))})
     assert calls == [100, 135]                # the best, then the best of the tall kind
     assert d.best.fin.outline.depth == pytest.approx(135.0, abs=0.5)
     assert d.best.result.objective == 0.10
     assert d.alternative.result.objective == 0.04
     assert d.kinds["level"] and d.kinds["chosen"] == "the more direct kind"
+    assert d.kinds["apart"] == O.KIND_APART
     assert d.kinds["best"]["response_n_per_deg"] == 34.0
-    assert d.kinds["more_direct"] == {"score": 0.10, "response_n_per_deg": 42.0,
-                                      "side_depth_mm": pytest.approx(135.0, abs=0.5),
-                                      "side_camber": pytest.approx(0.022, abs=1e-3)}
+    assert d.kinds["more_direct"] == {
+        "score": 0.10, "response_n_per_deg": 38.0, "set_roll_damping_nm_s": 1.5,
+        "side_depth_mm": pytest.approx(135.0, abs=0.5),
+        "side_camber": pytest.approx(0.022, abs=1e-3), "as_found": False}
     assert [row["start"] for row in d.ledger[5:]] == [
         "the best, both fins at once", "the more direct kind, both fins at once"]
     assert [row["response_n_per_deg"] for row in d.ledger] == [
-        41.0, 34.0, 35.0, 42.0, 41.5, 34.0, 42.0]
+        41.0, 34.0, 35.0, 42.0, 41.5, 34.0, 38.0]
+    assert [row["set_roll_damping_nm_s"] for row in d.ledger] == [
+        1.5, 1.0, 1.0, 1.5, 1.5, 1.0, 1.5]
     # refined, the tall one ends more than a quarter of a felt step behind: not level,
     # the better score is the design and the tall one is the alternative
-    behind = [(0.50, 41.0), (0.04, 34.0), (0.25, 35.0), (0.45, 42.0), (0.52, 41.5)]
-    d, calls = run(behind, {100: (0.04, 34.0), 135: (0.31, 42.0)})
+    behind = [(0.50, (41.0, 1.5)), (0.04, low), (0.25, (35.0, 1.0)), (0.45, tall),
+              (0.52, (41.5, 1.5))]
+    d, calls = run(behind, {100: (0.04, low), 135: (0.31, tall)})
     assert calls == [100, 135, 135] and d.best.result.objective == 0.04
     assert not d.kinds["level"] and d.kinds["chosen"] == "the best"
     assert d.alternative.result.objective == 0.31
     # a refinement that ends worse than its start leaves the start, which is level here
-    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.31, 42.0)})
+    d, calls = run(starts, {100: (0.04, low), 135: (0.31, tall)})
     assert calls == [100, 135] and d.best.result.objective == 0.18 and d.kinds["level"]
     # the more direct one ends better outright
-    d, _ = run(starts, {100: (0.04, 34.0), 135: (-0.05, 42.0)})
+    d, _ = run(starts, {100: (0.04, low), 135: (-0.05, tall)})
     assert d.best.result.objective == -0.05 and d.kinds["level"]
-    # both refinements end at one kind: the better score, whichever chain found it
-    d, _ = run(starts, {100: (0.03, 41.0), 135: (0.10, 42.0)})
-    assert d.best.result.objective == 0.03 and not d.kinds["level"]
+    # the more direct one's refinement leaves its kind (a better score, at the low fin):
+    # in the ledger, not taken; the set stands as its start found it
+    d, calls = run(starts, {100: (0.04, low), 135: (0.02, (34.5, 1.0))})
+    assert calls == [100, 135] and d.ledger[-1]["left_its_kind"]
+    assert d.best.result.objective == 0.18 and d.kinds["level"]
+    assert d.alternative.result.objective == 0.04
+    # the rule is read on the design, not on the best start. The best start is a tall
+    # set and its refinement ends at the low kind: the start is the more direct set the
+    # job found, level with what it was refined to, and stands as it was found
+    tall_first = [(0.30, (41.0, 1.5)), (0.50, low), (0.55, (35.0, 1.0)), (0.18, tall),
+                  (0.32, (41.5, 1.5))]
+    d, calls = run(tall_first, {135: (0.05, low)})
+    assert calls == [135, 135]                # the gain was worth a second refinement
+    assert d.best.result.objective == 0.18 and d.kinds["more_direct"]["as_found"]
+    assert d.kinds["level"] and d.alternative.result.objective == 0.05
+    assert [row["start"] for row in d.ledger[5:]] == [
+        "the best, both fins at once", "the best, both fins at once, again"]
+    # ... and where that start is not level with it, the refined design is the job's
+    far_first = [(0.60, (41.0, 1.5)), (0.70, low), (0.75, (35.0, 1.0)), (0.45, tall),
+                 (0.62, (41.5, 1.5))]
+    d, _ = run(far_first, {135: (0.05, low)})
+    assert d.best.result.objective == 0.05 and not d.kinds["level"]
+    assert d.kinds["more_direct"]["as_found"] and d.alternative.result.objective == 0.45
+    # the best's refinement ends at the more direct kind itself: nothing is left to weigh
+    d, calls = run(starts, {100: (0.03, (41.0, 1.5)), 135: (0.10, tall)})
+    assert calls == [100] and d.best.result.objective == 0.03 and d.kinds is None
     # a refinement never trades a design inside its gates for one outside them, so both
     # are inside here; the choice itself still ranks the gates first
+    d, _ = run(starts, {100: (0.04, low), 135: (0.10, tall)})
     outside = dataclasses.replace(d.alternative, result=dataclasses.replace(
         d.alternative.result, objective=-1.0, feasible=False))
     assert O._level_choice(d.best, outside, O.KIND_LEVEL) == (d.best, False)
     assert O._level_choice(outside, d.best, O.KIND_LEVEL) == (d.best, False)
-    # nothing more direct than the best, or only far behind it, or outside its gates:
-    # one refinement, as before
-    for ends in ([(0.30, 41.0), (0.24, 34.0), (0.25, 35.0), (0.04, 42.0), (0.22, 41.5)],
-                 [(0.60, 41.0), (0.04, 34.0), (0.25, 35.0), (0.58, 42.0), (0.62, 41.5)],
-                 [(0.30, 36.0), (0.04, 34.0), (0.25, 35.0), (0.18, 36.5), (0.22, 36.0)],
-                 [(0.30, 41.0, False), (0.04, 34.0), (0.25, 35.0), (0.18, 42.0, False),
-                  (0.22, 41.5, False)]):
-        d, calls = run(ends, {100: (0.04, 34.0), 135: (0.04, 42.0)})
+    # nothing more direct than the best; or only far behind it; or sets a rider would
+    # not tell apart (the tall sets of three seeds: 11 % in response, 5 % in roll); or
+    # one more direct in the tail and as much quicker in roll (no such pair was decided
+    # on); or the more direct ones outside their gates: one refinement, as before
+    for ends in ([(0.30, (41.0, 1.5)), (0.24, low), (0.25, (35.0, 1.0)), (0.04, tall),
+                  (0.22, (41.5, 1.5))],
+                 [(0.60, (41.0, 1.5)), (0.04, low), (0.25, (35.0, 1.0)), (0.58, tall),
+                  (0.62, (41.5, 1.5))],
+                 [(0.30, (36.0, 1.05)), (0.04, low), (0.25, (35.0, 1.0)), (0.18, (37.7, 1.05)),
+                  (0.22, (36.0, 1.1))],
+                 [(0.30, (42.0, 0.85)), (0.04, low), (0.25, (35.0, 1.0)), (0.18, (42.0, 0.8)),
+                  (0.22, (41.5, 0.8))],
+                 [(0.30, (41.0, 1.5), False), (0.04, low), (0.25, (35.0, 1.0)),
+                  (0.18, tall, False), (0.22, (41.5, 1.5), False)]):
+        d, calls = run(ends, {100: (0.04, low), 135: (0.04, tall)})
         assert len(calls) == 1 and d.alternative is None and d.kinds is None
     # the rule switched off: the best score alone
-    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.10, 42.0)}, level_within=0.0)
+    d, calls = run(starts, {100: (0.04, low), 135: (0.10, tall)}, level_within=0.0)
     assert calls == [100] and d.best.result.objective == 0.04 and d.kinds is None
+
+
+def test_the_response_of_a_set_is_read_where_it_answers_less_directly():
+    # found 2026-12-17: on both readings of the outside fin the working point came with
+    # the reading that had the larger drag at the TURN's force, so one set's response read
+    # 37.8 or 42.0 N per degree as its two turn drags differed by 0.01 N either way. A
+    # cambered side fin on a short base passes its lower mark on the outside of the turn
+    # before the working force; there the readings are apart and the response is the
+    # lesser of the two, with both on file
+    from fingen import optimize as O
+    side = FinParams(
+        outline=OutlineParams(depth=138.4, base=107.2, sweep=13.6, tip_width_ratio=0.295,
+                              le_fullness=0.83, te_shape=-0.10),
+        foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=0.148,
+                        camber_ratio=0.0405), thickness_tip_factor=0.78)
+    centre = FinParams(
+        outline=OutlineParams(depth=139.9, base=104.0, sweep=20.6, tip_width_ratio=0.47,
+                              le_fullness=0.73, te_shape=0.02),
+        foil=FoilParams(family=FoilFamily.SYMMETRIC, thickness_ratio=0.087),
+        thickness_tip_factor=0.88)
+    rider = _rider(FinConfig.THRUSTER,
+                   set_context=FinSetParams(config=FinConfig.THRUSTER, center=centre))
+    one = {r: O.evaluate(side, dataclasses.replace(rider, outside_fin_rule=r)).margins
+           for r in sethydro.OUTSIDE_FIN_RULES}
+    answers = {r: m["response_n_per_deg"] for r, m in one.items()}
+    assert max(answers.values()) > 1.05 * min(answers.values())   # or this says nothing
+    both = O.evaluate(side, dataclasses.replace(rider, outside_fin_rule="worse")).margins
+    assert both["response_n_per_deg"] == pytest.approx(min(answers.values()))
+    assert both["set_leeway_work_deg"] == pytest.approx(
+        max(m["set_leeway_work_deg"] for m in one.values()))
+    for rule, v in answers.items():
+        assert both[f"response_{rule}_n_per_deg"] == pytest.approx(v)
 
 
 def test_the_blade_is_read_in_the_rider_s_own_hardest_turn():
@@ -711,8 +784,12 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
             seed=0, grooves_enabled=False, center=centre, center_result=res,
             fin_set=O.set_with(fin, in_set))
 
-    def fake_design_set(r, budget_evals, seed, workers, progress, between):
+    levels: list = []
+
+    def fake_design_set(r, budget_evals, seed, workers, progress, between,
+                        level_within=O.KIND_LEVEL):
         runs.append(r.taste_bands)
+        levels.append(level_within)
         if progress is not None:
             progress(O.OptimizeProgress(stage="start 1 of 5: outline", evals_done=60,
                                         evals_budget=180, best_objective=0.5, best_fin=fin))
@@ -725,6 +802,9 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
                                            "set_roll_damping_nm_s": 0.7},
                                    budget_evals=30, progress=seen.append)
     assert runs[0] is None
+    # the more direct of two level kinds is the balanced set's rule; a feel that was asked
+    # for is searched on the score alone, or the rule would pull against a looser tail
+    assert levels == [O.KIND_LEVEL, 0.0]
     assert runs[1]["response_n_per_deg"][1] == pytest.approx(0.85 * 42.0)     # at most
     assert runs[1]["set_roll_damping_nm_s"][1] == pytest.approx(0.7 * 1.5)
     assert out.reference == {"response_n_per_deg": 42.0, "set_roll_damping_nm_s": 1.5}
