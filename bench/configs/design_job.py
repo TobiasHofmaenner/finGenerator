@@ -5,23 +5,29 @@ worker's policy for a fin to be built.
         [--budget 6000] [--workers 4] [--seed 0] [--start-width 0.12] [--hold 0.74]
         [--tabs click_tab] [--material ppa-cf] [--refine-from FILE.json]
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
+        [--peak-stress-gate] [--level-within 0.25]
         [--largest-start added | only] [--start-search both-at-once]
         [--thick-starts added | only [--thick-tc 0.15]]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
 `service/worker/optimizer.py`: `_SET_POLICY`, copied here and to be kept the same): the
-placed-set model, frontier scoring, cambered side fins, click tabs, PPA-CF; bending 1.3,
-washout 3 %, the tab holding 1.5 times the load of the rider's own hardest turn
-(`RiderSpec.tab_turn_sf_min`; decision D13 of 2026-12-05), camber from 2 %, each good at the
-worse of the two readings of the outside fin. Nothing else goes in: no file to start from.
+placed-set model, frontier scoring, cambered side fins, click tabs, PPA-CF; washout 3 %,
+the tab and the blade each holding 1.5 times the load of the rider's own hardest turn
+(`RiderSpec.tab_turn_sf_min`, decision D13 of 2026-12-05; `blade_turn_sf_min`, the same
+for the blade's bending, 2026-12-17), camber from 2 %, each good at the worse of the two
+readings of the outside fin. Nothing else goes in: no file to start from.
 
 Writes the set as `result_to_dict` has it, the ledger (what every start ended at, and the
 refinement), the wall time and the evaluations spent. `--start-width` overrides the width
 the starts are searched at (`optimize.COLD_START_SIGMA`) for the study of what the recipe's
-parts buy; `--tab-turn-sf` sets the tab's floor to another value, `--no-tab-gate` runs the
-rider with the tab read and not gated at all, `--peak-tab-gate` with the gate of before
-2026-12-05 (the tab at the peak-event load against the allowable, at 1.0; the files in
-`design-jobs/range/` were made with it);
+parts buy; `--tab-turn-sf` sets the reserve of tab and blade to another value,
+`--no-tab-gate` runs the rider with the tab read and not gated at all, `--peak-tab-gate`
+with the gate of before 2026-12-05 (the tab at the peak-event load against the allowable,
+at 1.0; the files in `design-jobs/range/` were made with it); `--peak-stress-gate` with
+the bending gate of before 2026-12-17 (the blade at the peak-event load, 1.3 times the
+allowable; every file up to `design-jobs/fixed/` was made with it). `--level-within` is
+the recipe's rule for two level kinds of set (`optimize.KIND_LEVEL`; 0 switches it off:
+the best score alone, as before 2026-12-17);
 `--refine-from` runs the recipe's last step alone (`optimize_joint` at the refinement's
 width) from the set in a result file, for the same rider flags: whether a design still
 moves when it is refined again. `--response` holds the set's side force per degree of slip
@@ -48,8 +54,12 @@ import fingen.optimize as O
 from fingen import sizing
 from fingen.params import FinConfig, TabParams, TabSystem
 
-POLICY = {"stress_sf_min": 1.3, "washout_max": 0.03, "tab_sf_min": None,
-          "tab_turn_sf_min": 1.5, "camber_min": 0.02, "outside_fin_rule": "worse"}
+POLICY = {"stress_sf_min": None, "blade_turn_sf_min": 1.5, "washout_max": 0.03,
+          "tab_sf_min": None, "tab_turn_sf_min": 1.5, "camber_min": 0.02,
+          "outside_fin_rule": "worse"}
+# The policy before 2026-12-17: the blade's bending at the peak-event load in place of
+# the floor in the rider's own hardest turn. `--peak-stress-gate`.
+PEAK_STRESS_GATE = {"stress_sf_min": 1.3, "blade_turn_sf_min": None}
 # The policy before 2026-12-05 (decision D13): the tab gate at the peak-event load in
 # place of the floor on the tab in the rider's own hardest turn. `--peak-tab-gate`.
 PEAK_TAB_GATE = {"tab_sf_min": 1.0, "tab_turn_sf_min": None}
@@ -60,14 +70,18 @@ def rider_for(weight: float, speed: float, bank: float, hold: float | None,
               config: FinConfig = FinConfig.THRUSTER, tabs: str = "click_tab",
               material: str = "ppa-cf", tab_gate: bool | str = True,
               response: tuple[float, float] | None = None,
-              tab_turn_sf: float | None = None) -> O.RiderSpec:
+              tab_turn_sf: float | None = None,
+              peak_stress_gate: bool = False) -> O.RiderSpec:
     """`tab_gate`: True for the policy's floor on the tab in the rider's own turn (at
-    `tab_turn_sf` where one is given), False for no tab gate of either kind, "peak" for
-    the gate of before 2026-12-05."""
+    `tab_turn_sf` where one is given: the reserve asked of tab and blade), False for no
+    tab gate of either kind, "peak" for the gate of before 2026-12-05.
+    `peak_stress_gate`: the bending gate of before 2026-12-17."""
     policy = {**POLICY, **(PEAK_TAB_GATE if tab_gate == "peak" else {} if tab_gate
-                           else NO_TAB_GATE)}
+                           else NO_TAB_GATE), **(PEAK_STRESS_GATE if peak_stress_gate else {})}
     if tab_turn_sf is not None and tab_gate is True:
         policy["tab_turn_sf_min"] = tab_turn_sf
+    if tab_turn_sf is not None and not peak_stress_gate:
+        policy["blade_turn_sf_min"] = tab_turn_sf
     return O.RiderSpec(
         weight_kg=weight, config=config, material=material, tabs=TabSystem(tabs),
         bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
@@ -91,6 +105,8 @@ def main() -> None:
     ap.add_argument("--no-tab-gate", action="store_true")
     ap.add_argument("--peak-tab-gate", action="store_true")
     ap.add_argument("--tab-turn-sf", type=float, default=None)
+    ap.add_argument("--peak-stress-gate", action="store_true")
+    ap.add_argument("--level-within", type=float, default=O.KIND_LEVEL)
     ap.add_argument("--refine-from", type=Path, default=None)
     ap.add_argument("--largest-start", choices=("no", "added", "only"), default="no")
     ap.add_argument("--thick-starts", choices=("no", "added", "only"), default="no")
@@ -104,6 +120,7 @@ def main() -> None:
     gate = "peak" if a.peak_tab_gate else not a.no_tab_gate
     rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
                       tab_gate=gate, tab_turn_sf=a.tab_turn_sf,
+                      peak_stress_gate=a.peak_stress_gate,
                       response=None if a.response is None else tuple(a.response))
     marks: list[tuple[float, str]] = []
 
@@ -138,7 +155,8 @@ def main() -> None:
             starts = thick if a.thick_starts == "only" else [*(starts or first), *thick]
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
                               progress=progress, starts=starts,
-                              start_search=a.start_search.replace("-", " "))
+                              start_search=a.start_search.replace("-", " "),
+                              level_within=a.level_within)
     else:
         d0 = json.loads(a.refine_from.read_text())
         tabs = TabParams(system=rider.tabs)
@@ -169,14 +187,28 @@ def main() -> None:
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
         "largest_start": a.largest_start, "start_search": a.start_search,
         "thick_starts": a.thick_starts, "thick_tc": a.thick_tc,
+        "level_within": a.level_within, "kinds": design.kinds,
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }
+    if design.alternative is not None:
+        # the kind of set not chosen, whole, beside the design
+        d["design_job"]["alternative"] = O.result_to_dict(design.alternative)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(d, indent=1))
     for row in design.ledger:
-        print(f"  {row['start']:32s} {row['objective']:+.3f}  feasible {row['feasible']}  "
-              f"{row['n_evals']} evaluations, {row['wall_s']:.0f} s")
+        print(f"  {row['start']:40s} {row['objective']:+.3f}  feasible {row['feasible']}  "
+              f"{row['n_evals']} evaluations, {row['wall_s']:.0f} s"
+              + (f"  ({row['side_depth_mm']:.0f} mm, {100 * row['side_camber']:.1f} %, "
+                 f"{row['response_n_per_deg']:.1f} N per deg)"
+                 if "response_n_per_deg" in row else ""))
+    if design.kinds is not None:
+        k = design.kinds
+        print(f"two kinds refined: the best {k['best']['score']:+.3f} at "
+              f"{k['best']['response_n_per_deg']:.1f} N per deg, the more direct "
+              f"{k['more_direct']['score']:+.3f} at {k['more_direct']['response_n_per_deg']:.1f}; "
+              f"{'level' if k['level'] else 'not level'} within {k['level_within']:g}: "
+              f"{k['chosen']}")
     o = design.best.fin
     print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
           f"{o.outline.base:.0f}, {100 * o.foil.camber_ratio:.1f} %, t/c "

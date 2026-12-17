@@ -80,6 +80,7 @@ from fingen.sizing import (
     AnchorSheet,
     Skill,
     anchor,
+    base_bending_stress_mpa,
     check_anchor,
     peak_bending_stress_mpa,
     required_side_force_n,
@@ -269,7 +270,10 @@ class RiderSpec:
     # allowable", which is only honest when the material card is measured — the
     # PAHT-CF card is an APPROXIMATION good to ~+-20-30% on modulus, so a fin
     # meant to be surfed wants real headroom above the gate, not none.
-    stress_sf_min: float = 1.0
+    # None reports the number (`margins["stress_sf_worst"]`) without gating: a job
+    # from the quiz holds the blade to the rider's own hardest turn instead
+    # (`blade_turn_sf_min` below).
+    stress_sf_min: float | None = 1.0
     # Maximum tolerable flex lift-knockdown (washout), as a FRACTION. None = no
     # gate (the original behaviour). This is a HANDLING requirement, not a
     # structural one: nothing else in the objective bounds deflection, and
@@ -309,6 +313,18 @@ class RiderSpec:
     # the floor on that number; None reports it without gating. The side load at
     # which the tab is expected to let go is `margins["tab_break_load_n"]`.
     tab_turn_sf_min: float | None = None
+    # The blade's bending in the rider's OWN hardest turn: the tab's treatment above
+    # for the blade (decided 2026-12-17). `stress_sf_min` reads the blade at the same
+    # peak-event load the tab gate took, and for the fastest, hardest turn of the
+    # quiz's range (60 kg at 9.5 m/s and 55 deg) it was what bound the design. Here
+    # the same load as the tab's: the whole of the turn's force at the designed
+    # blade's share in the set's own solve, at the flex model's load arm; the print's
+    # wet as-printed strength over the worst bending stress that gives (the envelope
+    # of the root-plane estimate and the station sweep, as the peak-load gate takes
+    # it) is `margins["blade_turn_sf"]`, with no safety factor inside it. This is the
+    # floor on that number; None reports it without gating. The side load at which
+    # the blade is expected to let go is `margins["blade_break_load_n"]`.
+    blade_turn_sf_min: float | None = None
     # Tip deflection as a fraction of span, above which the LINEAR flex model
     # that produced every structural number is out of validity. Not a comfort
     # preference — see the gate in evaluate(). None disables it, which should be
@@ -420,6 +436,10 @@ class RiderSpec:
         rules = (*sethydro.OUTSIDE_FIN_RULES, sethydro.WORSE_OF_BOTH)
         if self.tab_turn_sf_min is not None and not self.tab_turn_sf_min > 0.0:
             raise ValueError(f"tab_turn_sf_min {self.tab_turn_sf_min!r} must be positive")
+        if self.blade_turn_sf_min is not None and not self.blade_turn_sf_min > 0.0:
+            raise ValueError(f"blade_turn_sf_min {self.blade_turn_sf_min!r} must be positive")
+        if self.stress_sf_min is not None and not self.stress_sf_min > 0.0:
+            raise ValueError(f"stress_sf_min {self.stress_sf_min!r} must be positive")
         if self.outside_fin_rule is not None and self.outside_fin_rule not in rules:
             raise ValueError(f"outside_fin_rule {self.outside_fin_rule!r} not in {rules}")
         for name, band in (self.taste_bands or {}).items():
@@ -1015,7 +1035,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     worst_stress_sf = sheet.allow_mpa / max(stress_mpa, 1e-12)
     stress_sf = flex.stress_margin
     stress_sf_roll = flex.stress_margin_roll
-    if worst_stress_sf < rider.stress_sf_min:
+    if rider.stress_sf_min is not None and worst_stress_sf < rider.stress_sf_min:
         penalties["stress"] = ((rider.stress_sf_min - worst_stress_sf)
                                / rider.stress_sf_min)
     if flex.f_wet_hz < F_WET_MIN_HZ:
@@ -1246,6 +1266,17 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
                                     / rider.tab_turn_sf_min)
         penalty_sum = float(sum(penalties.values()))
         feasible = False
+    # The blade under the same load (`RiderSpec.blade_turn_sf_min`): the worst bending
+    # stress as the peak-load gate reads it, the root-plane estimate and the station
+    # sweep, both linear in the load.
+    blade_turn_stress = max(base_bending_stress_mpa(fin, tab_turn_load),
+                            flex.stress_max_roll_mpa * scale)
+    blade_turn_sf = sheet.allow_mpa * STRUCTURAL_SF / max(blade_turn_stress, 1e-12)
+    if rider.blade_turn_sf_min is not None and blade_turn_sf < rider.blade_turn_sf_min:
+        penalties["blade_turn_sf"] = ((rider.blade_turn_sf_min - blade_turn_sf)
+                                      / rider.blade_turn_sf_min)
+        penalty_sum = float(sum(penalties.values()))
+        feasible = False
     shortfalls: dict[str, float] = {}
     if rider.scoring == "frontier":
         distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member)
@@ -1266,6 +1297,9 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         **set_margins,
         "stress_sf": stress_sf,
         "stress_sf_roll": stress_sf_roll,
+        "stress_sf_worst": worst_stress_sf,     # what `stress_sf_min` gates
+        "blade_turn_sf": blade_turn_sf,
+        "blade_break_load_n": tab_turn_load * blade_turn_sf,
         "tab_sf": tab_sf,
         "tab_turn_sf": tab_turn_sf,
         "tab_turn_load_n": tab_turn_load,
@@ -1313,10 +1347,10 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         issues.append(f"peak turn ({sheet.force_peak_n:.0f} N) needs {alpha_peak:.1f} deg, "
                       f"{-margin_peak:.1f} deg past the {a_break:.0f} deg break — the fin "
                       "cannot deliver the turn force at any angle (will slide)")
-    if stress_sf < rider.stress_sf_min:
+    if rider.stress_sf_min is not None and stress_sf < rider.stress_sf_min:
         issues.append(f"flex bending SF {stress_sf:.2f} < {rider.stress_sf_min:.2f} "
                       "at the peak load")
-    if stress_sf_roll < rider.stress_sf_min:
+    if rider.stress_sf_min is not None and stress_sf_roll < rider.stress_sf_min:
         issues.append(f"roll-augmented bending SF {stress_sf_roll:.2f} < "
                       f"{rider.stress_sf_min:.2f} "
                       f"(p_design {design_roll_rate_rad_s(rider.bank):.1f} rad/s)")
@@ -1330,6 +1364,10 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         issues.append(f"the tab holds {tab_turn_sf:.2f} times the load of the rider's own "
                       f"hardest turn ({tab_turn_load:.0f} N on this fin), under "
                       f"{rider.tab_turn_sf_min:.2f} ({fin.tabs.system.value})")
+    if "blade_turn_sf" in penalties:
+        issues.append(f"the blade holds {blade_turn_sf:.2f} times the load of the rider's "
+                      f"own hardest turn ({tab_turn_load:.0f} N on this fin), under "
+                      f"{rider.blade_turn_sf_min:.2f}")
     if flex.f_wet_hz < F_WET_MIN_HZ:
         issues.append(f"wet fundamental {flex.f_wet_hz:.1f} Hz < {F_WET_MIN_HZ:.0f} Hz")
     if flex.divergence_speed_ms < div_req:
@@ -2118,6 +2156,22 @@ REFINE_SIGMA = 0.08
 # (bench/configs/forecast.txt, 2026-12-05). `REFINE_MOST` bounds what a job can cost.
 REFINE_GAIN = 0.1
 REFINE_MOST = 4
+# Two kinds of set can be level. On the score as corrected on 2026-12-07 the test rider
+# has a low side fin (100 mm, 2 % of camber: the working force at 4.5 deg of slip) and a
+# tall one (140 mm, 4-5 %: at 3.7 deg) within a tenth of a felt step of each other, and
+# level in the set simulations up to 300 N (bench/configs/README.md); which of them a
+# job returned was the luck of its starts. Decided 2026-12-17: a job returns the more
+# direct kind, the one that makes the working force at the least slip (the set's
+# response, `margins["response_n_per_deg"]`); the other is what the rider's feel
+# settings ask for. So where a start ended at a set that answers more directly than the
+# best one by more than `KIND_APART` (seeds of one kind differ by 3 % in response, the
+# two kinds by 20 %) and is not far behind it, that set is refined as well, and of the
+# two refined designs the more direct one is the job's where they end within
+# `KIND_LEVEL` felt steps: a quarter of the least difference a rider notices (seeds of
+# one kind differ by 0.06, the kinds by 0.03 to 0.10). "Not far behind" is twice that
+# before refinement, which has gained 0.05 to 0.15 where no gate binds.
+KIND_LEVEL = 0.25
+KIND_APART = 0.08
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
@@ -2151,6 +2205,11 @@ class SetDesign:
 
     best: OptimizationResult
     ledger: list[dict]
+    # Where two kinds of set were refined (`KIND_LEVEL`): the one not chosen, and what
+    # decided ("score", "response_n_per_deg" and "side_depth_mm" of both, "level"
+    # whether they ended level, "chosen" in words). None where one kind was refined.
+    alternative: OptimizationResult | None = None
+    kinds: dict | None = None
 
 
 def _set_rank(res: OptimizationResult) -> tuple[bool, float]:
@@ -2160,18 +2219,55 @@ def _set_rank(res: OptimizationResult) -> tuple[bool, float]:
             -res.result.objective)
 
 
+def _response(res: OptimizationResult) -> float:
+    """The set's side force per degree of slip at the working force, N per degree."""
+    return float(res.result.margins.get("response_n_per_deg", 0.0))
+
+
+def _more_direct(best: OptimizationResult, found: list[OptimizationResult],
+                 level: float) -> OptimizationResult | None:
+    """The best-scoring of the sets in `found` that are of a more direct kind than
+    `best` (`KIND_APART`), inside their gates and within twice `level` of its score; None
+    where there is none, or `best` is outside its gates."""
+    inside, score = _set_rank(best)
+    if not inside or level <= 0.0:
+        return None
+    kind = [c for c in found if _set_rank(c)[0] and score - _set_rank(c)[1] <= 2.0 * level
+            and _response(c) > (1.0 + KIND_APART) * _response(best)]
+    return max(kind, key=_set_rank) if kind else None
+
+
+def _level_choice(best: OptimizationResult, direct: OptimizationResult,
+                  level: float) -> tuple[OptimizationResult, bool]:
+    """(the design, whether the two were level) of two refined sets: inside the gates
+    first; then, where they are of two kinds (`KIND_APART`) and within `level` of each
+    other, the more direct; else the better score."""
+    (a_in, a), (b_in, b) = _set_rank(best), _set_rank(direct)
+    if a_in != b_in:
+        return (best if a_in else direct), False
+    ra, rb = _response(best), _response(direct)
+    if a_in and abs(a - b) <= level and max(ra, rb) > (1.0 + KIND_APART) * min(ra, rb):
+        return (best if ra > rb else direct), True
+    return (best if a >= b else direct), False
+
+
 def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                workers: int | None = None,
                progress: Callable[[OptimizeProgress], None] | None = None,
                between: Callable[[], None] | None = None,
                starts: list[tuple[str, FinParams, FinParams]] | None = None,
-               start_search: str = "side then centre") -> SetDesign:
+               start_search: str = "side then centre",
+               level_within: float = KIND_LEVEL) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` (or of `starts`, for a study of the recipe: a job gives none)
     searched side then centre (`budget_evals` each; `start_search="both at once"`, also
     for study, searches a start's two fins together from where they begin), the best of them
     refined with both fins at once (`budget_evals` again, and again from its own result
-    while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times). Set
+    while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times).
+    Where a start ended at a more direct kind of set not far behind the best, that one is
+    refined too and the more direct of the two is the design if they end within
+    `level_within` felt steps (`KIND_LEVEL`; 0 for the best score alone, as before
+    2026-12-17); the other is `SetDesign.alternative`. Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
     offered. `progress` gets whole-run counts, its stage naming the start; `between` is
     called before every search and may raise to stop the run (a worker that lost its
@@ -2192,7 +2288,12 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                 evals_budget=total, best_objective=p.best_objective, best_fin=p.best_fin))
         return cb
 
-    best, ledger = None, []
+    def where(res: OptimizationResult) -> dict:
+        return {"response_n_per_deg": round(_response(res), 2),
+                "side_depth_mm": round(res.fin.outline.depth, 1),
+                "side_camber": round(res.fin.foil.camber_ratio, 4)}
+
+    best, ledger, found = None, [], []
     for k, (name, side, centre) in enumerate(starts):
         if between is not None:
             between()
@@ -2211,26 +2312,42 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
             raise ValueError(f"start_search {start_search!r}")
         ledger.append({"start": name, "objective": res.result.objective,
                        "feasible": _set_rank(res)[0], "n_evals": res.n_evals,
-                       "wall_s": round(time.perf_counter() - t0, 1)})
+                       "wall_s": round(time.perf_counter() - t0, 1), **where(res)})
+        found.append(res)
         if best is None or _set_rank(res) > _set_rank(best):
             best = res
-    for k in range(REFINE_MOST):
-        if between is not None:
-            between()
-        t0 = time.perf_counter()
-        refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
-                                 workers=workers, start=(best.fin, best.center),
-                                 sigma=REFINE_SIGMA)
-        ledger.append({"start": "the best, both fins at once" + (", again" if k else ""),
-                       "objective": refined.result.objective,
-                       "feasible": _set_rank(refined)[0], "n_evals": refined.n_evals,
-                       "wall_s": round(time.perf_counter() - t0, 1)})
-        (was_inside, was), (inside, now) = _set_rank(best), _set_rank(refined)
-        if (inside, now) > (was_inside, was):
-            best = refined
-        if not (inside and not was_inside) and now - was <= REFINE_GAIN:
-            break
-    return SetDesign(best=best, ledger=ledger)
+
+    def refine(design: OptimizationResult, name: str) -> OptimizationResult:
+        for k in range(REFINE_MOST):
+            if between is not None:
+                between()
+            t0 = time.perf_counter()
+            refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
+                                     workers=workers, start=(design.fin, design.center),
+                                     sigma=REFINE_SIGMA)
+            ledger.append({"start": f"{name}, both fins at once" + (", again" if k else ""),
+                           "objective": refined.result.objective,
+                           "feasible": _set_rank(refined)[0], "n_evals": refined.n_evals,
+                           "wall_s": round(time.perf_counter() - t0, 1), **where(refined)})
+            (was_inside, was), (inside, now) = _set_rank(design), _set_rank(refined)
+            if (inside, now) > (was_inside, was):
+                design = refined
+            if not (inside and not was_inside) and now - was <= REFINE_GAIN:
+                break
+        return design
+
+    other = _more_direct(best, found, level_within)
+    best = refine(best, "the best")
+    if other is None:
+        return SetDesign(best=best, ledger=ledger)
+    direct = refine(other, "the more direct kind")
+    chosen, level = _level_choice(best, direct, level_within)
+    kinds = {"best": {"score": best.result.objective, **where(best)},
+             "more_direct": {"score": direct.result.objective, **where(direct)},
+             "level": level, "level_within": level_within,
+             "chosen": "the more direct kind" if chosen is direct else "the best"}
+    return SetDesign(best=chosen, ledger=ledger, kinds=kinds,
+                     alternative=best if chosen is direct else direct)
 
 
 # --- serialization (web tier + verification handoff) -------------------------

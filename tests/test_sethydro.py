@@ -451,8 +451,10 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     monkeypatch.setattr(O, "optimize", fake_optimize)
     monkeypatch.setattr(O, "optimize_joint", fake_joint)
     seen: list = []
-    out = O.design_set(rider, budget_evals=10, seed=0, workers=1, progress=seen.append)
+    out = O.design_set(rider, budget_evals=10, seed=0, workers=1, progress=seen.append,
+                       level_within=0.0)
     assert [c[0] for c in calls] == ["start"] * 5 + ["refine"]
+    assert out.alternative is None and out.kinds is None
     assert all(c[1] == 140.0 and c[3] == O.COLD_START_SIGMA and c[4] == 10 for c in calls[:5])
     # the third start scored best (-0.2): it is the one refined, at the narrow width
     assert calls[5][1] == pytest.approx(100.0, abs=0.5) and calls[5][3] == O.REFINE_SIGMA
@@ -485,7 +487,7 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
 
         monkeypatch.setattr(O, "optimize", start)
         monkeypatch.setattr(O, "optimize_joint", joint)
-        d = O.design_set(rider, budget_evals=10, seed=0, workers=1)
+        d = O.design_set(rider, budget_evals=10, seed=0, workers=1, level_within=0.0)
         return n["k"], d.best.result.objective, [row["start"] for row in d.ledger[5:]]
 
     scores = iter(lambda: 0.6, None)       # fake_optimize's own scores, replaced in `start`
@@ -504,6 +506,147 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     assert run([(-k, True) for k in range(1, 9)])[0] == O.REFINE_MOST
     # a refinement that ends worse is not kept and ends the run
     assert run([(0.3, True)])[:2] == (1, 0.1)
+
+
+def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
+    # decided 2026-12-17: a low and a tall side fin end within a tenth of a felt step for
+    # the test rider, and which a job returned was the luck of its starts. A start that
+    # ended at a more direct kind (more side force per degree of slip, by more than
+    # KIND_APART) not far behind the best is refined too; of the two the more direct is
+    # the design where they end within KIND_LEVEL, and the other is kept beside it
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+
+    def run(starts, refined, **kw):
+        ends, calls = iter(starts), []
+
+        def with_(out, score, response, inside=True):
+            res = dataclasses.replace(out.result, objective=score, feasible=inside, margins={
+                **out.result.margins, "response_n_per_deg": response})
+            return dataclasses.replace(out, result=res, center_result=res)
+
+        def start(r, budget_evals, seed, workers, x0, sigma, progress):
+            side = O._decode(np.asarray(x0), r.config, use_offsets=False, use_grooves=False,
+                             tabs=r.tabs, camber=True)
+            out = O.OptimizationResult(
+                fin=side, result=O.evaluate(side, r), rider=r, history=[], stage_boundary=0,
+                n_evals=1, seed=seed, grooves_enabled=False, center=r.set_context.center,
+                fin_set=O.set_with(side, r))
+            return with_(out, *next(ends))
+
+        def joint(r, budget_evals, seed, workers, start, sigma):
+            depth = round(start[0].outline.depth)
+            calls.append(depth)
+            out = O.OptimizationResult(
+                fin=start[0], result=O.evaluate(start[0], r), rider=r, history=[],
+                stage_boundary=0, n_evals=1, seed=seed, grooves_enabled=False,
+                center=start[1], fin_set=O.set_with(start[0], r))
+            return with_(out, *refined[depth])
+
+        monkeypatch.setattr(O, "optimize", start)
+        monkeypatch.setattr(O, "optimize_joint", joint)
+        return O.design_set(rider, budget_evals=10, seed=0, workers=1, **kw), calls
+
+    # the starts: the template (115 mm), 100 mm twice, 135 mm twice. The low fin scores
+    # best (0.04, 34 N per degree); three tall ones are more direct and not far behind
+    starts = [(0.30, 41.0), (0.04, 34.0), (0.25, 35.0), (0.18, 42.0), (0.22, 41.5)]
+    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.10, 42.0)})
+    assert calls == [100, 135]                # the best, then the best of the tall kind
+    assert d.best.fin.outline.depth == pytest.approx(135.0, abs=0.5)
+    assert d.best.result.objective == 0.10
+    assert d.alternative.result.objective == 0.04
+    assert d.kinds["level"] and d.kinds["chosen"] == "the more direct kind"
+    assert d.kinds["best"]["response_n_per_deg"] == 34.0
+    assert d.kinds["more_direct"] == {"score": 0.10, "response_n_per_deg": 42.0,
+                                      "side_depth_mm": pytest.approx(135.0, abs=0.5),
+                                      "side_camber": pytest.approx(0.022, abs=1e-3)}
+    assert [row["start"] for row in d.ledger[5:]] == [
+        "the best, both fins at once", "the more direct kind, both fins at once"]
+    assert [row["response_n_per_deg"] for row in d.ledger] == [
+        41.0, 34.0, 35.0, 42.0, 41.5, 34.0, 42.0]
+    # refined, the tall one ends more than a quarter of a felt step behind: not level,
+    # the better score is the design and the tall one is the alternative
+    behind = [(0.50, 41.0), (0.04, 34.0), (0.25, 35.0), (0.45, 42.0), (0.52, 41.5)]
+    d, calls = run(behind, {100: (0.04, 34.0), 135: (0.31, 42.0)})
+    assert calls == [100, 135, 135] and d.best.result.objective == 0.04
+    assert not d.kinds["level"] and d.kinds["chosen"] == "the best"
+    assert d.alternative.result.objective == 0.31
+    # a refinement that ends worse than its start leaves the start, which is level here
+    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.31, 42.0)})
+    assert calls == [100, 135] and d.best.result.objective == 0.18 and d.kinds["level"]
+    # the more direct one ends better outright
+    d, _ = run(starts, {100: (0.04, 34.0), 135: (-0.05, 42.0)})
+    assert d.best.result.objective == -0.05 and d.kinds["level"]
+    # both refinements end at one kind: the better score, whichever chain found it
+    d, _ = run(starts, {100: (0.03, 41.0), 135: (0.10, 42.0)})
+    assert d.best.result.objective == 0.03 and not d.kinds["level"]
+    # a refinement never trades a design inside its gates for one outside them, so both
+    # are inside here; the choice itself still ranks the gates first
+    outside = dataclasses.replace(d.alternative, result=dataclasses.replace(
+        d.alternative.result, objective=-1.0, feasible=False))
+    assert O._level_choice(d.best, outside, O.KIND_LEVEL) == (d.best, False)
+    assert O._level_choice(outside, d.best, O.KIND_LEVEL) == (d.best, False)
+    # nothing more direct than the best, or only far behind it, or outside its gates:
+    # one refinement, as before
+    for ends in ([(0.30, 41.0), (0.24, 34.0), (0.25, 35.0), (0.04, 42.0), (0.22, 41.5)],
+                 [(0.60, 41.0), (0.04, 34.0), (0.25, 35.0), (0.58, 42.0), (0.62, 41.5)],
+                 [(0.30, 36.0), (0.04, 34.0), (0.25, 35.0), (0.18, 36.5), (0.22, 36.0)],
+                 [(0.30, 41.0, False), (0.04, 34.0), (0.25, 35.0), (0.18, 42.0, False),
+                  (0.22, 41.5, False)]):
+        d, calls = run(ends, {100: (0.04, 34.0), 135: (0.04, 42.0)})
+        assert len(calls) == 1 and d.alternative is None and d.kinds is None
+    # the rule switched off: the best score alone
+    d, calls = run(starts, {100: (0.04, 34.0), 135: (0.10, 42.0)}, level_within=0.0)
+    assert calls == [100] and d.best.result.objective == 0.04 and d.kinds is None
+
+
+def test_the_blade_is_read_in_the_rider_s_own_hardest_turn():
+    # decided 2026-12-17, the tab's treatment for the blade: the bending gate takes the
+    # same peak-event load the tab gate took. What the blade has to carry is the riding:
+    # the load the tab is read at, against the print's wet strength with no factor in it.
+    from fingen import optimize as O
+    from fingen import sizing
+    from fingen.params import TabParams, TabSystem
+    tabs = TabParams(system=TabSystem.CLICK_TAB)
+    side = dataclasses.replace(_side(camber=0.025), tabs=tabs, outline=OutlineParams(
+        depth=100.0, base=112.0, sweep=22.0, tip_width_ratio=0.5))
+    centre = dataclasses.replace(_centre(), tabs=tabs, outline=OutlineParams(
+        depth=130.0, base=110.0, sweep=24.0, tip_width_ratio=0.4))
+    rider = dataclasses.replace(_rider(FinConfig.THRUSTER), tabs=TabSystem.CLICK_TAB,
+                                tab_sf_min=None)
+    _, a, b, _ = O.joint_results(side, centre, rider)
+    wet = sizing._MATERIAL_ALLOW_MPA["ppa-cf"] * sizing.STRUCTURAL_SF
+    for res, fin in ((a, side), (b, centre)):
+        m, fl = res.margins, res.flex
+        load = m["tab_turn_load_n"]
+        stress = max(sizing.base_bending_stress_mpa(fin, load),
+                     fl.stress_max_roll_mpa * load / fl.root_shear_roll_n)
+        assert m["blade_turn_sf"] == pytest.approx(wet / stress)
+        assert m["blade_break_load_n"] == pytest.approx(load * m["blade_turn_sf"])
+        # the peak-load reading is in the margins as the gate takes it; the turn's own
+        # has no factor of 2 and a smaller load
+        assert m["stress_sf_worst"] <= min(m["stress_sf"], m["stress_sf_roll"]) + 1e-9
+        assert m["blade_turn_sf"] > 2.0 * m["stress_sf_worst"]
+        # the tab is the fuse: it lets go before the blade
+        assert m["blade_turn_sf"] > m["tab_turn_sf"]
+        assert "blade_turn_sf" not in res.penalties
+    ask = a.margins["blade_turn_sf"] * 1.25
+    held = dataclasses.replace(rider, blade_turn_sf_min=ask)
+    _, a2, b2, _ = O.joint_results(side, centre, held)
+    assert a2.penalties["blade_turn_sf"] == pytest.approx(0.2) and not a2.feasible
+    assert any("the blade holds" in line for line in a2.issues)
+    assert ("blade_turn_sf" in b2.penalties) == (b.margins["blade_turn_sf"] < ask)
+    assert "blade_turn_sf" not in O._SET_PENALTIES
+    # the peak-load gate can be reported without gating, as the tab's
+    thin = dataclasses.replace(side, foil=dataclasses.replace(side.foil, thickness_ratio=0.05))
+    peak = dataclasses.replace(rider, stress_sf_min=a.margins["stress_sf_worst"] * 4.0)
+    assert "stress" in O.joint_results(thin, centre, peak)[1].penalties
+    free = O.joint_results(thin, centre, dataclasses.replace(peak, stress_sf_min=None))[1]
+    assert "stress" not in free.penalties
+    assert not any("bending SF" in line for line in free.issues)
+    for bad in ({"blade_turn_sf_min": 0.0}, {"stress_sf_min": 0.0}):
+        with pytest.raises(ValueError):
+            dataclasses.replace(rider, **bad)
 
 
 def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
