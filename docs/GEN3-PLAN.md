@@ -1600,7 +1600,12 @@ the ends of a section's range or past the knee: it separates early
   tall side fin, which answers as directly as the fins he rides today), and
   the low kind is what a looser tail and a quicker roll ask for; and no size
   rule for light riders: a 30 kg rider's 128 mm side fins stand as the score
-  has them.
+  has them. As built by the evening: two sets are of two kinds where a rider
+  would tell them apart by feel (one ahead by more than 15 % in the response
+  or in the roll damping as placed, not behind by as much in the other), read
+  on the refined design; checked on six jobs (`bench/configs/design-jobs/kind/`:
+  the test rider tall at three seeds, PET-CF tall with the low set kept
+  beside it, dual tabs low because no tall set is level with it there).
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two

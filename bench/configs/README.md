@@ -970,6 +970,30 @@ The hard turn costs 50.1 to 50.5 N on all five (gen 2: 97.9 N), and the scores a
 
 **What stands and what does not.** Stands: drag going straight and at the working force, hold, the tab readings, every set simulation and the comparison with gen 2 on the mesh, the two search fixes of 12-05 and the tab decision. Does not: any drag at the turn's force or score of a set that holds under 1 filed before this section; the low side fin as this generation's thruster; the starting-set work of 12-05 that made cold searches find it (the deep template centre is still in the starts, and the corrected score ends at the tall fin from every start); the range tables above (rerun in `design-jobs/fixed/`); the response lever's table (its "tall kind" was priced at the knee as well).
 
+## Which of two level sets a job returns, and the blade in the rider's own turn (2026-12-17)
+
+Three decisions of Tobias's on the points left open on 12-08: a job with both feel settings in the middle returns the tall, direct kind of set, and the low kind is what a looser tail and a quicker roll ask for; no size rule for light riders; the blade's bending gets the tab's treatment (no gate at the peak-event load, a floor of 1.5 in the rider's own hardest turn, the factor shown).
+
+**The blade binds nowhere.** On the fifteen sets of `design-jobs/fixed/`, read with the new margins: the blade's wet as-printed strength is 4.4 to 31 times its worst bending stress in the rider's own turn; the tabs hold 1.5 to 4.2 times (9 to 13 for the 30 kg rider). The tab stays the weaker part of every fin. The old gate bound one rider (9.5 m/s, 55°), and dropping it gained that rider nothing (below).
+
+**Six jobs on the new policy** (`design-jobs/kind/`, `kind.png`; 3 000 evaluations a search, nine laptop workers, 31 to 48 min; read again with `feel_read.py`):
+
+| job | score | side fin | centre fin | grip | drag straight / working / turn | slip at the working force | response (on each reading of the outside fin) | roll damping as placed | tabs / blades in the turn |
+|---|---|---|---|---|---|---|---|---|---|
+| test rider, seed 0 | +0.172 | 140 on 120, 5.0 %, t/c 0.160 | 140 on 104, t/c 0.069 | 0.74 | 11.4 / 15.7 / 50.3 N | 3.70° | 42.0 N/° (42.1, 42.0) | 1.56 N m s | 2.0, 2.5 / 18, 5.5 |
+| test rider, seed 1 | +0.117 | 139 on 106, 4.1 %, t/c 0.155 | 140 on 104, t/c 0.072 | 0.71 | 10.8 / 17.7 / 50.3 N | 4.13° | 37.8 N/° (41.5, 37.8) | 1.48 | 2.2, 2.2 / 22, 5.5 |
+| test rider, seed 2 | +0.086 | 140 on 114, 4.8 %, t/c 0.159 | 140 on 110, t/c 0.086 | 0.74 | 11.0 / 14.6 / 50.5 N | 3.80° | 41.1 N/° (41.1, 41.1) | 1.49 | 2.3, 2.3 / 12, 9.1 |
+| PET-CF | +0.135 | 138 on 107, 4.1 %, t/c 0.148 | 140 on 104, t/c 0.087 | 0.71 | 10.9 / 17.9 / 50.4 N | 4.00° | 38.8 N/° (42.0, 38.8) | 1.50 | 2.0, 2.3 / 19, 7.9 |
+| PET-CF, the kind not chosen | +0.029 | 102 on 107, 2.0 %, t/c 0.126 | 140 on 104, t/c 0.082 | 0.74 | 10.6 / 15.6 / 50.1 N | 4.52° | 34.3 N/° (34.3, 34.3) | 0.99 | |
+| dual tabs | +0.049 | 103 on 116, 2.0 %, t/c 0.111 | 139 on 80, t/c 0.074 | 0.74 | 10.7 / 15.7 / 49.6 N | 4.44° | 34.9 N/° (34.9, 34.9) | 1.02 | 1.8, 1.5 / 27, 3.7 |
+| 9.5 m/s, 55° | +1.136 | 140 on 123, 5.0 %, t/c 0.144 | 140 on 106, t/c 0.086 | 0.80 | 15.7 / 17.8 / 55.7 N | 2.50° | 62.1 N/° (62.1, 62.1) | 1.71 | 2.0, 2.1 / 4.6, 6.6 |
+
+- **The test rider gets the tall kind at every seed**, from all fifteen starts: +0.09 to +0.17 (the recipe's spread for one rider is 0.09 of a felt step, not the 0.06 of 12-07).
+- **PET-CF now returns the tall set** (+0.135) with the low one (+0.029) kept beside it; on 12-07 the same rider got the low one because one start found it. **Dual tabs stay low**: no tall set is level with it there (three of five starts end outside the tab's floor; the nearest tall-ish set is 0.40 behind).
+- **Dropping the bending gate gained the fast hard turn nothing**: +1.136 against +1.122, the same set a hair thinner. Its washout (2.94 % on 3) is the gate nearest binding now.
+- **One set's response read 37.8 or 42.0 N per degree by 0.01 N.** The policy for built fins reads the outside fin both ways and scores every good at the worse; the working point's margins came with whichever reading had the larger drag at the turn's force. Seed 1's set and the PET-CF set are the same within a millimetre, and one took each reading. On a tall side fin with a short base at 4 % the outside fin passes its lower mark before the working force on the "blade" reading (it holds 30 N from 3° on) and not on "sections" (43 N and rising at 3.7°). The response is now that of the reading on which the set answers less directly, both on file. In the set simulation of a tall set (round 13, above) the outside fin was still rising at 4° (39 N at 3°, 50 N at 4°) and let go between 4° and 6°, so for these sets the lesser reading is the cautious one at the working force, not the likely one.
+- **The rule for two kinds was changed on these six.** As first built it asked only the best start for a more direct neighbour (the dual-tab job's best start was not the low fin, its refinement was), on 8 % of response, where low and tall sets turn out 8 to 22 % apart and 45 to 58 % apart in roll damping. Now: two kinds are sets a rider would tell apart by feel (more than 15 % ahead in response or roll damping, not as much behind in the other), read on the refined design; the more direct chain is refined held to its kind. None of the six outcomes changes on its own searches.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

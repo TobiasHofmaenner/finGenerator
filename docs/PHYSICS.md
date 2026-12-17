@@ -684,18 +684,28 @@ one rider end within 0.04 of a felt step of each other.
 **Two kinds of set can be level** in the score: for the test rider a low side fin (100 mm,
 2 % of camber) and a tall one (140 mm, 4 to 5 %) end within a tenth of a felt step, and
 within 2 N of each other up to 300 N in the set simulations. They differ in feel: the tall
-set makes the working force at 3.7° of slip, the low one at 4.5°, with two thirds of the
-tall set's roll damping. Decided 2026-12-17: a job returns the more direct kind. Where a
-start ended at a set that answers more than 8 % more directly than the best one (`KIND_APART`)
-and is within half a felt step of it, that set is refined too, and of the two refined
-designs the more direct is the job's if they end within a quarter of a felt step
-(`KIND_LEVEL`); the other is kept beside it (`SetDesign.alternative`).
+sets make the working force at 3.7 to 4.1° of slip (38 to 42 N per degree), the low ones at
+4.5° (34 to 35), with two thirds of the tall sets' roll damping as placed (1.0 against 1.5
+N m s). Decided 2026-12-17: a job returns the more direct kind. Two sets are of two kinds
+where a rider would feel one as the more direct: ahead of the other by more than 15 % in
+one of the two feel settings below (`KIND_APART`, half a felt step of a feel setting) and
+not behind it by as much in the other. The rule is read on the design a job would return:
+its best start is refined; where another set the job found is of the more direct kind than
+that design and within half a felt step of its score, that set is refined too, held to its
+kind (the start the design itself was refined from stands as it was found), and it is the
+job's if the two end within a quarter of a felt step (`KIND_LEVEL`). The other is kept
+beside it (`SetDesign.alternative`). Tall sets of one rider at three seeds differ by 11 % in
+response and 5 % in roll damping: one kind, and what a job returns of it is the best score.
 
 **The rider's feel** on the set (`SET_TASTES`, `design_set_with_tastes`): the tail is the
 set's side force per degree of slip at the working force (all of a set's fins sit at the
 tail, so that force is what resists it swinging out), the roll is the roll damping of the
 set as placed. Both are asked as multiples of the balanced set's own: the recipe runs for
-the rider, then again held to "at most" (below 1) or "at least" (above 1) that multiple.
+the rider, then again held to "at most" (below 1) or "at least" (above 1) that multiple,
+on the score alone (the rule for two kinds is the balanced set's). On the policy that reads
+the outside fin both ways the response is that of the reading on which the set answers
+less directly, with both on file: where a cambered outside fin passes its lower mark before
+the working force (tall side fins on a short base at 4 %) the two are 8 to 10 % apart.
 
 **What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
 force and drag in yaw, flex under load (the coupled beam model is separate and not scored),
