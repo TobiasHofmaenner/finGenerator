@@ -3035,3 +3035,26 @@ direct than any of today's, and the three seeds are rerun on the changed rule be
 audit's reference (design-jobs/kind/r01.json) is used for anything a rider sees.
 The audit's forecast of 09:35Z stands, with the response read as in (a): its reference set
 (r01) reads 42.0 on both readings and 1.56 N m s (I wrote 1.52: that was the 12-07 sets').
+
+-- forecast (2026-12-17T15:32Z): the test rider's quiz file through the worker on today's code (laptop; gen3-prints/2026-12-17-pipeline-test-rider/) --
+The chain end to end for the first set to be printed: the quiz file of 12-05 (60 kg, thruster,
+click tabs, PPA-CF, 48 deg, 7.5 m/s, grip 0.8, both feel settings in the middle) -> the quiz's
+own job -> the worker's dispatch (fingen 0256f8c: the two-kinds rule as corrected, the blade
+and the tab read in the rider's own turn, the click tab with its pockets) -> print files
+through the web app's endpoints, the side fins whole and split.
+I expect the set of design-jobs/kind/r01.json again (same rider, same seed, same starts): side
+140 on 120 at 5.0 %, centre 140 on 104, +0.17, 42 N per degree, one refinement, no second
+kind. The click tab's pockets take nothing from a side fin's tab and 2.5 % from the centre's
+(2.50 -> 2.44), far from the floor of 1.5, so no search should feel them.
+What would change the plan: another set than r01's (then the worker's path differs from the
+bench runner's somewhere, and that is found before anything is printed); a tab under 1.8.
+As found (2026-12-17T16:10Z; 2 274 s with 9 processes): as forecast. The worker returns
+the set of design-jobs/kind/r01.json to the last digit of every fin parameter (+0.172; side
+140 on 120 at 5.0 %, centre 140 on 104; grip 0.74; 11.4 / 15.7 / 50.3 N; 42.0 N per degree on
+both readings; roll damping as placed 1.56 N m s), one refinement, no second kind. Tabs in
+the rider's own turn 2.01 / 2.44 (the centre's 2.50 less the pockets' 2.5 %), blades 18 / 5.5.
+Two starts ended a hair elsewhere than in the morning's run (+0.214 for +0.226, +0.192 for
++0.194): the centre's tab reading moved with the pockets, the best start and the design did
+not. "What would change the plan": not met. Print files through the web app's endpoints
+(`scripts/design_files.py`): side fins right and left, whole and split into outer and inner
+piece, centre whole and as halves, STEP and STL; nine STL meshes, no open edge in any.
