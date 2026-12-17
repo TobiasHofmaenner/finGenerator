@@ -173,3 +173,80 @@ def test_split_halves_is_a_mirror_pair():
     assert half_b.bounding_box().max.Y < 1e-6
     # Symmetric section: the halves mirror each other in volume too.
     assert abs(half_a.volume - half_b.volume) < 1e-3 * part.volume
+
+
+COARSE = GenSettings(n_stations=11, n_foil_points=60)
+
+
+def _cambered_side(**tab_kw):
+    from fingen.params import FoilFamily, FoilParams, OutlineParams, TabParams, TabSystem
+
+    return FinParams(
+        outline=OutlineParams(depth=130.0, base=112.0),
+        foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=0.14, camber_ratio=0.04),
+        tabs=TabParams(system=TabSystem.CLICK_TAB, **tab_kw))
+
+
+def test_a_cambered_side_fin_splits_into_two_flat_pieces():
+    """2026-12-17 (Tobias: can a cambered side fin be printed like the centre fin, as
+    two flat pieces glued?). The fins have no twist, so the line from leading to
+    trailing edge lies in one plane at every height; cut there, both pieces lie flat.
+    The tabs are moved onto the cut and stay whole on the outer piece."""
+    from fingen.export import mirror_hand, split_fin, split_pieces
+    from fingen.tabs import _base_mid_y, system_thickness
+
+    fin = _cambered_side()
+    moved = split_fin(fin, COARSE)
+    thick = system_thickness(fin.tabs)
+    # the tab's inner face lies in the cut: its middle is half its thickness above it
+    assert _base_mid_y(fin, COARSE) + moved.tabs.y_offset == pytest.approx(thick / 2.0)
+    assert moved.tabs.y_offset < 0.0 and moved.outline == fin.outline and moved.foil == fin.foil
+    part = fin_solid(moved, COARSE)
+    assert check_solid(part, moved, COARSE).ok
+    (outer_name, outer), (inner_name, inner) = split_pieces(part, moved)
+    assert (outer_name, inner_name) == ("outer", "inner")
+    assert len(outer.solids()) == 1 and len(inner.solids()) == 1
+    # both lie on the cut plane, the outer piece above it and the inner below
+    assert pytest.approx(0.0, abs=0.02) == outer.bounding_box().min.Y
+    assert pytest.approx(0.0, abs=0.02) == inner.bounding_box().max.Y
+    # the tabs are the outer piece's, whole; the inner piece ends at the base plane
+    assert pytest.approx(-12.0, abs=0.05) == outer.bounding_box().min.Z
+    assert inner.bounding_box().min.Z > -0.05
+    # nothing is lost, and the inner piece is the smaller by far
+    assert outer.volume + inner.volume == pytest.approx(part.volume, rel=1e-4)
+    assert 0.1 < inner.volume / part.volume < 0.4
+    # the other hand: the mirror image of each piece
+    left = mirror_hand(outer)
+    assert pytest.approx(0.0, abs=0.02) == left.bounding_box().max.Y
+    assert left.volume == pytest.approx(outer.volume, rel=1e-6)
+
+
+def test_what_cannot_be_split_says_why():
+    from dataclasses import replace
+
+    from fingen.export import split_fin, split_pieces
+    from fingen.params import FoilFamily, FoilParams, GrooveParams, TabParams, TabSystem
+
+    # a flat-inside fin prints flat whole
+    flat = FinParams(foil=FoilParams(family=FoilFamily.FLAT_INSIDE))
+    with pytest.raises(ValueError, match="flat whole"):
+        split_fin(flat, COARSE)
+    # a thin section with much camber: its inner face rises over the cut
+    thin = replace(_cambered_side(), foil=FoilParams(
+        family=FoilFamily.CAMBERED, thickness_ratio=0.06, camber_ratio=0.05))
+    with pytest.raises(ValueError, match="inner face rises"):
+        split_fin(thin, COARSE)
+    # a tab offset across the thickness: the split places the tabs itself
+    with pytest.raises(ValueError, match="tab offset"):
+        split_fin(_cambered_side(y_offset=1.0), COARSE)
+    # a symmetric fin is returned as it is, and its pieces are the mirror pair
+    sym = FinParams(foil=FoilParams(family=FoilFamily.SYMMETRIC),
+                    tabs=TabParams(system=TabSystem.CLICK_TAB))
+    assert split_fin(sym, COARSE) is sym
+    names = [n for n, _ in split_pieces(fin_solid(sym, COARSE), sym)]
+    assert names == ["half-A", "half-B"]
+    with pytest.raises(ValueError, match="both faces"):
+        split_fin(replace(sym, grooves=GrooveParams(count=4)), COARSE)
+    # no tabs: nothing to move
+    bare = replace(_cambered_side(), tabs=TabParams())
+    assert split_fin(bare, COARSE) is bare

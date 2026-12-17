@@ -158,3 +158,12 @@ def test_cli_halves_and_hand(tmp_path):
                  "--halves", "--hand", "left"]) == 1
     assert main(["make", str(tmp_path / "gb.stl"), "--family", "symmetric",
                  "--halves", "--grooves", "4", "--groove-surface", "both"]) == 0
+    # A cambered side fin: an outer and an inner piece, for one hand at a time; its
+    # tabs are moved onto the cut, so they are the outer piece's.
+    cambered = ["--family", "cambered", "--thickness", "0.14", "--camber", "0.04",
+                "--tabs", "click", "--halves"]
+    assert main(["make", str(tmp_path / "cr.stl"), *cambered]) == 0
+    assert (tmp_path / "cr-outer.stl").exists() and (tmp_path / "cr-inner.stl").exists()
+    assert main(["make", str(tmp_path / "cl.stl"), *cambered, "--hand", "left"]) == 0
+    assert (tmp_path / "cl-outer.stl").exists()
+    assert main(["make", str(tmp_path / "cb.stl"), *cambered, "--hand", "both"]) == 1
