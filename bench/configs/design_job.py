@@ -6,6 +6,7 @@ worker's policy for a fin to be built.
         [--tabs click_tab] [--material ppa-cf] [--refine-from FILE.json]
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
         [--peak-stress-gate] [--level-within 0.25]
+        [--feel-from BALANCED.json [--tail 0.85] [--roll 0.7]]
         [--largest-start added | only] [--start-search both-at-once]
         [--thick-starts added | only [--thick-tc 0.15]]
 
@@ -31,8 +32,12 @@ the best score alone, as before 2026-12-17);
 `--refine-from` runs the recipe's last step alone (`optimize_joint` at the refinement's
 width) from the set in a result file, for the same rider flags: whether a design still
 moves when it is refined again. `--response` holds the set's side force per degree of slip
-at the working force to a band (`optimize.SET_TASTES`), for the lever's audit: the worker
-does not take a taste on the set yet. `--largest-start` is a study of the recipe's starts:
+at the working force to a band (`optimize.SET_TASTES`), for the lever's audit.
+`--feel-from` with `--tail` and `--roll` runs the second half of
+`optimize.design_set_with_tastes`: the rider held to the bands those multiples make of the
+set in BALANCED.json (its response for the tail, its roll damping as placed for the roll;
+below 1 "at most", above 1 "at least"), which is what a quiz job with a feel asked for
+runs after its balanced set. `--largest-start` is a study of the recipe's starts:
 one more starting set, the low-camber side fin at the deep end of the depth corridor on the
 longest base the tabs take with the widest tip (a rider on the size bound has every other
 start outside its gates), added to the five or searched alone. `--start-search
@@ -71,7 +76,8 @@ def rider_for(weight: float, speed: float, bank: float, hold: float | None,
               material: str = "ppa-cf", tab_gate: bool | str = True,
               response: tuple[float, float] | None = None,
               tab_turn_sf: float | None = None,
-              peak_stress_gate: bool = False) -> O.RiderSpec:
+              peak_stress_gate: bool = False,
+              bands: dict[str, tuple[float, float]] | None = None) -> O.RiderSpec:
     """`tab_gate`: True for the policy's floor on the tab in the rider's own turn (at
     `tab_turn_sf` where one is given: the reserve asked of tab and blade), False for no
     tab gate of either kind, "peak" for the gate of before 2026-12-05.
@@ -86,7 +92,8 @@ def rider_for(weight: float, speed: float, bank: float, hold: float | None,
         weight_kg=weight, config=config, material=material, tabs=TabSystem(tabs),
         bank_deg=bank, speed_ms=speed, scoring="frontier", hydro_model="lattice-set",
         side_foil="cambered", aspirations=None if hold is None else {"hold": hold},
-        taste_bands=None if response is None else {"response_n_per_deg": response}, **policy)
+        taste_bands=bands or (None if response is None
+                              else {"response_n_per_deg": response}), **policy)
 
 
 def main() -> None:
@@ -114,14 +121,33 @@ def main() -> None:
     ap.add_argument("--start-search", choices=("side-then-centre", "both-at-once"),
                     default="side-then-centre")
     ap.add_argument("--response", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"))
+    ap.add_argument("--feel-from", type=Path, default=None)
+    ap.add_argument("--tail", type=float, default=1.0)
+    ap.add_argument("--roll", type=float, default=1.0)
     a = ap.parse_args()
     if a.start_width is not None:
         O.COLD_START_SIGMA = a.start_width          # read in this process only
     gate = "peak" if a.peak_tab_gate else not a.no_tab_gate
+    feel = None
+    if a.feel_from is not None:
+        # the balanced set re-read with today's library for this rider: its own response
+        # and roll damping are what the multiples are of
+        ref = json.loads(a.feel_from.read_text())
+        plain = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
+                          tab_gate=gate, tab_turn_sf=a.tab_turn_sf,
+                          peak_stress_gate=a.peak_stress_gate)
+        tabs0 = TabParams(system=plain.tabs)
+        balanced = O.joint_results(*(dataclasses.replace(O.fin_from_dict(ref[k]), tabs=tabs0)
+                                     for k in ("fin", "center_fin")), plain)[1]
+        reference = {n: float(balanced.margins[n]) for n in O.SET_TASTES}
+        multiples = {"response_n_per_deg": a.tail, "set_roll_damping_nm_s": a.roll}
+        feel = {"from": a.feel_from.name, "reference": reference, "multiples": multiples,
+                "bands": O.taste_bands_from_multiples(reference, multiples)}
     rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
                       tab_gate=gate, tab_turn_sf=a.tab_turn_sf,
                       peak_stress_gate=a.peak_stress_gate,
-                      response=None if a.response is None else tuple(a.response))
+                      response=None if a.response is None else tuple(a.response),
+                      bands=None if feel is None else feel["bands"])
     marks: list[tuple[float, str]] = []
 
     def progress(p: O.OptimizeProgress) -> None:
@@ -188,6 +214,8 @@ def main() -> None:
         "largest_start": a.largest_start, "start_search": a.start_search,
         "thick_starts": a.thick_starts, "thick_tc": a.thick_tc,
         "level_within": a.level_within, "kinds": design.kinds,
+        "feel": None if feel is None else {
+            **feel, "achieved": {n: float(m[n]) / feel["reference"][n] for n in O.SET_TASTES}},
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }
@@ -209,6 +237,11 @@ def main() -> None:
               f"{k['more_direct']['score']:+.3f} at {k['more_direct']['response_n_per_deg']:.1f}; "
               f"{'level' if k['level'] else 'not level'} within {k['level_within']:g}: "
               f"{k['chosen']}")
+    if feel is not None:
+        print("feel: " + ", ".join(
+            f"{n} {float(m[n]):.2f} = {float(m[n]) / feel['reference'][n]:.2f} of the "
+            f"balanced set's {feel['reference'][n]:.2f} (asked {feel['multiples'][n]:g})"
+            for n in O.SET_TASTES))
     o = design.best.fin
     print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
           f"{o.outline.base:.0f}, {100 * o.foil.camber_ratio:.1f} %, t/c "

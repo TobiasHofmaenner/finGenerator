@@ -2911,7 +2911,7 @@ its 10 and 12 deg rows), which is the low set's outside fin gone from 6 to 8 deg
 model keeps it to 12: the recipe's upper reading again. Both are 11 to 14 N under gen 2 at
 155 and 250 N and 9 to 11 N under at 300.
 
--- forecast (2026-12-17T10:05Z): the blade read in the rider's own hardest turn, and the more direct of two level kinds (laptop; design-jobs/kind/) --
+-- forecast (2026-12-17T09:25Z): the blade read in the rider's own hardest turn, and the more direct of two level kinds (laptop; design-jobs/kind/) --
 Tobias, 12-17: a balanced job returns the tall, direct kind and the low one is what a looser
 tail and a quicker roll ask for; no size rule for light riders; the blade's bending check gets
 the tab's treatment. Built: `RiderSpec.blade_turn_sf_min` (the blade's wet as-printed
@@ -2942,3 +2942,36 @@ and the rest of the range is rerun), or ending on the tip-deflection bound with 
 (that bound, read at the peak-event load too, goes to Tobias next); a tall set for the test
 rider more than 0.25 behind a low one on any seed or on PET-CF (then "balanced" is not the
 direct kind by this rule for that case, and he is told before anything is printed).
+
+-- forecast (2026-12-17T09:35Z): the quiz's two feel settings on the placed set, for the test rider (laptop; design-jobs/feel/) --
+With the direct kind as the balanced set, the tail and roll settings need something to hold
+on the set model. Built: the tail is the set's side force per degree of slip at the working
+force (`response_n_per_deg`: all of a set's fins sit at the tail), the roll is the roll
+damping of the set as placed (`set_roll_damping_nm_s`, new: every fin where the board has it
+and the designed centre in its slot); `design_set_with_tastes` runs the recipe for the rider
+and again held to the bands the rider's multiples make of the first run's set (below 1 "at
+most", above 1 "at least"). On file, the tall sets of 12-07: 41.1 to 42.5 N per degree and
+1.52 N m s; the low ones 34.4 to 34.5 (0.83 of that) and 0.96 to 1.00 (0.63 to 0.66).
+Eight jobs from the balanced set of design-jobs/kind/r01.json (`--feel-from`), one setting
+moved at a time:
+  1. tail 0.85 (at most 35 N per degree): the low kind (side about 100 mm at 2 %), within
+     0.1 of the balanced set's score; its roll damping comes down with it to about 0.65.
+  2. tail 0.70 (at most 29): past the low kind. Its side fin is on the corridor's lower
+     depth already, so chord and the centre have to give: hold under its aim, +0.5 to +1.5
+     felt steps, the band perhaps not reached.
+  3. tail 1.15 (at least 48): a longer base and more camber on the tall kind, reached at
+     +0.2 to +0.6.  4. tail 1.30 (at least 54): over a felt step, or not reached.
+  5. roll 0.70 (at most 1.07 N m s): the low kind again, within 0.1.
+  6. roll 0.50 (at most 0.76): the centre has to come down from 140 mm; +0.3 to +1.0, perhaps
+     not reached.
+  7. roll 1.20 and 8. roll 1.40: not reached. Both fins are at the corridor's deepest in the
+     balanced set, and only chord is left to add: about 1.1 of the balanced set's at +0.5 or
+     more.
+So I expect the set to offer loose and quick for nothing down to the low kind (tail about
+-17 %, roll about -35 %), a paid stretch beyond it, and next to nothing on the stiff and
+calm side for this rider: the quiz's ranges (tail -40 to +50 %, roll -55 to +60 %, from the
+one-blade audit) would have to come in to what a set reaches.
+What would change the plan: the low kind NOT being what tail 0.85 or roll 0.70 return (then
+"the low one is what a looser tail and a quicker roll give", as put to Tobias, is wrong and he
+is told); a stiff or calm end reached for under half a felt step (then those ends stay in
+the quiz).

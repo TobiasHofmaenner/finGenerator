@@ -661,6 +661,18 @@ in an impact, and what it has to carry is the riding. `tab_break_load_n` is the 
 on the fin at which the tab is expected to let go. All of it is a model until a tab has
 been broken on a bench.
 
+**The blade's bending** is read the same two ways. `stress_sf_worst` is the allowable over
+the worst bending stress at the peak-event load (the envelope of the root-plane estimate and
+the sweep over the span's stations, steady and with the roll transient);
+`blade_turn_sf` is the wet as-printed strength, with no factor inside it, over the same
+envelope under the load the tab is read at. Since 2026-12-17 a quiz job is held to the second
+(`RiderSpec.blade_turn_sf_min`, 1.5, or the reserve the rider asks of the tabs), not to the
+first, which bound one corner of the quiz's range (60 kg at 9.5 m/s and 55° of lean) and
+nothing else. On the sets of the range the blades hold 4 to 31 times their rider's hardest
+turn and the tabs 1.5 to 4.2 times: the tab lets go first on every fin, as a fuse should.
+Still read at the peak-event load: the bound on tip deflection (15 % of span, where the
+linear beam model stops describing the blade).
+
 **A set from the rider alone** (`optimize.design_set`, a thruster for now): five starting sets
 built from the library's own template, every one with a centre fin at the deep end of the
 size corridor, each searched side fin then centre fin; the best is refined with both fins at
@@ -668,6 +680,22 @@ once, and again from its own result while that moves the design by more than a t
 felt step or brings it from outside the gates to inside (at most four times). A design inside
 every gate goes before a better score outside one. 3 000 evaluations a search; four seeds for
 one rider end within 0.04 of a felt step of each other.
+
+**Two kinds of set can be level** in the score: for the test rider a low side fin (100 mm,
+2 % of camber) and a tall one (140 mm, 4 to 5 %) end within a tenth of a felt step, and
+within 2 N of each other up to 300 N in the set simulations. They differ in feel: the tall
+set makes the working force at 3.7° of slip, the low one at 4.5°, with two thirds of the
+tall set's roll damping. Decided 2026-12-17: a job returns the more direct kind. Where a
+start ended at a set that answers more than 8 % more directly than the best one (`KIND_APART`)
+and is within half a felt step of it, that set is refined too, and of the two refined
+designs the more direct is the job's if they end within a quarter of a felt step
+(`KIND_LEVEL`); the other is kept beside it (`SetDesign.alternative`).
+
+**The rider's feel** on the set (`SET_TASTES`, `design_set_with_tastes`): the tail is the
+set's side force per degree of slip at the working force (all of a set's fins sit at the
+tail, so that force is what resists it swinging out), the roll is the roll damping of the
+set as placed. Both are asked as multiples of the balanced set's own: the recipe runs for
+the rider, then again held to "at most" (below 1) or "at least" (above 1) that multiple.
 
 **What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
 force and drag in yaw, flex under load (the coupled beam model is separate and not scored),

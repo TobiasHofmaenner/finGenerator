@@ -798,8 +798,12 @@ TASTES = ("yaw_stiffness_nm_rad", "roll_damping_nm_s")
 # side fin of 3-5 % camber makes the working force at 3.9 deg of slip, a low one of 2 %
 # at 4.7 deg, for 7 N less in a hard turn), so it is a lever a rider could be given;
 # whether it is felt is for a ridden pair to say. A band on it is `RiderSpec.taste_bands`
-# like the others'; `optimize_with_tastes` (the quiz's two) does not take it yet.
-SET_TASTES = ("response_n_per_deg",)
+# like the others'. With it the roll damping of the set as placed (every fin where the
+# board has it, the designed centre in its slot; `margins["roll_set_damping_nm_s"]` is
+# the side blade with the template's centre). The two are what the quiz's tail and roll
+# settings hold on the placed set (`design_set_with_tastes`): all of a set's fins sit at
+# the tail, so the side force they put up per degree of slip is how stiff the tail is.
+SET_TASTES = ("response_n_per_deg", "set_roll_damping_nm_s")
 
 
 def board_drag_n(weight_kg: float) -> float:
@@ -1234,8 +1238,10 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         slot = designed_slot(rider.config, rear_member)
         outside = sum(v for n, v in s_work.drag_n.items() if n.endswith("left"))
         tastes["response_n_per_deg"] = s_work.total_force_n / max(s_work.leeway_deg, 1e-6)
+        tastes["set_roll_damping_nm_s"] = roll_set_report(sp, speed).roll_damping_nm_s
         set_margins = {
             "response_n_per_deg": tastes["response_n_per_deg"],
+            "set_roll_damping_nm_s": tastes["set_roll_damping_nm_s"],
             "set_knee_leeway_deg": s_knee.leeway_deg,
             "set_first_is_designed": float(s_knee.first == slot),
             "set_own_knee_leeway_deg": s_knee.by_fin_deg[slot],
@@ -2410,8 +2416,8 @@ def taste_bands_from_multiples(reference: dict[str, float],
     lo_m, hi_m = TASTE_MULTIPLE_RANGE
     bands = {}
     for name, multiple in multiples.items():
-        if name not in TASTES:
-            raise ValueError(f"unknown taste {name!r} (known: {TASTES})")
+        if name not in (*TASTES, *SET_TASTES):
+            raise ValueError(f"unknown taste {name!r} (known: {(*TASTES, *SET_TASTES)})")
         if not lo_m <= multiple <= hi_m:
             raise ValueError(f"taste multiple {name}={multiple!r} outside {lo_m:g}-{hi_m:g}")
         ref = reference[name]
@@ -2466,6 +2472,94 @@ def optimize_with_tastes(rider: RiderSpec, tastes: dict[str, float], budget_eval
         reached[name] = lo * (1.0 - TASTE_REACHED_TOL) <= x <= hi * (1.0 + TASTE_REACHED_TOL)
     return TastedResult(balanced=balanced, tasted=tasted, multiples=multiples,
                         reference=reference, bands=bands, achieved=achieved, reached=reached)
+
+
+@dataclass
+class TastedSet:
+    """What `design_set_with_tastes` found: `TastedResult` for a set. `balanced` is the
+    set for the rider with no feel asked, `tasted` the set of the second run of the recipe
+    (None where every multiple asked for the balanced set); `reference` the balanced
+    set's own response and roll damping, `bands` what the second run was held to,
+    `achieved` where its set ended as multiples of the reference, `reached` whether that
+    is inside the band."""
+
+    balanced: SetDesign
+    tasted: SetDesign | None
+    multiples: dict[str, float]
+    reference: dict[str, float]
+    bands: dict[str, tuple[float, float]]
+    achieved: dict[str, float]
+    reached: dict[str, bool]
+
+    @property
+    def chosen(self) -> SetDesign:
+        """The set the rider asked for: the tasted one where there is one."""
+        return self.tasted if self.tasted is not None else self.balanced
+
+
+def set_feel(reference: OptimizationResult, tasted: OptimizationResult,
+             bands: dict[str, tuple[float, float]],
+             ) -> tuple[dict[str, float], dict[str, bool]]:
+    """(achieved, reached) of a set held to `bands` against the balanced `reference`:
+    each of `SET_TASTES` as a multiple of the reference's own, and whether it ended
+    inside its band (within `TASTE_REACHED_TOL`)."""
+    achieved, reached = {}, {}
+    for name in SET_TASTES:
+        x, ref = (float(r.result.margins[name]) for r in (tasted, reference))
+        lo, hi = bands.get(name, (0.0, math.inf))
+        achieved[name] = x / ref
+        reached[name] = lo * (1.0 - TASTE_REACHED_TOL) <= x <= hi * (1.0 + TASTE_REACHED_TOL)
+    return achieved, reached
+
+
+def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
+                           budget_evals: int = 6000, seed: int = 0,
+                           workers: int | None = None,
+                           progress: Callable[[OptimizeProgress], None] | None = None,
+                           between: Callable[[], None] | None = None) -> TastedSet:
+    """The set for a rider whose feel is given relative to the balanced set
+    (`optimize_with_tastes` for the placed set). `tastes` holds multiples of the balanced
+    set's own `SET_TASTES`: its side force per degree of slip at the working force (the
+    quiz's tail, loose to stiff) and its roll damping as placed (the quiz's roll, quick to
+    calm); 1.0, or a name left out, asks for the balanced set. The recipe (`design_set`)
+    is run for the rider as given and, where a multiple is off 1, again with the rider
+    held to the bands those multiples make of the first run's set: below 1 "at most",
+    above 1 "at least" (`taste_bands_from_multiples`). `progress` counts both runs."""
+    if rider.taste_bands:
+        raise ValueError("give tastes as multiples OR RiderSpec.taste_bands, not both")
+    unknown = set(tastes) - set(SET_TASTES)
+    if unknown:
+        raise ValueError(f"unknown tastes: {sorted(unknown)} (known: {SET_TASTES})")
+    multiples = {name: float(tastes.get(name, 1.0)) for name in SET_TASTES}
+    asked = any(abs(m - 1.0) > TASTE_MULTIPLE_DEADBAND for m in multiples.values())
+    runs = 2 if asked else 1
+
+    def stage_cb(k: int, name: str):
+        if progress is None:
+            return None
+
+        def cb(p: OptimizeProgress) -> None:
+            progress(OptimizeProgress(
+                stage=f"{name}: {p.stage}", evals_done=k * p.evals_budget + p.evals_done,
+                evals_budget=runs * p.evals_budget, best_objective=p.best_objective,
+                best_fin=p.best_fin))
+        return cb
+
+    balanced = design_set(rider, budget_evals=budget_evals, seed=seed, workers=workers,
+                          progress=stage_cb(0, "the balanced set"), between=between)
+    reference = {name: float(balanced.best.result.margins[name]) for name in SET_TASTES}
+    bands = taste_bands_from_multiples(reference, multiples)
+    if not bands:
+        return TastedSet(balanced=balanced, tasted=None, multiples=multiples,
+                         reference=reference, bands={},
+                         achieved=dict.fromkeys(SET_TASTES, 1.0),
+                         reached=dict.fromkeys(SET_TASTES, True))
+    tasted = design_set(dataclasses.replace(rider, taste_bands=bands),
+                        budget_evals=budget_evals, seed=seed, workers=workers,
+                        progress=stage_cb(1, "the feel asked for"), between=between)
+    achieved, reached = set_feel(balanced.best, tasted.best, bands)
+    return TastedSet(balanced=balanced, tasted=tasted, multiples=multiples,
+                     reference=reference, bands=bands, achieved=achieved, reached=reached)
 
 
 def tasted_result_to_dict(result: TastedResult) -> dict:

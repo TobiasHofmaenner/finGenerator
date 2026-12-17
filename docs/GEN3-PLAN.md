@@ -1517,8 +1517,9 @@ the ends of a section's range or past the knee: it separates early
   whether a rider feels the difference: below the gen-2 level only the water
   has evidence (gen 1 slid, gen 2 holds), so a step below it goes out as a
   pair or as the ladder above.
-- **D13** *(the tab: decided 2026-12-05; bending and washout stand at the worker's
-  1.3 and 3 %)* Which gates a rider from the quiz gets. The
+- **D13** *(the tab: decided 2026-12-05; the blade's bending: decided
+  2026-12-17; washout stands at the worker's 3 %)* Which gates a rider from
+  the quiz gets. The
   quiz's job carries the facts, the design turn, the hold target and the two
   tastes, and no gate, so `RiderSpec`'s defaults apply: tab gate at a safety
   factor of 1.0, bending at 1.0, no washout limit. The test rider's files,
@@ -1580,6 +1581,26 @@ the ends of a section's range or past the knee: it separates early
   of 1.0 to 3.0; the quiz step for a slider is not built (asked). On the
   gate-off sets of the range every tab holds its rider's hardest turn: 2.9
   times at 60 kg down to 1.4 at 90 to 95 kg (wet, stress concentration 2.5).
+  *Decided 2026-12-17 (Tobias), the blade's bending:* "same treatment as the
+  tabs". The bending gate at the peak-event load is out of a quiz job's
+  policy (`stress_sf_min` None); the blade's wet as-printed strength must be
+  1.5 times its worst bending stress under the load the tab is read at
+  (`RiderSpec.blade_turn_sf_min`; a reserve the rider asks of the tabs is the
+  blade's too), and the result shows the blade's factor beside the tab's. On
+  the fifteen sets of the corrected range the blades hold 4.4 to 31 times
+  their rider's hardest turn, the tabs 1.5 to 4.2: the floor binds nowhere
+  and the tab is the weaker part of every fin. The old gate bound one rider
+  (60 kg at 9.5 m/s and 55°: 1.32 and 1.36 on its 1.3). Washout (3 %) stands;
+  the bound on tip deflection (15 % of span at the peak-event load, where the
+  linear beam model ends) is the one check still read at that load, for the
+  gates review (3.4).
+  *Decided the same day, from the three points put to him on 2026-12-08:*
+  where two kinds of set are level in the score, a job with both feel
+  settings in the middle returns the more direct one (for the test rider the
+  tall side fin, which answers as directly as the fins he rides today), and
+  the low kind is what a looser tail and a quicker roll ask for; and no size
+  rule for light riders: a 30 kg rider's 128 mm side fins stand as the score
+  has them.
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two

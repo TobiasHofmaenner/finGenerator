@@ -676,6 +676,80 @@ def test_the_set_s_response_is_a_taste_a_rider_can_be_held_to():
         dataclasses.replace(rider, taste_bands={"snap": (1.0, 2.0)})
 
 
+def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monkeypatch):
+    # decided 2026-12-17: the balanced set is the direct kind, and a looser tail or a
+    # quicker roll is asked relative to it. On the set the tail is the side force per
+    # degree of slip, the roll the damping of the set as placed; the recipe runs for the
+    # rider, then again held to the bands the multiples make of the first run's set
+    from fingen import optimize as O
+    from fingen.roll import roll_set_report
+    rider = _rider(FinConfig.THRUSTER)
+    fin, centre = _side(), _centre()
+    in_set = dataclasses.replace(rider, set_context=O.set_with(centre, rider, rear_member=True))
+    e = O.evaluate(fin, in_set)
+    placed = roll_set_report(O.set_with(fin, in_set), SPEED).roll_damping_nm_s
+    assert e.margins["set_roll_damping_nm_s"] == pytest.approx(placed)
+    # the set as placed, not the side blade with the template's centre
+    other = dataclasses.replace(centre, outline=dataclasses.replace(centre.outline, depth=140.0))
+    deeper = O.evaluate(fin, dataclasses.replace(rider, set_context=O.set_with(
+        other, rider, rear_member=True)))
+    assert deeper.margins["set_roll_damping_nm_s"] > 1.05 * placed
+    assert deeper.margins["roll_set_damping_nm_s"] == pytest.approx(
+        e.margins["roll_set_damping_nm_s"])
+    assert O.SET_TASTES == ("response_n_per_deg", "set_roll_damping_nm_s")
+    held = O.evaluate(fin, dataclasses.replace(in_set, taste_bands={
+        "set_roll_damping_nm_s": (1e-6, 0.8 * placed)}))
+    assert held.objective - e.objective == pytest.approx(0.25 / O.TASTE_STEP, rel=1e-6)
+
+    runs: list = []
+
+    def result(response, roll, score):
+        res = dataclasses.replace(e, objective=score, feasible=True, margins={
+            **e.margins, "response_n_per_deg": response, "set_roll_damping_nm_s": roll})
+        return O.OptimizationResult(
+            fin=fin, result=res, rider=in_set, history=[], stage_boundary=0, n_evals=1,
+            seed=0, grooves_enabled=False, center=centre, center_result=res,
+            fin_set=O.set_with(fin, in_set))
+
+    def fake_design_set(r, budget_evals, seed, workers, progress, between):
+        runs.append(r.taste_bands)
+        if progress is not None:
+            progress(O.OptimizeProgress(stage="start 1 of 5: outline", evals_done=60,
+                                        evals_budget=180, best_objective=0.5, best_fin=fin))
+        best = result(42.0, 1.5, 0.1) if r.taste_bands is None else result(34.5, 1.2, 0.3)
+        return O.SetDesign(best=best, ledger=[])
+
+    monkeypatch.setattr(O, "design_set", fake_design_set)
+    seen: list = []
+    out = O.design_set_with_tastes(rider, {"response_n_per_deg": 0.85,
+                                           "set_roll_damping_nm_s": 0.7},
+                                   budget_evals=30, progress=seen.append)
+    assert runs[0] is None
+    assert runs[1]["response_n_per_deg"][1] == pytest.approx(0.85 * 42.0)     # at most
+    assert runs[1]["set_roll_damping_nm_s"][1] == pytest.approx(0.7 * 1.5)
+    assert out.reference == {"response_n_per_deg": 42.0, "set_roll_damping_nm_s": 1.5}
+    assert out.chosen is out.tasted and out.tasted.best.result.objective == 0.3
+    assert out.achieved["response_n_per_deg"] == pytest.approx(34.5 / 42.0)
+    # the tail reached its band, the roll (0.8 of the balanced set's on 0.7 asked) did not
+    assert out.reached == {"response_n_per_deg": True, "set_roll_damping_nm_s": False}
+    assert [(p.stage.split(":")[0], p.evals_done, p.evals_budget) for p in seen] == [
+        ("the balanced set", 60, 360), ("the feel asked for", 240, 360)]
+    # nothing asked: one run, the balanced set
+    runs.clear()
+    seen.clear()
+    plain = O.design_set_with_tastes(rider, {"response_n_per_deg": 1.01}, progress=seen.append)
+    assert runs == [None] and plain.tasted is None and plain.chosen is plain.balanced
+    assert plain.bands == {} and all(plain.reached.values()) and seen[0].evals_budget == 180
+    # stiffer is "at least"
+    stiff = O.design_set_with_tastes(rider, {"response_n_per_deg": 1.2})
+    assert stiff.bands["response_n_per_deg"][0] == pytest.approx(1.2 * 42.0)
+    with pytest.raises(ValueError):
+        O.design_set_with_tastes(rider, {"yaw_stiffness_nm_rad": 0.8})
+    with pytest.raises(ValueError):
+        O.design_set_with_tastes(dataclasses.replace(rider, taste_bands={
+            "response_n_per_deg": (30.0, 40.0)}), {"response_n_per_deg": 0.8})
+
+
 def test_a_given_centre_that_breaks_its_own_gate_is_not_kept(monkeypatch):
     # the centre handed in is kept where nothing found serves the set better, but its own
     # gates count: a tall centre whose tab does not carry it gives way to one that does
