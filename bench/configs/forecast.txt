@@ -3182,3 +3182,18 @@ is searched. Six starts in a looser or quicker request.
 What would change the plan: that start not ending at the low kind either (then I stop adding
 starts and read the landscape between the two kinds on a grid before anything else); the
 free refinement taking it to a tall set.
+As found (2026-12-17T19:22Z; 36 min each, six starts): as forecast on both.
+  1. tail 0.85: the low start ends at 111 mm and 2.1 % (+0.217, the best of the six by 0.4);
+     refined free it is the low kind: side 102 on 108 at 2.0 %, tip width 0.59, centre 140 on
+     104; +0.026; 34.2 N per degree on both readings = 0.81, roll 0.64; reached. Grip 0.74,
+     10.6 / 15.6 / 50.1 N, tabs 3.4 / 3.1.
+  2. tail 0.70: the low start ends at 111 mm and 2.0 % (+1.139 with the band), refined twice
+     to side 100 on 106 at 2.0 %, t/c 0.160: 32.7 N per degree = 0.78 (not reached), roll
+     0.60; the goods +0.038. A little looser than the other low sets, by a thicker section.
+Neither line of "what would change the plan" is met: the start ends in the low kind's
+neighbourhood (111 mm, not yet 100) and the free refinement finishes it and stays.
+So for this rider the feel settings come down to: looser or quicker is the low set (tail
+-19 to -22 %, roll -36 to -40 %, the goods 0.14 better than the balanced set's); calmer is
+roll +20 % for 0.07 and +34 % for 0.37, the tail 7 and 15 % stiffer with it; a stiffer tail
+alone stops at +8 to +10 % for 0.10 to 0.14. Nothing on file lies between the balanced set
+and the low one.

@@ -1,0 +1,26 @@
+18:45Z lane a: 46d4394 the low kind's start has the low fin's proportions; the held t
+19:21Z == low-tail-0.85
+  the template                             +0.658  feasible True  3000 evaluations, 279 s  (140 mm, 4.3 %, 38.8 N per deg, roll 1.42 N m s)
+  100 mm, 2.2 %                            +0.626  feasible True  3000 evaluations, 280 s  (140 mm, 4.8 %, 39.3 N per deg, roll 1.46 N m s)
+  100 mm, 4.2 %                            +0.826  feasible True  3000 evaluations, 269 s  (140 mm, 3.8 %, 36.0 N per deg, roll 1.51 N m s)
+  135 mm, 2.2 %                            +0.649  feasible True  3000 evaluations, 275 s  (140 mm, 5.0 %, 39.5 N per deg, roll 1.53 N m s)
+  135 mm, 4.2 %                            +0.667  feasible True  3000 evaluations, 276 s  (140 mm, 5.0 %, 39.4 N per deg, roll 1.49 N m s)
+  100 mm, full outline, held low           +0.217  feasible True  3000 evaluations, 248 s  (111 mm, 2.1 %, 36.1 N per deg, roll 1.10 N m s)
+  the best, both fins at once              +0.026  feasible True  3001 evaluations, 281 s  (102 mm, 2.0 %, 34.2 N per deg, roll 0.99 N m s)
+  the best, both fins at once, again       +0.026  feasible True  3001 evaluations, 290 s  (102 mm, 2.0 %, 34.2 N per deg, roll 0.99 N m s)
+feel: response_n_per_deg 34.24 = 0.81 of the balanced set's 42.03 (asked 0.85), set_roll_damping_nm_s 0.99 = 0.64 of the balanced set's 1.56 (asked 1)
+design: +0.026, side 102 on 108, 2.0 %, t/c 0.120; turn 50.1 N, hold 0.74; feasible True; 2198 s with 9 workers
+19:21Z lane a done
+18:45Z lane b: 46d4394 the low kind's start has the low fin's proportions; the held t
+19:21Z == low-tail-0.70
+  the template                             +1.476  feasible True  3000 evaluations, 277 s  (140 mm, 5.0 %, 39.2 N per deg, roll 1.54 N m s)
+  100 mm, 2.2 %                            +1.402  feasible True  3000 evaluations, 277 s  (140 mm, 5.0 %, 39.3 N per deg, roll 1.56 N m s)
+  100 mm, 4.2 %                            +1.445  feasible True  3000 evaluations, 268 s  (140 mm, 5.0 %, 39.5 N per deg, roll 1.54 N m s)
+  135 mm, 2.2 %                            +1.349  feasible True  3000 evaluations, 283 s  (140 mm, 4.2 %, 38.5 N per deg, roll 1.46 N m s)
+  135 mm, 4.2 %                            +1.413  feasible True  3000 evaluations, 276 s  (140 mm, 5.0 %, 39.3 N per deg, roll 1.53 N m s)
+  100 mm, full outline, held low           +1.139  feasible True  3000 evaluations, 248 s  (111 mm, 2.0 %, 37.5 N per deg, roll 1.17 N m s)
+  the best, both fins at once              +0.464  feasible True  3001 evaluations, 277 s  (102 mm, 2.1 %, 33.0 N per deg, roll 0.95 N m s)
+  the best, both fins at once, again       +0.407  feasible True  3001 evaluations, 279 s  (100 mm, 2.0 %, 32.7 N per deg, roll 0.94 N m s)
+feel: response_n_per_deg 32.68 = 0.78 of the balanced set's 42.03 (asked 0.7, NOT reached), set_roll_damping_nm_s 0.94 = 0.60 of the balanced set's 1.56 (asked 1)
+design: +0.407, side 100 on 106, 2.0 %, t/c 0.160; turn 50.2 N, hold 0.74; feasible True; 2186 s with 9 workers
+19:21Z lane b done
