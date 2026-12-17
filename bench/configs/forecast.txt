@@ -3105,3 +3105,32 @@ result says was reached is judged the same way (`set_feel`).
      goods +0.3 to +1.2 over the balanced set, grip under its aim.
 What would change the plan: 1 again not the low kind (then the starts are the fault and the
 feel pass gets the low kind as a start of its own); 2 reached for under half a felt step.
+As found (2026-12-17T16:59Z; 36 and 41 min): MISSED on 1, and "what would change the plan" is
+met there.
+  1. tail 0.85b: NOT the low kind. All five starts ended tall (140 mm, 3.8 to 5.0 %), the
+     design 138 on 121 at 5.0 %: 0.96 of the balanced set's response on the more direct
+     reading, not reached, +0.509 with the band's 0.41. The low kind is inside this band
+     on both readings at +0.03, and the "100 mm, 2.2 %" start, which begins beside it, ended
+     at 140 mm and 4.8 %.
+  2. tail 0.70b: not reached, as forecast, but not by the set forecast: tall again (140 on
+     122 at 4.2 %, 0.96), +1.349 of which 1.26 is the band; the low kind would have scored
+     +0.58 on this request.
+So the low kind is found only where a tall set is more than a felt step outside the band
+(roll 0.70) or by luck (PET-CF's start, the dual-tab refinement); the balanced runs miss
+it at all three seeds although it scores 0.05 to 0.14 better than the tall sets there. The
+starts are searched at a width of 0.12 of each slider's range, wide enough to leave the low
+fin from the start that begins beside it.
+
+-- forecast (2026-12-17T17:00Z): the starts searched narrower, 0.06 (laptop; design-jobs/feel/width-0.06-*.json) --
+Two jobs for the test rider with `--start-width 0.06`: the balanced job, and tail 0.85.
+  1. balanced: the two 100 mm starts end low (side about 100 mm at 2 %, +0.03 to +0.10), the
+     two 135 mm starts and the template tall (+0.15 to +0.30, a little worse than at 0.12:
+     a narrower search finds less); the low one is the best, the best tall start is refined
+     as the more direct kind, ends within 0.25 and is returned; the low set is kept beside it.
+  2. tail 0.85: the low kind from the 100 mm starts, returned: 0.82 on both readings, roll
+     0.61 to 0.65, +0.03 to +0.10, reached.
+What would change the plan: the 100 mm starts leaving the low fin at this width too (then
+the low kind needs a start of its own that the search cannot leave, and I look at what the
+side-then-centre order does to it before running anything else); the tall starts ending
+more than 0.15 worse than at 0.12 (then the narrower width cannot be the recipe's, only an
+added pair of searches).
