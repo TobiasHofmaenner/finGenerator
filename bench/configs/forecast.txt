@@ -3058,3 +3058,50 @@ Two starts ended a hair elsewhere than in the morning's run (+0.214 for +0.226, 
 not. "What would change the plan": not met. Print files through the web app's endpoints
 (`scripts/design_files.py`): side fins right and left, whole and split into outer and inner
 piece, centre whole and as halves, STEP and STL; nine STL meshes, no open edge in any.
+
+As found for the two forecasts of 09:35Z and 11:37Z (2026-12-17T16:14Z; nine jobs of 35 to 75
+min with 9 workers; design-jobs/feel/, read again with feel_read.py against the balanced set
+of kind/r01.json: +0.172, 42.0 N per degree, 1.56 N m s; scores below are the goods alone,
+without a band's penalty):
+  r01-seed1 again: as forecast. The same design (+0.117); the more direct chain started from
+     "135 mm, 2.2 %" (+0.408, 44.2 N per degree) and ended where it began, 0.29 behind: not
+     level. With the response read one way the seed's starts are 38.5 to 44.2 N per degree
+     (the best start reads 38.5, not the 42.5 the flipping margin gave it).
+  1. tail 0.85: MISSED, and a flaw found. A tall set (137 on 105, 3.1 %), +0.297, roll 1.04;
+     its response is 0.80 of the balanced set's on the "blade" reading of the outside fin and
+     1.04 on "sections". The band was held on the one reported number (the lesser reading),
+     so the search met "at most" by making the two readings disagree: 33.6 against 43.9.
+  2. tail 0.70: the same, further: 140 on 110 at 3.2 %, +0.345, 32.4 against 44.6 N per
+     degree, grip 0.67.
+  3. tail 1.15: not reached: 1.08 at +0.275 (0.10 over the balanced set), by LESS camber
+     (3.8 %) and a longer centre base, grip 0.91; I had it reached by more camber.
+  4. tail 1.30: not reached, as forecast: 1.10 at +0.307.
+  5. roll 0.70: as forecast, the low kind (99 on 106, 2.0 %): roll 0.61, response 0.82 on
+     both readings, +0.033, which is 0.14 BETTER than the balanced set.
+  6. roll 0.50: reached, at +1.37 (1.2 felt steps): a small side fin (99 on 123, 55 cm2) with
+     the centre at its full depth carrying 85 of the 155 N; grip on its floor (0.64), 57.5 N
+     in the turn, the centre's tab at 1.55. I had the centre coming down.
+  7. roll 1.20: MISSED. Reached, at +0.238 (0.07 over): side 136 on 105 at 2.1 %, 124 cm2
+     (the balanced one has 91); grip 0.96 and 40.6 N in the turn, 12.6 N going straight; the
+     centre's tip deflection at the peak load 14.8 % of span, on the 15 % bound.
+  8. roll 1.40: MISSED. 1.34 at +0.540 (0.37 over): side 140 on 111, 134 cm2, grip 0.87.
+     I had "both fins at the corridor's deepest, only chord left": tip width and area do it.
+"What would change the plan": both met. The low kind is not what "tail 0.85" returned (1, a
+flaw of the band, not of the statement: the low set is looser on both readings and scores
+better, and the roll setting finds it); and the calm and the stiff ends are reached for
+under half a felt step (+20 % of roll damping for 0.07, +34 % for 0.37; +8 to +10 % of
+response for 0.10 to 0.14), so they stay in the quiz.
+Changed: a band is held on both readings of a taste that has two, "at most" by the most
+direct and "at least" by the least (`frontier_achievement(taste_range=)`), and what a
+result says was reached is judged the same way (`set_feel`).
+
+-- forecast (2026-12-17T16:18Z): the looser tail again, the band held on both readings (laptop; design-jobs/feel/tail-0.85b, tail-0.70b) --
+  1. tail 0.85 (at most 35.7 N per degree on both readings): the low kind (side about 100 mm
+     at 2 %), +0.03 to +0.10, response 0.82, roll 0.61 to 0.65: the "100 mm, 2.2 %" start
+     should stay low under this band as it did under the roll band (a tall set is 0.6 to 0.8
+     of a felt step outside it now).
+  2. tail 0.70 (at most 29.4): not reached. Past the low kind the only set on file is roll
+     0.50's (0.68 to 0.74 at +1.37); I expect 0.72 to 0.80 on the more direct reading, the
+     goods +0.3 to +1.2 over the balanced set, grip under its aim.
+What would change the plan: 1 again not the low kind (then the starts are the fault and the
+feel pass gets the low kind as a start of its own); 2 reached for under half a felt step.

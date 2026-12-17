@@ -813,12 +813,20 @@ def board_drag_n(weight_kg: float) -> float:
 
 
 def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], rider: RiderSpec,
-                         rear_member: bool = False) -> tuple[float, dict[str, float]]:
+                         rear_member: bool = False,
+                         taste_range: dict[str, tuple[float, float]] | None = None,
+                         ) -> tuple[float, dict[str, float]]:
     """(objective, per-term shortfalls in steps) of the reference-point method.
 
     `goods`: trim_drag_n, work_drag_n (N per blade), hold (F_max / F_peak).
     `tastes`: yaw_stiffness_nm_rad, roll_damping_nm_s. A shortfall of +1 means
-    one noticeable step short of the aspiration, -1 one step past."""
+    one noticeable step short of the aspiration, -1 one step past.
+
+    `taste_range`: (least, most) of a taste that was read more than one way (the set's
+    response on both readings of the outside fin). A band is then held on both: "at
+    least" by the least reading, "at most" by the most. (Held on the one reported
+    number, a search asked for a looser tail found sets whose two readings were 38 %
+    apart, loose on one and stiffer than the balanced set on the other: 2026-12-17.)"""
     asp = rider.resolved_aspirations()
     d_board = board_drag_n(rider.weight_kg)
     # the step is per SET; a side pair shares it, a centre or single carries it
@@ -842,8 +850,8 @@ def frontier_achievement(goods: dict[str, float], tastes: dict[str, float], ride
         if name not in tastes:
             raise ValueError(f"the taste {name!r} is read on the placed set: it needs a "
                              f"set model (hydro_model in {sorted(spider.SET_MODELS)})")
-        x = tastes[name]
-        out = max((lo - x) / lo, (x - hi) / hi, 0.0) / TASTE_STEP
+        x_least, x_most = (taste_range or {}).get(name, (tastes[name], tastes[name]))
+        out = max((lo - x_least) / lo, (x_most - hi) / hi, 0.0) / TASTE_STEP
         d[name] = out
         value += out
     return value, d
@@ -1202,6 +1210,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     set_margins: dict[str, float] = {}
     f_turn_all = turn_force_n(rider.weight_kg, rider.bank)
     turn_share = sheet.force_peak_n / max(f_turn_all, 1e-9)   # the one-blade share
+    taste_range: dict[str, tuple[float, float]] = {}
     if rider.hydro_model in spider.SET_MODELS:
         # The three goods read on the placed set, every fin in the others' wash
         # (sethydro): the shares are results, the fin on the outside of the turn
@@ -1247,6 +1256,7 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         slot = designed_slot(rider.config, rear_member)
         outside = sum(v for n, v in s_work.drag_n.items() if n.endswith("left"))
         tastes["response_n_per_deg"] = s_work.total_force_n / max(s_work.leeway_deg, 1e-6)
+        taste_range["response_n_per_deg"] = (min(answers.values()), max(answers.values()))
         tastes["set_roll_damping_nm_s"] = roll_set_report(sp, speed).roll_damping_nm_s
         set_margins = {
             "response_n_per_deg": tastes["response_n_per_deg"],
@@ -1296,7 +1306,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
         feasible = False
     shortfalls: dict[str, float] = {}
     if rider.scoring == "frontier":
-        distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member)
+        distance, shortfalls = frontier_achievement(goods, tastes, rider, rear_member,
+                                                    taste_range)
 
     hold_min = rider.resolved_hold_min()
     if hold_min is not None and goods["hold"] < hold_min:
@@ -2547,13 +2558,23 @@ def set_feel(reference: OptimizationResult, tasted: OptimizationResult,
              ) -> tuple[dict[str, float], dict[str, bool]]:
     """(achieved, reached) of a set held to `bands` against the balanced `reference`:
     each of `SET_TASTES` as a multiple of the reference's own, and whether it ended
-    inside its band (within `TASTE_REACHED_TOL`)."""
+    inside its band (within `TASTE_REACHED_TOL`). A taste read more than one way (the
+    response, on both readings of the outside fin) is judged as the search held it: an
+    "at most" by its most reading, anything else by its least; the multiple reported is
+    that reading's."""
     achieved, reached = {}, {}
     for name in SET_TASTES:
-        x, ref = (float(r.result.margins[name]) for r in (tasted, reference))
+        m = tasted.result.margins
+        ref = float(reference.result.margins[name])
+        stem = name.removesuffix("_n_per_deg")
+        readings = [float(v) for k, v in m.items()
+                    if k.startswith(stem + "_") and k.endswith("_n_per_deg") and k != name]
+        least, most = (min(readings), max(readings)) if readings else (float(m[name]),) * 2
         lo, hi = bands.get(name, (0.0, math.inf))
-        achieved[name] = x / ref
-        reached[name] = lo * (1.0 - TASTE_REACHED_TOL) <= x <= hi * (1.0 + TASTE_REACHED_TOL)
+        at_most = name in bands and lo <= _TASTE_FAR * ref * (1.0 + 1e-9)
+        achieved[name] = (most if at_most else least) / ref
+        reached[name] = (lo * (1.0 - TASTE_REACHED_TOL) <= least
+                         and most <= hi * (1.0 + TASTE_REACHED_TOL))
     return achieved, reached
 
 

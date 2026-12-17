@@ -671,6 +671,36 @@ def test_the_response_of_a_set_is_read_where_it_answers_less_directly():
         max(m["set_leeway_work_deg"] for m in one.values()))
     for rule, v in answers.items():
         assert both[f"response_{rule}_n_per_deg"] == pytest.approx(v)
+    # a band is held on both readings: "at most" by the most direct, "at least" by the
+    # least. (Held on the one reported number, a search asked for a looser tail found
+    # sets loose on one reading and stiffer than the balanced set on the other.)
+    built = dataclasses.replace(rider, outside_fin_rule="worse")
+    plain = O.evaluate(side, built).objective
+    least, most = min(answers.values()), max(answers.values())
+    middle = 0.5 * (least + most)
+    at_most = O.evaluate(side, dataclasses.replace(built, taste_bands={
+        "response_n_per_deg": (1e-6, middle)})).objective
+    at_least = O.evaluate(side, dataclasses.replace(built, taste_bands={
+        "response_n_per_deg": (middle, 1e6)})).objective
+    assert at_most - plain == pytest.approx((most - middle) / middle / O.TASTE_STEP, rel=1e-6)
+    assert at_least - plain == pytest.approx((middle - least) / middle / O.TASTE_STEP, rel=1e-6)
+    inside = O.evaluate(side, dataclasses.replace(built, taste_bands={
+        "response_n_per_deg": (0.99 * least, 1.01 * most)})).objective
+    assert inside == pytest.approx(plain)
+    # ... and so is what a result says was reached: this set is not "at most" its own
+    # reported response, and the multiple it reports for a looser tail is the stiffer one
+    res = O.OptimizationResult(
+        fin=side, result=O.evaluate(side, built), rider=built, history=[], stage_boundary=0,
+        n_evals=1, seed=0, grooves_enabled=False, center=centre,
+        fin_set=O.set_with(side, built))
+    ref = res.result.margins["response_n_per_deg"]
+    achieved, reached = O.set_feel(res, res, {"response_n_per_deg": (1e-6 * ref, ref)})
+    assert not reached["response_n_per_deg"]
+    assert achieved["response_n_per_deg"] == pytest.approx(most / least)
+    achieved, reached = O.set_feel(res, res, {"response_n_per_deg": (ref, 1e6 * ref)})
+    assert reached["response_n_per_deg"] and achieved["response_n_per_deg"] == 1.0
+    assert O.set_feel(res, res, {})[1] == {"response_n_per_deg": True,
+                                           "set_roll_damping_nm_s": True}
 
 
 def test_the_blade_is_read_in_the_rider_s_own_hardest_turn():

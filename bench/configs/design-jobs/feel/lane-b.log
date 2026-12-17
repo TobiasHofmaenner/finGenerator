@@ -1,0 +1,50 @@
+11:39Z lane b: ae99256 the set's response read on one reading; two kinds are sets a r
+12:39Z == roll-0.70
+  the template                             +0.947  feasible True  3000 evaluations, 289 s  (129 mm, 5.0 %, 36.4 N per deg, roll 1.11 N m s)
+  100 mm, 2.2 %                            +0.047  feasible True  3000 evaluations, 261 s  (101 mm, 2.0 %, 34.8 N per deg, roll 0.98 N m s)
+  100 mm, 4.2 %                            +0.914  feasible True  3000 evaluations, 324 s  (129 mm, 4.0 %, 34.9 N per deg, roll 1.20 N m s)
+  135 mm, 2.2 %                            +0.898  feasible True  3000 evaluations, 527 s  (125 mm, 4.0 %, 36.4 N per deg, roll 1.12 N m s)
+  135 mm, 4.2 %                            +0.777  feasible True  3000 evaluations, 482 s  (131 mm, 4.7 %, 37.7 N per deg, roll 1.22 N m s)
+  the best, both fins at once              +0.033  feasible True  3001 evaluations, 515 s  (99 mm, 2.0 %, 34.3 N per deg, roll 0.96 N m s)
+feel: response_n_per_deg 34.30 = 0.82 of the balanced set's 42.03 (asked 1), set_roll_damping_nm_s 0.96 = 0.61 of the balanced set's 1.56 (asked 0.7)
+design: +0.033, side 99 on 106, 2.0 %, t/c 0.120; turn 50.1 N, hold 0.74; feasible True; 3600 s with 9 workers
+13:53Z == roll-1.20
+  the template                             +0.378  feasible True  3000 evaluations, 492 s  (140 mm, 4.6 %, 45.0 N per deg, roll 1.87 N m s)
+  100 mm, 2.2 %                            +0.409  feasible True  3000 evaluations, 453 s  (136 mm, 2.0 %, 46.8 N per deg, roll 1.89 N m s)
+  100 mm, 4.2 %                            +0.443  feasible True  3000 evaluations, 480 s  (140 mm, 4.6 %, 46.2 N per deg, roll 1.87 N m s)
+  135 mm, 2.2 %                            +0.278  feasible True  3000 evaluations, 400 s  (135 mm, 2.3 %, 46.0 N per deg, roll 1.87 N m s)
+  135 mm, 4.2 %                            +0.429  feasible True  3000 evaluations, 440 s  (140 mm, 4.6 %, 45.9 N per deg, roll 1.87 N m s)
+  the best, both fins at once              +0.238  feasible True  3001 evaluations, 528 s  (136 mm, 2.1 %, 44.9 N per deg, roll 1.87 N m s)
+feel: response_n_per_deg 44.95 = 1.07 of the balanced set's 42.03 (asked 1), set_roll_damping_nm_s 1.87 = 1.20 of the balanced set's 1.56 (asked 1.2)
+design: +0.238, side 136 on 105, 2.1 %, t/c 0.112; turn 40.6 N, hold 0.96; feasible True; 4432 s with 9 workers
+14:52Z == r01-seed1-again
+  the template                             +0.240  feasible True  3000 evaluations, 546 s  (140 mm, 5.0 %, 43.4 N per deg, roll 1.70 N m s)
+  100 mm, 2.2 %                            +0.230  feasible True  3000 evaluations, 569 s  (140 mm, 5.0 %, 43.2 N per deg, roll 1.69 N m s)
+  100 mm, 4.2 %                            +0.227  feasible True  3000 evaluations, 555 s  (140 mm, 4.6 %, 40.5 N per deg, roll 1.59 N m s)
+  135 mm, 2.2 %                            +0.408  feasible True  3000 evaluations, 464 s  (140 mm, 2.6 %, 44.2 N per deg, roll 1.69 N m s)
+  135 mm, 4.2 %                            +0.179  feasible True  3000 evaluations, 506 s  (140 mm, 4.2 %, 38.5 N per deg, roll 1.58 N m s)
+  the best, both fins at once              +0.117  feasible True  3001 evaluations, 495 s  (139 mm, 4.1 %, 37.8 N per deg, roll 1.48 N m s)
+  the more direct kind, both fins at once  +0.408  feasible True  3001 evaluations, 427 s  (140 mm, 2.6 %, 44.2 N per deg, roll 1.69 N m s)
+two kinds: the best +0.117 at 37.8 N per deg, roll 1.48 N m s; the more direct +0.408 at 44.2 N per deg, roll 1.69 N m s; not level within 0.25: the best
+design: +0.117, side 139 on 106, 4.1 %, t/c 0.155; turn 50.3 N, hold 0.71; feasible True; 3562 s with 9 workers
+15:40Z == roll-0.50
+  the template                             +2.125  feasible True  3000 evaluations, 351 s  (117 mm, 4.3 %, 36.5 N per deg, roll 1.03 N m s)
+  100 mm, 2.2 %                            +2.298  feasible True  3000 evaluations, 334 s  (115 mm, 4.0 %, 36.0 N per deg, roll 1.03 N m s)
+  100 mm, 4.2 %                            +2.227  feasible True  3000 evaluations, 345 s  (113 mm, 4.3 %, 36.1 N per deg, roll 1.00 N m s)
+  135 mm, 2.2 %                            +2.132  feasible True  3000 evaluations, 363 s  (115 mm, 4.2 %, 36.0 N per deg, roll 0.99 N m s)
+  135 mm, 4.2 %                            +2.179  feasible True  3000 evaluations, 378 s  (116 mm, 4.3 %, 36.4 N per deg, roll 1.03 N m s)
+  the best, both fins at once              +1.580  feasible True  3001 evaluations, 419 s  (97 mm, 4.0 %, 29.6 N per deg, roll 0.78 N m s)
+  the best, both fins at once, again       +1.376  feasible True  3001 evaluations, 321 s  (99 mm, 3.7 %, 28.8 N per deg, roll 0.78 N m s)
+  the best, both fins at once, again       +1.376  feasible True  3001 evaluations, 342 s  (99 mm, 3.7 %, 28.8 N per deg, roll 0.78 N m s)
+feel: response_n_per_deg 28.75 = 0.68 of the balanced set's 42.03 (asked 1), set_roll_damping_nm_s 0.78 = 0.50 of the balanced set's 1.56 (asked 0.5)
+design: +1.376, side 99 on 123, 3.7 %, t/c 0.155; turn 57.5 N, hold 0.64; feasible True; 2852 s with 9 workers
+16:14Z == roll-1.40
+  the template                             +0.888  feasible True  3000 evaluations, 375 s  (140 mm, 4.2 %, 48.2 N per deg, roll 1.94 N m s)
+  100 mm, 2.2 %                            +1.411  feasible False  3000 evaluations, 403 s  (140 mm, 2.1 %, 46.5 N per deg, roll 1.86 N m s)
+  100 mm, 4.2 %                            +0.873  feasible True  3000 evaluations, 365 s  (140 mm, 4.1 %, 48.7 N per deg, roll 1.97 N m s)
+  135 mm, 2.2 %                            +0.720  feasible True  3000 evaluations, 341 s  (140 mm, 3.9 %, 48.6 N per deg, roll 2.06 N m s)
+  135 mm, 4.2 %                            +0.908  feasible True  3000 evaluations, 345 s  (140 mm, 3.6 %, 42.9 N per deg, roll 1.91 N m s)
+  the best, both fins at once              +0.690  feasible True  3001 evaluations, 242 s  (140 mm, 3.9 %, 48.5 N per deg, roll 2.08 N m s)
+feel: response_n_per_deg 48.49 = 1.15 of the balanced set's 42.03 (asked 1), set_roll_damping_nm_s 2.08 = 1.34 of the balanced set's 1.56 (asked 1.4)
+design: +0.690, side 140 on 111, 3.9 %, t/c 0.131; turn 47.6 N, hold 0.87; feasible True; 2071 s with 9 workers
+16:14Z lane b done

@@ -53,6 +53,7 @@ import argparse
 import dataclasses
 import json
 import time
+import types
 from pathlib import Path
 
 import fingen.optimize as O
@@ -143,6 +144,7 @@ def main() -> None:
         multiples = {"response_n_per_deg": a.tail, "set_roll_damping_nm_s": a.roll}
         feel = {"from": a.feel_from.name, "reference": reference, "multiples": multiples,
                 "bands": O.taste_bands_from_multiples(reference, multiples)}
+        feel_reference = types.SimpleNamespace(result=balanced)
         # as `design_set_with_tastes` runs its second pass: the best score alone
         a.level_within = 0.0
     rider = rider_for(a.weight, a.speed, a.bank, a.hold, tabs=a.tabs, material=a.material,
@@ -216,8 +218,9 @@ def main() -> None:
         "largest_start": a.largest_start, "start_search": a.start_search,
         "thick_starts": a.thick_starts, "thick_tc": a.thick_tc,
         "level_within": a.level_within, "kinds": design.kinds,
-        "feel": None if feel is None else {
-            **feel, "achieved": {n: float(m[n]) / feel["reference"][n] for n in O.SET_TASTES}},
+        "feel": None if feel is None else {**feel, **dict(zip(
+            ("achieved", "reached"),
+            O.set_feel(feel_reference, design.best, feel["bands"]), strict=True))},
         "ledger": design.ledger, "wall_s": round(wall, 1),
         "starts_began_s": [round(t - t0, 1) for t, _ in marks],
     }
@@ -247,9 +250,13 @@ def main() -> None:
               + f"; {'level' if k['level'] else 'not level'} within {k['level_within']:g}: "
               f"{k['chosen']}")
     if feel is not None:
+        # as the search held it: an "at most" by the most direct reading of the outside
+        # fin, anything else by the least (`optimize.set_feel`)
+        got = d["design_job"]["feel"]
         print("feel: " + ", ".join(
-            f"{n} {float(m[n]):.2f} = {float(m[n]) / feel['reference'][n]:.2f} of the "
-            f"balanced set's {feel['reference'][n]:.2f} (asked {feel['multiples'][n]:g})"
+            f"{n} {got['achieved'][n] * feel['reference'][n]:.2f} = {got['achieved'][n]:.2f} "
+            f"of the balanced set's {feel['reference'][n]:.2f} (asked "
+            f"{feel['multiples'][n]:g}{'' if got['reached'][n] else ', NOT reached'})"
             for n in O.SET_TASTES))
     o = design.best.fin
     print(f"design: {design.best.result.objective:+.3f}, side {o.outline.depth:.0f} on "
