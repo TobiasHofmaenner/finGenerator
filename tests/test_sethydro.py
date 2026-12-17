@@ -839,13 +839,14 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
     # the more direct of two level kinds is the balanced set's rule; a feel that was asked
     # for is searched on the score alone, or the rule would pull against a looser tail
     assert levels == [O.KIND_LEVEL, 0.0]
-    # looser or quicker is the low kind's side: the second run has the two 100 mm starts
-    # again, held under the middle between the start depths while they are searched
+    # looser or quicker is the low kind's side: the second run has one start more, with
+    # the low fin's proportions, held under the middle between the start depths while it
+    # is searched
     assert extra[0] == (None, None)
     names, held = extra[1]
     assert names[:5] == [n for n, _, _ in O.cold_starts(rider)]
-    assert names[5:] == ["100 mm, 2.2 %, held low", "100 mm, 4.2 %, held low"]
-    assert held == dict.fromkeys(names[5:], 117.5)
+    assert names[5:] == ["100 mm, full outline, held low"]
+    assert held == {"100 mm, full outline, held low": 117.5}
     assert runs[1]["response_n_per_deg"][1] == pytest.approx(0.85 * 42.0)     # at most
     assert runs[1]["set_roll_damping_nm_s"][1] == pytest.approx(0.7 * 1.5)
     assert out.reference == {"response_n_per_deg": 42.0, "set_roll_damping_nm_s": 1.5}
@@ -1561,10 +1562,21 @@ def test_a_start_can_be_held_to_its_family_of_depths():
     assert "depth_high" not in O.evaluate(centre, held, rear_member=True).penalties
     with pytest.raises(ValueError):
         dataclasses.replace(rider, start_depth_max_mm=0.0)
+    # the low kind's start: not the template made shallow but the low fin's proportions
+    # (a wide tip, full edges, less sweep, a thicker section), on the template's centre
     starts, hold = O.held_low_starts(rider)
-    assert [n for n, _, _ in starts] == ["100 mm, 2.2 %, held low", "100 mm, 4.2 %, held low"]
-    assert all(s.outline.depth == 100.0 for _, s, _ in starts)
-    assert hold == {"100 mm, 2.2 %, held low": 117.5, "100 mm, 4.2 %, held low": 117.5}
+    (name, side, centre), = starts
+    assert name == "100 mm, full outline, held low" and hold == {name: 117.5}
+    o = side.outline
+    assert (o.depth, o.tip_width_ratio, o.le_fullness, o.te_shape, o.sweep) == (
+        100.0, 0.55, 0.9, 0.6, 20.0)
+    assert o.base == OutlineParams().base and side.foil.thickness_ratio == 0.12
+    assert side.foil.camber_ratio == O.COLD_START_CAMBERS[0]
+    assert centre == O.cold_starts(rider)[0][2]
+    back = O._decode(np.asarray(O.start_from(side, rider)), rider.config, use_offsets=False,
+                     use_grooves=False, tabs=rider.tabs, camber=True)
+    assert back.outline.tip_width_ratio == pytest.approx(0.55)      # a search starts there
+    assert back.foil.thickness_ratio == pytest.approx(0.12)
 
 
 def test_a_held_start_is_scored_and_handed_on_without_its_hold(monkeypatch):
@@ -1592,5 +1604,5 @@ def test_a_held_start_is_scored_and_handed_on_without_its_hold(monkeypatch):
     with pytest.raises(RuntimeError, match="stop here"):
         O.design_set(rider, budget_evals=10, seed=0, workers=1,
                      starts=[*O.cold_starts(rider), *low], start_depth_max=hold)
-    # five free starts, two held ones, and the refinement free again
-    assert seen == [None] * 5 + [117.5, 117.5, ("refined under", None)]
+    # five free starts, the held one, and the refinement free again
+    assert seen == [None] * 5 + [117.5, ("refined under", None)]

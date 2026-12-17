@@ -3158,3 +3158,27 @@ What would change the plan: a held start not ending at the low kind (then the te
 outline at 100 mm is too far from it for a search held low to get there in 3 000
 evaluations, and the low start needs the low fin's proportions: a wide tip); the refinement
 leaving the low kind for a tall set.
+As found (2026-12-17T18:44Z; 37 and 40 min): MISSED on both, and "what would change the plan"
+is met by its first line. The four held starts ended at the hold, 115 to 118 mm, with 4.0 to
+4.5 % of camber (36.1 to 36.6 N per degree, roll 1.07 to 1.14), at +1.13 to +1.98: worse than
+the tall starts, and nowhere near the low fin (100 mm at 2 %, a wide tip). The designs are the
+tall ones of before (0.96, not reached).
+The low fin's proportions, from the five sets of it on file (kind/r13's alternative, kind/r12,
+feel/roll-0.70, fixed/r13, fixed/r12): depth 99 to 103, base 106 to 116, sweep 12 to 25 deg,
+tip width 0.59 to 0.60 of the base (the slider's upper end is 0.60), leading-edge fullness
+0.8 to 1.0, trailing-edge shape +0.57 to +0.98, t/c 0.11 to 0.13, camber 2.0 % (its floor).
+The template has 0.4, 0.65, -0.3, 33 deg, 9 %. Every low set sits on the widest tip the
+sliders allow: that bound is one for the gates review.
+
+-- forecast (2026-12-17T18:45Z): a start with the low fin's proportions, held low (laptop; design-jobs/feel/low-*.json) --
+`held_low_starts` is now one start: 100 mm, tip width 0.55, full edges (0.9 and +0.6), swept
+20 deg, 12 % thick, 2.2 % of camber, on the template's centre, held under 117.5 mm while it
+is searched. Six starts in a looser or quicker request.
+  1. tail 0.85: that start ends at the low kind (98 to 104 mm, 2.0 to 2.3 %, +0.03 to +0.12,
+     34 to 35 N per degree on both readings); it is the best, is refined free and stays low;
+     returned, reached: 0.82, roll 0.61 to 0.66.
+  2. tail 0.70: the same set, 0.82, not reached; the goods +0.03 to +0.12 (the score carries
+     about 0.55 for the band).
+What would change the plan: that start not ending at the low kind either (then I stop adding
+starts and read the landscape between the two kinds on a grid before anything else); the
+free refinement taking it to a tall set.

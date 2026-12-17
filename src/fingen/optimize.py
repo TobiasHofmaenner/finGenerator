@@ -2224,18 +2224,37 @@ KIND_APART = 0.15
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
+# The low kind of side fin is not the template made shallow. Five sets of it found between
+# 2026-12-07 and 2026-12-17 (three riders' jobs) agree: 99 to 103 mm deep, the tip as wide
+# as the sliders allow (0.59 to 0.60 of the base), a full leading edge (0.8 to 1.0), a full
+# trailing edge (+0.6 to +1.0), swept 12 to 25 deg, 11 to 13 % thick, camber on its floor.
+# The template is 0.4, 0.65, -0.3, 33 deg and 9 %: from it at 100 mm, more depth pays at
+# once, and a start held under 117.5 mm ends at 115 to 117 mm with 4.5 % of camber. So the
+# low kind has a start with its own proportions, in round numbers and short of the tip
+# width's bound, the same for every rider.
+LOW_START_OUTLINE = {"sweep": 20.0, "tip_width_ratio": 0.55, "le_fullness": 0.9,
+                     "te_shape": 0.6}
+LOW_START_THICKNESS = 0.12
+
+
 def held_low_starts(rider: RiderSpec) -> tuple[list[tuple[str, FinParams, FinParams]],
                                                 dict[str, float]]:
-    """(starts, the depth each is held under) for the low kind of set: the starts of
-    `cold_starts` that begin at the lower of `COLD_START_DEPTHS_MM`, their side fin held
-    under the middle between the two depths while it is searched
-    (`RiderSpec.start_depth_max_mm`). Left free those starts end at the tall kind, so a
-    rider who asks for a looser tail or a quicker roll, which is the low kind's side,
-    got a tall set a few percent off the balanced one (2026-12-17)."""
+    """(starts, the depth each is held under) for the low kind of set: one start at the
+    lower of `COLD_START_DEPTHS_MM` with the low fin's proportions (`LOW_START_OUTLINE`)
+    and the lesser of `COLD_START_CAMBERS`, its side fin held under the middle between
+    the two start depths while it is searched (`RiderSpec.start_depth_max_mm`). The
+    library's own starts end at the tall kind from wherever they begin, so a rider who
+    asked for a looser tail or a quicker roll, which is the low kind's side, got a tall
+    set a few percent off the balanced one (2026-12-17)."""
     low, tall = COLD_START_DEPTHS_MM
-    held = [(f"{name}, held low", side, centre) for name, side, centre in cold_starts(rider)
-            if abs(side.outline.depth - low) < 1e-9]
-    return held, dict.fromkeys((name for name, _, _ in held), 0.5 * (low + tall))
+    centre = cold_starts(rider)[0][2]
+    side = FinParams(
+        outline=dataclasses.replace(OutlineParams(), depth=low, **LOW_START_OUTLINE),
+        foil=FoilParams(family=FoilFamily.CAMBERED, thickness_ratio=LOW_START_THICKNESS,
+                        camber_ratio=COLD_START_CAMBERS[0]),
+        tabs=TabParams(system=rider.tabs))
+    name = f"{low:.0f} mm, full outline, held low"
+    return [(name, side, centre)], {name: 0.5 * (low + tall)}
 
 
 def cold_starts(rider: RiderSpec) -> list[tuple[str, FinParams, FinParams]]:
@@ -2631,8 +2650,8 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
     above 1 "at least" (`taste_bands_from_multiples`). The second run takes the best
     score alone: the rule for two level kinds of set (`KIND_LEVEL`) is what a rider who
     asked for no feel gets, and would pull against one who asked for a looser tail.
-    Where a multiple is below 1 the second run has two starts more, held to the low
-    kind of side fin (`held_low_starts`).
+    Where a multiple is below 1 the second run has one start more, with the low kind
+    of side fin's proportions and held to its depths (`held_low_starts`).
     `progress` counts both runs."""
     if rider.taste_bands:
         raise ValueError("give tastes as multiples OR RiderSpec.taste_bands, not both")
