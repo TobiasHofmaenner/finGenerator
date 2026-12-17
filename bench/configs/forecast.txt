@@ -3208,3 +3208,16 @@ I expect: the balanced set of this afternoon's pipeline run again (+0.172, 140 o
 result carries both sets and the feel record; about 55 to 70 min.
 What would change the plan: the second pass not returning the low kind, or the worker's
 record of what was reached differing from feel_read's reading of the same set.
+As found (2026-12-17T20:04Z; 2 121 s for both passes with 16 processes): as forecast, a hair
+off on two numbers. Balanced: this afternoon's set to the digit (+0.172, 140 on 120 at
+5.0 %). Returned: the low kind, side 101 on 106 at 2.1 %, t/c 0.123, centre 140 on 107;
++0.025 (I had +0.03 to +0.05); roll damping 1.01 N m s = 0.65 of the balanced set's (I had
+0.60 to 0.64), reached; 34.6 N per degree on both readings = 0.82; grip 0.74; 10.6 / 15.6 /
+49.9 N; tabs 3.6 / 2.8. The low kind's own start ended at it directly (+0.025) and was the
+best; under this band the "100 mm, 2.2 %" start found it too (+0.047), the other four
+ended at 125 to 131 mm with +0.78 to +0.97. The worker's record of what was reached is the
+margins' own (0.823 and 0.646). Print files through the web app: side fins whole and split,
+centre whole and halves, nine closed meshes
+(gen3-prints/2026-12-17-pipeline-test-rider-quick/). One thing fixed after it: the worker's
+result said five starts where this pass had six.
+"What would change the plan": not met.
