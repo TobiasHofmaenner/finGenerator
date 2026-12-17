@@ -353,6 +353,13 @@ class RiderSpec:
     hold_min: float | None = None
     spider_targets: dict[str, float] | None = None
     practical_corridor: bool = True
+    # A device of `design_set`'s starts, never a rider's own: the depth a START's side
+    # fin is held under while it is searched (graded like the corridor's upper end), so
+    # that a start searches its own family of depths. The sliders run over 260 mm of
+    # depth, a start's width is a tenth of that, and the low fin's neighbourhood is
+    # narrow: left free, the starts that begin at 100 mm end at 140 mm (2026-12-17:
+    # thirteen of fifteen). A design is refined and returned without it.
+    start_depth_max_mm: float | None = None
     # Which hydrodynamics score the blade (spider.HYDRO_MODELS). "tier0" is the
     # closed-form model every shipped result was scored with. "lattice" takes
     # the lift curve, the centre of pressure and the drag from the viscous
@@ -440,6 +447,9 @@ class RiderSpec:
             raise ValueError(f"blade_turn_sf_min {self.blade_turn_sf_min!r} must be positive")
         if self.stress_sf_min is not None and not self.stress_sf_min > 0.0:
             raise ValueError(f"stress_sf_min {self.stress_sf_min!r} must be positive")
+        if self.start_depth_max_mm is not None and not self.start_depth_max_mm > 0.0:
+            raise ValueError(f"start_depth_max_mm {self.start_depth_max_mm!r} must be "
+                             "positive")
         if self.outside_fin_rule is not None and self.outside_fin_rule not in rules:
             raise ValueError(f"outside_fin_rule {self.outside_fin_rule!r} not in {rules}")
         for name, band in (self.taste_bands or {}).items():
@@ -1013,6 +1023,8 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     # always apply.
     if rider.practical_corridor:
         d_lo, d_hi = _DEPTH_CORRIDOR_MM[rider.config]
+        if rider.start_depth_max_mm is not None and not rear_member:
+            d_hi = min(d_hi, rider.start_depth_max_mm)       # a start held to its family
         depth = fin.outline.depth
         if depth < d_lo:
             penalties["depth_low"] = (d_lo - depth) / d_lo
@@ -2212,6 +2224,20 @@ KIND_APART = 0.15
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
+def held_low_starts(rider: RiderSpec) -> tuple[list[tuple[str, FinParams, FinParams]],
+                                                dict[str, float]]:
+    """(starts, the depth each is held under) for the low kind of set: the starts of
+    `cold_starts` that begin at the lower of `COLD_START_DEPTHS_MM`, their side fin held
+    under the middle between the two depths while it is searched
+    (`RiderSpec.start_depth_max_mm`). Left free those starts end at the tall kind, so a
+    rider who asks for a looser tail or a quicker roll, which is the low kind's side,
+    got a tall set a few percent off the balanced one (2026-12-17)."""
+    low, tall = COLD_START_DEPTHS_MM
+    held = [(f"{name}, held low", side, centre) for name, side, centre in cold_starts(rider)
+            if abs(side.outline.depth - low) < 1e-9]
+    return held, dict.fromkeys((name for name, _, _ in held), 0.5 * (low + tall))
+
+
 def cold_starts(rider: RiderSpec) -> list[tuple[str, FinParams, FinParams]]:
     """(name, side fin, centre fin) of every starting set of `design_set`, on the
     rider's tabs. Nothing in them comes from a search result."""
@@ -2310,7 +2336,8 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                between: Callable[[], None] | None = None,
                starts: list[tuple[str, FinParams, FinParams]] | None = None,
                start_search: str = "side then centre",
-               level_within: float = KIND_LEVEL) -> SetDesign:
+               level_within: float = KIND_LEVEL,
+               start_depth_max: dict[str, float] | None = None) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` (or of `starts`, for a study of the recipe: a job gives none)
     searched side then centre (`budget_evals` each; `start_search="both at once"`, also
@@ -2322,7 +2349,9 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     within `level_within` felt steps (`KIND_LEVEL`; 0 for the best score alone, as before
     2026-12-17); the other is `SetDesign.alternative`. Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
-    offered. `progress` gets whole-run counts, its stage naming the start; `between` is
+    offered. `start_depth_max` holds the side fin of the starts it names under a depth
+    while they are searched (`held_low_starts`); the refinement is free of it.
+    `progress` gets whole-run counts, its stage naming the start; `between` is
     called before every search and may raise to stop the run (a worker that lost its
     lease). Deterministic under `seed`."""
     if rider.hydro_model not in spider.SET_MODELS or rider.config not in DESIGN_CONFIGS:
@@ -2352,6 +2381,10 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
             between()
         in_set = dataclasses.replace(rider, set_context=dataclasses.replace(
             rider.set_context or FinSetParams(config=rider.config), center=centre))
+        free = in_set
+        held = (start_depth_max or {}).get(name)
+        if held is not None:
+            in_set = dataclasses.replace(in_set, start_depth_max_mm=held)
         t0 = time.perf_counter()
         if start_search == "both at once":
             res = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
@@ -2363,6 +2396,11 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                            progress=stage_cb(k, f"start {k + 1} of {len(starts)}"))
         else:
             raise ValueError(f"start_search {start_search!r}")
+        if held is not None:
+            # what the start found, read and kept as any other design: without the hold
+            scored = joint_results(res.fin, res.center, rider)
+            res = dataclasses.replace(res, rider=free, result=scored[1],
+                                      center_result=scored[2], fin_set=scored[3])
         ledger.append({"start": name, "objective": res.result.objective,
                        "feasible": _set_rank(res)[0], "n_evals": res.n_evals,
                        "wall_s": round(time.perf_counter() - t0, 1), **where(res)})
@@ -2593,6 +2631,8 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
     above 1 "at least" (`taste_bands_from_multiples`). The second run takes the best
     score alone: the rule for two level kinds of set (`KIND_LEVEL`) is what a rider who
     asked for no feel gets, and would pull against one who asked for a looser tail.
+    Where a multiple is below 1 the second run has two starts more, held to the low
+    kind of side fin (`held_low_starts`).
     `progress` counts both runs."""
     if rider.taste_bands:
         raise ValueError("give tastes as multiples OR RiderSpec.taste_bands, not both")
@@ -2623,10 +2663,15 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
                          reference=reference, bands={},
                          achieved=dict.fromkeys(SET_TASTES, 1.0),
                          reached=dict.fromkeys(SET_TASTES, True))
-    tasted = design_set(dataclasses.replace(rider, taste_bands=bands),
-                        budget_evals=budget_evals, seed=seed, workers=workers,
+    held = dataclasses.replace(rider, taste_bands=bands)
+    starts, start_depth_max = None, None
+    if any(m < 1.0 - TASTE_MULTIPLE_DEADBAND for m in multiples.values()):
+        # looser or quicker is the low kind's side: its starts held low as well
+        low, start_depth_max = held_low_starts(held)
+        starts = [*cold_starts(held), *low]
+    tasted = design_set(held, budget_evals=budget_evals, seed=seed, workers=workers,
                         progress=stage_cb(1, "the feel asked for"), between=between,
-                        level_within=0.0)
+                        level_within=0.0, starts=starts, start_depth_max=start_depth_max)
     achieved, reached = set_feel(balanced.best, tasted.best, bands)
     return TastedSet(balanced=balanced, tasted=tasted, multiples=multiples,
                      reference=reference, bands=bands, achieved=achieved, reached=reached)

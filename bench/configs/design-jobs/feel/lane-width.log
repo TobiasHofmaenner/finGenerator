@@ -1,0 +1,21 @@
+17:00Z lane a: 723f7f5 a feel band is held on both readings of the outside fin; the f
+18:01Z == width-0.06-balanced
+  the template                             +0.221  feasible True  3000 evaluations, 363 s  (140 mm, 4.2 %, 38.5 N per deg, roll 1.54 N m s)
+  100 mm, 2.2 %                            +0.198  feasible True  3000 evaluations, 352 s  (140 mm, 4.2 %, 38.3 N per deg, roll 1.58 N m s)
+  100 mm, 4.2 %                            +0.224  feasible True  3000 evaluations, 356 s  (140 mm, 4.8 %, 42.9 N per deg, roll 1.60 N m s)
+  135 mm, 2.2 %                            +0.211  feasible True  3000 evaluations, 348 s  (140 mm, 4.1 %, 38.3 N per deg, roll 1.55 N m s)
+  135 mm, 4.2 %                            +0.226  feasible True  3000 evaluations, 362 s  (140 mm, 4.7 %, 43.2 N per deg, roll 1.62 N m s)
+  the best, both fins at once              +0.198  feasible True  3001 evaluations, 319 s  (140 mm, 4.2 %, 38.3 N per deg, roll 1.58 N m s)
+design: +0.198, side 140 on 107, 4.2 %, t/c 0.150; turn 50.2 N, hold 0.70; feasible True; 3668 s with 9 workers
+18:01Z lane a done
+17:00Z lane b: 723f7f5 a feel band is held on both readings of the outside fin; the f
+18:01Z == width-0.06-tail-0.85
+  the template                             +0.695  feasible True  3000 evaluations, 366 s  (140 mm, 4.3 %, 38.8 N per deg, roll 1.45 N m s)
+  100 mm, 2.2 %                            +0.649  feasible False  3000 evaluations, 348 s  (140 mm, 5.0 %, 39.5 N per deg, roll 1.54 N m s)
+  100 mm, 4.2 %                            +0.633  feasible True  3000 evaluations, 362 s  (140 mm, 4.6 %, 41.2 N per deg, roll 1.49 N m s)
+  135 mm, 2.2 %                            +0.660  feasible True  3000 evaluations, 356 s  (140 mm, 5.0 %, 39.7 N per deg, roll 1.54 N m s)
+  135 mm, 4.2 %                            +0.764  feasible True  3000 evaluations, 366 s  (140 mm, 4.9 %, 40.2 N per deg, roll 1.46 N m s)
+  the best, both fins at once              +0.620  feasible True  3001 evaluations, 307 s  (134 mm, 4.5 %, 38.4 N per deg, roll 1.39 N m s)
+feel: response_n_per_deg 40.39 = 0.96 of the balanced set's 42.03 (asked 0.85, NOT reached), set_roll_damping_nm_s 1.39 = 0.89 of the balanced set's 1.56 (asked 1)
+design: +0.620, side 133 on 110, 4.5 %, t/c 0.160; turn 50.7 N, hold 0.70; feasible True; 3673 s with 9 workers
+18:01Z lane b done

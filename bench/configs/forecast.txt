@@ -3134,3 +3134,27 @@ the low kind needs a start of its own that the search cannot leave, and I look a
 side-then-centre order does to it before running anything else); the tall starts ending
 more than 0.15 worse than at 0.12 (then the narrower width cannot be the recipe's, only an
 added pair of searches).
+As found (2026-12-17T18:01Z; 61 min each): MISSED on both; "what would change the plan" is
+met by its first line. At a start width of 0.06 every start still ends tall: the balanced
+job's five starts 140 mm at 4.1 to 4.8 % (+0.198 to +0.226; the design +0.198, 140 on
+107, 38.3 N per degree), tail 0.85's five 140 mm at 4.3 to 5.0 %, not reached (0.96). The
+tall starts are not hurt by the narrower width (+0.20 to +0.23 against +0.17 to +0.23).
+Why the 100 mm starts leave: the depth slider runs from 40 to 300 mm, so a width of 0.12 is
+31 mm of depth and 0.06 is 16 mm, on 40 mm between the two kinds; the template's outline at
+100 mm is not the low fin (that one has a wide tip and a full leading edge), and from there
+more depth pays at once.
+
+-- forecast (2026-12-17T18:04Z): the low kind's starts held low for a looser or quicker request (laptop; design-jobs/feel/held-*.json) --
+Built: `RiderSpec.start_depth_max_mm` (a start's side fin held under a depth while it is
+searched, graded like the corridor's upper end; a design is scored, refined and returned
+without it), `held_low_starts` (the two 100 mm starts again, held under 117.5 mm), used by
+the feel pass where a multiple is below 1. Seven starts instead of five there.
+  1. tail 0.85: the two held starts end at the low kind (side about 100 mm at 2 %, +0.03 to
+     +0.15); the best of them is refined and returned: 0.82 on both readings, roll 0.61 to
+     0.66, reached.
+  2. tail 0.70: the low kind again, 0.82, not reached, the goods +0.03 to +0.15: the nearest
+     set there is, instead of a tall one at 0.96.
+What would change the plan: a held start not ending at the low kind (then the template's
+outline at 100 mm is too far from it for a search held low to get there in 3 000
+evaluations, and the low start needs the low fin's proportions: a wide tip); the refinement
+leaving the low kind for a tall set.

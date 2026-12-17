@@ -816,10 +816,14 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
 
     levels: list = []
 
+    extra: list = []
+
     def fake_design_set(r, budget_evals, seed, workers, progress, between,
-                        level_within=O.KIND_LEVEL):
+                        level_within=O.KIND_LEVEL, starts=None, start_depth_max=None):
         runs.append(r.taste_bands)
         levels.append(level_within)
+        extra.append((None if starts is None else [n for n, _, _ in starts],
+                      start_depth_max))
         if progress is not None:
             progress(O.OptimizeProgress(stage="start 1 of 5: outline", evals_done=60,
                                         evals_budget=180, best_objective=0.5, best_fin=fin))
@@ -835,6 +839,13 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
     # the more direct of two level kinds is the balanced set's rule; a feel that was asked
     # for is searched on the score alone, or the rule would pull against a looser tail
     assert levels == [O.KIND_LEVEL, 0.0]
+    # looser or quicker is the low kind's side: the second run has the two 100 mm starts
+    # again, held under the middle between the start depths while they are searched
+    assert extra[0] == (None, None)
+    names, held = extra[1]
+    assert names[:5] == [n for n, _, _ in O.cold_starts(rider)]
+    assert names[5:] == ["100 mm, 2.2 %, held low", "100 mm, 4.2 %, held low"]
+    assert held == dict.fromkeys(names[5:], 117.5)
     assert runs[1]["response_n_per_deg"][1] == pytest.approx(0.85 * 42.0)     # at most
     assert runs[1]["set_roll_damping_nm_s"][1] == pytest.approx(0.7 * 1.5)
     assert out.reference == {"response_n_per_deg": 42.0, "set_roll_damping_nm_s": 1.5}
@@ -850,9 +861,11 @@ def test_the_quiz_s_feel_on_the_placed_set_is_relative_to_the_balanced_set(monke
     plain = O.design_set_with_tastes(rider, {"response_n_per_deg": 1.01}, progress=seen.append)
     assert runs == [None] and plain.tasted is None and plain.chosen is plain.balanced
     assert plain.bands == {} and all(plain.reached.values()) and seen[0].evals_budget == 180
-    # stiffer is "at least"
+    # stiffer is "at least", and has the library's own starts
+    extra.clear()
     stiff = O.design_set_with_tastes(rider, {"response_n_per_deg": 1.2})
     assert stiff.bands["response_n_per_deg"][0] == pytest.approx(1.2 * 42.0)
+    assert extra[1] == (None, None)
     with pytest.raises(ValueError):
         O.design_set_with_tastes(rider, {"yaw_stiffness_nm_rad": 0.8})
     with pytest.raises(ValueError):
@@ -1526,3 +1539,58 @@ def test_the_core_is_for_other_blades_only():
         sethydro._point.cache_clear()
     assert with_core.total_force_n == pytest.approx(bare.total_force_n, rel=0.01)
     assert with_core.total_drag_n == pytest.approx(bare.total_drag_n, rel=0.01)
+
+
+def test_a_start_can_be_held_to_its_family_of_depths():
+    # 2026-12-17: the starts that begin at 100 mm end at 140 mm (the sliders run over
+    # 260 mm of depth and a start's width is a tenth of that), so the low kind of set was
+    # found by luck. A start can be searched with its side fin held under a depth; the
+    # hold is graded like the corridor's upper end, is the side fin's alone, and is gone
+    # from what the start hands on.
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    held = dataclasses.replace(rider, start_depth_max_mm=117.5)
+    low = dataclasses.replace(_side(), outline=OutlineParams(depth=100.0))
+    tall = dataclasses.replace(_side(), outline=OutlineParams(depth=135.0))
+    assert "depth_high" not in O.evaluate(low, held).penalties
+    assert O.evaluate(low, held).objective == pytest.approx(O.evaluate(low, rider).objective)
+    over = O.evaluate(tall, held)
+    assert over.penalties["depth_high"] == pytest.approx((135.0 - 117.5) / 117.5)
+    assert not over.feasible and "depth_high" not in O.evaluate(tall, rider).penalties
+    centre = dataclasses.replace(_centre(), outline=OutlineParams(depth=138.0))
+    assert "depth_high" not in O.evaluate(centre, held, rear_member=True).penalties
+    with pytest.raises(ValueError):
+        dataclasses.replace(rider, start_depth_max_mm=0.0)
+    starts, hold = O.held_low_starts(rider)
+    assert [n for n, _, _ in starts] == ["100 mm, 2.2 %, held low", "100 mm, 4.2 %, held low"]
+    assert all(s.outline.depth == 100.0 for _, s, _ in starts)
+    assert hold == {"100 mm, 2.2 %, held low": 117.5, "100 mm, 4.2 %, held low": 117.5}
+
+
+def test_a_held_start_is_scored_and_handed_on_without_its_hold(monkeypatch):
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    seen = []
+
+    def start(r, budget_evals, seed, workers, x0, sigma, progress):
+        seen.append(r.start_depth_max_mm)
+        side = O._decode(np.asarray(x0), r.config, use_offsets=False, use_grooves=False,
+                         tabs=r.tabs, camber=True)
+        res = O.evaluate(side, r)
+        return O.OptimizationResult(
+            fin=side, result=res, rider=r, history=[], stage_boundary=0, n_evals=1, seed=seed,
+            grooves_enabled=False, center=r.set_context.center, center_result=res,
+            fin_set=O.set_with(side, r))
+
+    def joint(r, budget_evals, seed, workers, start, sigma):
+        seen.append(("refined under", r.start_depth_max_mm))
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(O, "optimize", start)
+    monkeypatch.setattr(O, "optimize_joint", joint)
+    low, hold = O.held_low_starts(rider)
+    with pytest.raises(RuntimeError, match="stop here"):
+        O.design_set(rider, budget_evals=10, seed=0, workers=1,
+                     starts=[*O.cold_starts(rider), *low], start_depth_max=hold)
+    # five free starts, two held ones, and the refinement free again
+    assert seen == [None] * 5 + [117.5, 117.5, ("refined under", None)]

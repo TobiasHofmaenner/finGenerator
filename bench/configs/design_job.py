@@ -183,10 +183,17 @@ def main() -> None:
                 sd, foil=dataclasses.replace(sd.foil, thickness_ratio=a.thick_tc)), c)
                      for n, sd, c in low]
             starts = thick if a.thick_starts == "only" else [*(starts or first), *thick]
+        start_depth_max = None
+        if feel is not None and (min(feel["multiples"].values())
+                                 < 1.0 - O.TASTE_MULTIPLE_DEADBAND):
+            # as `design_set_with_tastes`: looser or quicker is the low kind's side, and
+            # its starts are searched held low as well
+            low, start_depth_max = O.held_low_starts(rider)
+            starts = [*(starts or O.cold_starts(rider)), *low]
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
                               progress=progress, starts=starts,
                               start_search=a.start_search.replace("-", " "),
-                              level_within=a.level_within)
+                              level_within=a.level_within, start_depth_max=start_depth_max)
     else:
         d0 = json.loads(a.refine_from.read_text())
         tabs = TabParams(system=rider.tabs)
