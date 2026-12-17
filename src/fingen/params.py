@@ -161,9 +161,14 @@ class TabParams:
     tab_depth: override the system's insertion depth (None = system default;
         note Futures boxes come in 3/4" side and 1/2" center depths — the
         default fits side boxes).
-    click_indent_depth: per-side depth of the click-tab retention indents;
-        0 disables them (printed indents deform after some cycles — the
-        box's grub screws are the standard fallback).
+    click_indent_depth: depth of the pocket in the side of each click tab
+        (`fingen.tabs`: the tab's outline seen from the side, 2 mm in; room
+        for the spring barrel some plugs carry; either face on a symmetric
+        fin, the cambered side's alone on the others); 0 leaves the faces
+        plain. Until 2026-12-17 it was the depth of two 15 x 6 mm indents on
+        the rear tab. The tab's strength is read on the thinned section
+        (`sizing.tab_neck_stress_mpa`): nothing to 2.5 % at 0.5 mm, a quarter
+        and more from 1 mm on both faces.
     box_pin_depth, box_ear_height: the box tab's pin centre and the underside
         of its screw ear, mm below the base plane (None = the defaults of
         `fingen.tabs`). Both are properties of the BOX's pin track, differ
@@ -203,7 +208,7 @@ class TabParams:
     system: TabSystem = TabSystem.NONE
     fit_offset: float = -0.2
     tab_depth: float | None = None
-    click_indent_depth: float = 0.9
+    click_indent_depth: float = 0.5
     box_pin_depth: float | None = None
     box_ear_height: float | None = None
     root_fillet: float = 0.0

@@ -223,6 +223,29 @@ _CLICK_TAB_THICK = 6.35
 _SINGLE_TAB_THICK = 7.19
 # The box tab (US-box-compatible): one tab as long as the base, in a 9 mm slot.
 _BOX_TAB_THICK = 9.0
+# The click tab's side pockets (2026-12-17; `fingen.tabs` cuts what these say). On the
+# tabs named, the tab's outline seen from the side, CLICK_POCKET_RIM_MM in, sunk
+# `TabParams.click_indent_depth`: room for the spring barrel some plugs carry, wherever
+# it sits. The front tab's pocket starts behind its hook notch. A symmetric fin carries
+# one on either face; a fin with a flat or less curved inside face only on the other,
+# cambered face (`click_pocket_faces`).
+CLICK_POCKET_RIM_MM = 2.0
+CLICK_POCKET_TABS = ("front", "rear")
+CLICK_NOTCH_DEEP_MM = 4.5
+# Where the pocket's wall meets its floor there is a fillet, at most this radius and at
+# most 0.6 of the pocket's depth.
+CLICK_POCKET_BASE_RADIUS_MM = 0.5
+# Stress concentration at that fillet for the tab in bending: a shoulder 0.5 to 1 mm
+# high with a radius of 0.3 to 0.5 mm on a bar 6 mm thick reads 1.7 to 1.9 on the
+# stepped-flat-bar charts (the Peterson family, as KT_TAB). 2.0 is taken: an estimate
+# and a calibration target for the load-cell rig, like KT_TAB.
+KT_TAB_POCKET = 2.0
+
+
+def click_pocket_faces(fin: FinParams) -> int:
+    """On how many faces a click tab of this fin carries its pocket: both on a symmetric
+    fin, one (the cambered side's) on a flat-inside or cambered one."""
+    return 2 if fin.foil.family is FoilFamily.SYMMETRIC else 1
 
 
 # What `fingen.tabs` lets a tab stand out of the base section on either side before it
@@ -287,6 +310,22 @@ def tab_neck_stress_mpa(fin: FinParams, moment_nm: float, shear_n: float
     same σ and the section-modulus sum above is exact. `shear_n` is carried on
     the FUSED footprint (blade-to-tab overlap), which is where it is actually
     transferred; that term is small but reported honestly rather than dropped.
+
+    A SECOND SECTION ON THE CLICK TAB (2026-12-17). Its side pockets begin
+    CLICK_POCKET_RIM_MM below the base plane and thin the tab by p on each face that
+    has one (`click_pocket_faces`), inside a rim of full thickness. The box's
+    reactions are not modelled, so that section is taken to carry the whole root
+    moment too (the first bearing reaction sits on the rim above it; with it the
+    moment there is about a tenth less). Rim and web bend together about one neutral
+    axis, which a pocket on one face alone moves off the middle:
+
+        I_p     = Σ [ L · h³ / 12 + L · h · (c - ȳ)² ]    (rim and web of each tab)
+        σ_floor = KT_TAB_POCKET · M · |y_floor - ȳ| / I_p (the pocket's base fillet)
+        σ_plain = M · |y_face - ȳ| / I_p                  (a plain face)
+
+    and the tab's stress is the largest of these and the base plane's. Pockets of
+    0.5 mm leave the base plane the weakest section but for 2.5 % on a symmetric fin;
+    1 mm on both faces reads 29 % over it.
     """
     system = fin.tabs.system
     if system is TabSystem.NONE:
@@ -309,6 +348,27 @@ def tab_neck_stress_mpa(fin: FinParams, moment_nm: float, shear_n: float
     # Bending through the tabs' own section at z = 0.
     s_tab_m3 = sum(length * t_tab_mm**2 / 6.0 for length in lengths_mm) * 1e-9
     sigma_bend = KT_TAB * moment_nm / max(s_tab_m3, 1e-15) / 1e6
+    pocket = fin.tabs.click_indent_depth if system is TabSystem.CLICK_TAB else 0.0
+    if pocket > 0.0:
+        # ... and through the pocketed section just below it. Across the tab, y runs
+        # from its plain (flat-side) face at 0 to the cambered side's at t.
+        floors = [t_tab_mm - pocket] + ([pocket] if click_pocket_faces(fin) == 2 else [])
+        web = (min(floors) if len(floors) == 2 else 0.0, max(floors))
+        bars = []                                 # (length, y_low, y_high)
+        for name, length in zip(("front", "rear"), lengths_mm, strict=True):
+            full = (2.0 * CLICK_POCKET_RIM_MM
+                    + (CLICK_NOTCH_DEEP_MM if name == "front" else 0.0))
+            thinned = length - full if name in CLICK_POCKET_TABS else 0.0
+            bars += [(thinned, *web), (length - thinned, 0.0, t_tab_mm)]
+        area = sum(n * (hi - lo) for n, lo, hi in bars)
+        axis = sum(n * (hi - lo) * (hi + lo) / 2.0 for n, lo, hi in bars) / area
+        i_mm4 = sum(n * (hi - lo) ** 3 / 12.0
+                    + n * (hi - lo) * ((hi + lo) / 2.0 - axis) ** 2 for n, lo, hi in bars)
+        per_nm = 1e3 / max(i_mm4, 1e-9)           # MPa per N m, per mm from the axis
+        sigma_bend = max(
+            sigma_bend,
+            KT_TAB_POCKET * moment_nm * per_nm * max(abs(y - axis) for y in floors),
+            moment_nm * per_nm * max(axis, t_tab_mm - axis))
     # Direct shear over the fused footprint, capped by the tab's own thickness:
     # the blade can be thinner than the tab under part of the tab (then the weld
     # is only as thick as the blade), never effectively thicker than the tab.

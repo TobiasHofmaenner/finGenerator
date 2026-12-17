@@ -6,7 +6,8 @@ patent/trademark situation — generic names are deliberate):
 
 - DUAL_TAB   (FCS-compatible): two 20×14 mm rectangular tabs, 53 mm apart.
 - SINGLE_TAB (Futures-compatible): one blade-length tab, angled front face.
-- CLICK_TAB  (FCS II-compatible): 45+33 mm tabs, hook notch, side indents.
+- CLICK_TAB  (FCS II-compatible): 45+33 mm tabs, hook notch, a rounded bottom
+  and leading end, and a shallow pocket in the side of each tab.
 - BOX_TAB    (US-box-compatible, the longboard centre box): one tab as long
   as the base in a 9 mm slot, a cross pin at the rear that rides the box's
   track, a screw ear ahead of the leading edge for the screw and plate.
@@ -26,10 +27,11 @@ directly on the angled face, as most printed fins do).
 
 from __future__ import annotations
 
+import contextlib
 import math
 
 import numpy as np
-from build123d import Axis, Box, Cylinder, Part, Plane, Polygon, Pos, Rot, extrude
+from build123d import Axis, Box, Cylinder, Part, Plane, Polygon, Pos, Rot, extrude, fillet
 
 from fingen.foil import section_points
 from fingen.params import (
@@ -40,7 +42,14 @@ from fingen.params import (
     TabParams,
     TabSystem,
 )
-from fingen.sizing import TAB_FIT_SLACK_MM
+from fingen.sizing import (
+    CLICK_NOTCH_DEEP_MM,
+    CLICK_POCKET_BASE_RADIUS_MM,
+    CLICK_POCKET_RIM_MM,
+    CLICK_POCKET_TABS,
+    TAB_FIT_SLACK_MM,
+    click_pocket_faces,
+)
 
 # Nominal (slot-side) dimensions in mm from docs/TAB-SYSTEMS.md.
 _DUAL_LEN, _DUAL_DEPTH, _DUAL_THICK, _DUAL_PITCH = 20.0, 14.0, 6.35, 53.0
@@ -63,9 +72,26 @@ _CLICK_FRONT, _CLICK_REAR, _CLICK_GAP, _CLICK_DEPTH, _CLICK_THICK = 45.0, 33.0, 
 _CLICK_SPAN = _CLICK_FRONT + _CLICK_GAP + _CLICK_REAR  # 98.0
 _CLICK_TE_RAKE = 20.0  # deg
 # Hook notch on the front tab's leading edge: 4 mm tall, 4-8 mm below surface.
-_NOTCH_TOP, _NOTCH_BOTTOM, _NOTCH_DEEP = 4.0, 8.0, 4.5
-# Retention indents on both faces of the rear tab.
-_INDENT_LEN, _INDENT_TALL, _INDENT_TOP, _INDENT_SETBACK = 15.0, 6.0, 3.0, 0.7
+_NOTCH_TOP, _NOTCH_BOTTOM, _NOTCH_DEEP = 4.0, 8.0, CLICK_NOTCH_DEEP_MM
+# Three changes of 2026-12-17 (Tobias, from boards the fins go into and from the solid
+# in his CAD):
+# - The bottom is rounded: every bottom edge of a click tab at this radius, "rather
+#   generous, not necessarily round but close to". Half the tab's thickness would be a
+#   full round; 2.5 mm leaves a flat strip a good millimetre wide.
+# - The front tab's leading end is rounded the same way: the upright edges of the lip
+#   above the hook notch and of the nose below it, at the bottom's radius so that the
+#   nose's lower corners are parts of a sphere. (A smaller radius than the bottom's
+#   would need another corner there; the two are one number.)
+# - A pocket in the side of each tab: the tab's outline seen from the side, 2 mm in
+#   (`sizing.CLICK_POCKET_RIM_MM`), sunk `TabParams.click_indent_depth` (0.5 mm), its
+#   corners rounded in the plane of the face and a fillet where wall meets floor. On
+#   either face of a symmetric fin's tabs; on a flat-inside or cambered fin on the
+#   cambered side only (`sizing.click_pocket_faces`), which is the +y face here. It
+#   makes room for the spring barrel some plugs carry wherever that sits, and replaces
+#   the rear tab's two 15 x 6 mm indents (their place is inside it but for the first
+#   1.3 mm). The strength model reads the thinned section (`sizing.tab_neck_stress_mpa`).
+_CLICK_BOTTOM_RADIUS = 2.5
+_POCKET_CORNER = 1.0
 
 
 # The box tab (US-box-compatible; docs/TAB-SYSTEMS.md for sources and confidence).
@@ -246,6 +272,99 @@ def _raked_cut(x_face: float, angle_deg: float, side: str) -> Part:
     return Part() + extrude(Plane.XZ * Polygon(*pts, align=None), amount=100.0, both=True)
 
 
+def _edges_at_z(part: Part, z: float, tol: float = 0.01) -> list:
+    """Edges lying whole in the plane at height z."""
+    out = []
+    for e in part.edges():
+        bb = e.bounding_box()
+        if abs(bb.min.Z - z) < tol and abs(bb.max.Z - z) < tol:
+            out.append(e)
+    return out
+
+
+def _click_tab(x_lo: float, length: float, y_c: float, thick: float, depth: float,
+               notch: bool, pocket: float, faces: int = 2) -> Part:
+    """One click tab: a bar from x_lo, `length` long at the base plane, its rear face
+    raked, its bottom rounded; with `notch` the hook notch in its leading edge and that
+    end's upright edges rounded too; with `pocket` > 0 a pocket that deep on the +y
+    face, and with `faces` = 2 on the other as well.
+
+    Every blend is tried on its own and left out where the kernel declines it (an
+    override of the depth can leave less material than a radius needs): the tab is
+    then sharper there, never invalid."""
+    x_hi = x_lo + length
+    tab = Pos(x_lo + length / 2.0, y_c, -depth / 2.0) * Box(length, thick, depth)
+    # Trailing-edge rake (bottom forward) eases the insertion rotation.
+    tab = Part() + (tab - _raked_cut(x_hi, _CLICK_TE_RAKE, "aft"))
+
+    # the rounded bottom, and on the hooked tab the leading end's two upright edges in
+    # the same blend (before the notch is cut, which leaves them on lip and nose):
+    # all of them, else the bottom's four, else its two long ones, else at half the radius
+    bottom = _edges_at_z(tab, -depth)
+    long_ones = [e for e in bottom if e.length > thick + 0.5]
+    upright = [e for e in tab.edges()
+               if abs(e.bounding_box().min.X - x_lo) < 0.01
+               and abs(e.bounding_box().max.X - x_lo) < 0.01
+               and e.length > depth - 0.01]
+    radius = min(_CLICK_BOTTOM_RADIUS, thick / 2.0 - 0.3)
+    tries = [(radius, bottom), (radius, long_ones),
+             (radius / 2.0, bottom), (radius / 2.0, long_ones)]
+    if notch:
+        tries.insert(0, (radius, bottom + upright))
+    for r, edges in tries:
+        if not edges:
+            continue
+        try:
+            rounded = Part() + fillet(edges, radius=r)
+        except Exception:  # noqa: BLE001, S112 - the kernel declined this blend
+            continue
+        if rounded.is_valid and 0.0 < rounded.volume < tab.volume:
+            tab = rounded
+            break
+    if notch:
+        # Hook notch in the leading edge: the material below it is the nose that
+        # slides under the plug's internal bar.
+        tab = Part() + (tab - Pos(x_lo + _NOTCH_DEEP / 2.0, y_c,
+                                  -(_NOTCH_TOP + _NOTCH_BOTTOM) / 2.0)
+                        * Box(_NOTCH_DEEP, thick + 2.0, _NOTCH_BOTTOM - _NOTCH_TOP))
+
+    if pocket <= 0.0:
+        return tab
+    # the pocket's outline: the tab's own, seen from the side, one rim in
+    rim = CLICK_POCKET_RIM_MM
+    rake = math.tan(math.radians(_CLICK_TE_RAKE))
+    x_front = x_lo + (_NOTCH_DEEP if notch else 0.0) + rim
+    x_back = x_hi - rim / math.cos(math.radians(_CLICK_TE_RAKE))   # at the base plane
+    z_top, z_bot = -rim, -(depth - rim)
+    if z_top - z_bot < 1.0 or x_back + z_bot * rake - x_front < 1.0:
+        return tab                                  # no room for one inside the rim
+    outline = Plane.XZ * Polygon((x_front, z_top), (x_front, z_bot),
+                                 (x_back + z_bot * rake, z_bot),
+                                 (x_back + z_top * rake, z_top), align=None)
+    corner = min(_POCKET_CORNER, 0.45 * (z_top - z_bot))
+    with contextlib.suppress(Exception):            # square corners then
+        outline = fillet(outline.vertices(), radius=corner)
+    # a cutter that enters through the face from half a millimetre outside it; it is
+    # extruded toward -y, so its far end (the pocket's floor) is its lowest in y
+    clear = 0.5
+    cutter = Part() + extrude(outline, amount=pocket + clear)
+    base_radius = min(CLICK_POCKET_BASE_RADIUS_MM, 0.6 * pocket)
+    if base_radius >= 0.1:
+        y_floor = cutter.bounding_box().min.Y
+        floor = [e for e in cutter.edges()
+                 if abs(e.bounding_box().min.Y - y_floor) < 1e-4
+                 and abs(e.bounding_box().max.Y - y_floor) < 1e-4]
+        with contextlib.suppress(Exception):        # a square pocket base then
+            blended = Part() + fillet(floor, radius=base_radius)
+            if blended.is_valid and blended.volume > 0.0:
+                cutter = blended
+    y_hi, y_lo = y_c + thick / 2.0, y_c - thick / 2.0
+    tab -= Pos(0.0, y_hi + clear, 0.0) * cutter
+    if faces == 2:
+        tab -= Pos(0.0, y_lo - clear, 0.0) * cutter.mirror(Plane.XZ)
+    return Part() + tab
+
+
 def build_tabs(fin: FinParams, settings: GenSettings) -> Part | None:
     """Build the tab solid for the fin, or None for TabSystem.NONE.
 
@@ -298,25 +417,11 @@ def build_tabs(fin: FinParams, settings: GenSettings) -> Part | None:
     rear_span = (x0 + _CLICK_FRONT + _CLICK_GAP, x0 + _CLICK_SPAN)
     _require_engagement([(x0, x0 + _CLICK_FRONT), rear_span],
                         base, tabs.x_offset, "click-tab")
-    front = Pos(x0 + _CLICK_FRONT / 2.0, y_c, -depth / 2.0) * Box(_CLICK_FRONT, thick, depth)
-    # Trailing-edge rake (bottom forward) eases the insertion rotation.
-    front -= _raked_cut(x0 + _CLICK_FRONT, _CLICK_TE_RAKE, "aft")
-    # Hook notch in the leading edge: the material below it is the nose that
-    # slides under the plug's internal bar.
-    front -= (Pos(x0 + _NOTCH_DEEP / 2.0, y_c, -(_NOTCH_TOP + _NOTCH_BOTTOM) / 2.0)
-              * Box(_NOTCH_DEEP, thick + 2.0, _NOTCH_BOTTOM - _NOTCH_TOP))
-
-    rear_x0 = x0 + _CLICK_FRONT + _CLICK_GAP
-    rear = Pos(rear_x0 + _CLICK_REAR / 2.0, y_c, -depth / 2.0) * Box(_CLICK_REAR, thick, depth)
-    rear -= _raked_cut(rear_x0 + _CLICK_REAR, _CLICK_TE_RAKE, "aft")
-    # Spring-barrel indents on BOTH faces of the rear tab.
-    if tabs.click_indent_depth > 0.0:
-        z_mid = -(_INDENT_TOP + _INDENT_TALL / 2.0)
-        for side in (-1.0, 1.0):
-            y_face = y_c + side * thick / 2.0
-            rear -= (Pos(rear_x0 + _INDENT_SETBACK + _INDENT_LEN / 2.0,
-                         y_face - side * tabs.click_indent_depth / 2.0, z_mid)
-                     * Box(_INDENT_LEN, tabs.click_indent_depth + 0.2, _INDENT_TALL))
+    pocket, faces = tabs.click_indent_depth, click_pocket_faces(fin)
+    front = _click_tab(x0, _CLICK_FRONT, y_c, thick, depth, notch=True, faces=faces,
+                       pocket=pocket if "front" in CLICK_POCKET_TABS else 0.0)
+    rear = _click_tab(rear_span[0], _CLICK_REAR, y_c, thick, depth, notch=False, faces=faces,
+                      pocket=pocket if "rear" in CLICK_POCKET_TABS else 0.0)
     return Part() + front + rear
 
 
