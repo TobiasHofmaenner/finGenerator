@@ -3197,3 +3197,14 @@ So for this rider the feel settings come down to: looser or quicker is the low s
 roll +20 % for 0.07 and +34 % for 0.37, the tail 7 and 15 % stiffer with it; a stiffer tail
 alone stops at +8 to +10 % for 0.10 to 0.14. Nothing on file lies between the balanced set
 and the low one.
+
+-- forecast (2026-12-17T19:29Z): a feel through the whole chain: the test rider's quiz file with the roll 30 % quicker (laptop; gen3-prints/2026-12-17-pipeline-test-rider-quick/) --
+Quiz file -> the quiz's job (tastes: response 1.0, roll damping as placed 0.70) -> the worker
+(fingen f5881c5: both passes, the low kind's own start in the second) -> print files. 16
+processes.
+I expect: the balanced set of this afternoon's pipeline run again (+0.172, 140 on 120 at
+5.0 %); then the low kind (side 99 to 103 mm at 2.0 %, centre 140 on 104 to 106), +0.03 to
++0.05, roll 0.60 to 0.64 of the balanced set's (reached), tail 0.78 to 0.82 with it; the
+result carries both sets and the feel record; about 55 to 70 min.
+What would change the plan: the second pass not returning the low kind, or the worker's
+record of what was reached differing from feel_read's reading of the same set.
