@@ -3415,3 +3415,25 @@ between the balanced set's +0.172 and the low set's +0.026. So the loose side is
 not a step; a request "at most" lands on the low set because that set is the cheapest
 inside the band, not because nothing else exists. The quiz's note is rewritten and he is
 told.
+
+-- forecast (2026-12-18T15:51Z): the four feel positions for a second rider, the quiz's own default (EPYC run 22, after round 16; design-jobs/feel2/) --
+Agreed for before the lock: the feel's numbers are one rider's. The second rider is the one
+the quiz opens with: 75 kg, 40 deg of lean at 6.5 m/s, grip 0.80 (0.74 on the set), FCS II,
+PPA-CF. Turn force 385 N at 6.5 m/s: 9.1 N per (m/s) squared against the test rider's 7.3, the
+loading of the range's 75 kg rider (fixed/r03: +1.26, side and centre on the depth and
+base limits). On the library's head (the flex gates on the anchored beam, a2ac276), 8
+processes, 3 000 evaluations a search, about 3.1 GiB.
+  balanced       side and centre at 140 mm on bases of 115 to 123.5 mm; +0.6 to +1.4, the
+                 worst good the drag at the turn's force (65 to 80 N).
+  loose (0.70)   a low side fin has less area than this rider's grip needs: reached only
+                 with grip under its aim, 0.5 to 1.5 felt steps over the balanced set, or not
+                 reached (0.75 to 0.85).
+  calmer (1.20)  not reached: both fins are on their size limits already; 1.03 to 1.12.
+  calmest (1.30) not reached; the same set as "calmer" within a few percent.
+So I expect the feel to do little for this rider: one position that costs, two that do not
+move. If so the page's "in our test case" numbers are a light rider's and it has to say so,
+and the result's "this is as far as the search got" line carries the rest.
+What would change the plan: all three reached within half a felt step (then the control
+works for the heavier rider too and only the numbers differ); or the low set reached and
+BETTER than the balanced one by a quarter of a step or more (then "balanced" for this
+rider is not the best set the model has, and the two-kinds rule is looked at for him).
