@@ -3326,3 +3326,27 @@ drag in the hardest turn" comes out of the quiz's words for calmer and calmest a
 told; (c) a mesh with flagged faces or a snap residual: that set again before any reading.
 Not asked of this run: drag going straight (level 5 reads friction a third low and
 under-resolves a thin nose; no row at 0 deg).
+
+-- forecast (2026-12-18T13:00Z): can the tail and the roll be asked apart? Two requests in opposite directions (laptop; design-jobs/feel/apart-*.json) --
+Tobias, reading the feel page ("how easily the tail swings round and how quickly the board
+rolls from rail to rail"): "are those two coupled this directly?" What is on file does not
+answer that. Every run of the audit asked ONE of the two and left the other free; the sets
+then moved both the same way, the roll about twice as far as the tail (-35 / -18 %,
++20 / +7 %, +30 / +13 %). No run asked for one with the other HELD. The physics says
+linked, not locked: both grow with lift slope times area, the roll damping also with the
+square of how far that area sits from the board, so depth moves the roll more than the tail.
+Two runs from the balanced set of kind/r01.json, both bands at once:
+  A  tail at most 0.85 with the roll at least 1.03 (a looser tail, the roll not quicker)
+  B  roll at most 0.75 with the tail at least 1.03 (a quicker roll, the tail not looser)
+I expect neither reached. A: a tall set with its area moved toward the tip, the tail at
+0.88 to 0.96 with the roll at 1.03 to 1.08, the goods 0.1 to 0.4 over the balanced set. B:
+a side fin of 105 to 120 mm with more area and camber, the roll at 0.80 to 0.90 with the
+tail at 0.97 to 1.03, the goods 0.3 to 0.9 over. So I expect "partly": 5 to 12 points of
+tail without the roll, 10 to 20 of roll without the tail, at a price, and not the half
+felt step of a feel setting (15 %) that I took as what a rider tells apart.
+What would change the plan: A reached (tail 0.87 or less with the roll at 1.0 or more) for
+under half a felt step over the balanced set: then the tail IS a lever of its own, my
+decision of this morning for one control was wrong, the quiz gets the second control back
+and Tobias is told so. B reached (roll 0.77 or less, tail 1.0 or more) for under half a
+felt step: the same for the roll. Either way the page's words ("move together", "cannot be
+chosen separately") are rewritten to what these two runs show.
