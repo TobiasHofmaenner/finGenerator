@@ -1606,3 +1606,32 @@ def test_a_held_start_is_scored_and_handed_on_without_its_hold(monkeypatch):
                      starts=[*O.cold_starts(rider), *low], start_depth_max=hold)
     # five free starts, the held one, and the refinement free again
     assert seen == [None] * 5 + [117.5, ("refined under", None)]
+
+
+def test_the_set_model_s_flex_gates_read_the_beam_anchored_on_spread_loads():
+    """Tip deflection and washout gate a set-model fin on the beam whose three factors are
+    anchored on loads spread along the span (aeroelastic.BEAM, checked on finite-element
+    models), not on flex's own, which came from tip-read cases and read a fin's tip
+    deflection about a third too large. The one-blade model keeps flex's own, and what
+    the blade and the tab carry is the same on both: the moments are equilibrium's."""
+    from fingen import aeroelastic, flex
+    from fingen import optimize as O
+    from fingen.sizing import anchor
+    rider = _rider(FinConfig.THRUSTER)
+    fin = _side()
+    on_set = O.evaluate(fin, rider).margins
+    one_blade = O.evaluate(fin, dataclasses.replace(rider, hydro_model="lattice-knee")).margins
+    sheet = anchor(60.0, rider.skill, design_speed=SPEED, config=rider.config,
+                   material="ppa-cf", tabs=rider.tabs, bank_deg=48.0)
+    inputs = flex.flex_inputs(fin, "ppa-cf")
+    roll = O.design_roll_rate_rad_s(rider.bank)
+    anchored = inputs.solve(sheet.force_peak_n, SPEED, p_design_rad_s=roll, **aeroelastic.BEAM)
+    own = inputs.solve(sheet.force_peak_n, SPEED, p_design_rad_s=roll)
+    assert on_set["tip_deflection_mm"] == pytest.approx(anchored.tip_deflection_mm)
+    assert on_set["washout_pct"] == pytest.approx(100.0 * anchored.lift_knockdown)
+    assert one_blade["tip_deflection_mm"] == pytest.approx(own.tip_deflection_mm)
+    # a quarter to a third less tip deflection than flex's own factors give this fin
+    assert 0.60 < anchored.tip_deflection_mm / own.tip_deflection_mm < 0.80
+    assert abs(anchored.lift_knockdown) < abs(own.lift_knockdown)
+    for key in ("stress_sf", "stress_sf_roll", "stress_sf_worst"):
+        assert on_set[key] == pytest.approx(one_blade[key])

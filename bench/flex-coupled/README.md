@@ -98,3 +98,17 @@ with its own factors and its own load: tip deflection a third too large, and a w
 differs in size and on the gen-2 side in sign from what the blade does under its real load.
 Stresses are not affected (the internal moments are exact whatever the stiffness). Whether
 the gates move to the anchored beam is a decision for the gates review (plan 3.4).
+
+## The gates read the anchored beam (2026-12-18)
+
+Until now only `fingen.aeroelastic` used the three factors anchored above; the gates in
+`optimize.evaluate` (tip deflection, washout) kept `fingen.flex`'s own, flagged here for
+the gates review. Under the set models they now pass `aeroelastic.BEAM` to the same solve
+(the one-blade path keeps flex's own, so no file of an earlier generation moves). On eight
+sets of the test rider and the range: tip deflection 23 % lower on every fin (the "calmer"
+set's centre 11.4 % of span where it read 14.8 on a bound of 15); a centre fin's washout
+0.7 to 2.0 % where it read 1.4 to 3.0 on a gate of 3 (four centres sat on that gate; none
+does now); scores unchanged to the third decimal. Not in the gate: a cambered section's
+own pitching moment, which the coupled model has and which twists a side fin further;
+side fins read 0.2 to 1.2 % here and are nowhere near the gate. Not measured: the print.
+

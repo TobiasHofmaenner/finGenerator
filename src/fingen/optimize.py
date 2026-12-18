@@ -50,7 +50,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fingen import bladehydro, generation, sections, sethydro, spider
+from fingen import aeroelastic, bladehydro, generation, sections, sethydro, spider
 from fingen.flex import FlexReport, flex_report
 from fingen.hydro import (
     CAMBER_CREDIT_TC,
@@ -1040,8 +1040,17 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     # the working speed (the knockdown is load-independent — see flex.py). The
     # roll-augmented case (#23) adds the rider's skill-scaled roll rate on top of
     # the steady peak; the gate takes the WORSE of steady-only and combined.
+    #
+    # Under the set models the beam carries the three factors anchored on loads spread
+    # along the span, as a fin carries them (aeroelastic.BEAM: thirteen blades against
+    # finite-element models, deflection within 16 %, tip twist within 0.25 deg;
+    # bench/flex-coupled/). flex's own factors came from a tip-read pressure demo and
+    # tip couples and read a fin's tip deflection about a third too large. The spider
+    # path keeps them, so no number of an earlier generation moves. Stress does not
+    # depend on either set (the moments are equilibrium's).
+    beam = aeroelastic.BEAM if rider.hydro_model in spider.SET_MODELS else {}
     flex = flex_report(fin, sheet.force_peak_n, speed, material=rider.material,
-                       p_design_rad_s=design_roll_rate_rad_s(rider.bank))
+                       p_design_rad_s=design_roll_rate_rad_s(rider.bank), **beam)
     # ONE STRESS NUMBER, TWO THRESHOLDS. The soft gate here and the hard gate in
     # sizing.check_anchor must read the SAME quantity or the two walls cross:
     # they did, and an audit found 26 fins in a 17k-fin search that evaluate

@@ -594,8 +594,10 @@ def flex_inputs(fin: FinParams, material: str = "pet-cf",
 
 def flex_report(fin: FinParams, force_n: float, speed: float,
                 material: str = "pet-cf", e_mpa: float | None = None,
-                p_design_rad_s: float = 0.0) -> FlexReport:
+                p_design_rad_s: float = 0.0, **beam: float) -> FlexReport:
     """Tier-0 flex of a fingen blade under force_n at boat-speed `speed` [m/s]
-    (inputs: `flex_inputs`). p_design_rad_s adds the roll-transient stress case (#23)."""
+    (inputs: `flex_inputs`). p_design_rad_s adds the roll-transient stress case (#23).
+    `beam` is `flex_solve`'s three 3-D factors (root_factor, torsion_factor, rake_factor)
+    where the caller has an anchoring of its own (`aeroelastic.BEAM`)."""
     return flex_inputs(fin, material, e_mpa).solve(force_n, speed,
-                                                   p_design_rad_s=p_design_rad_s)
+                                                   p_design_rad_s=p_design_rad_s, **beam)

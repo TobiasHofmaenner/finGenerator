@@ -673,6 +673,17 @@ turn and the tabs 1.5 to 4.2 times: the tab lets go first on every fin, as a fus
 Still read at the peak-event load: the bound on tip deflection (15 % of span, where the
 linear beam model stops describing the blade).
 
+**The two flex gates** (tip deflection, and washout at 3 %: how much lift a blade sheds by
+bending and twisting) read the beam on the three factors anchored on loads spread along the
+span, as a fin carries them (`aeroelastic.BEAM`: thirteen blades against finite-element
+models, deflection within 16 %, tip twist within 0.25°; `bench/flex-coupled/`), since
+2026-12-18. `fingen.flex`'s own factors came from cases read at the tip and gave a fin
+about a quarter more tip deflection and a centre fin a third to 60 % more washout; four
+of the 24 sets on file had their centre's thickness set by washout on those factors and
+none has on these. What stays unmeasured is the print's own stiffness (the material
+card's modulus, an isotropic beam), and a cambered section's own pitching moment is in
+the coupled model only, not in the gate.
+
 **A set from the rider alone** (`optimize.design_set`, a thruster for now): five starting sets
 built from the library's own template, every one with a centre fin at the deep end of the
 size corridor, each searched side fin then centre fin; the best is refined with both fins at
@@ -721,8 +732,10 @@ proportions (100 mm, tip width 0.55, full edges, 2.2 % of camber), its side fin 
 scored and returned without the hold. For the test rider the two settings come to this:
 looser or quicker is the low set (the tail 18 to 22 % looser and the roll 36 to 40 %
 quicker together, for nothing in the goods); calmer is roll damping +20 % for 0.07 of a
-felt step and +34 % for 0.37; a stiffer tail alone stops at +8 to +10 %. One rider's audit
-(`bench/configs/README.md`).
+felt step and +30 % for 0.15; a stiffer tail alone stops at +8 to +10 %. Asked apart
+(2026-12-18), neither moves alone: with the roll held the tail stays where it is, and a
+quicker roll takes the tail with it (9 % for 25 %). The quiz therefore asks one feel, as a
+roll damping, and reports the tail. One rider's audit (`bench/configs/README.md`).
 
 **What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
 force and drag in yaw, flex under load (the coupled beam model is separate and not scored),
