@@ -3389,3 +3389,29 @@ they would notice, and what it stands for (a board, a print, a habit of commerci
 goes to Tobias as a decision with the set drawn beside today's; nothing is changed in the
 library before he has seen it. A lifted set that the loft or the geometry check refuses
 is reported as such, not tuned until it passes.
+As found for "can the tail and the roll be asked apart" (2026-12-18T13:53Z; 47 and 46 min with 9 workers
+each beside another load; design-jobs/feel/apart-tail-0.85.json and apart-roll-0.75.json,
+read with feel_read.py against the balanced set): neither reached, as forecast, and both
+by less separation than I had.
+  A  tail at most 0.85 with the roll at least 1.03: the design is a tall set (side 140 on
+     111 at 4.5 %, t/c 0.160; centre 140 on 109), tail 1.00, roll 1.03, the goods +0.140.
+     The tail did not move (I had 0.88 to 0.96: MISSED). Of the six starts the loosest that
+     kept the roll is at 0.93 (38.9 N per degree, +0.88 with the band); the start held low
+     ended at 118 mm with the roll at 0.88.
+  B  roll at most 0.75 with the tail at least 1.03: the design keeps the roll (0.75) and
+     gives up the tail (0.91): side 110 on 111 at 2.5 %, t/c 0.117; centre 139 on 107; the
+     goods +0.128, grip 0.74, 11.5 / 16.0 / 46.4 N. I had the roll at 0.80 to 0.90 with the
+     tail held: MISSED, it went the other way round. It came from the low kind's own
+     start; the five template starts stayed tall (roll 0.85 to 0.92 with the tail at 0.97
+     to 1.00, +1.04 to +1.18 with the bands).
+"What would change the plan": not met. With the roll held the tail has no reach at all
+(0 to 7 %); a quicker roll takes the tail with it (9 % for 25 %, 18 % for 35 %). One
+control stands.
+But B corrects something I had told Tobias and written into the quiz: that nothing lies
+between the balanced set and the low one, and that fins in between score a felt step
+worse. Those in-between fins were template-shaped starts held by depth (+1.1 to +2.0).
+B's set IS in between (110 mm deep, roll 0.75, tail 0.91) and its goods are +0.128,
+between the balanced set's +0.172 and the low set's +0.026. So the loose side is a slope,
+not a step; a request "at most" lands on the low set because that set is the cheapest
+inside the band, not because nothing else exists. The quiz's note is rewritten and he is
+told.
