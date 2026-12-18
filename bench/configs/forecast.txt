@@ -3240,3 +3240,22 @@ the balanced 91); the goods +0.35 to +0.50 (0.18 to 0.33 over the balanced set);
 What would change the plan: not reached (then the position goes where it is reached,
 1.25); or more than half a felt step over the balanced set (then "calmest" is not worth a
 position beside "calmer" and the control has three).
+As found (2026-12-18T11:16Z; 1 321 s with 16 workers; design-jobs/feel/roll-1.30.json, read with
+feel_read.py, drawn with feel_draw.py in design-jobs/feel/calm.png): reached, as forecast,
+and cheaper than I had it. Side 139 on 106 at 2.4 %, t/c 0.120, 129 cm2 (I had 125 to 134);
+centre 140 on 105, t/c 0.055; roll damping 2.02 N m s = 1.30 (reached); the tail 47.6 N per
+degree on both readings = 1.13 (I had 1.10 to 1.15); the goods +0.325, which is 0.15 over
+the balanced set (I had 0.18 to 0.33: MISSED on the low side); grip 1.03 on the set's scale
+(I had 0.85 to 0.95: MISSED, more); 13.1 / 16.4 / 39.8 N (balanced 11.4 / 15.7 / 50.3): 1.7 N
+more going straight, 10 N less at the turn's force. Tabs 2.1 / 4.3 and blades 15 / 6.5
+times the rider's own turn. All five starts ended tall with 1.90 to 2.02 N m s; the
+"100 mm, 2.2 %" start found the set and its refinement did not move it.
+It is the family of the 1.20 set (136 on 105 at 2.1 %, 124 cm2), not that of the 1.40 run
+(3.9 % of camber, +0.540): that run ended in a worse family, so 1.34 for +0.54 was not the
+price of that much damping.
+"What would change the plan": not met. Four positions stand: 0.70 / 1.0 / 1.20 / 1.30.
+Read on the drawing: the calm sets are a third shape of side fin, tall AND full (the low
+fin's wide tip and upright leading edge at 136 to 139 mm, a third more area than the
+balanced fin), and they make 79 to 85 of the 155 N at the working force on the side fin on
+the outside of the turn. No set of this shape has been through a set simulation; the low
+and the tall raked kinds have. That is said to Tobias with the positions.
