@@ -1,0 +1,12 @@
+/home/kali/fg-search2/.venv/lib/python3.12/site-packages/cma/s.py:16: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+  the template                             +0.863  feasible True  3000 evaluations, 160 s  (130 mm, 4.0 %, 35.5 N per deg, roll 1.21 N m s)
+  100 mm, 2.2 %                            +0.868  feasible True  3000 evaluations, 159 s  (131 mm, 4.0 %, 34.9 N per deg, roll 1.20 N m s)
+  100 mm, 4.2 %                            +0.921  feasible True  3000 evaluations, 174 s  (125 mm, 4.1 %, 34.9 N per deg, roll 1.16 N m s)
+  135 mm, 2.2 %                            +0.031  feasible True  3000 evaluations, 152 s  (101 mm, 2.0 %, 34.8 N per deg, roll 0.99 N m s)
+  135 mm, 4.2 %                            +0.905  feasible True  3000 evaluations, 171 s  (129 mm, 4.3 %, 36.3 N per deg, roll 1.21 N m s)
+  100 mm, full outline, held low           +0.783  feasible False  3000 evaluations, 165 s  (103 mm, 2.7 %, 35.1 N per deg, roll 1.03 N m s)
+  the best, both fins at once              +0.027  feasible True  3001 evaluations, 190 s  (98 mm, 2.1 %, 34.5 N per deg, roll 0.98 N m s)
+feel: response_n_per_deg 34.45 = 0.82 of the balanced set's 42.03 (asked 1), set_roll_damping_nm_s 0.98 = 0.63 of the balanced set's 1.56 (asked 0.7)
+design: +0.027, side 98 on 104, 2.1 %, t/c 0.127; turn 50.1 N, hold 0.74; feasible True; 3414 s with 16 workers
+lifted: {'ar_low': '0.8'}
