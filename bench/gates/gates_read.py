@@ -2,8 +2,9 @@
 
     uv run python bench/gates/gates_read.py FILE.json... [--all]
 
-FILE.json are sets `bench/configs/design_job.py` ended in. Each is read again with today's
-library on the policy a quiz job gets from the worker (no gate at the peak-event load, tab
+FILE.json are sets `bench/configs/design_job.py` ended in (with GATES_LIFT set as
+`lift_job.py` had it, a set searched with a wall lifted is read on its own walls). Each
+is read again with today's library on the policy a quiz job gets from the worker (no gate at the peak-event load, tab
 and blade held to the rider's own hardest turn, washout 3 %, camber from 2 %), whatever
 policy it was searched on.
 
@@ -29,15 +30,21 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "configs"))
+sys.path.insert(0, str(Path(__file__).parent))
 import feel_read  # noqa: E402
+import lift  # noqa: E402
 
 from fingen import optimize as O  # noqa: E402
 from fingen import safety, sections, sizing, spider  # noqa: E402
 from fingen.outline import metrics  # noqa: E402
 from fingen.params import TabParams  # noqa: E402
 
-POLICY = {"stress_sf_min": None, "blade_turn_sf_min": 1.5, "washout_max": 0.03,
-          "tab_sf_min": None, "camber_min": 0.02, "outside_fin_rule": "worse"}
+LIFTED = lift.apply()      # GATES_LIFT: a file made by lift_job.py is read on its own walls
+POLICY = {"stress_sf_min": None, "blade_turn_sf_min": 1.5, "tab_sf_min": None,
+          "outside_fin_rule": "worse",
+          **{k: lift.design_job.POLICY.get(k) for k in ("washout_max", "camber_min")},
+          **({"tip_deflection_max_frac": lift.design_job.POLICY["tip_deflection_max_frac"]}
+             if "tip_deflection_max_frac" in lift.design_job.POLICY else {})}
 ON_LIMIT, ON_GATE = 0.01, 0.02
 
 

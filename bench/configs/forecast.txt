@@ -3350,3 +3350,42 @@ decision of this morning for one control was wrong, the quiz gets the second con
 and Tobias is told so. B reached (roll 0.77 or less, tail 1.0 or more) for under half a
 felt step: the same for the roll. Either way the page's words ("move together", "cannot be
 chosen separately") are rewritten to what these two runs show.
+
+-- forecast (2026-12-18T13:25Z): the gates review's lifts, one wall at a time (laptop; bench/gates/lifts/) --
+Plan item 3.4, agreed for before the lock. The first reading (bench/gates/walls.md, 24 sets
+on file read on the worker's policy): the depth corridor's upper end (140 mm) holds every
+centre fin and 15 of 24 side fins; the base's board-fit limit (123.5 mm on FCS II) every
+rider from 75 kg; the low side fins sit on the camber floor (2 %), the aspect ratio's lower
+end (1.05) and the tip-width slider's upper end (0.6); seven thick side fins on the end of
+the section table (0.16). Now each wall that is a convention, a policy or a search box is
+lifted alone (bench/gates/lift_job.py: the full recipe, 3 000 evaluations a search, 16
+workers) and the set it returns is read on its own walls. Walls that are the model's own
+range (section table, camber's 5 %) or the tab system's are not lifted: nothing could be
+read past them.
+  W1  test rider, balanced, depth to 170 mm: both fins deeper (side 150 to 165 mm on a
+      shorter base, about the same area), stopped by the tab's or the flex gates before
+      170; the score better by 0.02 to 0.08 (its worst good is drag going straight, which
+      depth does not buy).
+  B1  90 kg, 7.5 m/s, 50 deg on today's policy (the file of 12-08 had the old bending
+      gate): +4.2 to +4.4, the set of fixed/r04 (140 on 123.5).
+  W9  the same rider, depth to 170 mm: on the new end or on the tab's floor at 160 to 170;
+      10 to 25 N less at the turn's force, 1 to 2 felt steps better.
+  W10 the same rider, the base allowed 60 mm behind the rear tab instead of 30: base 135
+      to 153 mm at 140 deep; 8 to 20 N less at the turn's force, 0.5 to 1.5 steps better.
+  W2  test rider, balanced, tip width to 0.8: the centre's tip widens (0.65 to 0.8), the
+      side fin does not move; under 0.03 better.
+  W6  test rider, loose and quick (roll at most 0.70), camber from 0: 0.8 to 1.5 % of
+      camber, 0.3 to 0.8 N less going straight, 0.03 to 0.10 better.
+  W7  the same request, aspect ratio from 0.8: a lower or longer side fin, under 0.05
+      better, the roll quicker still.
+  W8  the same request, tip width to 0.8: 0.65 to 0.75, 0.02 to 0.08 better.
+  W3  test rider, balanced, tip-thickness factor to 1.5: the centre's goes to 1.3 to 1.5;
+      under 0.02 better.
+  W11 60 kg, 9.5 m/s, 55 deg, aspect ratio to 3.2: a shorter base at 140 mm, less area;
+      0.1 to 0.3 better (its worst good is drag going straight).
+What would change the plan: a lift worth a quarter of a felt step or more for the test
+rider, or a step or more for the heavy one. Then that wall is costing riders something
+they would notice, and what it stands for (a board, a print, a habit of commercial fins)
+goes to Tobias as a decision with the set drawn beside today's; nothing is changed in the
+library before he has seen it. A lifted set that the loft or the geometry check refuses
+is reported as such, not tuned until it passes.
