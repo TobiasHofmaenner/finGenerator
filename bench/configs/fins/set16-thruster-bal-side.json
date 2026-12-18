@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 139.92859711736227,
+   "base": 120.00506948278557,
+   "sweep": 21.757585058666468,
+   "tip_width_ratio": 0.4016125120303203,
+   "le_fullness": 0.20605763531666788,
+   "te_shape": -0.1080856702719204,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.15975778687301975,
+   "camber_ratio": 0.04999980382694051,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 0.8493508005891031,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "design-jobs/kind/r01.json",
+ "note": "the test rider's balanced set of 2026-12-17, the set the live quiz returns for a balanced feel"
+}

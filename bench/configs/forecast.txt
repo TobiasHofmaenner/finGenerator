@@ -3287,3 +3287,42 @@ blades 18 / 5.5. The starts' ledger is the bench run's (+0.172 to +0.214, 155 to
 each; one refinement, 152 s). "What would change the plan": not met; Calculate stays on.
 Seen on the way: the progress stands at 83 % through the refinement (about 2.5 min; the
 refinement reports no progress), then jumps to done.
+
+-- forecast (2026-12-18T12:14Z): the "calmer" set and the balanced set as set simulations on one mesh (EPYC; set-sim/plan-round15.json "calm-1", plan-round16.json "bal-2") --
+Asked of Tobias and agreed 2026-12-18. The score has the calm sets 10 N under the balanced
+one at the turn's force (40.6 against 50.3 N) for 1.2 N more going straight, on a side fin
+of a shape no simulation has seen (136 on 105 at 2.1 %, 124 cm2, upright leading edge),
+which leans on its fin on the outside of the turn. Both sets on the recipe, level, speed and
+kit of rounds 12 to 14 (level 5, no wall layers, 7.5 m/s, default placement; the kit files
+are the same by checksum), at 3, 4, 6, 8, 10 and 12 deg; one container at a time, 8
+processes, 12 GB without swap, about 3.2 GiB and three hours a set expected.
+The model on the simulation's wall (set_check.py; "sections" / "blade" where they differ):
+  calm-1  145 N for 15.3 at 3 deg, 193 / 17.6 at 4, 289 / 24.2 at 6, 384 / 33.6 or 39.5 at 8,
+          479 / 51.2 or 453 / 67.6 at 10; its outside fin 85, 104, 141, 178 N, attached to 8 deg
+          on both readings
+  bal-2   135 / 13.6 at 3 deg, 180 / 15.6 or 176 / 18.9 at 4, 269 / 24.9 or 240 / 24.2 at 6,
+          346 / 35.8 or 304 / 31.0 at 8, 414 / 46.5 or 367 / 39.3 at 10; its outside fin stuck
+          at 33 N from 4 deg on "blade"
+I expect, from rounds 13 and 14 (the recipe makes 8 to 10 % less force per degree than the
+model and lets a tall cambered outside fin go between 4 and 6 deg, a low upright one of
+2 % between 6 and 8):
+  bal-2   like fix-1: 125 to 130 N for 14 to 15.5 N at 3 deg, 163 to 170 / 18 to 20 at 4,
+          232 to 245 / 29 to 33 at 6, 290 to 305 / 41 to 46 at 8, 345 to 365 / 55 to 62 at 10,
+          395 to 425 / 72 to 85 at 12. At 155 N 17.5 to 19 N, at 250 N 32 to 36, at 300 N 42 to 47.
+  calm-1  131 to 136 N for 14.5 to 16 N at 3 deg, 175 to 181 / 17 to 19 at 4; its outside fin
+          on its line at 4 deg, at 0.8 to 0.95 of it at 6 and 0.6 to 0.75 at 8 (it goes
+          between 5 and 8 deg: taller than the low fin, so earlier); 300 to 330 N for 40 to
+          50 N at 8 deg. At 155 N 16.5 to 18.5 N, at 250 N 26 to 31, at 300 N 36 to 46.
+  So: level at 155 N (within 1.5 N); the calm set 3 to 8 N better at 250 N; within 5 N
+  either way at 300 N; at the turn's force (412 N) both far over the score's 40 and 50 N
+  (70 to 95 N, at 11 to 12 deg, if reached at all) and no 10 N between them that I
+  would sign. Every row from the outside fin's let-go on is an upper reading on this recipe.
+What would change the plan: (a) the calm set's outside fin on its line to 8 deg and the
+set 6 N or more under the balanced one at 300 N and at the highest common force: then the
+recipe supports the calm family's gain in a hard turn, and whether "balanced" should be
+that family (the score goes by the worst good, which is drag going straight) is put to
+Tobias; (b) the calm set 6 N or more OVER the balanced one at 250 and 300 N: then "saves
+drag in the hardest turn" comes out of the quiz's words for calmer and calmest and he is
+told; (c) a mesh with flagged faces or a snap residual: that set again before any reading.
+Not asked of this run: drag going straight (level 5 reads friction a third low and
+under-resolves a thin nose; no row at 0 deg).

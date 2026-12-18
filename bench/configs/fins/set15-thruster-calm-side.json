@@ -1,0 +1,47 @@
+{
+ "fin": {
+  "outline": {
+   "depth": 136.09318005361737,
+   "base": 105.09938444010565,
+   "sweep": 8.62640224594994,
+   "tip_width_ratio": 0.599882540154294,
+   "le_fullness": 0.6797315277863913,
+   "te_shape": 0.9997663155127907,
+   "le_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "te_dx": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "foil": {
+   "family": "cambered",
+   "thickness_ratio": 0.11188697479598708,
+   "camber_ratio": 0.02098173000961216,
+   "camber_position": 0.4,
+   "te_thickness": 0.7
+  },
+  "thickness_tip_factor": 1.190744256237675,
+  "grooves": {
+   "count": 0,
+   "length": 60.0,
+   "pitch": 6.0,
+   "width": 3.0,
+   "depth_ratio": 0.35,
+   "span_start": 0.45,
+   "surface": "outer"
+  }
+ },
+ "from": "design-jobs/feel/roll-1.20.json",
+ "note": "the test rider's set for the quiz's \"calmer\" feel (roll damping at least 1.20 of the balanced set's; 2026-12-17)"
+}
