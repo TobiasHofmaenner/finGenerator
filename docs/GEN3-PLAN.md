@@ -1606,6 +1606,22 @@ the ends of a section's range or past the knee: it separates early
   on the refined design; checked on six jobs (`bench/configs/design-jobs/kind/`:
   the test rider tall at three seeds, PET-CF tall with the low set kept
   beside it, dual tabs low because no tall set is level with it there).
+  *Decided 2026-12-18 (Tobias left it to my judgment), the feel:* one choice
+  of four positions instead of the tail and the roll as two sliders. Each
+  position asks for a roll damping of the set as placed, as a multiple of the
+  balanced set's own: loose and quick (at most 0.70), balanced, calmer (at
+  least 1.20), calmest (at least 1.30); the tail follows and the result reports
+  it. The audit of 12-17 found that the tail has no reach of its own on a set:
+  toward loose it comes with the roll (one other set, nothing between), and
+  alone it stops at +8 to +10 %, a third of a felt step. All four positions
+  have been run for the test rider (`bench/configs/design-jobs/feel/`,
+  `calm.png`). The calm sets are a third shape of side fin (tall, full,
+  upright, a third more area) that no set simulation has seen yet.
+  *Live 2026-12-18, on Tobias's word:* the quiz on the site designs thrusters
+  (FCS II and FCS tabs) through the whole chain; the other setups and the US
+  box are shown greyed until each is designable (D12). The first job through
+  the live chain returned the bench set of `design-jobs/kind/r01.json` to the
+  last digit in 16 minutes.
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two

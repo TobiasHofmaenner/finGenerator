@@ -3276,3 +3276,14 @@ What would change the plan: another set (then the image's library or the job the
 queues differs from the bench's, and Calculate goes off again until that is found); an
 error or a job that never leaves the queue (Calculate off again, and Tobias is told what
 the queue said).
+As found (2026-12-18T11:44Z): as forecast, and quicker. Web main 83ce069 live at 11:24Z, the switch
+on at 11:27Z (thf-infra fb4fa68); the job was queued by the site's endpoint at 11:27:49Z,
+leased by the worker within 15 s and done at 11:44Z: 980 s with 12 processes (I had 25 to
+40 min: MISSED, it is 16), the worker's memory 4.4 GiB at its highest (during the
+refinement). The set is that of design-jobs/kind/r01.json exactly: all 34 fin parameters
+of side and centre differ by 0; +0.172; side 140 on 120 at 5.0 %, centre 140 on 104; grip
+0.739; 11.4 / 15.7 / 50.3 N; 42.0 N per degree; roll damping 1.56 N m s; tabs 2.01 / 2.44,
+blades 18 / 5.5. The starts' ledger is the bench run's (+0.172 to +0.214, 155 to 166 s
+each; one refinement, 152 s). "What would change the plan": not met; Calculate stays on.
+Seen on the way: the progress stands at 83 % through the refinement (about 2.5 min; the
+refinement reports no progress), then jumps to done.
