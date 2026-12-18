@@ -3259,3 +3259,20 @@ fin's wide tip and upright leading edge at 136 to 139 mm, a third more area than
 balanced fin), and they make 79 to 85 of the 155 N at the working force on the side fin on
 the outside of the turn. No set of this shape has been through a set simulation; the low
 and the tall raked kinds have. That is said to Tobias with the positions.
+
+-- forecast (2026-12-18T11:17Z): the live chain end to end, the test rider with a balanced feel (fit2flowfins.com -> queue -> the EPYC worker on 0.6.0) --
+Cut over on Tobias's word of 2026-12-18: worker image 0.6.0 (cfd gen3 2d862f8, fingen
+f5881c5) built by the pipeline and running on the EPYC since 11:05Z; one short job (200
+evaluations a search, both passes) ran inside that image there first (exit 0, 2.7 GiB peak
+with 8 processes). Now the web app with the one feel choice goes live, the Calculate
+switch goes on, and one job is put through the site's own endpoint: 60 kg, thruster,
+FCS II, PPA-CF, 48 deg, 7.5 m/s, grip 0.80, tab reserve 1.5, feel balanced.
+I expect: the set of design-jobs/kind/r01.json to the digit (+0.172; side 140 on 120 at
+5.0 %, centre 140 on 104; grip 0.74; 11.4 / 15.7 / 50.3 N; tabs 2.0 / 2.4), since rider,
+seed, starts and library are the same and the result did not depend on the number of
+processes yesterday (9 and 16); 25 to 40 min with the worker's 12 processes; memory near
+4 GiB of the worker's 24.
+What would change the plan: another set (then the image's library or the job the site
+queues differs from the bench's, and Calculate goes off again until that is found); an
+error or a job that never leaves the queue (Calculate off again, and Tobias is told what
+the queue said).
