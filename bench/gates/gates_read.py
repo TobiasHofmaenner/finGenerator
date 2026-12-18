@@ -4,9 +4,9 @@
 
 FILE.json are sets `bench/configs/design_job.py` ended in (with GATES_LIFT set as
 `lift_job.py` had it, a set searched with a wall lifted is read on its own walls). Each
-is read again with today's library on the policy a quiz job gets from the worker (no gate at the peak-event load, tab
-and blade held to the rider's own hardest turn, washout 3 %, camber from 2 %), whatever
-policy it was searched on.
+is read again with today's library on the policy a quiz job gets from the worker (no gate
+at the peak-event load, tab and blade held to the rider's own hardest turn, washout 3 %,
+camber from 2 %), whatever policy it was searched on.
 
 For the side fin and the centre fin of a set, two kinds of wall:
 
