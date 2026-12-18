@@ -706,10 +706,27 @@ on the score alone (the rule for two kinds is the balanced set's). On the policy
 the outside fin both ways the response is that of the reading on which the set answers
 less directly, with both on file: where a cambered outside fin passes its lower mark before
 the working force (tall side fins on a short base at 4 %) the two are 8 to 10 % apart.
+A band is held on both readings: "at most" by the more direct one, "at least" by the less
+direct, and what a result says was reached is judged the same way (`set_feel`). Held on the
+one reported number, a search met a looser tail by making the two readings disagree (0.80
+and 1.04 of the balanced set's on one set).
+
+**The low kind has a start of its own** in a looser or quicker request (`held_low_starts`).
+The recipe's starts carry the template's outline and end at the tall kind from wherever they
+begin: the depth slider spans 40 to 300 mm, so a search's width of 0.12 is 31 mm of depth on
+the 40 mm between the kinds, and the template's outline at 100 mm is not the low fin (that
+one has a wide tip and full edges). So the second run adds one start of the low fin's
+proportions (100 mm, tip width 0.55, full edges, 2.2 % of camber), its side fin held under
+117.5 mm while it is searched (`RiderSpec.start_depth_max_mm`); the design is refined,
+scored and returned without the hold. For the test rider the two settings come to this:
+looser or quicker is the low set (the tail 18 to 22 % looser and the roll 36 to 40 %
+quicker together, for nothing in the goods); calmer is roll damping +20 % for 0.07 of a
+felt step and +34 % for 0.37; a stiffer tail alone stops at +8 to +10 %. One rider's audit
+(`bench/configs/README.md`).
 
 **What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
 force and drag in yaw, flex under load (the coupled beam model is separate and not scored),
-and anything a rider would call feel beyond the four goods and the one taste. Break angles
+and anything a rider would call feel beyond the four goods and the two feel settings. Break angles
 from the simulation recipe are lower or upper readings depending on the kind of section
 (`docs/CFD-BENCH.md`); the tab's strength is a model until a tab has been broken on a bench.
 
