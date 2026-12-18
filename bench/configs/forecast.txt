@@ -3437,3 +3437,44 @@ What would change the plan: all three reached within half a felt step (then the 
 works for the heavier rider too and only the numbers differ); or the low set reached and
 BETTER than the balanced one by a quarter of a step or more (then "balanced" for this
 rider is not the best set the model has, and the two-kinds rule is looked at for him).
+As found for rounds 15 and 16 (2026-12-18T19:34Z; set-sim/results-round15.json, results-round16.json;
+read with round_read.py and hist_set.py). Round 15 ran 12:14Z to 15:32Z (3.5 GiB at its
+highest). Round 16 stopped at its first start: the simulation image carries the fingen of
+August, whose parameter check refuses a section over t/c 0.15, and this side fin has
+0.160; started again at 15:47Z on the same image, kit and fingen with that one bound set
+to today's 0.22, done 19:29Z (2.6 GiB), slowed while the production worker ran quiz jobs
+(it has priority over my containers since 16:07Z). Meshes: 1 581 427 and 1 182 408 cells,
+no face flagged on either. Rows at the cap: calm-1 from 6 deg, bal-2 all six; the last
+three windows' means agree within 1 % for the set on every row, the outside fin swings
+inside a window (bal-2 from 3 deg).
+  calm-1  131 N for 14.7 N at 3 deg, 175 / 17.3 at 4, 257 / 32.6 at 6, 324 / 49.7 at 8,
+          388 / 68.2 at 10, 435 / 87.5 at 12. Outside fin against its line 0.95 at 6 deg,
+          0.78 at 8, 0.67 at 10, 0.56 at 12: it goes from 6 deg, as forecast (I had 0.6 to
+          0.75 at 8). Its loaded fin is still rising at 12 deg.
+  bal-2   125 / 15.4 at 3 deg, 162 / 18.9 at 4, 234 / 29.2 at 6, 291 / 44.8 at 8, as
+          forecast to there; then 307 / 65.3 at 10 and 347 / 86.0 at 12, where I had 345 to
+          365 and 395 to 425 N: MISSED. Its LOADED side fin lets go between 8 and 10 deg
+          (0.568 to 0.528 on its own area, its drag from 11 to 18 N). The outside fin
+          carries 15 N at 3 deg and 41 at 6, then stops (0.61 of its line at 8 deg).
+  At equal force: 155 N  calm 16.1 N at 3.6 deg, balanced 18.2 N at 3.8 deg (I had them
+                         level within 1.5: MISSED by 0.6)
+                  250 N  calm 31.3 at 5.8 deg, balanced 33.6 at 6.6 deg (I had the calm
+                         set 3 to 8 N better: 2.3)
+                  291 N  calm 41.3 at 7.0 deg, balanced 44.8 at 8.0 deg (its last row
+                         before its loaded fin lets go)
+                  300 N  calm 43.6 at 7.3 deg; the balanced set makes it at 9.1 deg, past
+                         that break (55.9 N): not a pair to compare
+                  412 N  (the turn's force) calm about 78 N at 11 deg, as forecast (70 to
+                         95); the balanced set does not make it by 12 deg (347 N)
+"What would change the plan": (a) is met in substance and not by the route I wrote. The
+calm set's outside fin does NOT hold to 8 deg; the set is still 12 N under at 300 N and
+keeps making force where the balanced one has let go, because its LOADED fin holds. That
+is the model's own statement about these two sets: it has the balanced set's knee at
+0.74 of the turn's force (305 N) and the calm set's at 0.96 (395 N), and the simulation
+has the balanced set's loaded fin going at about 300 N and the calm set's not by 435 N.
+So the recipe agrees with the model on WHERE each set starts to let go, which is what
+"grip" is, and disagrees on the drag past the outside fin's let-go (31 against 22 N at
+250 N, 78 against 41 N at the turn's force for the calm set). (b) not met. (c) both meshes
+clean. What goes to Tobias: the calm sets hold more and drag 2 to 3.5 N less up to 290 N
+on one mesh; the balanced set is the one the rider's grip setting asks for (hold paid up
+to its aim, decided 12-02), not the one with the least drag in a hard turn.

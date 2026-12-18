@@ -1037,6 +1037,31 @@ With the tall, direct kind as the balanced set, the quiz's two feel settings nee
 - **Every low set sits on the widest tip the sliders allow** (0.60). That bound is shaping the fin; it is one for the gates review, with the tip-deflection bound still read at the peak-event load.
 - **A balanced job sees the low kind only by luck**, since its starts do not end there. By the decision of 12-17 the balanced answer is the tall kind, so no outcome depends on it; the second kind kept beside a result (`alternative`) is there for PET-CF and absent for the test rider for that reason alone.
 
+## The calmer set and the balanced set on one mesh (rounds 15 and 16, 2026-12-18)
+
+Asked before the lock: the score has the calm sets 10 N under the balanced one at the turn's force, on a side fin of a shape no simulation had seen (tall and full: 136 on 105 at 2.1 %, 124 cm²). `set-sim/plan-round15.json` ("calm-1", the set of `design-jobs/feel/roll-1.20.json`) and `plan-round16.json` ("bal-2", today's balanced set, `design-jobs/kind/r01.json`: side 140 on 120 at 5.0 %, t/c 0.160). The recipe, level, speed and kit of rounds 12 to 14; 1 581 427 and 1 182 408 cells, no face flagged. Round 16 needed one bound of the image's August fingen set to today's (a section over t/c 0.15 was refused); nothing else differs between the two runs. Rows at the iteration cap: calm-1 from 6°, bal-2 all six; the set's means over the last three windows agree within 1 % on every row.
+
+| leeway | calm-1: side force, drag N | centre / inside / outside fin | bal-2: side force, drag N | centre / inside / outside fin |
+|---|---|---|---|---|
+| 3° | 131, 14.7 | 31 / 27 / 72 | 125, 15.4 | 37 / 73 / 15 |
+| 4° | 175, 17.3 | 41 / 45 / 89 | 162, 18.9 | 49 / 88 / 25 |
+| 6° | 257, 32.6 | 61 / 81 / 115 | 234, 29.2 | 75 / 118 / 41 |
+| 8° | 324, 49.7 | 84 / 119 / 120 | 291, 44.8 | 103 / 148 / 40 |
+| 10° | 388, 68.2 | 105 / 158 / 124 | 307, 65.3 | 127 / 138 / 43 |
+| 12° | 435, 87.5 | 114 / 198 / 122 | 347, 86.0 | 140 / 152 / 54 |
+
+| at equal side force | the calmer set | the balanced set |
+|---|---|---|
+| 155 N | 16.1 N at 3.6° | 18.2 N at 3.8° |
+| 250 N | 31.3 N at 5.8° | 33.6 N at 6.6° |
+| 291 N | 41.3 N at 7.0° | 44.8 N at 8.0° (its last row before its loaded fin lets go) |
+| 412 N, the turn's force | about 78 N at 11° | not made by 12° (347 N) |
+
+- **The two sets let go where the model says they do.** The balanced set's loaded side fin lets go between 8° and 10° in the recipe, at about 300 N of set force; the model has its knee at 0.74 of the turn's force, 305 N. The calm set's loaded fin is still rising at 12° and 435 N; the model has its knee at 0.96, 395 N. Grip is the one thing both agree on.
+- **Up to the balanced set's knee the calm set drags 2 to 3.5 N less at equal force** and slips 0.2 to 1.0° less. Past it the two are not a pair to compare: the balanced set's rows at 10° and 12° are past a break.
+- **The calm set's outside fin goes from 6°** (0.95 of its line at 6°, 0.78 at 8°, 0.56 at 12°), as an upright low-camber fin does on this recipe; the balanced set's carries little from the start (15 N at 3°) and stops at 41 N. From there the simulation's drag runs away from the model's on both: 31 against 22 N at 250 N for the calm set, about 78 against the score's 41 N at the turn's force.
+- **What it means for the quiz.** "Calmer" is also "holds more": that is supported. The 10 N the score gives the calm set at the turn's force is not a number the simulation has; the quiz does not quote it. The balanced set is the one the rider's grip setting asks for (hold is paid up to its aim and no further, 2026-12-02): it starts to let go at three quarters of the hardest turn's force by choice, not by a defect of the search.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

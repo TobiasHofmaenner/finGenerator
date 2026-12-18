@@ -60,7 +60,7 @@ used by the live chain), **verdict** (a study with a recorded answer), **withdra
 | The rounds up to 11: the lattice set against simulation; both early kinds of thruster; print candidates | 12-01 to 12-04 | the set model's force per degree within 2 to 11 % of the simulation's; one early search claim cut down | `bench/configs/set-sim/` |
 | Round 9: generation 2 as a set, the reference | 12-04 | 31.0 / 44.9 / 55.5 N at 155 / 250 / 300 N of side force | `results-round9.json` |
 | Rounds 12 to 14: the chain's sets | 12-05 to 12-08 | tall set 17.8 / 33.7 / 44.5 N, low set 16.7 / 32.2 / 46.8 N: both 11 to 14 N under generation 2 at 155 and 250 N; the score's hard-turn drag is lower than the simulation's | `results-round12…14.json` |
-| Rounds 15 and 16: the "calmer" set and today's balanced set | 12-18 | running when this was written | `plan-round15.json`, `plan-round16.json` |
+| Rounds 15 and 16: the "calmer" set and today's balanced set | 12-18 | both start to let go where the model has their knee (the balanced set's loaded fin at about 300 N, the calm set's not by 435 N); the calm set drags 2 to 3.5 N less up to 290 N; past the outside fin's let-go the simulation's drag runs far over the score's | `results-round15.json`, `results-round16.json` |
 
 ### 1.4 The rider's inputs and the quiz
 
