@@ -3221,3 +3221,22 @@ centre whole and halves, nine closed meshes
 (gen3-prints/2026-12-17-pipeline-test-rider-quick/). One thing fixed after it: the worker's
 result said five starts where this pass had six.
 "What would change the plan": not met.
+
+-- forecast (2026-12-18T10:52Z): the calmest position of the quiz's one feel control, roll damping at least 1.30 (laptop; design-jobs/feel/roll-1.30.json) --
+Tobias left "one feel control or two sliders" to me (2026-12-18). One control, four
+positions, because the audit of 12-17 found that the tail has no reach of its own: on the
+loose side tail and roll lead to the same set with nothing between it and the balanced
+one, and a stiffer tail alone stops at +8 to +10 %, a third of a felt step of a feel
+setting, which is not a lever a rider feels. Each position is a request on the roll damping
+of the set as placed, the tail follows and is reported:
+  loose and quick  at most 0.70 of the balanced set's (the low set; through the whole chain 12-17)
+  balanced         no request
+  calmer           at least 1.20 (reached at +0.238 on 12-17, 0.07 over the balanced set)
+  calmest          at least 1.30 (NOT run: 1.40 stopped at 1.34 for +0.540)
+This run is the fourth position, from the balanced set of design-jobs/kind/r01.json.
+I expect: reached (1.30 to 1.32); a tall side fin with more area (125 to 134 cm2 against
+the balanced 91); the goods +0.35 to +0.50 (0.18 to 0.33 over the balanced set); the tail
+1.10 to 1.15; grip 0.85 to 0.95.
+What would change the plan: not reached (then the position goes where it is reached,
+1.25); or more than half a felt step over the balanced set (then "calmest" is not worth a
+position beside "calmer" and the control has three).
