@@ -3478,3 +3478,28 @@ So the recipe agrees with the model on WHERE each set starts to let go, which is
 clean. What goes to Tobias: the calm sets hold more and drag 2 to 3.5 N less up to 290 N
 on one mesh; the balanced set is the one the rider's grip setting asks for (hold paid up
 to its aim, decided 12-02), not the one with the least drag in a hard turn.
+As found for the feel positions of the quiz's default rider (2026-12-18T21:23Z; EPYC run 22, 19:29Z to
+21:21Z, 26 to 32 min a job with 8 processes, 3.3 GiB at its highest; design-jobs/feel2/,
+read with feel_read.py, scores the goods alone). On the library's head (08f7d90).
+  balanced  -0.306: side 140 on 123 at 2.0 %, t/c 0.133; centre 140 on 105; grip 1.16 on
+            the set's scale; 11.9 / 19.6 / 46.1 N; 37.5 N per degree, roll 1.91 N m s.
+            I had +0.6 to +1.4 with 65 to 80 N at the turn's force: MISSED, and badly. I
+            took the range's 75 kg rider (+1.26) as his like because the two have the same
+            force per speed squared; that rider leans 48 deg where this one leans 40, and
+            the aim for drag at the turn's force goes with the turn's force. This rider
+            is inside every aim.
+  loose     reached: roll 0.70, tail 0.87; side 128 on 123 at 4.4 %; -0.148, which is
+            0.16 worse than balanced; grip 0.79; 61.0 N at the turn's force (15 N more).
+            I had "not reached or over half a step": MISSED, it is cheaper. It is not
+            the test rider's low set: 128 mm deep, not 100, and it costs where his gains.
+  calmer    not reached, as forecast: 1.09 (I had 1.03 to 1.12), tail 1.07; -0.129, 0.18
+            worse than balanced; 58.6 N at the turn's force (12 N more).
+  calmest   not reached, as forecast: 1.10; -0.131; the same set as "calmer".
+"What would change the plan": neither line met. So for this rider the feel works toward
+loose (30 % quicker for a sixth of a felt step) and has nothing toward calm: both fins are
+at 140 mm on the longest base already, and what the search finds for "calmer" is a set a
+sixth of a step worse with 9 % more damping, which no rider would feel.
+That second half is a flaw in what a feel request RETURNS, not in the search: a set that
+moved less than a rider can tell (under 15 %, half a felt step of a feel setting) and is
+worse in the goods should not replace the balanced set. Put to Tobias with the gates
+review: return the balanced set there and say why.
