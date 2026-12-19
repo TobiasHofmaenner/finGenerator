@@ -3579,3 +3579,28 @@ What would change the plan: the thick starts ending where the thin ones do (+5.0
 worse, the section thinned on the way): then a start is not the cure, the side-then-centre
 search carries the thickness off as it did on 12-07, and the heavy rider's search is
 looked at as a search problem before anything is added to the recipe.
+As found for the five riders on the flex gates as they are now (2026-12-19T22:07Z; laptop 16 workers
+21 to 39 min a job beside other load, EPYC run 24 with 8 processes 30 to 32 min, 3.1 GiB;
+design-jobs/flexed/; library e1308f9):
+  test rider  +0.126 (file +0.172): a tall set again, 140 on 112 at 4.1 %; inside the
+              recipe's spread, as forecast.
+  PET-CF      +0.152 (file +0.135): I had 0.02 to 0.08 better: MISSED, nothing gained. Its
+              centre is 0.082 thick on a longer base and reads 2.78 % of washout on the
+              new factors: for this softer material the gate is still near.
+  45 kg       -0.297 (file -0.303): the centre thinner as forecast (0.062 from 0.078), and
+              nothing gained by it: MISSED on the gain.
+  110 kg      +3.997 (file +4.186): inside the range I gave; 130 N at the turn's force.
+  dual tabs   +0.250 (file +0.049): MISSED, 0.20 worse, and by the letter "what would
+              change the plan" is met. Read: not a corner the softer gates opened. The
+              file's set is the low kind (103 on 116); today's is the tall kind (140 on
+              101 at 3.0 %, centre 140 on 120, both tabs on their floor, 1.53 and 1.52).
+              The low set is still inside every gate on today's library at +0.049 (read
+              again on 12-18). On 12-17 the nearest tall set for this rider was 0.40
+              behind and outside the quarter step that makes two kinds level; with the
+              washout gate no longer forcing the centre thick-and-short it is 0.20
+              behind, and by the rule decided on 12-17 a balanced answer is then the
+              tall, more direct kind. So the number is the rule's price (up to a quarter
+              step), paid here in full; no start found the low set this time either.
+No centre is thinner than its tab (the nearest has 0.64 mm to spare) and tip deflection
+stays under 6 % of the span. Nothing here holds the lock; the dual-tab rider's 0.20 is
+told to Tobias as what "the more direct of two level kinds" costs at its edge.
