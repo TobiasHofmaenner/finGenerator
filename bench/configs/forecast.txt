@@ -3627,3 +3627,32 @@ start reaches that set, the heavy rider's search goes into generation 3 as a kno
 (the recipe's result for a rider on both size limits scatters by 0.7 to 0.8 of a felt
 step), and it is one for the generation after, where the depth limit is on the table
 anyway. A staying at +4.39 with B failing says the same more firmly.
+As found for the heavy rider's two runs (2026-12-19T22:46Z; laptop, 16 workers, 4 and 27 min;
+design-jobs/flexed/r04-refine.json, r04-largest.json):
+  A  the set of 12-08 refined on today's library: +4.387 from +4.391, as forecast: it is
+     a place the search can stand (side 140 on 122 at 2.8 %, 151 cm2, grip 0.93,
+     110.1 N at the turn's force).
+  B  the recipe with the largest-fin start added: the job returns +4.367. The new start
+     itself ends at +5.319 (I had +4.3 to +4.8 for it: MISSED), but it is the best start
+     INSIDE its gates (three of the five end outside), so it is the one refined, and
+     refined with both fins at once it comes to +4.367: side 140 on 123 at 3.4 %, t/c
+     0.122, 97 cm2; centre 140 on 119; 12.7 / 20.7 / 110.3 N; grip 0.70 (0.22 of a step
+     under its aim); tabs 1.58 / 1.52. Another set than A's (two thirds of its side area,
+     less grip, less drag below the turn) at the same 110 N and the same score.
+"What would change the plan": not met. The third decision is built with this start in
+place of a thick one: what sends a size-bound rider's search to the better sets is a
+start that is inside its gates on both size limits, not thickness. Checked on four more
+riders before it goes into the recipe.
+
+-- forecast (2026-12-19T22:46Z): the largest-fin start for four more riders (laptop and EPYC run 26; design-jobs/flexed/*-largest.json) --
+design_job --largest-start added (six starts), the library's head.
+  test rider (60 kg, 7.5 m/s, 48 deg)   the start does not win and nothing changes:
+                                         +0.09 to +0.17, a tall set.
+  75 kg, 7.5 m/s, 48 deg (fixed/r03: +1.256)   +1.0 to +1.3; no worse.
+  110 kg, 7 m/s, 45 deg (flexed/r05: +3.997)   +3.4 to +4.0; no worse.
+  75 kg, 6.5 m/s, 40 deg, the quiz's default (feel2/balanced: -0.306)   unchanged within
+                                         0.05.
+What would change the plan: a rider coming back worse than without the start by more
+than the recipe's spread. The recipe refines its best start only, so one more start
+can change which one that is; if it misleads a rider it does not go into the recipe as
+it is, and the heavy rider's search stays a known limit of this generation.
