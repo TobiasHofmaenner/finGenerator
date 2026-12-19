@@ -81,9 +81,9 @@ walls. "Felt step" is the score's unit, the least difference a rider would notic
 | tip width to 0.8 | test rider, balanced | centre's tip 0.65 on a longer base; side fin's tip unmoved at 0.40 | +0.071 | 0.10 better, inside the recipe's own spread over seeds (0.09) |
 | camber from 0 | test rider, loose and quick | 1.6 % of camber | +0.028 | nothing (the low set has +0.026) |
 | aspect ratio from 0.8 | the same request | 98 on 104 | +0.027 | nothing |
-| tip width to 0.8 | the same request | pending | | |
-| tip-thickness factor to 1.5 | test rider, balanced | pending | | |
-| aspect ratio to 3.2 | 60 kg, 9.5 m/s, 55° | pending | | |
+| tip width to 0.8 | the same request | the side fin's tip goes to the new end, 0.80 | +0.008 | 0.02 better: the limit draws the low fin's tip and buys nothing |
+| tip-thickness factor to 1.5 | test rider, balanced | no fin goes over 1.2 (side 0.50, centre 0.85): not taken up | +0.352 returned, +0.140 the job's best | nothing (see below for what was returned) |
+| aspect ratio to 3.2 | 60 kg, 9.5 m/s, 55° | the side fin stays at 2.6 | +1.151 returned, +1.063 best (today +1.136) | nothing |
 
 Not lifted: the tab system's shortest base, the section table's ends and camber's 5 %
 (nothing can be read past them), the injury limits.
@@ -111,9 +111,26 @@ to 60 % lower; the four centres that sat on the washout gate no longer do.
   starts carry thin sections and end in a thin-section basin (t/c 0.073) when no gate
   forces thickness. Both lifted runs found the thick one (t/c 0.145).
 
-## 5. Open, for decisions
+- **The two-kinds rule can return a start as it was found.** In the tip-factor run the
+  job's best set has +0.140; the job returned +0.352, a start that is 16 % calmer and 9 %
+  more direct, whose own refinement had left that kind. It is within the quarter step the
+  rule calls level, and its grip is 0.67 where the rider asked 0.74 and the best set has
+  it. The rule was written for the low kind against the tall one; among tall sets it
+  spends up to a quarter of a step on a difference in roll damping.
 
-Written after the remaining runs are in: the depth limit (keep 140, raise it for all, or
-let it grow with the rider's load); the capacity gate (a leftover: remove it); the heavy
-rider's search (a thick start in the recipe); what the result page says when a set sits
-on its limits.
+## 5. For decisions
+
+1. **The depth limit.** Keep 140 mm, raise it, or let it grow with what a rider's turn
+   needs. It is a convention; it costs the test rider a quarter of a step and a 90 kg
+   rider three. What it stands for (clearance, swing weight, how a deep centre fin
+   handles) is not in the model, and with more depth a heavy rider's tabs sit on their
+   floor of 1.5 times the turn, on a tab strength that has not been measured.
+2. **The capacity gate.** A leftover of the one-blade model; it bound 2 of 48 fins. Remove
+   it under the set model.
+3. **A thick start for the recipe**, so that a heavy rider's search finds the set it
+   found when a gate forced thickness (0.7 of a step).
+4. **The two-kinds rule:** the more direct set is taken only where it holds the rider's
+   grip as well as the best set does.
+5. **What a feel request returns** when the feel moved less than a rider can tell
+   (`bench/configs/README.md`, the second rider): the balanced set, and why.
+6. **What the result says** when a set sits on the size limits.

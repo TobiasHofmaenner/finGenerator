@@ -3503,3 +3503,40 @@ That second half is a flaw in what a feel request RETURNS, not in the search: a 
 moved less than a rider can tell (under 15 %, half a felt step of a feel setting) and is
 worse in the goods should not replace the balanced set. Put to Tobias with the gates
 review: return the balanced set there and say why.
+As found for the gates review's lifts (2026-12-19T20:31Z; bench/gates/lifts/, each read on its own
+walls; seven on the laptop on 12-18, the last three on the EPYC (run 23) on the same
+library, 37b438a). Scores against today's walls in felt steps.
+  W1  depth to 170, test rider: -0.114 against +0.172: 0.29 better. MISSED (I had 0.02 to
+      0.08), and "what would change the plan" is met. Not by deeper side fins: the side
+      stays at 140 mm (now on the aspect ratio's upper end) and shrinks from 91 to 75 cm2,
+      the CENTRE goes to 166 on 114 (107 cm2 from 86). 10.1 / 13.3 / 49.6 N against
+      11.4 / 15.7 / 50.3; roll damping +23 %. Load moves from the cambered side fins,
+      which cost going straight, to the centre.
+  B1  90 kg on today's policy: +5.099 (side t/c 0.073), where I had the set of 12-08
+      again (+4.39, t/c 0.126): MISSED. That set is inside today's gates; the recipe's
+      starts are thin and without the old bending gate nothing sends the search to the
+      thick basin. 0.7 of a step lost to the search.
+  W9  the same rider, depth to 170: +1.366, side 147 on 123, centre 170 on 122, both tabs
+      at 1.51; 84.6 N at the turn's force against 110. 3.0 better than the set of 12-08.
+      MISSED (I had 1 to 2); "what would change the plan" met.
+  W10 the same rider, base 30 mm longer: +1.191, side 140 on 151, centre 140 on 153; 83.0 N
+      at the turn's force. 3.2 better. MISSED (I had 0.5 to 1.5); met likewise.
+  W2  tip width to 0.8, balanced: +0.071, the centre's tip 0.65 on a base of 119, the side
+      fin's unmoved: 0.10 better, which is the recipe's own spread (the seeds of 12-17
+      are +0.086 to +0.172). I had under 0.03.
+  W6  camber from 0, loose: 1.6 %, +0.028 against +0.026: nothing (I had 0.03 to 0.10).
+  W7  aspect ratio from 0.8, loose: 98 on 104, +0.027: nothing, as forecast.
+  W8  tip width to 0.8, loose: the side fin's tip goes to the new end, 0.80; +0.008,
+      0.02 better. As forecast at its low edge: the limit draws the low fin's tip and
+      buys nothing.
+  W3  tip-thickness factor to 1.5, balanced: no fin went over 1.2 (side 0.50, centre
+      0.85): the lift was not taken up. The run returned +0.352 where its best set has
+      +0.140: the two-kinds rule took a start as found (135 on 104, grip 0.67, 16 % more
+      roll damping) because it is the more direct kind within a quarter step, after its
+      own refinement had left that kind.
+  W11 aspect ratio to 3.2, 9.5 m/s and 55 deg: the side fin stays at 2.6; +1.151 returned
+      and +1.063 best against +1.136: nothing (I had 0.1 to 0.3: MISSED).
+So one wall costs a rider something he would notice: the depth corridor's upper end, and
+with it for heavy riders the base. Two things came out beside the walls: the heavy
+rider's search (B1), and what the two-kinds rule can return (W3: a start a fifth of a step
+behind the job's best, with grip under the asked level).

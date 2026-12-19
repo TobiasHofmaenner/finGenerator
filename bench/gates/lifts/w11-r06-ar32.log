@@ -1,0 +1,12 @@
+/w/venv/lib/python3.12/site-packages/cma/s.py:16: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+  the template                             +1.193  feasible True  3000 evaluations, 284 s  (138 mm, 4.8 %, 64.9 N per deg, roll 1.79 N m s)
+  100 mm, 2.2 %                            +1.151  feasible True  3000 evaluations, 286 s  (140 mm, 5.0 %, 64.1 N per deg, roll 1.96 N m s)
+  100 mm, 4.2 %                            +1.080  feasible True  3000 evaluations, 282 s  (140 mm, 5.0 %, 60.7 N per deg, roll 1.71 N m s)
+  135 mm, 2.2 %                            +1.063  feasible True  3000 evaluations, 290 s  (140 mm, 5.0 %, 59.9 N per deg, roll 1.68 N m s)
+  135 mm, 4.2 %                            +1.089  feasible True  3000 evaluations, 291 s  (140 mm, 5.0 %, 60.4 N per deg, roll 1.68 N m s)
+  the best, both fins at once              +1.063  feasible True  3001 evaluations, 269 s  (140 mm, 5.0 %, 59.9 N per deg, roll 1.68 N m s)
+  the more direct kind, both fins at once  +1.123  feasible True  3001 evaluations, 280 s  (140 mm, 5.0 %, 62.2 N per deg, roll 1.84 N m s)  left its kind, not taken
+two kinds: the best +1.063 at 59.9 N per deg, roll 1.68 N m s; the more direct +1.151 at 64.1 N per deg, roll 1.96 N m s; level within 0.25: the more direct kind
+design: +1.151, side 140 on 106, 5.0 %, t/c 0.160; turn 55.8 N, hold 0.77; feasible True; 1982 s with 8 workers
+lifted: {'ar_high': '3.2'}
