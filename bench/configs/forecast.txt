@@ -3540,3 +3540,24 @@ So one wall costs a rider something he would notice: the depth corridor's upper 
 with it for heavy riders the base. Two things came out beside the walls: the heavy
 rider's search (B1), and what the two-kinds rule can return (W3: a start a fifth of a step
 behind the job's best, with grip under the asked level).
+
+-- forecast (2026-12-19T20:31Z): five riders again on the flex gates as they are now (laptop and EPYC run 24; design-jobs/flexed/) --
+The flex gates read the anchored beam since a2ac276 (tip deflection a quarter lower, a
+centre fin's washout a third to 60 % lower). Four centres on file sat on the washout gate
+on the old factors; now none does. The whole recipe again for those four riders and for
+the test rider, on the library's head (d6d0226), 3 000 evaluations a search.
+  test rider (60 kg, 7.5 m/s, 48 deg)  the flex gates did not bind him: the set of
+      kind/r01.json or one inside the recipe's spread, +0.09 to +0.17.
+  PET-CF (the same rider; kind/r13: +0.135, centre t/c 0.087 on washout 2.96 %)  the
+      centre thinner, 0.060 to 0.078; 0.02 to 0.08 better.
+  dual tabs (kind/r12: +0.049, the low kind, centre 139 on 80 on washout and on the tab's
+      floor)  the tab still holds it: 0 to 0.03 better.
+  45 kg, 6.5 m/s, 42 deg (fixed/r02: -0.303, centre t/c 0.078 on washout)  centre 0.060
+      to 0.070; 0.02 to 0.06 better.
+  110 kg, 7 m/s, 45 deg (fixed/r05: +4.186 on the policy of 12-08)  no sign I would
+      sign: this rider's recipe scatters by more than the gate is worth (the 90 kg rider
+      came back 0.7 worse on today's policy); +3.5 to +5.2.
+What would change the plan: a set that comes back worse than its file by more than the
+recipe's spread for a light or middle rider (then the softer gates opened a corner the
+model reads too kindly, and that corner is looked at before the lock); a centre thinner
+than its tab or at 15 % of tip deflection.
