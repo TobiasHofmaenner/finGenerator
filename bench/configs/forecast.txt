@@ -3604,3 +3604,26 @@ design-jobs/flexed/; library e1308f9):
 No centre is thinner than its tab (the nearest has 0.64 mm to spare) and tip deflection
 stays under 6 % of the span. Nothing here holds the lock; the dual-tab rider's 0.20 is
 told to Tobias as what "the more direct of two level kinds" costs at its edge.
+As found for the thick starts (2026-12-19T22:14Z; EPYC run 25, 39 min with 8 processes; design-jobs/
+flexed/r04-thick.json; library ee5bd30): NOT the cure, and "what would change the plan" is
+met. The two thick starts end at +5.638 and +5.611, among the thin ones (+5.16 to +5.78,
+three of them outside a gate); the job returns +5.202 (side 140 on 123 at 2.4 %, t/c
+0.115; 116.7 N at the turn's force, grip 1.31). The set of 12-08 (+4.39, 110 N, grip 0.81,
+129 cm2 where today's has 150) is still inside every gate. So thickness at the start does
+not send this rider's search there; the third of the six decisions cannot be built as
+agreed, and Tobias is told.
+
+-- forecast (2026-12-19T22:14Z): the heavy rider's set of 12-08, is it a place the search can stand and can a start reach it (laptop; design-jobs/flexed/r04-refine.json, r04-largest.json) --
+Two runs for the 90 kg rider on the library's head, before anything is said about a cure.
+  A  the recipe's last step alone from the set of 12-08 (design_job --refine-from
+     fixed/r04.json): I expect it to stay within 0.1 of +4.39 or improve. If it climbs to
+     +5 the set is not a basin of today's score and the "0.7 lost" is not lost.
+  B  the recipe with the largest-fin start added (--largest-start added: the low-camber
+     side fin at 140 mm on the longest base with the widest tip, built on 12-07 for
+     riders on the size bound and tried then on the uncorrected score): I do not know.
+     I put it at even odds that it ends at +4.3 to +4.8 and is the best of six.
+What would change the plan: B at +5.0 or worse. Then neither thickness nor size at the
+start reaches that set, the heavy rider's search goes into generation 3 as a known limit
+(the recipe's result for a rider on both size limits scatters by 0.7 to 0.8 of a felt
+step), and it is one for the generation after, where the depth limit is on the table
+anyway. A staying at +4.39 with B failing says the same more firmly.
