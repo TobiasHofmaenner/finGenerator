@@ -1263,8 +1263,16 @@ the ends of a section's range or past the knee: it separates early
   arithmetic against measured riding speed by wave height; (c) the share at the
   rider's speeds, since fin drag grows with the square of speed and the
   yardstick does not.
-- `[ ]` **3.4 The optimizer and its gates, looked at again** (Tobias,
-  2026-11-23; last on the list, after the gen-3 model is settled). Which
+- `[x]` **3.4 The optimizer and its gates, looked at again** (Tobias,
+  2026-11-23; last on the list, after the gen-3 model is settled).
+  *Done 2026-12-18 and 12-19* (`bench/gates/README.md`): 24 sets read wall by wall, ten
+  runs with one wall lifted, six decisions (D15 below). One wall costs a rider something
+  he would notice, the depth corridor's upper end (0.29 of a felt step for the test
+  rider, three for a 90 kg rider); the base's board-fit limit costs heavy riders as
+  much and is a fact about the board; the camber floor, both ends of the aspect ratio,
+  the tip width and the tip-thickness factor cost nothing where they bind; the two flex
+  gates read the beam too soft and are put right; the capacity gate is a leftover.
+  The item as written then: Which
   gates and bounds the generated fins run into, per rider and design point:
   for each winner the active ones and how far each is from the next, what the
   fin would be without each (one gate lifted at a time), and whether the gate
@@ -1622,6 +1630,29 @@ the ends of a section's range or past the knee: it separates early
   box are shown greyed until each is designable (D12). The first job through
   the live chain returned the bench set of `design-jobs/kind/r01.json` to the
   last digit in 16 minutes.
+- **D15** *(decided 2026-12-19, Tobias, on the six points of the gates review)*
+  (1) The depth limit stays at 140 mm for generation 3. It is a convention and it
+  costs (above); what it stands for (clearance, swing weight, how a deep centre fin
+  handles) is not in the model, nothing can be ridden or broken on a bench for now, and
+  with more depth a heavy rider's tabs sit on their floor of 1.5 times the turn on a
+  strength that has not been measured. It is the first candidate for the generation
+  after, with the tab's break test. (2) The capacity gate is not applied under the set
+  models. (3) The recipe gets a thick start, so that a heavy rider's search finds the
+  set a thickness gate used to send it to. (4) Of two level kinds of set the more
+  direct is taken only where it holds the rider's grip as well, within the quarter of a
+  felt step that makes two sets level. (5) A feel that moved under 15 % toward what was
+  asked returns the balanced set, and the result says why. (6) A result says when a set
+  sits on its size limits. The rider's weight stays on the page a set is sent to print
+  from.
+  *An idea of Tobias's for the generation after, the same day:* a carbon laminate
+  between the two printed halves, down into the tabs. First reading, rough and not from
+  the model: in a symmetric centre fin the cut is the neutral plane and a 1 mm inlay
+  adds a few percent; a cambered side fin is cut at its chord plane, a third of the way
+  from the neutral plane to the inner face, which is the tension side of the loaded
+  fin, and its tabs sit with one face on the cut, so the inlay is a skin on the tab's
+  tension face: 10 to 30 % on the blade's stiffness by camber, more on the tab. It
+  would end the tab's part as the fuse and is what deeper fins for heavy riders would
+  need. To be settled by a break test with and without.
 - **D6** *(decided 2026-11-19)* No wave-size input, no skill input, no presets:
   the rider sets bank angle (30–55°) and speed band directly and we explain the
   meaning. Presets are a later UX layer. Open sub-point: speed band as two

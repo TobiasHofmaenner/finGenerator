@@ -1003,7 +1003,13 @@ def evaluate(fin: FinParams, rider: RiderSpec, *,
     env_cap = interference_factor(rider.config, a_break) if rear_member else 1.0
     f_capacity *= env_cap
     req = required_side_force_n(sheet)  # F_req: also the hold axis reference
-    if f_capacity < req:
+    # One blade's own force at its break against an ASSUMED share of the turn. Under the
+    # set models the shares are the set's own solve and the floor on hold is the set's
+    # (below), so this gate is a leftover there: it held 2 of 48 fins in the gates review
+    # of 2026-12-18 (bench/gates/) and stands for nothing the set's hold does not say.
+    # Read and reported as before (margins capacity_n, capacity_req_n), gated only where
+    # one blade is all that is scored.
+    if f_capacity < req and rider.hydro_model not in spider.SET_MODELS:
         penalties["capacity"] = (req - f_capacity) / req
     if fin.outline.base < sheet.base_min_mm:
         penalties["base_min"] = ((sheet.base_min_mm - fin.outline.base)
@@ -2316,6 +2322,30 @@ def _response(res: OptimizationResult) -> float:
     return float(res.result.margins.get("response_n_per_deg", 0.0))
 
 
+SIZE_LIMIT_SLACK = 0.02
+
+
+def size_limits(fin: FinParams, rider: RiderSpec, rear_member: bool = False) -> list[str]:
+    """Which of the two walls on a fin's SIZE it sits on, within `SIZE_LIMIT_SLACK`:
+    "depth", the upper end of the setup's depth corridor (a convention, kept at 140 mm
+    for a thruster in generation 3), and "base", the longest base the board takes
+    behind its tab system (a fact about the board). A rider whose turn asks for more
+    fin than these allow gets a set on both, with drag at the turn's force over its
+    aim; a result says so (bench/gates/, 2026-12-18)."""
+    sheet = anchor(rider.weight_kg, rider.skill, design_speed=rider.speed,
+                   config=rider.config, material=rider.material, tabs=rider.tabs,
+                   member="center" if rear_member else "dominant",
+                   area_max_factor=rider.area_max_factor, bank_deg=rider.bank_deg)
+    on = []
+    if (rider.practical_corridor and fin.outline.depth
+            >= _DEPTH_CORRIDOR_MM[rider.config][1] * (1.0 - SIZE_LIMIT_SLACK)):
+        on.append("depth")
+    if (math.isfinite(sheet.base_max_mm)
+            and fin.outline.base >= sheet.base_max_mm * (1.0 - SIZE_LIMIT_SLACK)):
+        on.append("base")
+    return on
+
+
 def _feel(res: OptimizationResult) -> tuple[float, ...]:
     """What a rider feels of a set, in `SET_TASTES`' order."""
     return tuple(float(res.result.margins.get(name, 0.0)) for name in SET_TASTES)
@@ -2342,18 +2372,28 @@ def _more_direct(best: OptimizationResult, found: list[OptimizationResult],
     return max(kind, key=_set_rank) if kind else None
 
 
+def _holds_as_well(a: OptimizationResult, b: OptimizationResult, level: float) -> bool:
+    """Whether set `a` holds the rider's grip as well as `b`: not more than `level`
+    further under the aim (the hold's shortfall, in felt steps). Grip is the one
+    performance a rider asks for; a set does not go before another for answering more
+    directly where it gives up grip a rider would begin to notice."""
+    short = [float(r.result.margins.get("shortfall_hold", 0.0)) for r in (a, b)]
+    return max(short[0], 0.0) - max(short[1], 0.0) <= level
+
+
 def _level_choice(best: OptimizationResult, direct: OptimizationResult,
                   level: float) -> tuple[OptimizationResult, bool]:
     """(the design, whether the two were level) of two sets: inside the gates first;
-    then, where they are of two kinds (`KIND_APART`) and within `level` of each other,
-    the more direct; else the better score."""
+    then, where they are of two kinds (`KIND_APART`), within `level` of each other and
+    the more direct one holds the rider's grip as well (`_holds_as_well`), the more
+    direct; else the better score."""
     (a_in, a), (b_in, b) = _set_rank(best), _set_rank(direct)
     if a_in != b_in:
         return (best if a_in else direct), False
     if a_in and abs(a - b) <= level:
-        if _the_more_direct_kind(direct, best):
+        if _the_more_direct_kind(direct, best) and _holds_as_well(direct, best, level):
             return direct, True
-        if _the_more_direct_kind(best, direct):
+        if _the_more_direct_kind(best, direct) and _holds_as_well(best, direct, level):
             return best, True
     return (best if a >= b else direct), False
 
@@ -2473,6 +2513,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
              "more_direct": {"score": direct.result.objective, **where(direct),
                              "as_found": other is began},
              "level": level, "level_within": level_within, "apart": KIND_APART,
+             "holds_grip": _holds_as_well(direct, best, level_within),
              "chosen": "the more direct kind" if chosen is direct else "the best"}
     return SetDesign(best=chosen, ledger=ledger, kinds=kinds,
                      alternative=best if chosen is direct else direct)
@@ -2603,7 +2644,11 @@ class TastedSet:
     (None where every multiple asked for the balanced set); `reference` the balanced
     set's own response and roll damping, `bands` what the second run was held to,
     `achieved` where its set ended as multiples of the reference, `reached` whether that
-    is inside the band."""
+    is inside the band. `felt` is whether that set moved by what a rider would tell
+    (`KIND_APART`) toward what was asked in at least one setting; where it did not, the
+    balanced set is the rider's and the second run's is kept beside it. A rider whose
+    fins are on their size limits asked for "calmer" and was handed a set 9 % calmer and
+    a sixth of a felt step worse (bench/configs/design-jobs/feel2/, 2026-12-18)."""
 
     balanced: SetDesign
     tasted: SetDesign | None
@@ -2612,11 +2657,12 @@ class TastedSet:
     bands: dict[str, tuple[float, float]]
     achieved: dict[str, float]
     reached: dict[str, bool]
+    felt: bool = True
 
     @property
     def chosen(self) -> SetDesign:
-        """The set the rider asked for: the tasted one where there is one."""
-        return self.tasted if self.tasted is not None else self.balanced
+        """The rider's set: the tasted one where there is one and its feel is felt."""
+        return self.tasted if self.tasted is not None and self.felt else self.balanced
 
 
 def set_feel(reference: OptimizationResult, tasted: OptimizationResult,
@@ -2701,8 +2747,13 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
                         progress=stage_cb(1, "the feel asked for"), between=between,
                         level_within=0.0, starts=starts, start_depth_max=start_depth_max)
     achieved, reached = set_feel(balanced.best, tasted.best, bands)
+    # how far each asked setting moved the way it was asked, as a share of the balanced
+    # set's own
+    moved = [(1.0 - achieved[name]) if multiples[name] < 1.0 else (achieved[name] - 1.0)
+             for name in bands]
     return TastedSet(balanced=balanced, tasted=tasted, multiples=multiples,
-                     reference=reference, bands=bands, achieved=achieved, reached=reached)
+                     reference=reference, bands=bands, achieved=achieved, reached=reached,
+                     felt=any(m >= KIND_APART - 1e-9 for m in moved))
 
 
 def tasted_result_to_dict(result: TastedResult) -> dict:

@@ -1635,3 +1635,128 @@ def test_the_set_model_s_flex_gates_read_the_beam_anchored_on_spread_loads():
     assert abs(anchored.lift_knockdown) < abs(own.lift_knockdown)
     for key in ("stress_sf", "stress_sf_roll", "stress_sf_worst"):
         assert on_set[key] == pytest.approx(one_blade[key])
+
+
+def test_the_more_direct_kind_goes_first_only_where_it_holds_the_asked_grip():
+    """Decided 2026-12-19 after the gates review: of two level kinds of set the more
+    direct is the design only where it holds the rider's grip as well, within the same
+    quarter of a felt step that makes two sets level. A job had returned a start a fifth
+    of a step behind its best set because it was 16 % calmer, with grip at 0.67 where
+    0.74 was asked and the best set had it."""
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    fin = _side()
+    e = O.evaluate(fin, rider)
+
+    def a_set(score, response, roll, hold_short):
+        res = dataclasses.replace(e, objective=score, feasible=True, margins={
+            **e.margins, "response_n_per_deg": response, "set_roll_damping_nm_s": roll,
+            "shortfall_hold": hold_short})
+        return O.OptimizationResult(
+            fin=fin, result=res, rider=rider, history=[], stage_boundary=0, n_evals=1,
+            seed=0, grooves_enabled=False, center=_centre(), center_result=res,
+            fin_set=O.set_with(fin, rider))
+
+    best = a_set(0.14, 41.4, 1.52, 0.0)
+    # more direct (16 % calmer), level in the score, grip as asked: it is the design
+    direct = a_set(0.30, 45.1, 1.77, 0.0)
+    assert O._level_choice(best, direct, O.KIND_LEVEL) == (direct, True)
+    # a sixth of a felt step under in grip is still "as well" (the tall PET-CF set of 12-17)
+    sixth = O._level_choice(best, a_set(0.30, 45.1, 1.77, 0.16), O.KIND_LEVEL)[0]
+    assert sixth.result.objective == 0.30
+    # 0.38 of a step under (grip 0.67 on an aim of 0.74): the best set stays the design
+    short = a_set(0.352, 45.1, 1.77, 0.38)
+    assert O._holds_as_well(direct, best, O.KIND_LEVEL)
+    assert not O._holds_as_well(short, best, O.KIND_LEVEL)
+    assert O._level_choice(best, short, O.KIND_LEVEL) == (best, False)
+    # grip over its aim is paid no further, so it does not buy the other set a pass
+    assert not O._holds_as_well(short, a_set(0.14, 41.4, 1.52, -0.5), O.KIND_LEVEL)
+    # and the same the other way round: a best set that is the more direct one
+    assert O._level_choice(direct, a_set(0.20, 38.0, 1.50, 0.0), O.KIND_LEVEL) == (direct, True)
+
+
+def test_a_feel_that_moved_less_than_a_rider_would_tell_returns_the_balanced_set(monkeypatch):
+    """Decided 2026-12-19: where the second run's set moved under KIND_APART toward what
+    was asked, the balanced set is the rider's and the other is kept beside it. A rider
+    whose fins are on their size limits asked for "calmer" and was handed a set 9 %
+    calmer and a sixth of a felt step worse."""
+    from fingen import optimize as O
+    rider = _rider(FinConfig.THRUSTER)
+    fin, centre = _side(), _centre()
+    in_set = dataclasses.replace(rider, set_context=FinSetParams(
+        config=FinConfig.THRUSTER, center=centre))
+    e = O.evaluate(fin, in_set)
+
+    def result(response, roll, score):
+        res = dataclasses.replace(e, objective=score, feasible=True, margins={
+            **e.margins, "response_n_per_deg": response, "set_roll_damping_nm_s": roll})
+        return O.OptimizationResult(
+            fin=fin, result=res, rider=in_set, history=[], stage_boundary=0, n_evals=1,
+            seed=0, grooves_enabled=False, center=centre, center_result=res,
+            fin_set=O.set_with(fin, in_set))
+
+    ends = {}
+
+    def fake_design_set(r, budget_evals, seed, workers, progress, between,
+                        level_within=O.KIND_LEVEL, starts=None, start_depth_max=None):
+        return O.SetDesign(best=result(37.5, 1.91, -0.3) if r.taste_bands is None
+                           else result(*ends["tasted"]), ledger=[])
+
+    monkeypatch.setattr(O, "design_set", fake_design_set)
+    roll = "set_roll_damping_nm_s"
+    # asked 20 % calmer, got 9 %: not felt, the balanced set is the rider's
+    ends["tasted"] = (40.1, 2.08, -0.13)
+    out = O.design_set_with_tastes(rider, {roll: 1.20})
+    assert out.achieved[roll] == pytest.approx(2.08 / 1.91) and not out.reached[roll]
+    assert not out.felt and out.chosen is out.balanced and out.tasted is not None
+    # asked 30 %, got 18 %: short of the request and still felt, so it is returned
+    ends["tasted"] = (41.0, 2.26, -0.05)
+    out = O.design_set_with_tastes(rider, {roll: 1.30})
+    assert not out.reached[roll] and out.felt and out.chosen is out.tasted
+    # quicker: 30 % reached; and a set that went the WRONG way is not a feel either
+    ends["tasted"] = (32.5, 1.34, -0.15)
+    assert O.design_set_with_tastes(rider, {roll: 0.70}).chosen.best.result.objective == -0.15
+    ends["tasted"] = (39.0, 2.10, -0.2)
+    wrong = O.design_set_with_tastes(rider, {roll: 0.70})
+    assert not wrong.felt and wrong.chosen is wrong.balanced
+    # nothing asked: felt has nothing to say
+    plain = O.design_set_with_tastes(rider, {roll: 1.0})
+    assert plain.tasted is None and plain.felt and plain.chosen is plain.balanced
+
+
+def test_the_capacity_gate_is_one_blade_s_and_not_the_set_s():
+    """One blade's force at its break against an assumed share of the turn gated every
+    model. Under the set models the shares are the set's own and the floor on hold is
+    the set's, so it is read and not gated there (decided 2026-12-19)."""
+    from fingen import optimize as O
+    rider = dataclasses.replace(_rider(FinConfig.THRUSTER), weight_kg=110.0, bank_deg=55.0)
+    small = dataclasses.replace(
+        _side(), outline=OutlineParams(depth=95.0, base=80.0, sweep=26.0))
+    on_set = O.evaluate(small, rider)
+    one = O.evaluate(small, dataclasses.replace(rider, hydro_model="lattice-knee"))
+    assert on_set.margins["capacity_n"] < on_set.margins["capacity_req_n"]
+    assert "capacity" not in on_set.penalties and "capacity" in one.penalties
+    assert one.margins["capacity_n"] < one.margins["capacity_req_n"]
+
+
+def test_a_fin_on_its_size_limits_is_named():
+    """The depth corridor's upper end and the longest base the board takes are the two
+    walls on a fin's size; a result says when a set sits on them."""
+    from fingen import optimize as O
+    from fingen.params import TabParams, TabSystem
+    rider = dataclasses.replace(_rider(FinConfig.THRUSTER), tabs=TabSystem.CLICK_TAB)
+    tabs = TabParams(system=TabSystem.CLICK_TAB)
+
+    def fin(depth, base):
+        return dataclasses.replace(_side(), tabs=tabs,
+                                   outline=OutlineParams(depth=depth, base=base, sweep=26.0))
+
+    assert O.size_limits(fin(120.0, 110.0), rider) == []
+    assert O.size_limits(fin(140.0, 110.0), rider) == ["depth"]
+    assert O.size_limits(fin(138.0, 123.0), rider) == ["depth", "base"]
+    assert O.size_limits(fin(100.0, 123.5), rider) == ["base"]
+    centre = dataclasses.replace(_centre(), tabs=tabs,
+                                 outline=OutlineParams(depth=140.0, base=105.0, sweep=28.0))
+    assert O.size_limits(centre, rider, rear_member=True) == ["depth"]
+    # a fin glassed on has no box to stick out of
+    assert O.size_limits(fin(140.0, 200.0), _rider(FinConfig.THRUSTER)) == ["depth"]

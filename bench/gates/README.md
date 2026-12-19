@@ -118,7 +118,7 @@ to 60 % lower; the four centres that sat on the washout gate no longer do.
   it. The rule was written for the low kind against the tall one; among tall sets it
   spends up to a quarter of a step on a difference in roll damping.
 
-## 5. For decisions
+## 5. For decisions (all six decided as proposed, 2026-12-19: `docs/GEN3-PLAN.md` D15)
 
 1. **The depth limit.** Keep 140 mm, raise it, or let it grow with what a rider's turn
    needs. It is a convention; it costs the test rider a quarter of a step and a 90 kg
