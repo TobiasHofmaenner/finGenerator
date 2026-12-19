@@ -3561,3 +3561,21 @@ What would change the plan: a set that comes back worse than its file by more th
 recipe's spread for a light or middle rider (then the softer gates opened a corner the
 model reads too kindly, and that corner is looked at before the lock); a centre thinner
 than its tab or at 15 % of tip deflection.
+
+-- forecast (2026-12-19T20:37Z): thick starts for the heavy rider (EPYC run 25, behind run 24; design-jobs/flexed/r04-thick.json) --
+Decided by Tobias on the gates review's six points (2026-12-19): the depth limit stays at
+140 mm for this generation; the capacity gate goes; the recipe gets a thick start; the
+more direct of two level sets is taken only where it holds the asked grip as well as the
+best; a feel that moved under 15 % returns the balanced set; the result says when a set
+sits on the size limits. This run is the check for the third before it is built: the
+90 kg rider (7.5 m/s, 50 deg) on today's policy and the library's head, the recipe's five
+starts and the two low-camber starts again with a side section of t/c 0.15
+(design_job --thick-starts added). On today's five alone the job ended at +5.099 with a
+side fin of t/c 0.073; the set of 12-08 (t/c 0.126, found when the old bending gate forced
+thickness) has +4.39 and is inside today's gates.
+I expect: one of the two thick starts ends at +4.2 to +4.6 with a side fin of t/c 0.12 to
+0.15, is the best of the seven and stays there when refined; the job returns it.
+What would change the plan: the thick starts ending where the thin ones do (+5.0 or
+worse, the section thinned on the way): then a start is not the cure, the side-then-centre
+search carries the thickness off as it did on 12-07, and the heavy rider's search is
+looked at as a search problem before anything is added to the recipe.
