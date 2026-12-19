@@ -1657,26 +1657,35 @@ def test_the_more_direct_kind_goes_first_only_where_it_holds_the_asked_grip():
             seed=0, grooves_enabled=False, center=_centre(), center_result=res,
             fin_set=O.set_with(fin, rider))
 
-    best = a_set(0.14, 41.4, 1.52, 0.0)
-    # more direct (16 % calmer), level in the score, grip as asked: it is the design
-    direct = a_set(0.30, 45.1, 1.77, 0.0)
+    best = a_set(0.14, 34.0, 1.00, 0.0)
+    # more direct (the tall kind beside the low one: half as much roll damping again),
+    # level in the score, grip as asked: it is the design
+    direct = a_set(0.30, 42.0, 1.50, 0.0)
     assert O._level_choice(best, direct, O.KIND_LEVEL) == (direct, True)
     # a sixth of a felt step under in grip is still "as well" (the tall PET-CF set of 12-17)
-    sixth = O._level_choice(best, a_set(0.30, 45.1, 1.77, 0.16), O.KIND_LEVEL)[0]
+    sixth = O._level_choice(best, a_set(0.30, 42.0, 1.50, 0.16), O.KIND_LEVEL)[0]
     assert sixth.result.objective == 0.30
     # 0.38 of a step under (grip 0.67 on an aim of 0.74): the best set stays the design
-    short = a_set(0.352, 45.1, 1.77, 0.38)
+    short = a_set(0.352, 42.0, 1.50, 0.38)
     assert O._holds_as_well(direct, best, O.KIND_LEVEL)
     assert not O._holds_as_well(short, best, O.KIND_LEVEL)
     assert O._level_choice(best, short, O.KIND_LEVEL) == (best, False)
     # grip over its aim is paid no further, so it does not buy the other set a pass
-    assert not O._holds_as_well(short, a_set(0.14, 41.4, 1.52, -0.5), O.KIND_LEVEL)
+    assert not O._holds_as_well(short, a_set(0.14, 34.0, 1.00, -0.5), O.KIND_LEVEL)
     # and the same the other way round: a best set that is the more direct one
-    assert O._level_choice(direct, a_set(0.20, 38.0, 1.50, 0.0), O.KIND_LEVEL) == (direct, True)
+    assert O._level_choice(direct, a_set(0.20, 34.0, 1.00, 0.0), O.KIND_LEVEL) == (direct, True)
+    # two kinds are a whole felt step apart (KIND_APART). Tall sets of one job differ by
+    # up to 17 % in roll damping: that is one kind, and the better score is the design.
+    # At half a step three jobs took a start as found, 0.14 to 0.21 behind their best.
+    assert O.KIND_APART == O.TASTE_STEP == 0.30 and O.FEEL_FELT == 0.15
+    refined, as_found = a_set(0.112, 40.8, 1.45, 0.0), a_set(0.249, 43.4, 1.69, 0.0)
+    assert not O._the_more_direct_kind(as_found, refined)
+    assert O._level_choice(refined, as_found, O.KIND_LEVEL) == (refined, False)
+    assert O._more_direct(refined, [as_found], O.KIND_LEVEL) is None
 
 
 def test_a_feel_that_moved_less_than_a_rider_would_tell_returns_the_balanced_set(monkeypatch):
-    """Decided 2026-12-19: where the second run's set moved under KIND_APART toward what
+    """Decided 2026-12-19: where the second run's set moved under FEEL_FELT toward what
     was asked, the balanced set is the rider's and the other is kept beside it. A rider
     whose fins are on their size limits asked for "calmer" and was handed a set 9 %
     calmer and a sixth of a felt step worse."""

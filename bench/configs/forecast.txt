@@ -3656,3 +3656,25 @@ What would change the plan: a rider coming back worse than without the start by 
 than the recipe's spread. The recipe refines its best start only, so one more start
 can change which one that is; if it misleads a rider it does not go into the recipe as
 it is, and the heavy rider's search stays a known limit of this generation.
+As found, first half, for the largest-fin start on four more riders (2026-12-19T23:45Z; the laptop's
+two; design-jobs/flexed/r01-largest.json, r03-largest.json; library 72c068c):
+  test rider  the start does not win (+0.433), as forecast; the job's best is +0.112
+              (the template start refined). But the job RETURNS +0.249: the two-kinds rule
+              takes the "135 mm, 2.2 %" start as it was found (43.4 N per degree, roll
+              1.69 against the best's 40.8 and 1.45: 16.5 % more roll damping) after that
+              start's own refinement had come to +0.167 and left "its kind". MISSED, and
+              not by the new start: the five others end the same with or without it.
+  75 kg       +1.453: the new start is the best of six and its refinement does not move
+              it. The file of 12-08 has +1.256; what today's recipe gives this rider
+              WITHOUT the start is not on file, so nothing can be said yet. That run is
+              going (flexed/r03.json).
+Found on the way: the two-kinds rule misfires. It has now three times returned a start as
+found over a refined best that is 0.14 to 0.21 of a felt step better (the tip-factor run
+of the gates review, the 45 kg rider's by 0.01, the test rider here), each time between
+two TALL sets 16 % apart in roll damping. Half a felt step (KIND_APART 0.15) is inside the
+scatter of one kind's roll damping (up to 17 % among one job's starts; it was 5 % over
+three seeds on 12-17, before the flex gates and the capacity gate changed). The kinds
+the rule was decided for are 45 to 58 % apart there. Changed: two kinds are a whole felt
+step apart (KIND_APART = TASTE_STEP = 0.30); the feel's own threshold keeps its half step
+under its own name (FEEL_FELT). The low and the tall kind stay two kinds; two tall sets
+are one, and the better score is the design.

@@ -698,8 +698,10 @@ within 2 N of each other up to 300 N in the set simulations. They differ in feel
 sets make the working force at 3.7 to 4.1° of slip (38 to 42 N per degree), the low ones at
 4.5° (34 to 35), with two thirds of the tall sets' roll damping as placed (1.0 against 1.5
 N m s). Decided 2026-12-17: a job returns the more direct kind. Two sets are of two kinds
-where a rider would feel one as the more direct: ahead of the other by more than 15 % in
-one of the two feel settings below (`KIND_APART`, half a felt step of a feel setting) and
+where a rider would feel one as the more direct: ahead of the other by more than 30 % in
+one of the two feel settings below (`KIND_APART`, a whole felt step of a feel setting;
+15 % until 2026-12-19, which sat inside the scatter of one kind's roll damping and let a
+job return a start as it was found over its refined best) and
 not behind it by as much in the other. The rule is read on the design a job would return:
 its best start is refined; where another set the job found is of the more direct kind than
 that design and within half a felt step of its score, that set is refined too, held to its

@@ -2222,9 +2222,14 @@ REFINE_MOST = 4
 # Two sets are of two kinds where a rider would feel one as the more direct: ahead of
 # the other by more than `KIND_APART` in one of the two feel settings (`SET_TASTES`:
 # the response, the roll damping as placed) and not behind it by as much in the other.
-# `KIND_APART` is half a felt step of a feel setting (`TASTE_STEP`). The tall sets of
-# three seeds differ by 11 % in response and 5 % in roll damping (one kind); the low
-# kind has 0.82 to 0.92 of their response and 0.63 to 0.69 of their roll damping.
+# `KIND_APART` is a whole felt step of a feel setting (`TASTE_STEP`). The low kind has
+# 0.82 to 0.92 of the tall sets' response and 0.63 to 0.69 of their roll damping: the
+# tall kind is 45 to 58 % ahead in roll damping. Sets of ONE kind scatter by less: 11 %
+# in response and 5 % in roll damping over three seeds on 12-17, up to 17 % in roll
+# damping among one job's starts on 12-19. Half a felt step (0.15, until 2026-12-19) sat
+# inside that scatter: three jobs of the gates review took a tall START as it was found
+# for "the more direct kind" over their refined best, 0.14 to 0.21 of a felt step
+# behind it, because its roll damping was 16 % higher.
 #
 # The rule is read on the design a job would return. Its best start is refined; where
 # another set the job found is of the more direct kind than that design and not far
@@ -2235,7 +2240,7 @@ REFINE_MOST = 4
 # binds. (As first built the rule asked only the best START for a more direct
 # neighbour, so a refinement that changed kind went unseen.)
 KIND_LEVEL = 0.25
-KIND_APART = 0.15
+KIND_APART = TASTE_STEP
 DESIGN_CONFIGS = frozenset({FinConfig.THRUSTER})
 
 
@@ -2637,6 +2642,11 @@ def optimize_with_tastes(rider: RiderSpec, tastes: dict[str, float], budget_eval
                         reference=reference, bands=bands, achieved=achieved, reached=reached)
 
 
+# The least a feel setting has to move, as a share of the balanced set's own, for a
+# rider to tell: half a felt step of a feel setting (`TASTE_STEP`).
+FEEL_FELT = 0.15
+
+
 @dataclass
 class TastedSet:
     """What `design_set_with_tastes` found: `TastedResult` for a set. `balanced` is the
@@ -2645,7 +2655,7 @@ class TastedSet:
     set's own response and roll damping, `bands` what the second run was held to,
     `achieved` where its set ended as multiples of the reference, `reached` whether that
     is inside the band. `felt` is whether that set moved by what a rider would tell
-    (`KIND_APART`) toward what was asked in at least one setting; where it did not, the
+    (`FEEL_FELT`) toward what was asked in at least one setting; where it did not, the
     balanced set is the rider's and the second run's is kept beside it. A rider whose
     fins are on their size limits asked for "calmer" and was handed a set 9 % calmer and
     a sixth of a felt step worse (bench/configs/design-jobs/feel2/, 2026-12-18)."""
@@ -2753,7 +2763,7 @@ def design_set_with_tastes(rider: RiderSpec, tastes: dict[str, float],
              for name in bands]
     return TastedSet(balanced=balanced, tasted=tasted, multiples=multiples,
                      reference=reference, bands=bands, achieved=achieved, reached=reached,
-                     felt=any(m >= KIND_APART - 1e-9 for m in moved))
+                     felt=any(m >= FEEL_FELT - 1e-9 for m in moved))
 
 
 def tasted_result_to_dict(result: TastedResult) -> dict:
