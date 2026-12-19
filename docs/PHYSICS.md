@@ -737,6 +737,20 @@ felt step and +30 % for 0.15; a stiffer tail alone stops at +8 to +10 %. Asked a
 quicker roll takes the tail with it (9 % for 25 %). The quiz therefore asks one feel, as a
 roll damping, and reports the tail. One rider's audit (`bench/configs/README.md`).
 
+**The walls, reviewed** (2026-12-18 and 12-19, `bench/gates/README.md`). Every gate and
+every end of a slider's range was read on 24 sets and ten were lifted one at a time. One
+costs a rider something he would notice: the upper end of the depth corridor, 140 mm for
+a thruster (0.29 of a felt step for the test rider, three for a 90 kg rider); it is a
+convention, and it stays for this generation because what it stands for (clearance,
+swing weight, how a deep centre fin handles) is not in the model and nothing has been
+ridden. The longest base a board takes costs heavy riders as much and is a fact about the
+board. Decided with it: the one-blade capacity gate is not applied to a set (the set's
+own hold says what it stood for); of two level kinds of set the more direct is taken only
+where it holds the rider's grip as well; a feel whose set moved under 15 % toward what
+was asked returns the balanced set (`TastedSet.felt`); and a result names the size walls
+its fins sit on (`optimize.size_limits`), so that a rider whose turn asks for more fin
+than fits is told why a good ends far from its aim.
+
 **What it does not know.** How a fin lets go past its knee, ventilation, the board's own side
 force and drag in yaw, flex under load (the coupled beam model is separate and not scored),
 and anything a rider would call feel beyond the four goods and the two feel settings. Break angles
