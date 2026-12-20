@@ -1,7 +1,49 @@
 # Gen 3 work package — "optimize first, then consult the spider"
 
 Started 2026-11-19. Owner: Tobias. Status legend: `[ ]` open, `[~]` in progress,
-`[x]` done, `[?]` needs a decision (listed in §D).
+`[x]` done, `[?]` needs a decision (listed in §D), `[-]` not done in generation 3
+(dropped, superseded, or moved to a later generation: the table below says which).
+
+## State of every item before the lock (2026-12-20)
+
+The boxes below were not kept while the work ran; they were set on 2026-12-20 from
+the record, item by item. `docs/GEN3-SCOPE.md` part 1 is the inventory with the
+place of every record; this table only says where each item of THIS plan ended. An
+item's own text is left as it was written.
+
+| item | state | what became of it |
+|---|---|---|
+| A, B0, B1 | done | 2026-11-19 |
+| B2 lattice layer | done | the lattice, table v1 of 42 simulated sections (generous to thin sections: a known limit), camber searched, the knee rule (share 0.606, frozen 11-30); set jobs score the placed set (`lattice-set`), the one-blade path keeps `tier0` as its default |
+| B2, knee test on a resolved wall | superseded | those runs diverge; the knee was checked on the wall-function levels 5 to 8 and against measured blades (`bench/knee/`, closed 11-30) |
+| B2, discrepancy layer | not built | later generation |
+| C scoring rework; 1.1, 1.2, 1.2a, 1.3 | done | four goods of the placed set in newtons and felt steps, each against an aim, grip paid up to its aim (`docs/PHYSICS.md` §9c); the spider's axes are not what a set job scores |
+| D centre fin; 2.4 | done, differently | the centre fin has no targets of its own: it is searched in the placed set |
+| E validation and release; 3.2 | in progress | the lock (`docs/GEN3-SCOPE.md` part 4) |
+| 0.1, 0.2 | done | frontiers and the lever audit on one blade (`bench/levers/`, 11-20), redone on the placed set on 12-17: one feel choice |
+| 0.1b high-angle polars | dropped | closed without a run (11-30: stall behaviour is left out, `docs/POST-STALL.md`) |
+| 0.1c section data, foil family | done | `bench/foil-family/`, `bench/section-tables/`, `bench/section-gate/` |
+| 0.3 field anchor set | not built | grip's scale is anchored on the two ridden side fins (D11); no regression set of three fins |
+| 0.4, 0.5 | done | 2026-11-19 |
+| 1.0 input model | done | live in the quiz (weight, mounting, material, lean angle and speed, grip in reserve, tab reserve, feel); `docs/INPUTS.md` was not written, the quiz's pages carry the definitions |
+| 1.4 peak margin folded into forgiveness | superseded | a set job has no skill and no peak-margin gate; grip has a floor and an aim |
+| 1.5 `docs/LEVERS.md` | not written | the quiz's pages say what each choice does and costs (web repository) |
+| 1.6 before/after on riders' files | not run | whether earlier designs are scored again (D5) was never decided |
+| 1.7 | done | |
+| 2.1 snap load case, 2.3 speed floor | not started | later generation |
+| 2.2 immersion gate | dropped | premise withdrawn |
+| 2.5 stiffness as a felt quantity | blocked | waits for a ridden A/B that does not exist |
+| 2b.1 symmetric sections | done | in table v1; the knee record under this item closed on 11-30 (break angles of thin symmetric blades from the simulation recipe are lower readings) |
+| 2b.2 twin, 2b.3 quad, 2b.4 single, 2b.5 2 + 1 | moved | each as far as its text says (scored by the set model in the library); greyed in the quiz; later generation |
+| 2b.6 lever audit per setup | moved | done for the thruster (12-17); the others with their setups |
+| 3.1 spot checks | done, differently | set simulations of the chain's own sets (rounds 12 to 16, `bench/configs/set-sim/`), not isolated polars of Omar's two specs |
+| 3.3 field loop | not possible now | no riding and no bench test for the time being (2026-12-18) |
+| 3.3b drag yardstick | idea | recorded, not built (the energy panel) |
+| 3.4 gates review | done | `bench/gates/README.md`, D15 |
+| parallel: A/B centres for Omar | no result on file | |
+| parallel: mount study committed | done | `bench/mount/`, `docs/BOARD-METROLOGY.md`, the two scripts in the worker repository |
+| parallel: tier-0 sheet | not written | `docs/MODEL-REACH.md` is the audit of tier 0; set jobs no longer score it |
+| parallel: backlog | open | unchanged |
 
 ## Why a bigger step
 
@@ -101,12 +143,12 @@ else. The phases below keep their content; this is the sequence.
    experiment first, CFD only above 10 %; architecture = lattice + section
    tables + fitted separation model, a thin discrepancy layer with
    uncertainty, the verify queue as the learning loop, every run mined.
-4. `[~]` **B2. Build the lattice layer** (D7, approved).
+4. `[x]` **B2. Build the lattice layer** (D7, approved).
    - `[x]` `src/fingen/lattice.py` + `tests/test_lattice.py` (16 tests: textbook
      wings, the three CFD lift slopes, set interference and its side-offset
      trend, zero-net-force toe, mirror symmetry, convergence, cost). The probe
      scripts now run on the library kernel.
-   - `[~]` Section tables: driver `finGenerator-cfd/scripts/section_polar.py`.
+   - `[x]` Section tables: driver `finGenerator-cfd/scripts/section_polar.py`.
      [SK81] gate PASSED with the resolved wall (`bench/section-gate/`: CL_max
      +3 %, slope −7 %; wall functions were the defect) — *withdrawn
      2026-11-21: that mesh had the leading-edge corner, which cancelled the
@@ -244,7 +286,7 @@ else. The phases below keep their content; this is the sequence.
      of CFD; lift 20 % above the tunnel by a constant factor; no knee.
    - `[x]` Grooves: FEM check folded into `flex.py` (GROOVE_NOTCH_K = 0.60,
      GROOVE_STRESS_KT = 1.20; three anchors within 3 %).
-   - `[~]` Swap it into `evaluate`: DONE behind `RiderSpec.hydro_model`
+   - `[x]` Swap it into `evaluate`: DONE behind `RiderSpec.hydro_model`
      (`"tier0"` default, `"lattice"` opt-in; `bladehydro.py`): lift slope,
      zero-lift angle, CP, trim drag as mounted, drag at the working load.
      Before/after on every archived winner: `scripts/hydro_model_compare.py`.
@@ -253,7 +295,7 @@ else. The phases below keep their content; this is the sequence.
      default flips only after camber is searched and the goods are one-sided.
      Still to swap: interference in place of the Falk table, load shape for
      the flex model, roll damping by a rate boundary condition.
-   - `[~]` Camber as a searched parameter (D8): IN, opt-in
+   - `[x]` Camber as a searched parameter (D8): IN, opt-in
      (`RiderSpec.side_foil = "cambered"`, one camber gene, 0–5 % at 40 %
      chord). First search: the shipped planform with 4.3 % camber on t/c 0.074.
      Its CFD polar (`bench/cambered-candidate/`) confirms the lift to 0.005 in
@@ -304,7 +346,7 @@ else. The phases below keep their content; this is the sequence.
      12.5: converged) and 3 % camber on t/c 0.092 at 5.0 N (level 5: 5.9,
      lattice 4.6): the factor between the two is a 3-D CFD result now.
      Zero-lift angle tied to toe: still open.
-   - `[~]` Fitted separation model for the knee: first cut IN, opt-in
+   - `[x]` Fitted separation model for the knee: first cut IN, opt-in
      (2026-11-20, `hydro_model = "lattice-knee"`, `bladehydro.knee`,
      docs/MODEL-EXTENSION.md "The knee"). The blade leaves its line when its
      most loaded strip reaches 0.70 of its section's lift at the section's
@@ -337,9 +379,9 @@ else. The phases below keep their content; this is the sequence.
      referee for the knee itself is the [BW04] tunnel fin (lift still rising
      at 24°) and the resolved-wall sections — NOT the steady 3-D polars, which
      flatten past the knee.
-   - `[ ]` Discrepancy layer with uncertainty over physical features; the
+   - `[-]` Discrepancy layer with uncertainty over physical features; the
      verify queue feeds it (D10).
-5. `[~]` **C. Scoring rework** (Phase 1 below) — on top of the extended model,
+5. `[x]` **C. Scoring rework** (Phase 1 below) — on top of the extended model,
    so the levers are defined on physics that exists. First cut IN, opt-in
    (`RiderSpec.scoring = "frontier"`, items 1.1/1.2 for the side blade): three
    goods in physical units — drag going straight, drag at the working load,
@@ -365,7 +407,7 @@ else. The phases below keep their content; this is the sequence.
    amounts); **release** — the price of reserve in a snap — as the missing
    counterweight (0.1b, Phase 2 snap case); the gates that bind every lean
    winner (depth corridor = convention; shape sliders on their box edges).
-6. `[ ]` **D. Centre fin** (Phase 2). 7. `[ ]` **E. Validation and release** (Phase 3).
+6. `[x]` **D. Centre fin** (Phase 2). 7. `[~]` **E. Validation and release** (Phase 3).
 
 Already done from Phase 0: 0.1 frontiers (both riders), 0.4 manoeuvre
 catalogue, 0.5 model reach. 0.2 lever audit waits for B2 (its draft ranges
@@ -384,7 +426,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
 
 ## Phase 0 — evidence before design (no model change)
 
-- `[~]` **0.1 Frontier characterisation.** Sample the feasible shell for Omar
+- `[x]` **0.1 Frontier characterisation.** Sample the feasible shell for Omar
   (60 kg PRO 8.5 m/s) and a 75 kg intermediate (6.4 m/s); keep the
   non-dominated set in the four monotone goods, in physical units. Report per
   rider: frontier extent per good; which sliders move along it; kinks (knee,
@@ -393,7 +435,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   `scripts/frontier.py`, output `out/frontier-<rider>.json` + a sheet.
   Acceptance: a table "lever → range on the frontier in physical units" for
   both riders. Cost: evaluate is 10 ms, 200k samples ≈ 35 core-minutes.
-- `[ ]` **0.1b High-angle polars for release.** Isolated polars at 20/25/30/35°
+- `[-]` **0.1b High-angle polars for release.** Isolated polars at 20/25/30/35°
   for the three field fins (gen-1 side, gen-2 side, ridden centre) on the EPYC,
   steady RANS first (past ~25° treat as indicative, URANS later if it matters).
   Question: does the post-break lift gradient separate the three, and does it
@@ -409,7 +451,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   simulation would add nothing to that. **Decided the same day:** stall
   behaviour is left out of generation 3 altogether; much later, printed fins
   in a tunnel. This item is closed without a run.
-- `[ ]` **0.2 Lever audit.** From 0.1 plus the perceptibility thresholds (§D2):
+- `[x]` **0.2 Lever audit.** From 0.1 plus the perceptibility thresholds (§D2):
   keep / merge / drop for each of the seven axes, with the number that decided
   it. This is the gate for Phase 1. → decision **D1**.
 - `[x]` **0.4 Manoeuvre catalogue (done 2026-11-19).** `docs/MANOEUVRES.md`: WSL
@@ -428,7 +470,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   per fin at the toe angle vs the model's 8.7; thickness-as-camber is
   extrapolated 1:1 into CL_max far beyond its validation (t/c 0.09–0.10) and
   manufactures the frontier's high-hold corner. → **D7**.
-- `[ ]` **0.1c Section data and the foil-family test (updated 2026-11-19).**
+- `[x]` **0.1c Section data and the foil-family test (updated 2026-11-19).**
   NeuralFoil probe done (`docs/MODEL-EXTENSION.md`): it reproduces zero-lift
   angle and the flat-inside drag at toe angles (11.2 / 15.2 / 19.2 N vs set CFD
   11.2 / 13.3 / 16.1), but over-reads maximum lift by 16–29 % through the
@@ -444,14 +486,14 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   old recipe read slope −19 %, CL_max −32 %: flat-inside, cambered 2–3 %, symmetric; t/c 0.05–0.12; Re 3e5 and
   6e5; −10…+16° — referees the section lift limit (tool 1.25–1.40 vs 0.85–1.0
   implied by the fins).
-- `[ ]` **0.3 Field anchor set.** The three fins with rider verdicts (gen-1
+- `[-]` **0.3 Field anchor set.** The three fins with rider verdicts (gen-1
   sides "sliding in the top turn", gen-2 sides "control way better, a bit of
   drag", gen-1 centre "not much feedback in the snap") become a regression set:
   any new scoring must order them consistently with the verdicts.
 
 ## Phase 1 — scoring rework
 
-- `[ ]` **1.0 Input model: facts, design point, preferences.** Decided
+- `[x]` **1.0 Input model: facts, design point, preferences.** Decided
   2026-11-19: no presets, no skill or wave-size inputs, no target prior. Three
   kinds of input, kept visibly apart, each with a written definition, unit,
   physics path and "what you will notice" in `docs/INPUTS.md`:
@@ -512,17 +554,17 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   sends as it is. Both searches start from the template and use the same
   seed; each gets the full budget. Not done here: the worker in T-FINS-web
   that calls it, and the result page.
-- `[ ]` **1.1 Physical-unit axes.** Replace `_normalize` (fleet rank) with
+- `[x]` **1.1 Physical-unit axes.** Replace `_normalize` (fleet rank) with
   per-axis physical scales: trim drag and turn-load drag in N relative to the
   rider's estimated board drag; L/D at work and at peak; hold as
   F_max/F_peak; forgiveness in degrees; pivot as yaw stiffness per rider
   moment; stability as roll damping per rider roll inertia. Document each
   scale in `docs/PHYSICS.md`.
-- `[ ]` **1.2 Reference-point objective.** Monotone goods: achievement
+- `[x]` **1.2 Reference-point objective.** Monotone goods: achievement
   scalarising function `max_i w_i (t_i − f_i) + ρ Σ (t_i − f_i)`, targets are
   floors/aspirations, overshoot free and rewarded by ρ. Tastes: band penalty,
   zero inside the band. Gates unchanged except 1.4.
-- `[ ]` **1.2a Remove what the model cannot see (option A of MODEL-REACH).**
+- `[x]` **1.2a Remove what the model cannot see (option A of MODEL-REACH).**
   Pivot → signed board-level tail lateral stiffness q·A·CLα (no arm); release
   proxy dropped until 0.1b; side-fin trim drag evaluated at the toe angle from
   a curve fitted to the set CFD (toe default 3.5°); flat-inside t/c capped to
@@ -543,7 +585,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   plain fin with a narrow tip leaves its line 1.5° earlier (criterion: 1.8°),
   the first test of that lever. Still parked on bounds: depth (corridor),
   base (tabs), tip width (0.60).
-- `[~]` **1.3 Turn-load drag.** Add drag at the peak force to the drive/speed
+- `[x]` **1.3 Turn-load drag.** Add drag at the peak force to the drive/speed
   reading (this is where fins differ 3×; trim differs 1.3×).
   *In on the set, 2026-11-30:* the set's drag when it makes the turn's force
   (or at its knee, priced at the ratio it has there) is a fourth good under
@@ -551,17 +593,17 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   0.40 of board drag). For 60 kg, 7.5 m/s and 48° the sets on file read 35 N
   (a single) to 85 N (the gen-2 thruster). One blade cannot be asked: its
   drag near its own break is not in the lattice.
-- `[ ]` **1.4 Fold the peak-margin gate into one-sided forgiveness.** Floor by
+- `[-]` **1.4 Fold the peak-margin gate into one-sided forgiveness.** Floor by
   skill (pro 2°, intermediate 5°, cruiser 8°; to confirm), gate removed.
-- `[ ]` **1.5 Rider-facing lever descriptions.** For each surviving lever: what
+- `[-]` **1.5 Rider-facing lever descriptions.** For each surviving lever: what
   it changes on the fin, what it costs, what the rider will feel, the range in
   plain words. Lives in `docs/LEVERS.md`, surfaced by the web app later.
-- `[ ]` **1.6 Before/after.** `scripts/before_after.py` on every `riders/*.json`
+- `[-]` **1.6 Before/after.** `scripts/before_after.py` on every `riders/*.json`
   and on the Phase 0.3 anchor set. Report what moved and why.
 
 ## Phase 2 — the centre fin
 
-- `[ ]` **2.1 Snap load case (reformulated 2026-11-19).** Not a banked peak
+- `[-]` **2.1 Snap load case (reformulated 2026-11-19).** Not a banked peak
   turn with a load share. An impulsive yaw at low bank, tail fully immersed,
   back foot over the centre: the centre's job is tail lateral stiffness,
   dF/dβ = q·A·slope·env, and its force at the sideslip the snap builds before
@@ -571,7 +613,7 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   board stations and pad kick (→ **D3**). Today's ridden centre has ≈ 0.57 of a
   side's lateral stiffness (area 0.79 × env 0.72), which already reads as the
   complaint.
-- `[ ]` **2.2 Immersion gate — premise withdrawn.** The bank-induced
+- `[-]` **2.2 Immersion gate — premise withdrawn.** The bank-induced
   "centre out of the water in the top turn" picture is not what happens; the
   fins leave the water only in the snap itself, briefly and by intent. Dropped
   unless footage shows a partially emerged tail in the carve. Replaced by
@@ -581,12 +623,12 @@ design turn given directly (1.0), with `skill` kept for existing rider files.
   decide whether the tail slides on landing. Define the re-entry sideslip and
   load from footage (→ **D3**), score as a one-sided floor on capacity at that
   angle.
-- `[ ]` **2.3 Speed floor.** Evaluate capacity, forgiveness and the snap case at
+- `[-]` **2.3 Speed floor.** Evaluate capacity, forgiveness and the snap case at
   the rider's speed floor (big-wave: 6 m/s), not only the design speed.
-- `[ ]` **2.4 Centre role under the new scheme.** Replace
+- `[x]` **2.4 Centre role under the new scheme.** Replace
   `_CENTER_TARGET_OVERRIDES` with the centre's own floors and the subset of
   levers that apply to a symmetric blade; keep env 0.716 (confirmed).
-- `[ ]` **2.5 Stiffness as a felt quantity (conditional).** If the A/B
+- `[-]` **2.5 Stiffness as a felt quantity (conditional).** If the A/B
   (131/0.066 vs 131/0.090) says the stiffer centre feels better, add tip
   deflection at peak load as a monotone good or a band; otherwise the flex
   gates alone decide thickness. Blocked on field result.
@@ -606,7 +648,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
 | single | a symmetric blade on section table v0 (no referee section), and a strip knee that misses the one symmetric blade it was tried on (7.3° against about 10°) | 2b.1, 2b.4 |
 | 2 + 1 | sized as if the small side fin were the dominant one; the centre, which carries the turn, is left at the template | 2b.5 |
 
-- `[ ]` **2b.1 Symmetric sections** (shared with Phase 2). 2-D referee
+- `[x]` **2b.1 Symmetric sections** (shared with Phase 2). 2-D referee
   sections of the symmetric family on the settled mesh recipe (t/c 0.05–0.12,
   two Reynolds numbers), folded into table v1; then the strip knee re-read on
   the gen-1 centre polar and refitted or split by family if it still misses.
@@ -1101,7 +1143,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   (`bench/configs/symmetric_limit.py`). One tunnel report at fifteen to
   thirty times a fin's Reynolds number, and our own polars: no simulation was
   run for it.
-- `[ ]` **2b.2 Twin.** (a) Set CFD of a twin (two keel-type side fins at
+- `[-]` **2b.2 Twin.** (a) Set CFD of a twin (two keel-type side fins at
   production toe and cant) over leeway at two speeds, per-fin forces: the load
   share, the toe at which the pair makes no net side force going straight,
   what the two fins do to each other across the board. (b) Isolated 3-D polar
@@ -1146,7 +1188,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   their set CFD and the keel twin's share at 0.64 against 0.66 at 12°. Not
   closed: the outside fin's drag (19–43 % high in the lattice), and a share
   from the lattice set in place of the fixed numbers.
-- `[ ]` **2b.3 Quad.** (a) Validation first: our set CFD on the commercial
+- `[-]` **2b.3 Quad.** (a) Validation first: our set CFD on the commercial
   4-fin configuration of [Falk20] against its per-fin forces
   (`bench/falk/falk20_perfin_forces.csv`). (b) Our own quad over leeway at two
   speeds and two rear positions, per-fin forces: what the rear fin sees behind
@@ -1172,7 +1214,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   a first-order lever on which rear fin carries the load (1.5° moves
   0.08–0.09 of lift coefficient from the outside rear fin to the inside one,
   lattice and set CFD alike), so the lattice can set it.
-- `[ ]` **2b.4 Single.** (a) Isolated 3-D polars of a deep single (the
+- `[-]` **2b.4 Single.** (a) Isolated 3-D polars of a deep single (the
   reference fleet's 240 mm longboard fin) and of a shortboard-size single,
   4–7 m/s, one-degree steps through the knee. (b) The load case: lean and
   speed of a single-fin turn, with the fin carrying everything; the
@@ -1185,7 +1227,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   with a vortex lying inboard of it (the strip model has neither). The
   angle at which that starts is not established on this mesh. The
   shortboard-size single was not run.
-- `[ ]` **2b.5 2 + 1.** (a) The member roles put right: the centre is the
+- `[-]` **2b.5 2 + 1.** (a) The member roles put right: the centre is the
   dominant fin, the sides the small ones (`family_for_config`,
   `sizing.anchor`). (b) Set CFD of a 2 + 1 over leeway, per-fin forces: the
   split. (c) The centre itself comes from 2b.4.
@@ -1201,7 +1243,7 @@ audit) was done on thruster side fins; the thruster's own centre is Phase 2.
   mm beside them and to 229 mm on performance longboards (retail spec
   sheets and two fitting guides, read 2026-12-04; not yet in SOURCES.md).
   Placement on the board is not in what I found and is Tobias's to give.
-- `[ ]` **2b.6 Lever audit per configuration.** `bench/levers/` repeated for
+- `[-]` **2b.6 Lever audit per configuration.** `bench/levers/` repeated for
   one rider of each setup before the quiz offers it: the trades, and the
   ranges of the two tastes, are not the thruster's.
 
@@ -1226,13 +1268,13 @@ the ends of a section's range or past the knee: it separates early
 
 ## Phase 3 — validation and release
 
-- `[ ]` **3.1 CFD spot checks** on the new winners for Omar's two specs
+- `[x]` **3.1 CFD spot checks** on the new winners for Omar's two specs
   (isolated polars; one set run if the centre changed planform).
-- `[ ]` **3.2 Generation 3 stamp**, `docs/PHYSICS.md` §scoring rewrite,
+- `[~]` **3.2 Generation 3 stamp**, `docs/PHYSICS.md` §scoring rewrite,
   rider-spec migration (targets → floors/bands), CLI/web surface of levers.
-- `[ ]` **3.3 Field loop.** Omar's A/B result, then first gen-3 set; session
+- `[-]` **3.3 Field loop.** Omar's A/B result, then first gen-3 set; session
   log `riders/omar/sessions.md`.
-- `[ ]` **3.3b The drag yardstick** (raised by Tobias, 2026-11-23). Fin drag
+- `[-]` **3.3b The drag yardstick** (raised by Tobias, 2026-11-23). Fin drag
   is scored as a share of the rider's total drag, taken as weight over a
   glide ratio of 5 (`optimize.BOARD_LIFT_TO_DRAG`, "a scale, not a model").
   The system's glide ratio is weight over board drag plus fin drag; on the
@@ -1288,12 +1330,12 @@ the ends of a section's range or past the knee: it separates early
 
 ## Parallel track (in flight, independent of gen 3)
 
-- `[ ]` A/B centres for Omar: ridden template at depth 131, t/c 0.066 and
+- `[-]` A/B centres for Omar: ridden template at depth 131, t/c 0.066 and
   0.090, exported through today's gates under the gen-1 spec, isolated polars
   on the EPYC, same epoxy finish as the sides; coat the current centre too.
-- `[ ]` Commit: `finGenerator-cfd/scripts/mount_sensitivity{,_report}.py`;
+- `[x]` Commit: `finGenerator-cfd/scripts/mount_sensitivity{,_report}.py`;
   `finGenerator` `bench/mount/`, `docs/BOARD-METROLOGY.md`, this file.
-- `[ ]` Tier-0 parameter and governing-equations sheet (owed since before the
+- `[-]` Tier-0 parameter and governing-equations sheet (owed since before the
   mount study).
 - `[ ]` Backlog, unchanged: slope calibration; speed-axis sensitivity after a
   big-wave session; quads (rear spacing, Falk20).
