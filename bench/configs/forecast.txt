@@ -3678,3 +3678,60 @@ the rule was decided for are 45 to 58 % apart there. Changed: two kinds are a wh
 step apart (KIND_APART = TASTE_STEP = 0.30); the feel's own threshold keeps its half step
 under its own name (FEEL_FELT). The low and the tall kind stay two kinds; two tall sets
 are one, and the better score is the design.
+As found, second half, for the largest-fin start on four more riders (2026-12-20T07:19Z; EPYC run 26,
+8 workers, 29 and 32 min, 3.11 GiB; design-jobs/flexed/r05-largest.json,
+default-largest.json; library 72c068c):
+  110 kg      +4.046 (file without the start: +3.997). The new start ends outside its
+              gates (+4.476) and is not the one refined; the job is the "100 mm, 2.2 %"
+              start, unmoved by its refinement: side 138 on 123 at 2.0 %, t/c 0.160,
+              grip 1.27, 130.1 N at the turn's force.
+  the default -0.214 (file without the start: -0.306). The new start is the best of six
+              by 0.004 and its refinement does not move it: side 140 on 123 at 3.9 %,
+              122 cm2, upright (10 deg), grip 0.76, 10.0 / 17.4 / 57.2 N.
+Read against the forecast both are MISSED (no worse; unchanged within 0.05), and neither
+is a reading of the new start. The files they are read against were searched BEFORE the
+capacity gate came off under the set models (11b8f13): the five starts the two runs
+share end elsewhere in each pair (the default rider's "135 mm, 2.2 %" start: -0.295
+then, -0.207 now; the 110 kg rider's template: +4.120 inside its gates then, +4.390
+outside now), so the search took another path from its first step on. A start is
+searched on its own seed (seed + its place in the list), so on ONE library a sixth start
+leaves the five before it as they are and changes a job only where it is the best of
+six. My forecast compared across a change of the library and should not have.
+What the pair does show is the search's own scatter. The default rider's set of 12-18,
+read again on today's library (print_read.py), is still -0.306 and inside every gate:
+side 140 on 123 at 2.0 %, 150 cm2, swept 37 deg, grip 1.16, 11.9 / 19.6 / 46.1 N. Today's
+six starts all end in the other place (-0.204 to -0.214: two thirds of the area,
+upright, 3.4 to 3.9 % camber, 2 N less going straight, 11 N more in the turn). On
+12-18 one start of five found the better one; today none of six. The two are one kind
+by the feel quantities (roll damping 12 % apart) and 0.09 of a felt step apart in
+score: the size the code's own note has for seeds of one kind (0.09), now seen as two
+sets a rider could tell apart on a drawing.
+The 75 kg rider's baseline on the laptop was stopped at 07:20Z on 12-20 (the laptop
+slept from 23:51Z and came back on battery); it goes to the EPYC with the others.
+
+-- forecast (2026-12-20T07:19Z): with and without the largest-fin start on ONE library (EPYC run 27; design-jobs/onelib/) --
+design_job, budget 3000, 8 workers, the library's head (f59893b and records after it),
+five jobs one after the other: the recipe as it is for the 75 kg rider (7.5 m/s, 48
+deg), the quiz's default rider, the 90 kg rider (7.5 m/s, 50 deg) and the test rider;
+then the test rider with the start added.
+  the five starts each job shares with its run of 12-19 with the start added
+        (r03-largest, default-largest, r04-largest, r01-largest; library 72c068c, laptop
+        16 workers or EPYC 8): the same scores to the printed digit. Nothing between the
+        two libraries touches a search (f59893b changes which set a finished job returns).
+  75 kg         the template start (+1.466) refined: +1.44 to +1.47, within 0.03 of the
+                run with the new start (+1.453).
+  the default   the template start (-0.210) refined: -0.21 to -0.23, within 0.02 of the
+                run with the new start (-0.214). The -0.306 set is not found.
+  90 kg         +5.0 to +5.3 (the gates review had +5.099 before the capacity gate came
+                off); with the new start +4.367, so 0.6 to 0.9 behind it.
+  test rider    returns its best, the template start refined: +0.112, a tall set. With
+                the start added the same set (the start itself +0.433): the fixed
+                two-kinds rule returns no start as found, the nearest being 16.5 % apart
+                in roll damping and one kind with the best.
+What would change the plan: (a) shared starts that differ between a pair: then a search
+is not the same on two machines or two worker counts, with and without cannot be read
+from one pair, and each rider needs several seeds on both sides before the start can be
+judged; (b) a rider better WITHOUT the start by more than 0.05 on one library: the start
+does not go into the recipe as it is. With neither, it goes into the recipe as the sixth
+start (a sixth more time per job), and the scatter above (0.09 for the default rider,
+two different-looking sets) goes into the generation's known limits as found.
