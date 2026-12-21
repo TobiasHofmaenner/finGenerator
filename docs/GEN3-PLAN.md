@@ -4,7 +4,7 @@ Started 2026-11-19. Owner: Tobias. Status legend: `[ ]` open, `[~]` in progress,
 `[x]` done, `[?]` needs a decision (listed in §D), `[-]` not done in generation 3
 (dropped, superseded, or moved to a later generation: the table below says which).
 
-## State of every item before the lock (2026-12-20)
+## State of every item at the lock (2026-12-21)
 
 The boxes below were not kept while the work ran; they were set on 2026-12-20 from
 the record, item by item. `docs/GEN3-SCOPE.md` part 1 is the inventory with the
@@ -19,7 +19,7 @@ item's own text is left as it was written.
 | B2, discrepancy layer | not built | later generation |
 | C scoring rework; 1.1, 1.2, 1.2a, 1.3 | done | four goods of the placed set in newtons and felt steps, each against an aim, grip paid up to its aim (`docs/PHYSICS.md` §9c); the spider's axes are not what a set job scores |
 | D centre fin; 2.4 | done, differently | the centre fin has no targets of its own: it is searched in the placed set |
-| E validation and release; 3.2 | in progress | the lock (`docs/GEN3-SCOPE.md` part 4) |
+| E validation and release; 3.2 | done | locked 2026-12-21, `v0.14.0` (`docs/GEN3-SCOPE.md` part 4); nothing ridden or measured on a print |
 | 0.1, 0.2 | done | frontiers and the lever audit on one blade (`bench/levers/`, 11-20), redone on the placed set on 12-17: one feel choice |
 | 0.1b high-angle polars | dropped | closed without a run (11-30: stall behaviour is left out, `docs/POST-STALL.md`) |
 | 0.1c section data, foil family | done | `bench/foil-family/`, `bench/section-tables/`, `bench/section-gate/` |
@@ -407,7 +407,7 @@ else. The phases below keep their content; this is the sequence.
    amounts); **release** — the price of reserve in a snap — as the missing
    counterweight (0.1b, Phase 2 snap case); the gates that bind every lean
    winner (depth corridor = convention; shape sliders on their box edges).
-6. `[x]` **D. Centre fin** (Phase 2). 7. `[~]` **E. Validation and release** (Phase 3).
+6. `[x]` **D. Centre fin** (Phase 2). 7. `[x]` **E. Validation and release** (Phase 3).
 
 Already done from Phase 0: 0.1 frontiers (both riders), 0.4 manoeuvre
 catalogue, 0.5 model reach. 0.2 lever audit waits for B2 (its draft ranges
@@ -1270,7 +1270,7 @@ the ends of a section's range or past the knee: it separates early
 
 - `[x]` **3.1 CFD spot checks** on the new winners for Omar's two specs
   (isolated polars; one set run if the centre changed planform).
-- `[~]` **3.2 Generation 3 stamp**, `docs/PHYSICS.md` §scoring rewrite,
+- `[x]` **3.2 Generation 3 stamp**, `docs/PHYSICS.md` §scoring rewrite,
   rider-spec migration (targets → floors/bands), CLI/web surface of levers.
 - `[-]` **3.3 Field loop.** Omar's A/B result, then first gen-3 set; session
   log `riders/omar/sessions.md`.

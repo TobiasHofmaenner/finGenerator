@@ -1,6 +1,7 @@
 # Generation 3: what was done, what it is, what it is not
 
-Written 2026-12-18 to decide what generation 3 is before it is locked. Part 1 is an
+**Generation 3 was locked on 2026-12-21** (`v0.14.0`). Written 2026-12-18 to decide what
+generation 3 is before it is locked. Part 1 is an
 inventory of the work since generation 2, taken from the commit record of the three
 repositories (390 commits here, 50 in the simulation and worker repository, 26 in the web
 application, all since 2026-11-19), from `fingen.generation.GENERATIONS[3]` and from
@@ -217,8 +218,10 @@ All of it is computing and writing; none needs a bench.
    a sentence on the result page; web development branch, not deployed).
 6. **Records: done** (`GENERATIONS[3]` (viii) to (xi), `docs/PHYSICS.md` §9c, the plan's
    boxes and its table of where each item ended).
-7. **The lock: open.** It needs Tobias's word for each step that touches `main` or
-   production.
+7. **The lock: done on 2026-12-21,** on Tobias's word for each step: `gen3` merged into
+   `main` and tagged here (`v0.14.0`) and in the worker repository (`v0.7.0`), the
+   production worker and the site moved to those tags, `GENERATIONS[3]` closed with the
+   known limits below.
 
 Found on the way and changed (each in `bench/configs/forecast.txt` with its forecast):
 the two-kinds rule returned starts as found over a job's refined best (two kinds are now

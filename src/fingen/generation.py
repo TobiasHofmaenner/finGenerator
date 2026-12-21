@@ -38,8 +38,11 @@ GENERATIONS: dict[int, str] = {
         "forgiveness 36, which gen 2 scores hold 50 with a NEGATIVE peak margin. "
         "Also adds the opt-in RiderSpec.peak_margin_min_deg gate (default None, so "
         "no existing rider's numbers move)."),
-    3: ("2026-11-19, IN DEVELOPMENT (docs/GEN3-PLAN.md) — this entry grows until "
-        "the first generation-3 set ships. So far, three model defects found by "
+    3: ("2026-11-19 to 2026-12-21, LOCKED 2026-12-21 (fingen 0.14.0; what it is, "
+        "what it is not and its known limits: docs/GEN3-SCOPE.md; how it came "
+        "about: docs/GEN3-PLAN.md). A generation of the model: nothing in it has "
+        "been measured on one of its own printed fins or ridden. In the order "
+        "it grew, first three model defects found by "
         "the reach audit (docs/MODEL-REACH.md): (i) pivot: the yaw arm was "
         "|x_cp - base/2| + c/4, a distance inside the fin with an absolute "
         "value, so rake up to ~45 deg scored as MORE pivoty; now the signed arm "
