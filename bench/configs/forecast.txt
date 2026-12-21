@@ -3829,3 +3829,17 @@ fingen 0317531) -> T-FINS-web scripts/design_files.py (quiz-wizard 889f9f9).
 What would change the plan: another set than the bench tool's. Then the worker's rider
 or policy differs from what every check of the last three days ran on, and the lock
 waits until the difference is found.
+As found for the chain on the commits to be locked (2026-12-21T12:42Z; laptop, 16 processes;
+design-jobs/pipeline/test-rider-2026-12-21.json and its quiz file; cfd 4524e8a, fingen
+0317531, web 889f9f9):
+  the set      the bench tool's to the last number (+0.0832, both fins identical), as
+               forecast.
+  the result   limits side and centre on depth, no feel, nothing unfelt, six starts, nine
+               ledger rows, as forecast.
+  the files    twelve (side right and left, the centre, each whole and as halves, STEP
+               and STL); every STL closed (each edge shared by exactly two triangles, no
+               collapsed triangle; side fin 67 cm3, centre 53 cm3).
+  time         37 minutes of search (nine searches of 220 to 260 s) inside 53 minutes of
+               wall clock: MISSED twice. I counted eight searches where a refinement run
+               again makes nine, and the laptop slept for a quarter of an hour.
+"What would change the plan": not met.
