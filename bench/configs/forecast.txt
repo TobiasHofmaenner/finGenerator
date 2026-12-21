@@ -3791,3 +3791,27 @@ What would change the plan: a design worse than the better of the rider's two ru
 file (+1.215, +4.367, -0.220, +0.112, +4.046). The pieces say that cannot happen; if it
 does, the recipe as built differs from what was studied (or a search is not repeatable
 after all) and it does not go further until that is found.
+As found for the recipe with six starts and its two best starts refined (2026-12-21T11:35Z; EPYC run 28,
+08:10Z to 11:33Z, 8 workers, 3.11 GiB; design-jobs/tworefined/; library 21d9269):
+  75 kg        +1.215, the template start's refinement, as forecast (41 min; 32 before).
+  90 kg        +4.367, the largest start's refinement, as forecast (44 min; 30 before).
+  the default  -0.220, as forecast (36 min; 27 before).
+  test rider   +0.083: the second best start ("100 mm, 4.2 %", +0.188 as found) refines
+               to a better set than the best one's +0.112. I had +0.10 to +0.19 for that
+               refinement: 0.02 better than my range. The design is the same tall kind
+               (side 140 on 106 at 4.7 %, t/c 0.160, 81 cm2; centre 140 on 109, t/c 0.076;
+               grip 0.74; 10.9 / 14.6 / 50.5 N); no two kinds found (44 min; 29 before).
+  110 kg       +4.046 as forecast; the second refinement ends at +4.172 (38 min; 29).
+  Every start and the three refinements that were on file came out the same to the
+  printed digit; four of the five designs are the same fins as in the file they were
+  forecast from.
+"What would change the plan": not met. The recipe stays as built.
+Drawn (tworefined/riders.png, test-rider.png) and read term by term. One to look at:
+the 110 kg rider's side fin is swept 50 deg (167 cm2, the tip 70 mm behind the rear end
+of its base), the set this rider's search has ended at since the capacity gate came
+off. It is not what the score prefers: the upright set of 12-19 (flexed/r05.json:
+swept 24 deg, 145 cm2) is +3.997, 0.05 better, with the same 130 N at the turn's force
+(the swept one reads 119.6 N on the measured-sections reading and 130.1 N on the blade
+reading, and is charged the worse) and 2.4 and 5.6 N less going straight and at the
+working force. Two sets a rider could tell apart from across the beach, level in the
+score within the recipe's scatter; the refinement does not cross from one to the other.
