@@ -53,13 +53,13 @@ from fingen.hydro import (
     break_alpha_deg,
     estimate,
     lift_curve_slope,
-    zero_lift_alpha_deg,
     stall_drag_cd,
+    zero_lift_alpha_deg,
 )
 from fingen.outline import metrics, planform
 from fingen.params import FinParams, FinSetParams, FoilFamily, FoilParams, OutlineParams
 from fingen.roll import roll_report
-from fingen.sizing import anchor, required_side_force_n
+from fingen.sizing import anchor
 
 # Order matters: "stability" is APPENDED LAST so the radar/sheet layouts of the
 # original six axes stay put and only gain a seventh vertex.

@@ -30,7 +30,8 @@ from fingen.params import (
 # (it sat at "0.6.0" while pyproject said 0.13.2). Falls back for a bare
 # source tree that was never installed.
 try:
-    from importlib.metadata import PackageNotFoundError, version as _dist_version
+    from importlib.metadata import PackageNotFoundError
+    from importlib.metadata import version as _dist_version
     try:
         __version__ = _dist_version("fingen")
     except PackageNotFoundError:

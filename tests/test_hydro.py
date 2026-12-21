@@ -57,8 +57,13 @@ def test_camber_credit_stops_at_the_validated_thickness():
     # was validated at t/c 0.092 / 0.099 only. Beyond CAMBER_CREDIT_TC the break
     # drops degree for degree: the usable angle (break - alpha_0) keeps growing
     # up to 0.10 and is flat above it. Symmetric foils are never shifted.
-    from fingen.hydro import (CAMBER_CREDIT_TC, break_alpha_deg, camber_break_shift_deg,
-                              stall_alpha_deg, zero_lift_alpha_deg)
+    from fingen.hydro import (
+        CAMBER_CREDIT_TC,
+        break_alpha_deg,
+        camber_break_shift_deg,
+        stall_alpha_deg,
+        zero_lift_alpha_deg,
+    )
     from fingen.params import FoilFamily, FoilParams
 
     def side(tc):

@@ -247,7 +247,8 @@ def test_torsion_factor_trends_opposite_to_bending():
     """The whole reason this is a separate calibration: bending's correction
     GROWS with c_root/span and torsion's SHRINKS. Sharing one constant would be
     right near c/s 0.9 and wrong at both ends."""
-    from fingen.flex import ROOT_COMPLIANCE_SLOPE, torsion_compliance_factor as f
+    from fingen.flex import ROOT_COMPLIANCE_SLOPE
+    from fingen.flex import torsion_compliance_factor as f
 
     slender, stubby = f(80.0, 200.0), f(125.0, 100.0)
     assert slender > stubby, "torsional correction must shrink with stubbiness"
@@ -262,7 +263,8 @@ def test_torsion_factor_stays_bounded_across_the_whole_search_box():
     marginally better in range returns NEGATIVE compliance there (zero crossing
     at c/s 3.85), which is why the saturating form was chosen. Guard the
     property that made the choice."""
-    from fingen.flex import TORSION_COMPLIANCE_A, torsion_compliance_factor as f
+    from fingen.flex import TORSION_COMPLIANCE_A
+    from fingen.flex import torsion_compliance_factor as f
 
     for c_root, span in ((40.0, 300.0), (250.0, 40.0), (110.0, 115.0), (40.0, 40.0)):
         v = f(c_root, span)
@@ -278,7 +280,6 @@ def test_torsion_correction_reaches_the_report_and_softens_twist():
     coupling minus a now-larger nose-up direct-torsion term — and lowers the
     divergence speed. Both directions are asserted because the washout one is
     counter-intuitive and was got wrong once by reasoning alone."""
-    import dataclasses
 
     import fingen.flex as flex
     from fingen.params import FinParams, FoilFamily, FoilParams, OutlineParams

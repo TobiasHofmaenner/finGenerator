@@ -970,7 +970,6 @@ def test_tail_behind_the_tab_set_is_capped():
     of the LE, so base_max = 123.5. Both gen-2 first results (base 131-149)
     violated it on both blades; the user caught it on a render. Soft gate and
     hard gate must agree, like base_min."""
-    import dataclasses
     from fingen.sizing import TAIL_MAX_MM, anchor, check_anchor
     from fingen.tabs import base_max_for_tail
     assert base_max_for_tail(TabSystem.CLICK_TAB, TAIL_MAX_MM) == pytest.approx(123.5)
