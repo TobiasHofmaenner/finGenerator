@@ -3843,3 +3843,14 @@ design-jobs/pipeline/test-rider-2026-12-21.json and its quiz file; cfd 4524e8a, 
                wall clock: MISSED twice. I counted eight searches where a refinement run
                again makes nine, and the laptop slept for a quarter of an hour.
 "What would change the plan": not met.
+
+-- forecast (2026-12-21T14:39Z): one search through the live site after the lock (gen3-prints/2026-12-21-live-acceptance) --
+The test rider's answers posted to the live site's own endpoint (site v0.3.0, worker
+v0.7.0 on the EPYC with 12 processes, fingen v0.14.0), on Tobias's word.
+  the set    design-jobs/tworefined/r01.json to the last number (+0.0832).
+  the result limits side and centre on depth; no feel; six starts; nine ledger rows.
+  time       22 to 28 minutes (nine searches; the 0.6.0 job of 12-18 took 163 s a search).
+  memory     the worker's container about 4.4 GiB at its peak, as on 12-18.
+What would change the plan: another set than the bench's. Then production does not run
+what was checked; the worker goes back to v0.6.0 (the compose of that tag) while the
+difference is found, and Tobias hears of it at once.
