@@ -3735,3 +3735,33 @@ judged; (b) a rider better WITHOUT the start by more than 0.05 on one library: t
 does not go into the recipe as it is. With neither, it goes into the recipe as the sixth
 start (a sixth more time per job), and the scatter above (0.09 for the default rider,
 two different-looking sets) goes into the generation's known limits as found.
+As found for with and without the largest-fin start on one library (2026-12-21T07:58Z; EPYC run 27 of
+12-20, 07:20Z to 09:52Z, 8 workers, 27 to 34 min a job, 3.09 GiB; design-jobs/onelib/;
+library ef59129, the search as of f59893b):
+  shared starts   the same to the printed digit in all four pairs (r03, the default, r04,
+                  r01 against their runs of 12-19 with the start added; laptop with 16
+                  workers against the EPYC with 8), as forecast. A search is the same
+                  on both machines and at both worker counts; (a) not met.
+  75 kg           WITHOUT the start +1.215, with it +1.453. MISSED (I had +1.44 to +1.47
+                  without): the template start (+1.466 as found) gains 0.25 in its
+                  refinement (side 140 on 119 at 4.8 %, tip 0.21, t/c 0.153, 120 cm2; centre
+                  140 on 122, t/c 0.109; grip 0.91; 15.1 / 21.5 / 70.0 N). With the new
+                  start in the list that one is the best of six by 0.013 as found and is
+                  the one refined, and its refinement does not move (71.9 N at the turn's
+                  force). The start costs this rider 0.24 of a felt step.
+  the default     without -0.220, with -0.214: the template start's refinement gains
+                  0.010, the new start's nothing. As forecast; the -0.306 set is not found.
+  90 kg           without +5.202 (side 151 cm2, swept 26 deg, grip 1.31, 93.9 N on
+                  sections and 116.7 N on the blade reading), with +4.367: 0.84 behind
+                  without the start, as forecast.
+  test rider      +0.112 without and with the start, the same set to the last number
+                  (side 140 on 111 at 5.0 %, t/c 0.159, 82 cm2; grip 0.75; 11.1 / 14.7 /
+                  50.6 N), as forecast: the fixed two-kinds rule returns the job's best
+                  and no start as found.
+"What would change the plan" (b) IS MET: one rider is better without the start by more
+than 0.05 (the 75 kg rider, 0.24). The start does not go into the recipe as it is.
+What the five pairs say together: which start a job refines is decided by the starts'
+scores as found, which lie 0.004 to 0.013 apart at the top, while a refinement moves its
+start by nothing (the new start, three riders), 0.01, 0.06, 0.25, 0.39 or 0.95 of a felt
+step. The side-then-centre search of a start ranks places; it does not rank where
+their refinements end. One more start changes the top of that ranking by chance.
