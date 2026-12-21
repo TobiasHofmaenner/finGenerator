@@ -3854,3 +3854,16 @@ v0.7.0 on the EPYC with 12 processes, fingen v0.14.0), on Tobias's word.
 What would change the plan: another set than the bench's. Then production does not run
 what was checked; the worker goes back to v0.6.0 (the compose of that tag) while the
 difference is found, and Tobias hears of it at once.
+As found for the one search through the live site after the lock (2026-12-21T15:04Z; submitted
+14:39:55Z, done by 15:04Z; design-jobs/pipeline/live-2026-12-21.json):
+  the set    the bench's to the last number (+0.0832, both fins identical), stamped model
+             generation 3, fingen 0.14.0. As forecast.
+  the result limits side and centre on depth, no feel, nine ledger rows, no sentence on
+             the result (the set is within a felt step of every aim). As forecast.
+  time       24 minutes (1 446 s; nine searches of 152 to 169 s). As forecast.
+  memory     4.54 GiB at the worker's peak (11 of 12 CPUs busy), back to 0.4 GiB after.
+             As forecast.
+"What would change the plan": not met. Production runs what was checked.
+
+Generation 3 was locked on 2026-12-21: this repository's main at v0.14.0, the worker at
+v0.7.0 on the production box, the site at v0.3.0.
