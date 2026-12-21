@@ -9,6 +9,10 @@ there and not against anyone's memory. Part 2 says what generation 3 is as it ru
 Part 3 sorts the features: in, built and not used, out. Part 4 is what should still go in
 before the lock. Part 5 is what moves to a later generation.
 
+*Brought up to date on 2026-12-21:* part 4 has the state of its seven items, part 2 and
+the feature table say what changed since the 18th (marked with the date), and the known
+limits at the end of part 4 are the list for the lock.
+
 One constraint shapes parts 4 and 5: **no bench test and no riding is possible for now**
 (no bend test, no break test, no session on a printed set). Generation 3 is therefore a
 generation of the model: everything it says is computed or simulated, checked against
@@ -50,6 +54,7 @@ used by the live chain), **verdict** (a study with a recorded answer), **withdra
 | Edge offsets (the outline's fine shape) | 11-22 to 11-23 | they shaped fins to the knee criterion without a real gain in simulation; switched off under the set scoring | live (off) | `bench/design-points/`, `bench/knee/` |
 | Both fins of a set searched at once | 12-04 | good for refining near a set, not for finding one | live (the last step of the recipe) | `bench/configs/README.md` |
 | The recipe: a set from the rider alone | 12-04 to 12-05 | five starting sets from the library's template, each searched side fin then centre fin, the best refined until it stops moving; a design inside every gate goes before a better score outside one | live | `optimize.design_set`, `bench/configs/README.md` |
+| Which starts a job refines | 12-19 to 12-21 | a sixth start (the largest side fin the board takes) and the two best starts refined in place of the best alone: 0.84 of a felt step for a 90 kg rider, no rider of five worse, a third more time a job; sets a job could have returned still lie up to a tenth of a step apart and can look different | library (goes live with the lock) | `bench/configs/README.md`, "Which starts a job refines" |
 | The recipe across the quiz's range | 12-05 to 12-08 | thirteen riders from 30 to 110 kg and a 95 kg rider; spread over seeds for one rider 0.09 of a step | verdict; heavy riders end far from their aims (below) | `bench/configs/design-jobs/` |
 | Two kinds of set are level for one rider (a tall side fin and a low one) | 12-07 to 12-17 | decided: a balanced answer is the more direct kind (the tall one); the low kind is what "loose and quick" returns, from a start of its own | live | `docs/PHYSICS.md` §9c, `bench/configs/design-jobs/kind/` |
 
@@ -129,6 +134,9 @@ hardest turn, grip in reserve, the reserve the tabs keep over that turn, and a f
   range; two injury limits on the outline; grip not under its floor.
 - **Recipe.** Five starts, each searched, the best refined; of two level kinds of set the
   more direct; a feel is a second search held to a roll damping relative to the first.
+  *(12-21, in the library, live with the lock: six starts, the two best refined; the more
+  direct kind only where it holds the asked grip; a feel that moved the set less than a
+  rider can tell returns the balanced set.)*
 - **Result.** The two fins, the four goods, grip on the rider's scale, tab and blade
   safety factors and the tab's breaking load, and how far roll and tail moved.
 
@@ -147,13 +155,14 @@ any setup but the thruster.
 | Sweep term | yes | |
 | Outside fin at the worse of two readings | yes | which reading is right is not known |
 | Tab and blade held to the rider's own turn; tab reserve as a rider's choice | yes | the tab's strength is a model |
-| Feel as one choice of four | yes | positions run for one rider only |
-| Two kinds of set, the more direct returned | yes | |
+| Feel as one choice of four | yes | positions run for two riders (12-18); for the quiz's default rider the two calm positions are not reachable, and from the lock such a request returns the balanced set and says so |
+| Two kinds of set, the more direct returned | yes | from the lock: only where it holds the asked grip as well, and two kinds are a whole felt step apart in tail or roll (half a step sat inside one kind's scatter) |
+| A result names the size limits a set sits on | from the lock | depth (a convention) and base (the board) |
 | FCS II tab with pocket and rounded ends; cambered split | yes | not fitted or printed yet |
 | Twin, quad, single, 2 + 1 | no (greyed) | scored by the set model in the library; each lacks its own checks |
 | US box, Futures | no | box tab built, pin heights unmeasured; Futures not in the quiz |
 | Flex in the forces | no | built and anchored on FEM, opt-in |
-| Flex gates on the anchored factors | no | the live gates use the older factors |
+| Flex gates on the anchored factors | from the lock | in the library since 12-18; the live worker of 12-18 reads the older factors |
 | Grooves | no | calibrated, not searched under the set scoring |
 | Edge offsets | no | switched off: no real gain |
 | Release, stall behaviour | no | decided 11-30 |
@@ -191,12 +200,57 @@ All of it is computing and writing; none needs a bench.
 7. **The lock itself:** development branches merged and tagged, the site and the worker
    pinned to the tag, the list of known limits below written into the generation's entry.
 
-Known limits to be written down at the lock: nothing measured on a generation-3 print
-(tab strength, stiffness, fit of the new tab, the split fin); nothing ridden; the step a
-rider notices (30 % for a feel, the drag steps) is a working value; the score's hard-turn
-drag is low against simulation; the section table is generous to thin sections; the
-outside fin's reading is unsettled; the feel was audited for one rider; heavy riders sit
-on the depth and base limits.
+### State of the seven items (2026-12-21)
+
+1. **Gates review: done** (12-18 to 12-19). Every wall named and classed, ten runs with
+   one wall lifted, six decisions taken on 12-19 (`bench/gates/README.md`,
+   `docs/GEN3-PLAN.md` D15). One wall shapes the generation: the depth limit of 140 mm, a
+   convention, kept for now.
+2. **Flex gates on the anchored factors: done** (12-18; `bench/flex-coupled/README.md`).
+   Five riders searched again on them (`bench/configs/design-jobs/flexed/`).
+3. **Rounds 15 and 16: read and filed** (`bench/configs/README.md`). Both sets start to
+   let go where the model has their knee; the calm set drags 2 to 3.5 N less up to 290 N.
+4. **Feel for a second rider: done** (`design-jobs/feel2/`): loose is reached at a cost,
+   calmer and calmest are not reachable for the quiz's default rider. Decision 5 of D15
+   follows from it.
+5. **What a heavy rider is told: built** (`optimize.size_limits`, the worker's `limits`,
+   a sentence on the result page; web development branch, not deployed).
+6. **Records: done** (`GENERATIONS[3]` (viii) to (xi), `docs/PHYSICS.md` §9c, the plan's
+   boxes and its table of where each item ended).
+7. **The lock: open.** It needs Tobias's word for each step that touches `main` or
+   production.
+
+Found on the way and changed (each in `bench/configs/forecast.txt` with its forecast):
+the two-kinds rule returned starts as found over a job's refined best (two kinds are now
+a whole felt step apart); the recipe lost a heavy rider 0.8 of a felt step by which start
+it refined (six starts, two refined).
+
+### Known limits, for the generation's entry at the lock
+
+- **Nothing measured on a generation-3 print:** the tab's strength (a model), the
+  print's stiffness (the beam is anchored on finite-element runs, not on a bend test),
+  the fit of the new tab in a box, the split cambered fin.
+- **Nothing ridden.** The steps a rider notices (30 % for a feel, the drag steps), the
+  grip floor and its aim are working values.
+- **The score's drag in the hardest turn is low against simulation,** and far low past
+  the point where the outside fin lets go. Heavy riders' results are the ones that live
+  there.
+- **The section table is generous to thin sections** (maximum lift 12 to 25 % high
+  against tunnel data, the thickness trend inverted); measured drag at lift is 7 to
+  24 % over the lattice.
+- **Which reading of the outside fin is right is not known;** a fin is searched on the
+  worse of the two.
+- **The depth limit (140 mm) is a convention.** It costs a 60 kg rider 0.29 of a felt
+  step and a 90 kg rider three. From about 75 kg in a hard turn a set sits on depth and
+  base and its drag in that turn ends far over the aim; the result says so.
+- **The feel:** one choice of four, tail and roll move together; for some riders the
+  calm side cannot be had and the balanced set is returned.
+- **The search:** a result is the set the search found. Sets it could have returned lie
+  up to a tenth of a felt step apart and can look different (an upright side fin and
+  one swept 37° for the quiz's default rider; one swept 50° for a 110 kg rider where
+  an upright set scores 0.05 better).
+- **Not in the model:** how a fin behaves after it lets go, flex in the forces, the
+  board's own forces, any setup but the thruster.
 
 ## 5. Out of generation 3
 

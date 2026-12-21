@@ -684,13 +684,22 @@ none has on these. What stays unmeasured is the print's own stiffness (the mater
 card's modulus, an isotropic beam), and a cambered section's own pitching moment is in
 the coupled model only, not in the gate.
 
-**A set from the rider alone** (`optimize.design_set`, a thruster for now): five starting sets
+**A set from the rider alone** (`optimize.design_set`, a thruster for now): six starting sets
 built from the library's own template, every one with a centre fin at the deep end of the
-size corridor, each searched side fin then centre fin; the best is refined with both fins at
-once, and again from its own result while that moves the design by more than a tenth of a
-felt step or brings it from outside the gates to inside (at most four times). A design inside
-every gate goes before a better score outside one. 3 000 evaluations a search; four seeds for
-one rider end within 0.04 of a felt step of each other.
+size corridor, each searched side fin then centre fin. Five carry the template's side fin
+(as it is, and at two depths and two cambers); the sixth is the largest side fin the board
+takes (the deep end of the corridor, the longest base, the widest tip), the one start
+that ends inside its gates for a rider whose turn asks for more fin than the board takes.
+The two best are each refined with both fins at once, and again from their own result while
+that moves the design by more than a tenth of a felt step or brings it from outside the
+gates to inside (at most four times); the better end is the design. Two, because the
+starts' scores as found lie about a hundredth of a felt step apart at the top while a
+refinement moves its start by anything from nothing to a whole step (five riders,
+2026-12-21; `bench/configs/README.md`, "Which starts a job refines"). A design inside
+every gate goes before a better score outside one. 3 000 evaluations a search. Sets a job
+could have returned lie up to a tenth of a felt step apart (four seeds for one rider
+within 0.04; two riders with sets 0.05 and 0.09 apart that look different): a result is
+the set the search found, not a proven best.
 
 **Two kinds of set can be level** in the score: for the test rider a low side fin (100 mm,
 2 % of camber) and a tall one (140 mm, 4 to 5 %) end within a tenth of a felt step, and

@@ -110,6 +110,8 @@ to 60 % lower; the four centres that sat on the washout gate no longer do.
   +5.10 for the 90 kg rider where a set of +4.39 is on file and inside every gate: its
   starts carry thin sections and end in a thin-section basin (t/c 0.073) when no gate
   forces thickness. Both lifted runs found the thick one (t/c 0.145).
+  *Corrected 2026-12-21:* thickness was not it (thick starts: +5.202). The cause is
+  which start a job refines; see decision 3 below.
 
 - **The two-kinds rule can return a start as it was found.** In the tip-factor run the
   job's best set has +0.140; the job returned +0.352, a start that is 16 % calmer and 9 %
@@ -129,6 +131,11 @@ to 60 % lower; the four centres that sat on the washout gate no longer do.
    it under the set model.
 3. **A thick start for the recipe**, so that a heavy rider's search finds the set it
    found when a gate forced thickness (0.7 of a step).
+   *As carried out (2026-12-19 to 12-21; `bench/configs/README.md`, "Which starts a job
+   refines"):* a thick start did not do it. The recipe now has a sixth start, the largest
+   side fin the board takes, and refines its two best starts in place of the best alone:
+   +4.367 for the 90 kg rider (0.84 better), no rider of five worse, a third more
+   time a job.
 4. **The two-kinds rule:** the more direct set is taken only where it holds the rider's
    grip as well as the best set does.
 5. **What a feel request returns** when the feel moved less than a rider can tell

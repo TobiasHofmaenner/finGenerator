@@ -1063,6 +1063,61 @@ Asked before the lock: the score has the calm sets 10 N under the balanced one a
 - **The calm set's outside fin goes from 6°** (0.95 of its line at 6°, 0.78 at 8°, 0.56 at 12°), as an upright low-camber fin does on this recipe; the balanced set's carries little from the start (15 N at 3°) and stops at 41 N. From there the simulation's drag runs away from the model's on both: 31 against 22 N at 250 N for the calm set, about 78 against the score's 41 N at the turn's force.
 - **What it means for the quiz.** "Calmer" is also "holds more": that is supported. The 10 N the score gives the calm set at the turn's force is not a number the simulation has; the quiz does not quote it. The balanced set is the one the rider's grip setting asks for (hold is paid up to its aim and no further, 2026-12-02): it starts to let go at three quarters of the hardest turn's force by choice, not by a defect of the search.
 
+## Which starts a job refines (2026-12-19 to 12-21)
+
+The gates review left one thing about the recipe: for the 90 kg rider it returned +5.10
+to +5.20 where a set of +4.39 is on file and inside every gate. Three tries, each
+forecast and scored in `forecast.txt`:
+
+1. **Thick starts** (`design-jobs/flexed/r04-thick`): not the cure (+5.202). The first
+   reading of the gates review (thin starts end in a thin-section basin) was wrong.
+2. **The largest side fin as a sixth start** (140 mm, the longest base the board takes,
+   the widest tip, the lesser camber): for a rider on both size limits it is the one start
+   that ends inside its gates, and its refinement reaches +4.367. Added to the five and
+   run for four more riders it looked harmful for two of them, but those were read
+   against files searched before the capacity gate came off, which is not a reading of
+   the start: any change of scoring or gates sends every start down another path.
+3. **With and without the start on one library** (`design-jobs/onelib/`, run 27): the
+   five shared starts end the same to the printed digit on two machines and two worker
+   counts. The start gains the 90 kg rider 0.84 and costs the 75 kg rider 0.24: it is
+   the best of six by 0.013 as found and its refinement does not move, while the
+   template start it displaced gains 0.25 when refined.
+
+What that shows is about the refinement, not the start. Which start a job refines was
+decided by the starts' scores as found, 0.004 to 0.013 apart at the top, while a
+refinement moved its start by nothing (three times), 0.01, 0.06, 0.25, 0.39 and 0.95 of
+a felt step. **The recipe since 2026-12-21: six starts (`optimize.LARGEST_START` last),
+the two best refined (`REFINE_STARTS`), the better end is the design.** Run 28
+(`design-jobs/tworefined/`, drawn in `riders.png` and `test-rider.png`):
+
+| rider | five starts, one refined | six starts, one refined | six starts, two refined | minutes (8 workers) |
+|---|---|---|---|---|
+| 60 kg, 7.5 m/s, 48° (test rider) | +0.112 | +0.112 | **+0.083** | 29 → 44 |
+| 75 kg, 6.5 m/s, 40° (the quiz's default) | −0.220 | −0.214 | **−0.220** | 27 → 36 |
+| 75 kg, 7.5 m/s, 48° | +1.215 | +1.453 | **+1.215** | 32 → 41 |
+| 90 kg, 7.5 m/s, 50° | +5.202 | +4.367 | **+4.367** | 30 → 44 |
+| 110 kg, 7.0 m/s, 45° | +4.046 (not run) | +4.046 | **+4.046** | 29 → 38 |
+
+The 110 kg rider's first column was not run: the sixth start is not the one refined
+there, so the job is the same. A job costs a third more (eight searches for six, and
+what is run again). A feel's second search refines two as well.
+
+**What stays: the search's scatter.** Two sets a job could have returned lie up to a
+tenth of a felt step apart and can look different:
+
+- the quiz's default rider: −0.220 here (side 110 cm², upright, 3.4 % of camber, grip
+  0.77, 9.6 / 17.0 / 57.5 N); the set of 12-18 read on today's library is −0.306 and
+  inside every gate (150 cm², swept 37°, 2.0 %, grip 1.16, 11.9 / 19.6 / 46.1 N). One
+  start of five found it then, none of six now.
+- the 110 kg rider: +4.046 here with a side fin swept 50° (167 cm², its tip 70 mm behind
+  the rear end of its base); the upright set of 12-19 is +3.997. Both read 130 N at the
+  turn's force; the swept one is charged the worse of its two readings (119.6 and
+  130.1 N).
+
+The refinement does not cross from one of these to the other, and nothing in the model
+says the pairs differ by something a rider would notice. A result is the set the search
+found, within about a tenth of a felt step of the best it could have found.
+
 ## Per setup: what is still missing
 
 | setup | on the set today | still missing |

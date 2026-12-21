@@ -1680,7 +1680,10 @@ the ends of a section's range or past the knee: it separates early
   strength that has not been measured. It is the first candidate for the generation
   after, with the tab's break test. (2) The capacity gate is not applied under the set
   models. (3) The recipe gets a thick start, so that a heavy rider's search finds the
-  set a thickness gate used to send it to. (4) Of two level kinds of set the more
+  set a thickness gate used to send it to. *(Carried out otherwise, 2026-12-21: thick
+  starts were not the cure. The recipe has a sixth start, the largest side fin the
+  board takes, and refines its two best starts; `bench/configs/README.md`, "Which
+  starts a job refines".)* (4) Of two level kinds of set the more
   direct is taken only where it holds the rider's grip as well, within the quarter of a
   felt step that makes two sets level. (5) A feel that moved under 15 % toward what was
   asked returns the balanced set, and the result says why. (6) A result says when a set

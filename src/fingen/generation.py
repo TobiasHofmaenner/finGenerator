@@ -112,6 +112,13 @@ GENERATIONS: dict[int, str] = {
         "140 mm for a thruster: a convention that costs a 60 kg rider 0.29 of a "
         "felt step and a 90 kg rider three, kept because nothing of this "
         "generation has been ridden or broken on a bench. "
+        "(xi) 2026-12-21, the recipe (no fin scores differently, a job can return "
+        "another set): design_set has a sixth start, the largest side fin the "
+        "board takes (LARGEST_START), and refines its two best starts "
+        "(REFINE_STARTS) where it refined the best alone; the better end is the "
+        "design. A rider on both size limits gains up to 0.8 of a felt step by it "
+        "(90 kg); sets a job could have returned still lie up to a tenth of a "
+        "felt step apart (bench/configs/README.md, 'Which starts a job refines'). "
         "Results under (v) carry rider.hydro_model, rider.scoring and "
         "rider.outside_fin_rule; their scores are not comparable with a spider "
         "result of any generation."),
