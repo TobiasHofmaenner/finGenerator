@@ -3765,3 +3765,29 @@ scores as found, which lie 0.004 to 0.013 apart at the top, while a refinement m
 start by nothing (the new start, three riders), 0.01, 0.06, 0.25, 0.39 or 0.95 of a felt
 step. The side-then-centre search of a start ranks places; it does not rank where
 their refinements end. One more start changes the top of that ranking by chance.
+
+-- forecast (2026-12-21T08:10Z): the recipe with six starts and its two best starts refined (EPYC run 28; design-jobs/tworefined/) --
+Built (optimize.LARGEST_START as the recipe's last start, REFINE_STARTS = 2: the two
+best starts as found, inside their gates first, each refined; the better end is the
+design). design_job, budget 3000, 8 workers, five riders. Every start and three of the
+refinements are on file from runs 26 and 27 on the same search, so most of this is a
+check that the built recipe does what the pieces say:
+  75 kg (7.5 m/s, 48 deg)   the largest start (+1.453) refined: unmoved; the template
+                            start (+1.466) refined: +1.215, run again. Design +1.215.
+  90 kg                     the largest start (+5.319, the best inside its gates): +4.367;
+                            "100 mm, 2.2 %" (+5.591): +5.202. Design +4.367.
+  the default               the largest start (-0.214): unmoved; the template start
+                            (-0.210): -0.220. Design -0.220.
+  test rider                the template start (+0.171): +0.112; "100 mm, 4.2 %"
+                            (+0.188) has no refinement on file: I put it at +0.10 to
+                            +0.19. Design +0.112 or a little better, a tall set; no two
+                            kinds found.
+  110 kg                    "100 mm, 2.2 %" (+4.046): unmoved; "100 mm, 4.2 %" (+4.403,
+                            the only other start inside its gates) has no refinement on
+                            file: +3.9 to +4.4. Design +4.046 or better.
+  time                      eight searches and what is run again: 35 to 45 minutes a job
+                            here (27 to 34 before), about 3.2 GiB.
+What would change the plan: a design worse than the better of the rider's two runs on
+file (+1.215, +4.367, -0.220, +0.112, +4.046). The pieces say that cannot happen; if it
+does, the recipe as built differs from what was studied (or a search is not repeatable
+after all) and it does not go further until that is found.

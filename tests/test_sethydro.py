@@ -417,7 +417,7 @@ def test_a_built_fin_s_two_settings_travel_with_the_rider():
 def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     # a quiz job has no result file to start a search from: design_set carries its own
     # starts (the template side fin at two depths and two cambers, a deep template centre),
-    # searches each, and refines the best with both fins at once
+    # searches each, and refines the two best with both fins at once
     from fingen import optimize as O
     rider = _rider(FinConfig.THRUSTER)
     starts = O.cold_starts(rider)
@@ -440,7 +440,7 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
             grooves_enabled=False, center=centre, center_result=res,
             fin_set=O.set_with(side, r))
 
-    def fake_joint(r, budget_evals, seed, workers, start, sigma):
+    def fake_joint(r, budget_evals, seed, workers, start, sigma, progress=None):
         calls.append(("refine", start[0].outline.depth, start[0].foil.camber_ratio, sigma))
         res = dataclasses.replace(O.evaluate(start[0], r), objective=-0.25, feasible=True)
         return O.OptimizationResult(
@@ -453,22 +453,31 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     seen: list = []
     out = O.design_set(rider, budget_evals=10, seed=0, workers=1, progress=seen.append,
                        level_within=0.0)
-    assert [c[0] for c in calls] == ["start"] * 5 + ["refine"]
+    assert O.REFINE_STARTS == 2
+    assert [c[0] for c in calls] == ["start"] * 5 + ["refine"] * 3
     assert out.alternative is None and out.kinds is None
     assert all(c[1] == 140.0 and c[3] == O.COLD_START_SIGMA and c[4] == 10 for c in calls[:5])
-    # the third start scored best (-0.2): it is the one refined, at the narrow width
+    # the third start scored best (-0.2): it is refined first, at the narrow width
     assert calls[5][1] == pytest.approx(100.0, abs=0.5) and calls[5][3] == O.REFINE_SIGMA
     assert calls[5][2] == pytest.approx(0.042, abs=1e-3)
+    # then the second best (the fourth, 0.1); its refinement gained more than a tenth of a
+    # felt step, so it is run again
+    assert all(c[1] == pytest.approx(135.0, abs=0.5) and c[3] == O.REFINE_SIGMA
+               and c[2] == pytest.approx(0.022, abs=1e-3) for c in calls[6:])
     assert out.best.result.objective == -0.25
     assert [round(row["objective"], 2) for row in out.ledger] == [
-        0.6, 0.5, -0.2, 0.1, 0.3, -0.25]
+        0.6, 0.5, -0.2, 0.1, 0.3, -0.25, -0.25, -0.25]
+    assert [row["start"] for row in out.ledger[5:]] == [
+        "the best, both fins at once", "the second best, both fins at once",
+        "the second best, both fins at once, again"]
     assert all(row["n_evals"] == 1 and row["wall_s"] >= 0.0 for row in out.ledger)
     for config in (FinConfig.TWIN, FinConfig.QUAD, FinConfig.SINGLE):
         with pytest.raises(ValueError):
             O.design_set(_rider(config), budget_evals=10)
 
-    # the refinement is run again while it still moves the design: by more than a tenth of
+    # a refinement is run again while it still moves the design: by more than a tenth of
     # a felt step, or from outside the gates to inside them; never more than REFINE_MOST
+    # (read here on one refined start)
     def run(passes, start_inside=True):
         scores2, n = iter([0.6, 0.5, 0.4, 0.1, 0.3]), {"k": 0}
 
@@ -478,7 +487,7 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
                                       feasible=start_inside)
             return dataclasses.replace(out, result=res, center_result=res)
 
-        def joint(r, budget_evals, seed, workers, start, sigma):
+        def joint(r, budget_evals, seed, workers, start, sigma, progress=None):
             out = fake_joint(r, budget_evals, seed, workers, start, sigma)
             score, inside = passes[min(n["k"], len(passes) - 1)]
             n["k"] += 1
@@ -487,7 +496,8 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
 
         monkeypatch.setattr(O, "optimize", start)
         monkeypatch.setattr(O, "optimize_joint", joint)
-        d = O.design_set(rider, budget_evals=10, seed=0, workers=1, level_within=0.0)
+        d = O.design_set(rider, budget_evals=10, seed=0, workers=1, level_within=0.0,
+                         refine_starts=1)
         return n["k"], d.best.result.objective, [row["start"] for row in d.ledger[5:]]
 
     scores = iter(lambda: 0.6, None)       # fake_optimize's own scores, replaced in `start`
@@ -508,6 +518,36 @@ def test_a_set_is_designed_from_the_rider_alone(monkeypatch):
     assert run([(0.3, True)])[:2] == (1, 0.1)
 
 
+def test_the_recipe_s_last_start_is_the_largest_side_fin_the_board_takes():
+    # a rider whose turn asks for more fin than the board takes has most starts end outside
+    # their gates; the 90 kg rider's job was refined from a place 0.7 to 0.8 of a felt step
+    # behind a set on file until it had one start that ends inside its gates on both size
+    # limits (bench/gates/README.md; bench/configs/forecast.txt, 2026-12-19 and 12-20)
+    from fingen import optimize as O
+    from fingen.params import TabSystem
+    from fingen.sizing import anchor
+    bare = _rider(FinConfig.THRUSTER)
+    rider = dataclasses.replace(bare, tabs=TabSystem.CLICK_TAB)
+    starts = O.cold_starts(rider)
+    # it comes last: the five before it keep their seeds (seed + place in the list) and
+    # end where they ended without it
+    assert [n for n, _, _ in starts[:5]] == [n for n, _, _ in O.cold_starts(bare)]
+    assert [(s.outline, s.foil) for _, s, _ in starts[:5]] == [
+        (s.outline, s.foil) for _, s, _ in O.cold_starts(bare)]
+    name, largest, centre = starts[5]
+    assert len(starts) == 6 and name == O.LARGEST_START
+    sheet = anchor(rider.weight_kg, rider.config, design_speed=rider.speed_ms,
+                   bank_deg=rider.bank_deg, tabs=rider.tabs)
+    assert largest.outline.depth == 140.0
+    assert largest.outline.base == sheet.base_max_mm == pytest.approx(123.5)
+    assert largest.outline.tip_width_ratio == 0.6
+    assert largest.foil.camber_ratio == O.COLD_START_CAMBERS[0]
+    assert centre == starts[0][2]
+    assert O.size_limits(largest, rider) == ["depth", "base"]
+    # a fin without tabs has no board-fit limit, so no largest fin either
+    assert len(O.cold_starts(bare)) == 5
+
+
 def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
     # decided 2026-12-17: a low and a tall side fin end within a tenth of a felt step for
     # the test rider, and which a job returned was the luck of its starts. Two sets are of
@@ -516,6 +556,7 @@ def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
     # in the other. Where the job found a set of the more direct kind than the design it
     # would return, not far behind it, that set is refined too, held to its kind; it is
     # the design where the two end within KIND_LEVEL, and the other is kept beside it
+    # (the rule is read here with one start refined; with two, below)
     from fingen import optimize as O
     rider = _rider(FinConfig.THRUSTER)
     low, tall = (34.0, 1.0), (42.0, 1.5)
@@ -537,7 +578,7 @@ def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
                 fin_set=O.set_with(side, r))
             return with_(out, *next(ends))
 
-        def joint(r, budget_evals, seed, workers, start, sigma):
+        def joint(r, budget_evals, seed, workers, start, sigma, progress=None):
             depth = round(start[0].outline.depth)
             calls.append(depth)
             out = O.OptimizationResult(
@@ -548,7 +589,8 @@ def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
 
         monkeypatch.setattr(O, "optimize", start)
         monkeypatch.setattr(O, "optimize_joint", joint)
-        return O.design_set(rider, budget_evals=10, seed=0, workers=1, **kw), calls
+        return O.design_set(rider, budget_evals=10, seed=0, workers=1,
+                            **{"refine_starts": 1, **kw}), calls
 
     # the starts: the template (115 mm), 100 mm twice, 135 mm twice. The low fin scores
     # best (0.04); three tall ones are more direct and not far behind. Refined, the tall
@@ -639,6 +681,50 @@ def test_of_two_level_kinds_of_set_the_more_direct_is_the_design(monkeypatch):
     # the rule switched off: the best score alone
     d, calls = run(starts, {100: (0.04, low), 135: (0.10, tall)}, level_within=0.0)
     assert calls == [100] and d.best.result.objective == 0.04 and d.kinds is None
+
+    # --- the two best starts refined (REFINE_STARTS, 2026-12-21) ---
+    # which start is the best as found is decided by little, and what a refinement
+    # gains is not: the 75 kg rider's job (bench/configs/forecast.txt, run 27) had a
+    # start ahead by 0.013 whose refinement did not move, and behind it the template
+    # start, whose refinement gains a quarter of a felt step. Both are refined; the
+    # better end is the design.
+    close = [(1.466, tall), (1.470, tall), (2.146, tall), (1.453, (42.0, 1.5)),
+             (1.558, tall)]
+    d, calls = run(close, {135: (1.453, tall), 115: (1.215, tall)}, refine_starts=2)
+    assert calls == [135, 115, 115]           # the second one moved: run again
+    assert d.best.result.objective == 1.215 and d.kinds is None
+    assert d.best.fin.outline.depth == pytest.approx(115.0, abs=0.5)
+    assert [row["start"] for row in d.ledger[5:]] == [
+        "the best, both fins at once", "the second best, both fins at once",
+        "the second best, both fins at once, again"]
+    d, calls = run(close, {135: (1.453, tall), 115: (1.215, tall)}, refine_starts=1)
+    assert calls == [135] and d.best.result.objective == 1.453
+    # a start outside its gates is refined after every start inside them
+    gated = [(0.30, tall, False), (0.60, tall), (0.90, tall), (0.20, tall, False),
+             (0.70, tall)]
+    d, calls = run(gated, {100: (0.55, tall), 135: (0.65, tall)}, refine_starts=2)
+    assert calls == [100, 135] and d.best.result.objective == 0.55
+    # with the two-kinds rule: the second refined set is one the job found. Where it is
+    # of the more direct kind and level with the design, it is the design as it stands
+    # (no third refinement of a set that was refined already) ...
+    d, calls = run(starts, {100: (0.04, low), 135: (0.10, (38.0, 1.5))}, refine_starts=2)
+    assert calls == [100, 135]
+    assert d.best.result.objective == 0.10 and d.kinds["chosen"] == "the more direct kind"
+    assert not d.kinds["more_direct"]["as_found"] and d.alternative.result.objective == 0.04
+    # ... and where its refinement left the more direct kind, the start it began from
+    # stands as it was found, as the best's own start does
+    d, calls = run(starts, {100: (0.04, low), 135: (0.02, (34.5, 1.0))}, refine_starts=2)
+    assert calls == [100, 135, 135]           # free, it gained 0.16: run again
+    assert d.best.result.objective == 0.18 and d.kinds["more_direct"]["as_found"]
+    assert d.alternative.result.objective == 0.02
+    # a more direct set that was not among the two refined is refined held to its kind
+    third = [(0.30, (41.0, 1.5)), (0.04, low), (0.06, (35.0, 1.0)), (0.18, tall),
+             (0.22, (41.5, 1.5))]
+    d, calls = run(third, {100: (0.04, low), 135: (0.10, tall)}, refine_starts=2)
+    assert calls == [100, 100, 135] and d.best.result.objective == 0.10
+    assert [row["start"] for row in d.ledger[5:]] == [
+        "the best, both fins at once", "the second best, both fins at once",
+        "the more direct kind, both fins at once"]
 
 
 def test_the_response_of_a_set_is_read_where_it_answers_less_directly():
@@ -1594,7 +1680,7 @@ def test_a_held_start_is_scored_and_handed_on_without_its_hold(monkeypatch):
             grooves_enabled=False, center=r.set_context.center, center_result=res,
             fin_set=O.set_with(side, r))
 
-    def joint(r, budget_evals, seed, workers, start, sigma):
+    def joint(r, budget_evals, seed, workers, start, sigma, progress=None):
         seen.append(("refined under", r.start_depth_max_mm))
         raise RuntimeError("stop here")
 

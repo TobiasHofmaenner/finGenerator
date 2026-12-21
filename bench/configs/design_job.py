@@ -7,7 +7,7 @@ worker's policy for a fin to be built.
         [--response LOW HIGH] [--tab-turn-sf 1.5 | --no-tab-gate | --peak-tab-gate]
         [--peak-stress-gate] [--level-within 0.25]
         [--feel-from BALANCED.json [--tail 0.85] [--roll 0.7]]
-        [--largest-start added | only] [--start-search both-at-once]
+        [--largest-start out | only] [--refine-starts 2] [--start-search both-at-once]
         [--thick-starts added | only [--thick-tc 0.15]]
 
 The rider is built as the worker builds it from a quiz job (finGenerator-cfd
@@ -37,10 +37,13 @@ at the working force to a band (`optimize.SET_TASTES`), for the lever's audit.
 `optimize.design_set_with_tastes`: the rider held to the bands those multiples make of the
 set in BALANCED.json (its response for the tail, its roll damping as placed for the roll;
 below 1 "at most", above 1 "at least"), which is what a quiz job with a feel asked for
-runs after its balanced set. `--largest-start` is a study of the recipe's starts:
-one more starting set, the low-camber side fin at the deep end of the depth corridor on the
-longest base the tabs take with the widest tip (a rider on the size bound has every other
-start outside its gates), added to the five or searched alone. `--start-search
+runs after its balanced set. `--largest-start` is a study of the recipe's last start
+(`optimize.LARGEST_START`: the low-camber side fin at the deep end of the depth corridor
+on the longest base the board takes with the widest tip; a rider on the size bound has
+most other starts end outside their gates): `out` leaves it out, `only` searches it alone.
+Files of 2026-12-19 and 12-20 carry "added" or "no" from when the start was this tool's
+own and not yet the recipe's. `--refine-starts` is how many of the best starts are refined
+(`optimize.REFINE_STARTS`; 1 is the recipe of before 2026-12-21). `--start-search
 both-at-once` searches every start with its two fins together from where they begin
 (`optimize_joint` at the starts' width) in place of side fin then centre fin.
 `--thick-starts` adds the two low-camber starts again with a thick side section (t/c 0.15
@@ -57,7 +60,6 @@ import types
 from pathlib import Path
 
 import fingen.optimize as O
-from fingen import sizing
 from fingen.params import FinConfig, TabParams, TabSystem
 
 POLICY = {"stress_sf_min": None, "blade_turn_sf_min": 1.5, "washout_max": 0.03,
@@ -116,7 +118,8 @@ def main() -> None:
     ap.add_argument("--peak-stress-gate", action="store_true")
     ap.add_argument("--level-within", type=float, default=O.KIND_LEVEL)
     ap.add_argument("--refine-from", type=Path, default=None)
-    ap.add_argument("--largest-start", choices=("no", "added", "only"), default="no")
+    ap.add_argument("--largest-start", choices=("in", "out", "only"), default="in")
+    ap.add_argument("--refine-starts", type=int, default=O.REFINE_STARTS)
     ap.add_argument("--thick-starts", choices=("no", "added", "only"), default="no")
     ap.add_argument("--thick-tc", type=float, default=0.15)
     ap.add_argument("--start-search", choices=("side-then-centre", "both-at-once"),
@@ -162,16 +165,10 @@ def main() -> None:
     t0 = time.time()
     if a.refine_from is None:
         starts = None
-        if a.largest_start != "no":
-            sheet = sizing.anchor(rider.weight_kg, rider.config, design_speed=rider.speed_ms,
-                                  bank_deg=rider.bank_deg, tabs=rider.tabs)
-            first = O.cold_starts(rider)
-            side0, centre0 = first[1][1], first[0][2]
-            largest = ("the largest side fin", dataclasses.replace(
-                side0, outline=dataclasses.replace(
-                    side0.outline, depth=O._DEPTH_CORRIDOR_MM[rider.config][1],
-                    base=sheet.base_max_mm, tip_width_ratio=0.6)), centre0)
-            starts = [largest] if a.largest_start == "only" else [*first, largest]
+        if a.largest_start != "in":
+            # the recipe's last start (since 2026-12-20) left out, or searched alone
+            starts = [st for st in O.cold_starts(rider)
+                      if (st[0] == O.LARGEST_START) == (a.largest_start == "only")]
         if a.thick_starts != "no":
             # the low-camber starts at both depths with a thick side section: a thick,
             # lightly cambered fin on the outside of the turn stays attached up to the
@@ -193,7 +190,8 @@ def main() -> None:
         design = O.design_set(rider, budget_evals=a.budget, seed=a.seed, workers=a.workers,
                               progress=progress, starts=starts,
                               start_search=a.start_search.replace("-", " "),
-                              level_within=a.level_within, start_depth_max=start_depth_max)
+                              level_within=a.level_within, start_depth_max=start_depth_max,
+                              refine_starts=a.refine_starts)
     else:
         d0 = json.loads(a.refine_from.read_text())
         tabs = TabParams(system=rider.tabs)
@@ -222,7 +220,8 @@ def main() -> None:
         "policy": {k: getattr(rider, k) for k in POLICY},
         "budget_evals": a.budget, "workers": a.workers, "seed": a.seed,
         "start_width": O.COLD_START_SIGMA, "refine_width": O.REFINE_SIGMA,
-        "largest_start": a.largest_start, "start_search": a.start_search,
+        "largest_start": a.largest_start, "refine_starts": a.refine_starts,
+        "start_search": a.start_search,
         "thick_starts": a.thick_starts, "thick_tc": a.thick_tc,
         "level_within": a.level_within, "kinds": design.kinds,
         "feel": None if feel is None else {**feel, **dict(zip(

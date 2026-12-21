@@ -2127,7 +2127,9 @@ def _score_joint(payload: tuple) -> float:
 def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                    start: tuple[FinParams, FinParams] | None = None,
                    workers: int | None = None,
-                   sigma: float | None = None) -> OptimizationResult:
+                   sigma: float | None = None,
+                   progress: Callable[[int, float, FinParams], None] | None = None,
+                   ) -> OptimizationResult:
     """Search both designed blades of a set at once: a thruster's side and centre fin,
     a quad's front and rear fin. One CMA-ES over both blades' level-1 sliders (and
     camber where the side foil is cambered), every candidate scored as the set it
@@ -2145,7 +2147,8 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
     inside every gate goes before one that is not, whatever the scores (`_run_cma`'s
     `feasible_first`). `sigma`: the
     search's starting width as in `optimize`. Set models only (`spider.SET_MODELS`);
-    no edge offsets, no grooves. Deterministic under `seed`.
+    no edge offsets, no grooves. Deterministic under `seed`. `progress` is called once
+    a generation with (evaluations done, best score so far, its first blade).
 
     What it is good for, as measured (bench/configs/forecast.txt, 2026-12-04): refining
     near a set at a narrow width (`sigma` about 0.08), where it bettered its start with
@@ -2170,10 +2173,15 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         x_first, x_second = start_from(start[0], rider), start_from(start[1], rider)
     x0 = [*x_first[:n_first], *x_second[:n_second]]
     f0, inside0 = _scored_joint((x0, rider, n_first))
+
+    def seen(n_evals: int, f: float, x: np.ndarray) -> None:
+        progress(n_evals + 1, min(f, f0), _decode_joint(np.asarray(x), rider, n_first)[0])
+
     xb, fb, hist, n = _run_cma(rider, x0, _SIGMA_A if sigma is None else float(sigma),
                                use_offsets=False, use_grooves=False,
                                budget=max(budget_evals - 1, 1), seed=seed, workers=workers,
-                               joint_first=n_first, feasible_first=True)
+                               joint_first=n_first, feasible_first=True,
+                               progress=None if progress is None else seen)
     # a design inside every gate before one that is not, then the score (`_set_rank`)
     fb, inside_b = _scored_joint((xb, rider, n_first))
     if (not inside0, f0) <= (not inside_b, fb):
@@ -2199,8 +2207,29 @@ def optimize_joint(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
 # fin on six seeds of eight (two of eight with the template's own centre; forecast.txt,
 # 2026-12-05). Each start is searched side then centre from where it starts, at a width
 # that does not throw the start away; the best is then refined with both fins at once.
+#
+# The last start is the largest side fin the board takes (`LARGEST_START`): the deep end
+# of the depth corridor, the longest base the board fits, the widest tip the sliders
+# allow, the lesser camber. A rider whose turn asks for more fin than the board takes
+# (both fins on depth and base) has most of the five other starts end outside their
+# gates, and the best of them was refined from a place 0.7 to 0.8 of a felt step behind
+# a set already on file; this start ends inside its gates and its refinement reaches
+# that set (the 90 kg rider: +4.37 against +5.10 to +5.20; bench/gates/README.md,
+# bench/configs/forecast.txt of 2026-12-19 and 12-20). It is the last of the list, so
+# the five before it keep their seeds and end where they ended without it.
+#
+# The two best starts are refined, not the best alone (`REFINE_STARTS`). Which start
+# is the best as found is decided by little: over five riders the two at the top lay
+# 0.004 to 0.3 of a felt step apart, while a refinement moved its start by nothing
+# (three times), 0.01, 0.06, 0.25, 0.39 and 0.95. The search of a start ranks places;
+# it does not rank where their refinements end. With the largest start in the list
+# and one refinement, the 75 kg rider's job refined that start (best by 0.013, and its
+# refinement did not move) in place of the template start, whose refinement gains 0.25
+# (forecast.txt, 2026-12-20, run 27). The design is the better of the two refined sets.
 COLD_START_DEPTHS_MM = (100.0, 135.0)
 COLD_START_CAMBERS = (0.022, 0.042)
+LARGEST_START = "the largest side fin"
+REFINE_STARTS = 2
 COLD_START_SIGMA = 0.12
 REFINE_SIGMA = 0.08
 # The refinement is run again from its own result while it still moves the design: by more
@@ -2296,21 +2325,32 @@ def cold_starts(rider: RiderSpec) -> list[tuple[str, FinParams, FinParams]]:
                              foil=FoilParams(family=FoilFamily.CAMBERED, camber_ratio=camber),
                              tabs=tabs)
             out.append((f"{depth:.0f} mm, {100 * camber:.1f} %", side, centre))
+    sheet = anchor(rider.weight_kg, rider.config, design_speed=rider.speed_ms,
+                   bank_deg=rider.bank_deg, tabs=rider.tabs)
+    if math.isfinite(sheet.base_max_mm):
+        widest = next(hi for name, _, hi in _SLIDER_BOUNDS if name == "tip_width_ratio")
+        out.append((LARGEST_START, FinParams(
+            outline=dataclasses.replace(
+                template, depth=_DEPTH_CORRIDOR_MM[rider.config][1],
+                base=sheet.base_max_mm, tip_width_ratio=widest),
+            foil=FoilParams(family=FoilFamily.CAMBERED,
+                            camber_ratio=COLD_START_CAMBERS[0]),
+            tabs=tabs), centre))
     return out
 
 
 @dataclass
 class SetDesign:
     """What `design_set` found: the set, and what each start ended at (name, objective,
-    feasible), the refinement last: the ledger a result page shows, so that one lucky
+    feasible), the refinements last: the ledger a result page shows, so that one lucky
     start cannot pass for a search."""
 
     best: OptimizationResult
     ledger: list[dict]
     # Where the job found two kinds of set (`KIND_LEVEL`): the one not chosen, and what
     # decided ("score", the two feel settings and "side_depth_mm" of both, "as_found"
-    # where the more direct one is the start the best was refined from, "level" whether
-    # they ended level, "chosen" in words). None where it found one kind.
+    # where the more direct one is a start that was refined, standing as it was found,
+    # "level" whether they ended level, "chosen" in words). None where it found one kind.
     alternative: OptimizationResult | None = None
     kinds: dict | None = None
 
@@ -2410,17 +2450,20 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                starts: list[tuple[str, FinParams, FinParams]] | None = None,
                start_search: str = "side then centre",
                level_within: float = KIND_LEVEL,
-               start_depth_max: dict[str, float] | None = None) -> SetDesign:
+               start_depth_max: dict[str, float] | None = None,
+               refine_starts: int = REFINE_STARTS) -> SetDesign:
     """The set for a rider, from the rider alone (a quiz job): every start of
     `cold_starts` (or of `starts`, for a study of the recipe: a job gives none)
     searched side then centre (`budget_evals` each; `start_search="both at once"`, also
-    for study, searches a start's two fins together from where they begin), the best of them
-    refined with both fins at once (`budget_evals` again, and again from its own result
-    while that still moves the design: `REFINE_GAIN`, at most `REFINE_MOST` times).
-    Where a start ended at a more direct kind of set than that design and not far behind
-    it, that one is refined too (held to its kind) and is the design if the two end
-    within `level_within` felt steps (`KIND_LEVEL`; 0 for the best score alone, as before
-    2026-12-17); the other is `SetDesign.alternative`. Set
+    for study, searches a start's two fins together from where they begin), the best
+    `refine_starts` of them (`REFINE_STARTS`) each refined with both fins at once
+    (`budget_evals` again, and again from its own result while that still moves the
+    design: `REFINE_GAIN`, at most `REFINE_MOST` times); the better of the refined sets
+    is the design. Where the job found a more direct kind of set than that design and
+    not far behind it, that one is refined too (held to its kind; a set that was refined
+    already stands as it is) and is the design if the two end within `level_within`
+    felt steps (`KIND_LEVEL`; 0 for the best score alone, as before 2026-12-17); the
+    other is `SetDesign.alternative`. Set
     models and the configs of DESIGN_CONFIGS only: the recipe is measured where it is
     offered. `start_depth_max` holds the side fin of the starts it names under a depth
     while they are searched (`held_low_starts`); the refinement is free of it.
@@ -2431,7 +2474,8 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
         raise ValueError("design_set takes a set model and one of "
                          f"{sorted(c.value for c in DESIGN_CONFIGS)}")
     starts = cold_starts(rider) if starts is None else list(starts)
-    total = (len(starts) + 1) * budget_evals
+    refine_starts = max(1, min(int(refine_starts), len(starts)))
+    total = (len(starts) + refine_starts) * budget_evals
 
     def stage_cb(k: int, name: str):
         if progress is None:
@@ -2448,7 +2492,7 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                 "side_depth_mm": round(res.fin.outline.depth, 1),
                 "side_camber": round(res.fin.foil.camber_ratio, 4)}
 
-    best, ledger, found = None, [], []
+    ledger, found = [], []
     for k, (name, side, centre) in enumerate(starts):
         if between is not None:
             between()
@@ -2478,20 +2522,29 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                        "feasible": _set_rank(res)[0], "n_evals": res.n_evals,
                        "wall_s": round(time.perf_counter() - t0, 1), **where(res)})
         found.append(res)
-        if best is None or _set_rank(res) > _set_rank(best):
-            best = res
 
     def refine(design: OptimizationResult, name: str,
-               than: OptimizationResult | None = None) -> OptimizationResult:
+               than: OptimizationResult | None = None, slot: int = 0) -> OptimizationResult:
         """`design` refined; with `than`, only while it stays the more direct kind of
-        the two (a refinement that leaves the kind is in the ledger, not taken)."""
+        the two (a refinement that leaves the kind is in the ledger, not taken). `slot`:
+        which of the run's refinements it is, for the count `progress` gets."""
         for k in range(REFINE_MOST):
             if between is not None:
                 between()
             t0 = time.perf_counter()
+
+            def seen(n_evals: int, f: float, fin: FinParams, again: bool = k > 0) -> None:
+                # a refinement run again stays at the end of its share of the count
+                done = (len(starts) + slot) * budget_evals + (
+                    budget_evals if again else min(n_evals, budget_evals))
+                progress(OptimizeProgress(
+                    stage=f"{name}, both fins at once", evals_done=min(done, total),
+                    evals_budget=total, best_objective=f, best_fin=fin))
+
             refined = optimize_joint(rider, budget_evals=budget_evals, seed=seed + k,
                                      workers=workers, start=(design.fin, design.center),
-                                     sigma=REFINE_SIGMA)
+                                     sigma=REFINE_SIGMA,
+                                     progress=None if progress is None else seen)
             stays = than is None or _the_more_direct_kind(refined, than)
             ledger.append({"start": f"{name}, both fins at once" + (", again" if k else ""),
                            "objective": refined.result.objective,
@@ -2505,18 +2558,26 @@ def design_set(rider: RiderSpec, budget_evals: int = 6000, seed: int = 0,
                 break
         return design
 
-    began = best
-    best = refine(best, "the best")
-    other = _more_direct(best, found, level_within)
+    # the best starts as found (inside their gates first), each refined; the design is
+    # the better of what they come to
+    names = ("the best", "the second best", "the third best")
+    ranked = sorted(found, key=_set_rank, reverse=True)[:refine_starts]
+    refined = [refine(res, names[min(k, len(names) - 1)], slot=k)
+               for k, res in enumerate(ranked)]
+    best = max(refined, key=_set_rank)
+    # a set that was refined already, or is a refinement: the same search again would
+    # end the same way, so it stands as it is
+    settled = [*ranked, *refined]
+    other = _more_direct(best, [*found, *(r for r in refined if r is not best)],
+                         level_within)
     if other is None:
         return SetDesign(best=best, ledger=ledger)
-    # the start the best was refined from: the same search again would leave its kind
-    # the same way, so it stands as it was found
-    direct = other if other is began else refine(other, "the more direct kind", than=best)
+    direct = (other if any(other is r for r in settled)
+              else refine(other, "the more direct kind", than=best, slot=refine_starts))
     chosen, level = _level_choice(best, direct, level_within)
     kinds = {"best": {"score": best.result.objective, **where(best)},
              "more_direct": {"score": direct.result.objective, **where(direct),
-                             "as_found": other is began},
+                             "as_found": any(other is r for r in ranked)},
              "level": level, "level_within": level_within, "apart": KIND_APART,
              "holds_grip": _holds_as_well(direct, best, level_within),
              "chosen": "the more direct kind" if chosen is direct else "the best"}
