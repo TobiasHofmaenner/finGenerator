@@ -3815,3 +3815,17 @@ swept 24 deg, 145 cm2) is +3.997, 0.05 better, with the same 130 N at the turn's
 reading, and is charged the worse) and 2.4 and 5.6 N less going straight and at the
 working force. Two sets a rider could tell apart from across the beach, level in the
 score within the recipe's scatter; the refinement does not cross from one to the other.
+
+-- forecast (2026-12-21T11:47Z): the chain on the commits to be locked (laptop, 16 processes; gen3-prints/2026-12-21-pipeline-test-rider) --
+A quiz file with the test rider's answers in today's format (written by the quiz's own
+module, feel balanced, tab reserve 1.5) -> finGenerator-cfd scripts/quiz_job.py (cfd 4524e8a,
+fingen 0317531) -> T-FINS-web scripts/design_files.py (quiz-wizard 889f9f9).
+  the set      design-jobs/tworefined/r01.json to the last number (+0.083; side 140 on 106
+               at 4.7 %, centre 140 on 109): the worker's rider is the bench tool's.
+  the result   limits: side on depth only, centre on depth only; feel none; unfelt none;
+               starts 6; a ledger of nine rows.
+  the files    side R and L, the centre, whole and as halves, STEP and STL, as on 12-17.
+  time         25 to 30 minutes on 16 processes.
+What would change the plan: another set than the bench tool's. Then the worker's rider
+or policy differs from what every check of the last three days ran on, and the lock
+waits until the difference is found.
